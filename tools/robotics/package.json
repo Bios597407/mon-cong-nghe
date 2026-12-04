@@ -1,0 +1,14 @@
+{
+  "name": "bai-giang-robotics",
+  "private": true,
+  "description": "Mô phỏng robot 3D cho Sáng Ăn Khoai, dựng trên bộ khung teardown (MIT).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.1",
+    "three": "0.186.1"
+  }
+}
