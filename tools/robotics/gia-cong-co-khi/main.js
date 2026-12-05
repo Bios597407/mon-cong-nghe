@@ -1,0 +1,187 @@
+// Giao diện Split-Studio Xưởng Gia công Cơ khí & Quy trình Mặt bích (SGK CN11 — Chương III, Bài 7–10).
+import {STATIONS, PART_INFO, FLANGE_STEPS, DEFECT_CASES, computeCutting, PREDICTIONS, PROC_QUIZ} from './process_db.js';
+import {shopAudio} from './shop_audio.js';
+import {createShopScene, anchorOf} from './shop3d.js';
+import {renderShopPanelHtml, renderStationSliders} from './blueprint_panel.js';
+import {STUDIO_CSS} from './studio_css.js';
+import {STEPS, openPrintShopSheet, runSelfCheck} from './curriculum.js';
+
+const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
+const TABS = [['blueprint', '📐 Bản vẽ TCVN'], ['vectors', '🧭 Vectơ & Sơ đồ'], ['defect', '🔧 Quy trình & Phế phẩm'], ['quiz_a4', '🖨️ Kỹ sư & A4']];
+const $ = (id) => document.getElementById(id);
+
+document.getElementById('app').innerHTML = `<div class="vl" id="vl">
+  <nav class="vl-tabs" id="vlTabs"></nav>
+  <section class="vl-stage vl-card" aria-label="Xưởng cơ khí 3D">
+    <canvas id="gl" tabindex="0"></canvas>
+    <div class="vl-ov tl" id="topOv"></div><div class="vl-ov bl" id="stOv"></div>
+    <div class="vl-pin" id="pinHint"><i>!</i><span>Mẹo: Bấm vào bộ phận máy 3D để xem chức năng; nắm kéo bàn dao/mũi khoan; bấm nét Bản vẽ 2D để nhảy Bước!</span></div>
+    <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (-)">−</button>
+      <button class="vl-zb" data-z="fit" title="Góc chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>
+    <div class="vl-coach" id="coach"></div><div class="vl-toast" id="toast" role="status"></div>
+  </section>
+  <section class="vl-paper vl-card" aria-label="Bản vẽ & Thông số"><div class="vl-ph"><h3>Hồ sơ Công nghệ · TCVN</h3><div id="tabBar" style="display:flex;gap:4px;flex-wrap:wrap"></div></div><div class="vl-pbody" id="pBody"></div></section>
+  <section class="vl-guide vl-card" id="guide"></section>
+</div>
+<div class="vl-modal" id="helpModal"><div class="vl-mcard"><h3>Phím tắt &amp; Mẹo giảng dạy Xưởng Cơ Khí</h3>
+  <p style="font-size:14px;line-height:1.6;color:#334155">• <b>Bấm vào chi tiết máy 3D</b> để hiện tên &amp; chức năng chuẩn SGK.<br>• <b>Kéo trực tiếp</b> bàn xe dao / bàn phay / mũi khoan / mỏ hàn trên 3D.<br>• <b>Bấm nét vẽ 2D TCVN</b> bên phải để nhảy thẳng tới Bước Mặt bích.<br>• <b>1 – 6</b>: đổi 6 chặng &nbsp;|&nbsp; <b>Space</b>: chạy/dừng &nbsp;|&nbsp; <b>C</b>: Đối sánh &nbsp;|&nbsp; <b>Esc</b>: góc chuẩn.</p>
+  <button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>`;
+
+const S = {
+  step: 0, station: 'turning', compareMode: true, defectId: 'none', prog: 0.35, auto: false,
+  rpm: 800, sd: 0.8, sng: 0.0, depth: 2.0, amp: 145, weldIdx: 0, fStep: 8, qIdx: 0, qPick: null,
+  tab: 'vectors', diagPick: {}, pan3d: false, soundOn: true,
+  layout: (() => { try { return localStorage.getItem('gc:layout') || 'both'; } catch { return 'both'; } })(),
+  lowSpec: (() => { try { return localStorage.getItem('gc:low') === '1'; } catch { return false; } })(),
+  visited: new Set([0]),
+};
+
+const shop = createShopScene($('gl'));
+if (S.lowSpec) shop.setLowSpec(true);
+let toastT = 0;
+function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = `vl-toast on ${kind}`; clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'vl-toast'; }, 3200); }
+function applyLayout() {
+  const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
+  setTimeout(() => { const b = $('gl').getBoundingClientRect(); shop.resize(Math.round(b.width), Math.round(b.height)); }, 40);
+}
+function renderTopAndOverlays() {
+  $('vlTabs').innerHTML = STEPS.map((st, i) => `<button class="vl-tab ${i === S.step ? 'on' : ''} ${S.visited.has(i) ? 'done' : ''}" data-step="${i}"><b>${st.badge}</b><span>${st.label}</span></button>`).join('')
+    + `<div class="vl-tools">
+      <button class="vl-util cmp ${S.compareMode ? 'on' : ''}" id="cmpBtn">⚖️ Đối sánh Tiện–Phay</button>
+      <button class="vl-util def ${S.defectId !== 'none' ? 'on' : ''}" id="defBtn">🔧 Phế phẩm</button>
+      <button class="vl-util ${S.soundOn ? 'on' : ''}" id="sndBtn">${S.soundOn ? '🔊 Loa' : '🔇 Tắt'}</button>
+      <div class="vl-seg">${[['3d', '3D'], ['both', '3D+Bản vẽ'], ['a4', 'Bản vẽ']].map(([k, lb]) => `<button data-lay="${k}" class="${S.layout === k ? 'on' : ''}">${lb}</button>`).join('')}</div>
+      <button class="vl-util eco ${S.lowSpec ? 'on' : ''}" id="ecoBtn">⚡ Máy yếu</button><button class="vl-util help" id="helpBtn">?</button></div>`;
+  const fl = FLANGE_STEPS[S.fStep], cut = computeCutting(S);
+  $('topOv').innerHTML = S.compareMode
+    ? `<span class="vl-chip b">⚖️ Trái: Máy Tiện (Phôi quay + Dao tiến) · Phải: Máy Phay (Dao quay + Bàn tiến)</span>`
+    : S.station === 'flange'
+    ? `<button class="vl-chip on" data-a="fl_prev">‹ B${Math.max(0, S.fStep - 1)}</button><span class="vl-chip b">${fl.name}</span><button class="vl-chip on" data-a="fl_next">B${Math.min(8, S.fStep + 1)} ›</button>`
+    : `<span class="vl-chip b">${STATIONS[S.station].name}: ${cut.summary}</span>`;
+  $('stOv').innerHTML = Object.values(STATIONS).map((x) => `<button class="vl-chip ${!S.compareMode && S.station === x.id ? 'on' : ''}" data-st="${x.id}">${x.short}</button>`).join('');
+  $('tabBar').innerHTML = TABS.map(([k, lb]) => `<button class="vl-tg ${S.tab === k ? 'on' : ''}" data-tab="${k}">${lb}</button>`).join('');
+}
+function renderPaper() { $('pBody').innerHTML = renderShopPanelHtml(S); }
+function renderGuide() {
+  const st = STEPS[S.step], pred = PREDICTIONS[S.station], pick = S.diagPick[S.station];
+  $('guide').innerHTML = `
+    <div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h2 class="vl-gt">${st.title}</h2><p class="vl-gb">${st.body}</p></div>
+    <div class="vl-diag"><div class="vl-diag-q">${pred.prompt}</div>
+      <div class="vl-dopts">${pred.options.map((op, i) => `<button class="vl-dopt ${pick === i ? (i === pred.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${['A', 'B', 'C'][i]}. ${op}</button>`).join('')}</div>
+      ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
+    <div class="vl-ctrls">
+      <label class="vl-slrow">Hành trình <input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b>${Math.round(S.prog * 100)}%</b></label>
+      ${renderStationSliders(S)}
+      <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy máy 3D'}</button>
+        <button class="vl-btn" id="prevBtn" ${S.step === 0 ? 'disabled' : ''}>‹</button><button class="vl-btn" id="nextBtn" ${S.step === STEPS.length - 1 ? 'disabled' : ''}>Tiếp ›</button></div></div>`;
+}
+function syncAll() { renderTopAndOverlays(); renderPaper(); renderGuide(); shop.dirty(); }
+function goStep(idx) {
+  S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step);
+  const st = STEPS[S.step];
+  Object.assign(S, {station: st.station, compareMode: !!st.compareMode, defectId: st.defectId || 'none', fStep: st.fStep ?? S.fStep, tab: st.tab, prog: st.station === 'flange' ? 0.55 : 0.35, auto: false});
+  shop.setView(S.compareMode ? 'compare' : st.station === 'flange' ? 'close' : 'hero'); syncAll();
+}
+
+$('vl').addEventListener('click', (e) => {
+  const fHit = e.target.closest('[data-fstep]');
+  if (fHit) { S.station = 'flange'; S.compareMode = false; S.fStep = +fHit.dataset.fstep; shopAudio.stepDone(); shop.setView('close'); toast(`Bản vẽ 2D → ${FLANGE_STEPS[S.fStep].name}`); syncAll(); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
+  if (b.id === 'cmpBtn') { S.compareMode = !S.compareMode; if (S.compareMode) S.station = 'turning'; shop.setView(S.compareMode ? 'compare' : 'hero'); syncAll(); return; }
+  if (b.id === 'defBtn') { S.station = 'flange'; S.compareMode = false; S.tab = 'defect'; S.defectId = S.defectId === 'none' ? 'unclamp_early' : 'none'; shop.setView('close'); if (S.defectId !== 'none') shopAudio.alarm(); syncAll(); return; }
+  if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; shopAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
+  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('gc:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
+  if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('gc:low', S.lowSpec ? '1' : '0'); } catch {} shop.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
+  if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
+  if (b.dataset.st) { S.station = b.dataset.st; S.compareMode = false; S.prog = 0.25; S.auto = false; shop.setView('close'); syncAll(); return; }
+  if (b.dataset.cprog) { S.prog = +b.dataset.cprog; S.auto = false; syncAll(); return; }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); renderPaper(); return; }
+  if (b.dataset.weld !== undefined) { S.station = 'welding'; S.weldIdx = +b.dataset.weld; syncAll(); return; }
+  if (b.dataset.def) { S.station = 'flange'; S.compareMode = false; S.defectId = b.dataset.def; if (S.defectId !== 'none') shopAudio.alarm(); else shopAudio.stepDone(); toast(DEFECT_CASES[S.defectId].msg, DEFECT_CASES[S.defectId].ok ? 'ok' : 'bad'); syncAll(); return; }
+  if (b.dataset.a === 'fl_prev' || b.dataset.a === 'fl_next') { S.fStep = Math.max(0, Math.min(8, S.fStep + (b.dataset.a === 'fl_next' ? 1 : -1))); S.prog = 0.5; shopAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; renderPaper(); return; }
+  if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : PROC_QUIZ.length - 1)) % PROC_QUIZ.length; S.qPick = null; renderPaper(); return; }
+  if (b.dataset.a === 'print_a4') { openPrintShopSheet(); return; }
+  if (b.dataset.z) {
+    if (b.dataset.z === 'in') shop.zoom(0.84); else if (b.dataset.z === 'out') shop.zoom(1.18);
+    else if (b.dataset.z === 'fit') shop.setView(S.compareMode ? 'compare' : 'hero'); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return;
+  }
+  if (b.dataset.dp !== undefined) {
+    const i = +b.dataset.dp, p = PREDICTIONS[S.station]; S.diagPick[S.station] = i;
+    Object.assign(S, p.setup, {prog: 0, auto: true});
+    if (S.station === 'welding') S.amp = 225;
+    shop.setView(S.compareMode ? 'compare' : 'close'); toast(i === p.ans ? 'Dự đoán chuẩn! Đang chạy kiểm chứng 3D…' : 'Xem máy 3D chạy kiểm chứng ngay!', i === p.ans ? 'ok' : 'bad'); syncAll(); return;
+  }
+  if (b.id === 'runBtn') { if (S.prog >= 0.98) S.prog = 0; S.auto = !S.auto; renderGuide(); return; }
+  if (b.id === 'prevBtn') goStep(S.step - 1); else if (b.id === 'nextBtn') goStep(S.step + 1);
+});
+
+$('guide').addEventListener('input', (e) => {
+  const v = +e.target.value, id = e.target.id;
+  if (id === 'slProg') { S.prog = v / 100; S.auto = false; e.target.nextElementSibling.textContent = `${v}%`; }
+  else if (id === 'slRpm') { S.rpm = v; e.target.nextElementSibling.textContent = S.station === 'drilling' || S.station === 'flange' ? `${v} vg/p` : `${v}v`; }
+  else if (id === 'slDepth') { S.depth = v / 10; e.target.nextElementSibling.textContent = `${S.depth.toFixed(1)}mm`; }
+  else if (id === 'slSd') { S.sd = v / 100; e.target.nextElementSibling.textContent = S.station === 'milling' ? `${computeCutting(S).feedMmin.toFixed(2)}m/p` : S.station === 'drilling' ? `${S.sd.toFixed(2)} mm/vg` : S.sd.toFixed(1); }
+  else if (id === 'slSng') { S.sng = v / 100; e.target.nextElementSibling.textContent = S.sng.toFixed(1); }
+  else if (id === 'slAmp') { S.amp = v; e.target.nextElementSibling.textContent = `${v} A`; }
+  renderTopAndOverlays(); renderPaper(); shop.dirty();
+});
+$('closeHelp').onclick = () => $('helpModal').classList.remove('on');
+
+const gl = $('gl'); let drag = null;
+gl.addEventListener('pointerdown', (e) => { gl.setPointerCapture(e.pointerId); const h = shop.pick(e.clientX, e.clientY); drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: S.pan3d || e.button === 2 || e.shiftKey, role: h?.dragRole || null, part: h?.part || ''}; gl.classList.add('drag'); });
+gl.addEventListener('pointermove', (e) => {
+  if (!drag) { const h = shop.pick(e.clientX, e.clientY); gl.classList.toggle('grip', !!(h && h.dragRole)); return; }
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (drag.role === 'prog') {
+    const downMode = S.station === 'drilling' || (S.station === 'flange' && S.fStep >= 7);
+    const leftMode = !S.compareMode && (S.station === 'turning' || S.station === 'milling' || S.station === 'flange');
+    const dp = downMode ? dy / 150 : leftMode ? -dx / 160 : (Math.abs(dx) > Math.abs(dy) ? -dx : dy) / 160;
+    S.prog = Math.max(0, Math.min(1, S.prog + dp)); S.auto = false;
+    const sl = $('slProg'); if (sl) { sl.value = Math.round(S.prog * 100); sl.nextElementSibling.textContent = `${sl.value}%`; }
+    renderTopAndOverlays(); renderPaper(); shop.dirty();
+  } else if (drag.pan) shop.pan(dx, dy); else shop.orbit(dx, dy);
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+gl.addEventListener('pointerup', (e) => {
+  if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5 && drag.part && PART_INFO[drag.part]) {
+    shopAudio.stepDone(); toast(`🔍 ${PART_INFO[drag.part]}`, 'ok');
+  }
+  gl.classList.remove('drag'); drag = null;
+});
+gl.addEventListener('contextmenu', (e) => e.preventDefault());
+gl.addEventListener('wheel', (e) => { e.preventDefault(); shop.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
+addEventListener('resize', () => { const r = gl.getBoundingClientRect(); shop.resize(Math.round(r.width), Math.round(r.height)); });
+addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); shop.setView(S.compareMode ? 'compare' : 'hero'); }
+  if (e.key >= '1' && e.key <= '6') goStep(+e.key - 1);
+  if (e.key === ' ') { e.preventDefault(); S.auto = !S.auto; renderGuide(); }
+  if (k === 'c') $('cmpBtn')?.click();
+});
+
+if (window.BGShell) {
+  window.BGShell.mount({id: 'gia-cong-co-khi', title: 'Gia công cơ khí & Quy trình Mặt bích', subject: 'Công nghệ 11', variant: 'pho-thong',
+    objectives: ['Phân biệt gia công không phoi & có phoi (Bài 7).', 'Giải thích chuyển động chính – tiến dao của Tiện, Phay, Khoan, Đúc, Hàn (Bài 8).', 'Lập quy trình 8 bước gia công Mặt bích thép C45 và phòng tránh phế phẩm (Bài 9–10).'],
+    steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask || null})), go: (i) => goStep(i), end: () => {}});
+}
+
+applyLayout(); syncAll();
+let lastT = performance.now(), sndCool = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const T = now / 1000;
+  if (S.auto) {
+    S.prog = Math.min(1, S.prog + dt * 0.22); if (S.prog >= 1) { S.auto = false; renderGuide(); }
+    const sl = $('slProg'); if (sl) { sl.value = Math.round(S.prog * 100); sl.nextElementSibling.textContent = `${sl.value}%`; }
+    if ((sndCool += dt) > 0.28) { sndCool = 0; if (S.station === 'welding') shopAudio.weldArc(); else shopAudio.cutTick(S.rpm, computeCutting(S).overload); }
+    renderPaper();
+  }
+  const anim = S.auto || S.compareMode || S.station === 'turning' || S.station === 'milling' || S.station === 'drilling' || (S.station === 'flange' && S.fStep >= 1);
+  shop.frame(S, T, anim);
+  const c = $('coach'), st = STEPS[S.step];
+  if (st.coach && S.layout !== 'a4') { const [x, y] = shop.toScreen(anchorOf(S.station, S.compareMode)), r = gl.getBoundingClientRect(); c.textContent = st.coach; c.style.left = `${x - r.left}px`; c.style.top = `${y - r.top}px`; c.style.display = 'block'; } else c.style.display = 'none';
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+if (new URLSearchParams(location.search).has('kiemthu')) { const r = runSelfCheck(); window.__KIEMTHU = r; toast(`KIỂM THỬ STUDIO CHẶNG 2: ${r.pass}/${r.total} ĐẠT`, r.pass === r.total ? 'ok' : 'bad'); }
