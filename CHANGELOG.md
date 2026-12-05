@@ -14,6 +14,7 @@ Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` đư�
 - **Giải phẫu 3D Chặng 2 (`cong-nghe/gia-cong-co-khi/`):** Bổ sung thẻ giải phẫu `.vl-insp` kèm tô sáng chi tiết máy trực tiếp trên mô hình 3D (`setHighlight`, `partAnchor`).
 
 ### Fixed
+- **Khôi phục Thanh điều hướng `bg-shell` trên tên miền HTTPS thực tế (`mon-cong-nghe.netlify.app`):** Sửa lỗi vùng chết tạm thời (Temporal Dead Zone — `ReferenceError: Cannot access 'N' before initialization`) tại biến `Mt` trong `shell/dist/bg-shell.min.js?v=vtt2026b` khi chạy ngoài `localhost/127.0.0.1`.
 - **Đồng bộ 100% Typography trang chủ (`index.html`):** Tách đủ 8 khối `@font-face` `Be Vietnam Pro` (`400/500/600/700` × `latin` + `vietnamese`) có `unicode-range` chuẩn, chấm dứt lỗi ký tự ASCII rơi về `Segoe UI`; loại bỏ trộn font `JetBrains Mono` và emoji hệ điều hành trên thanh công cụ.
 - **Sửa lỗi đè nhãn đỉnh thẻ bài giảng:** Chuyển `.grade` và `.stage-code` từ `position: absolute` sang thanh tiêu đề thẻ `.card-meta` dàn hàng ngang an toàn trên mọi kích thước màn hình.
 

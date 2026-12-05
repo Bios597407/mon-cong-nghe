@@ -20,7 +20,7 @@ const tokens = pickBlock(/<!--BG-TOKENS:start-->[\s\S]*?<!--BG-TOKENS:end-->/);
 const stdCss = pickBlock(/<!--BG-STD:start-->[\s\S]*?<!--BG-STD:end-->/);
 const vtCss = pickBlock(/<style id="bg-vt">[\s\S]*?<\/style>/);
 const vtJs = pickBlock(/<script id="bg-vt-js">[\s\S]*?<\/script>/);
-const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=vtt2026"></script>';
+const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=vtt2026b"></script>';
 
 const t0 = Date.now();
 const res = await esbuild.build({

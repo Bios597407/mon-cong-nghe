@@ -3,3 +3,6 @@
 
 /design/logo/*
   Cache-Control: public, max-age=0, must-revalidate
+
+/shell/dist/*
+  Cache-Control: public, max-age=0, must-revalidate
