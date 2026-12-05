@@ -3,285 +3,577 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" sizes="32x32" href="./design/logo/favicon-32.png">
-<link rel="apple-touch-icon" href="./design/logo/apple-touch-icon.png">
-<title>Bộ môn Công nghệ · Phòng Thí nghiệm Mô phỏng 3D Tương tác</title>
-<meta name="description" content="Hệ thống học liệu mô phỏng 3D tương tác Bộ môn Công nghệ (GDPT 2018 · TCVN 7583 / TCVN 5705): Hình chiếu vuông góc, Vật liệu cơ khí, Gia công cơ khí, Dây chuyền tự động 4.0 & Động cơ đốt trong.">
+<link rel="icon" type="image/x-icon" href="./favicon.ico?v=vtt2026">
+<link rel="shortcut icon" href="./favicon.ico?v=vtt2026">
+<link rel="icon" type="image/png" sizes="32x32" href="./design/logo/favicon-32.png?v=vtt2026">
+<link rel="icon" type="image/png" sizes="128x128" href="./design/logo/logo-vtt.png?v=vtt2026">
+<link rel="apple-touch-icon" href="./design/logo/apple-touch-icon.png?v=vtt2026">
+<title>Trường THPT Võ Trường Toản · Phòng Thí nghiệm Công nghệ 3D</title>
+<meta name="description" content="Hệ thống học liệu mô phỏng 3D tương tác Bộ môn Công nghệ — Trường THPT Võ Trường Toản, TP.HCM (GDPT 2018 · TCVN 7583 / TCVN 5705).">
 <link rel="stylesheet" href="./design-system/mon-cong-nghe/tokens.css">
 <script>
 (function(){try{if(localStorage.getItem('bg-chieu')==='1')document.documentElement.setAttribute('data-chieu','')}catch(e){}})();
 </script>
 <style>
-@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2'),url('./design/fonts/be-vietnam-pro-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:500;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2'),url('./design/fonts/be-vietnam-pro-latin-500-normal.woff2') format('woff2')}
-@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:600;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-600-normal.woff2') format('woff2'),url('./design/fonts/be-vietnam-pro-latin-600-normal.woff2') format('woff2')}
-@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:700;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-700-normal.woff2') format('woff2'),url('./design/fonts/be-vietnam-pro-latin-700-normal.woff2') format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('./design/fonts/jetbrains-mono-vietnamese-500-normal.woff2') format('woff2'),url('./design/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:swap;src:url('./design/fonts/jetbrains-mono-vietnamese-600-normal.woff2') format('woff2'),url('./design/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2')}
+/* Khai báo tách biệt chuẩn unicode-range cho cả Latin (A-Z, 0-9) và Tiếng Việt có dấu — triệt tiêu 100% lỗi nhảy font Segoe UI */
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url('./design/fonts/be-vietnam-pro-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:500;font-display:swap;src:url('./design/fonts/be-vietnam-pro-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:500;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:600;font-display:swap;src:url('./design/fonts/be-vietnam-pro-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:600;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-600-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:700;font-display:swap;src:url('./design/fonts/be-vietnam-pro-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:700;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-700-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 
-*{box-sizing:border-box}
-body{margin:0;background:var(--color-background,#f4f5f7);color:var(--color-foreground,#141416);font-family:var(--font-sans,'Be Vietnam Pro',system-ui,sans-serif);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+:root{
+  --ui-font:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;
+  --k:var(--scale-k,1);
+}
+*,*::before,*::after{box-sizing:border-box;font-family:var(--ui-font)}
+body{
+  margin:0;
+  background:var(--color-background,#f4f5f7);
+  color:var(--color-foreground,#141416);
+  font-family:var(--ui-font);
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
 :is(a,button,input):focus-visible{outline:2px solid var(--color-ring,#2563EB);outline-offset:2px}
-.wrap{max-width:1160px;margin:0 auto;padding:32px 20px 64px}
-header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
-.brand-row{display:flex;align-items:center;gap:16px}
-.school-logo{width:62px;height:62px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(15,23,42,.12))}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:#141416;color:#fff;font-size:calc(12.5px * var(--scale-k,1));font-weight:700;letter-spacing:.03em;text-transform:uppercase}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:#E3562A;display:inline-block}
-h1{margin:10px 0 6px;font-size:clamp(26px,3.4vw,calc(34px * var(--scale-k,1)));letter-spacing:-.025em;line-height:1.18}
-.sub{margin:0;color:var(--color-muted-foreground,#475569);font-size:calc(15px * var(--scale-k,1));line-height:1.5;max-width:68ch}
-.head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.proj-btn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--color-border,#cbd5e1);background:#fff;color:var(--color-foreground,#141416);font:600 calc(13.5px * var(--scale-k,1)) inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .16s,border-color .16s}
-.proj-btn:hover{border-color:#141416;background:#f8fafc}
-.proj-btn[aria-pressed="true"]{background:#1E3A5F;border-color:#1E3A5F;color:#fff}
-.kpi-strip{display:flex;gap:14px;padding:8px 14px;border-radius:14px;background:#fff;border:1px solid rgba(16,24,40,.08);font-size:calc(12.5px * var(--scale-k,1));color:var(--color-muted-foreground,#475569)}
-.kpi-strip b{font-family:var(--font-mono,monospace);color:var(--color-foreground,#141416);font-weight:600}
 
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid rgba(16,24,40,.08);box-shadow:0 8px 24px -18px rgba(16,24,40,.2)}
+/* Khung chính chuẩn Swiss Modernism 2.0 — Thang chữ 5 bậc đồng nhất: 12.5 / 14 / 15 / 20 / 32 */
+.wrap{max-width:1160px;margin:0 auto;padding:28px 24px 64px}
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:24px;
+  padding-bottom:20px;
+  border-bottom:1px solid rgba(15,23,42,.09);
+}
+.brand-row{display:flex;align-items:center;gap:18px;min-width:0}
+.school-logo{
+  width:68px;
+  height:68px;
+  flex:none;
+  object-fit:contain;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 4px 14px -4px rgba(15,23,42,.18),0 0 0 1px rgba(15,23,42,.08);
+}
+.eyebrow-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  height:28px;
+  padding:0 12px;
+  border-radius:999px;
+  background:#141416;
+  color:#fff;
+  font-size:calc(12.5px * var(--k));
+  font-weight:600;
+  letter-spacing:.01em;
+}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#E3562A;display:inline-block}
+.meta-pill{
+  display:inline-flex;
+  align-items:center;
+  height:28px;
+  padding:0 12px;
+  border-radius:999px;
+  background:#e9eef5;
+  color:#1E3A5F;
+  font-size:calc(12.5px * var(--k));
+  font-weight:600;
+}
+h1{
+  margin:0 0 5px;
+  font-size:clamp(24px,2.8vw,calc(32px * var(--k)));
+  font-weight:700;
+  letter-spacing:-.022em;
+  line-height:1.2;
+  color:#0f172a;
+}
+.sub{
+  margin:0;
+  color:var(--color-muted-foreground,#475569);
+  font-size:calc(15px * var(--k));
+  font-weight:400;
+  line-height:1.5;
+}
+.proj-btn{
+  flex:none;
+  height:44px;
+  padding:0 18px;
+  border-radius:999px;
+  border:1.5px solid #cbd5e1;
+  background:#fff;
+  color:#0f172a;
+  font-size:calc(14px * var(--k));
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  box-shadow:0 2px 6px rgba(15,23,42,.05);
+  transition:background .16s,border-color .16s,color .16s;
+  white-space:nowrap;
+}
+.proj-btn svg{width:18px;height:18px;flex:none}
+.proj-btn:hover{border-color:#0f172a;background:#f8fafc}
+.proj-btn[aria-pressed="true"]{background:#1E3A5F;border-color:#1E3A5F;color:#fff}
+
+/* Thanh công cụ Lọc & Tìm kiếm — Cỡ chữ đồng nhất 14px weight 600 */
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:24px;
+  padding:8px 10px;
+  border-radius:16px;
+  background:#fff;
+  border:1px solid rgba(15,23,42,.08);
+  box-shadow:0 6px 20px -16px rgba(15,23,42,.18);
+}
 .filters{display:flex;flex-wrap:wrap;gap:6px}
-.fbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:#f1f5f9;color:#334155;font:600 calc(13.5px * var(--scale-k,1)) inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.fbtn{
+  height:40px;
+  padding:0 15px;
+  border-radius:999px;
+  border:1px solid transparent;
+  background:#f1f5f9;
+  color:#334155;
+  font-size:calc(14px * var(--k));
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  transition:background .15s,color .15s;
+}
 .fbtn:hover{background:#e2e8f0;color:#0f172a}
 .fbtn.on{background:#141416;color:#fff}
-.fbtn small{font-family:var(--font-mono,monospace);font-size:11.5px;opacity:.8}
-.search-wrap{position:relative;flex:1;min-width:230px;max-width:340px}
-.search-inp{width:100%;height:40px;padding:0 14px 0 36px;border-radius:999px;border:1px solid var(--color-border,#cbd5e1);background:#f8fafc;color:var(--color-foreground,#141416);font:500 calc(13.8px * var(--scale-k,1)) inherit;transition:border-color .15s,background .15s}
-.search-inp:focus{background:#fff;border-color:#2563EB}
-.search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:#64748b;font-size:14px}
+.fbtn span{
+  display:inline-grid;
+  place-items:center;
+  min-width:22px;
+  height:22px;
+  padding:0 6px;
+  border-radius:999px;
+  background:rgba(15,23,42,.08);
+  font-size:calc(12.5px * var(--k));
+  font-weight:700;
+}
+.fbtn.on span{background:rgba(255,255,255,.2);color:#fff}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px}
-.card{background:var(--color-card,#fff);border-radius:20px;overflow:hidden;border:1px solid rgba(16,24,40,.09);box-shadow:0 16px 36px -22px rgba(16,24,40,.32);display:flex;flex-direction:column;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
-.card:hover{transform:translateY(-3px);box-shadow:0 22px 44px -20px rgba(16,24,40,.44)}
+.search-wrap{position:relative;flex:1;min-width:240px;max-width:340px}
+.search-inp{
+  width:100%;
+  height:40px;
+  padding:0 14px 0 38px;
+  border-radius:999px;
+  border:1px solid #cbd5e1;
+  background:#f8fafc;
+  color:#0f172a;
+  font-size:calc(14px * var(--k));
+  font-weight:500;
+  transition:border-color .15s,background .15s;
+}
+.search-inp::placeholder{color:#64748b;font-weight:400}
+.search-inp:focus{background:#fff;border-color:#2563EB}
+.search-ico{
+  position:absolute;
+  left:13px;
+  top:50%;
+  transform:translateY(-50%);
+  width:16px;
+  height:16px;
+  pointer-events:none;
+  color:#64748b;
+}
+
+/* Lưới Thẻ Bài Giảng — Triệt tiêu hoàn toàn lỗi 2 nhãn đè nhau ở đỉnh thẻ */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(336px,1fr));gap:22px}
+.card{
+  background:#fff;
+  border-radius:20px;
+  overflow:hidden;
+  border:1px solid rgba(15,23,42,.09);
+  box-shadow:0 14px 32px -20px rgba(15,23,42,.28);
+  display:flex;
+  flex-direction:column;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 22px 42px -20px rgba(15,23,42,.4)}
 .card[hidden]{display:none}
-.thumb{height:208px;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 55%,#fff7ed 100%);border-bottom:1px solid #e2e8f0;overflow:hidden}
-.grade{position:absolute;left:14px;top:12px;padding:5px 11px;border-radius:999px;background:rgba(20,20,22,.9);color:#fff;font-size:12px;font-weight:700}
-.stage-code{position:absolute;right:14px;top:12px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.92);border:1px solid rgba(16,24,40,.12);color:#1E3A5F;font:600 11.5px var(--font-mono,monospace)}
-.body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
-.body h2{margin:0 0 8px;font-size:calc(20.5px * var(--scale-k,1));line-height:1.28;letter-spacing:-.015em}
-.body p{margin:0 0 15px;color:var(--color-muted-foreground,#475569);font-size:calc(14.3px * var(--scale-k,1));line-height:1.58;flex:1}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.tag{min-height:36px;padding:0 11px;border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0;color:#1e293b;font-size:calc(12.5px * var(--scale-k,1));font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:background .15s,border-color .15s}
-a.tag:hover{background:#e0e7ff;border-color:#a5b4fc;color:#1e3a8a}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;background:#141416;color:#fff;text-decoration:none;font-weight:700;font-size:calc(14.5px * var(--scale-k,1));display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .16s}
+
+.card-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:12px 16px 10px;
+  background:#f8fafc;
+  border-bottom:1px solid #eef2f6;
+}
+.grade{
+  padding:4px 11px;
+  border-radius:999px;
+  background:#141416;
+  color:#fff;
+  font-size:calc(12.5px * var(--k));
+  font-weight:600;
+  white-space:nowrap;
+}
+.stage-code{
+  padding:4px 10px;
+  border-radius:999px;
+  background:#e9eef5;
+  color:#1E3A5F;
+  font-size:calc(12.5px * var(--k));
+  font-weight:600;
+  white-space:nowrap;
+}
+
+.thumb{
+  height:184px;
+  display:grid;
+  place-items:center;
+  padding:8px 12px;
+  background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 55%,#fff7ed 100%);
+  border-bottom:1px solid #eef2f6;
+}
+.thumb svg text{font-family:var(--ui-font)!important}
+
+.body{padding:18px 22px 22px;display:flex;flex-direction:column;flex:1}
+.body h2{
+  margin:0 0 8px;
+  font-size:calc(20px * var(--k));
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:-.015em;
+  color:#0f172a;
+}
+.body p{
+  margin:0 0 16px;
+  color:#475569;
+  font-size:calc(14.5px * var(--k));
+  font-weight:400;
+  line-height:1.6;
+  flex:1;
+}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.tag{
+  height:34px;
+  padding:0 12px;
+  border-radius:999px;
+  background:#f1f5f9;
+  border:1px solid #e2e8f0;
+  color:#1e293b;
+  font-size:calc(12.5px * var(--k));
+  font-weight:600;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.tag::before{content:'';width:5px;height:5px;border-radius:50%;background:#64748b;flex:none}
+a.tag::before{background:#2563EB}
+a.tag:hover{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a}
+
+.btn{
+  height:44px;
+  padding:0 18px;
+  border-radius:999px;
+  background:#141416;
+  color:#fff;
+  text-decoration:none;
+  font-weight:600;
+  font-size:calc(14px * var(--k));
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:background .16s;
+}
+.btn svg{width:16px;height:16px;flex:none;transition:transform .16s}
 .btn:hover{background:#2563EB}
+.btn:hover svg{transform:translateX(3px)}
+
 .empty{display:none;padding:36px 20px;text-align:center;background:#fff;border-radius:18px;border:1px dashed #cbd5e1;color:#475569;font-size:15px}
 .empty.on{display:block}
-footer{margin-top:38px;padding-top:18px;border-top:1px solid #cbd5e1;color:var(--color-muted-foreground,#475569);font-size:calc(13.2px * var(--scale-k,1));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
-footer code{font-family:var(--font-mono,monospace);background:#e2e8f0;color:#0f172a;padding:2px 7px;border-radius:6px;font-size:12.5px}
-html[data-chieu] .card{border:1.5px solid #64748b;box-shadow:none}
-html[data-chieu] .tag{border-color:#94a3b8;background:#fff;color:#000}
-@media (prefers-reduced-motion:reduce){.card,.btn,.fbtn,.proj-btn{transition:none}.card:hover{transform:none}}
+
+footer{
+  margin-top:40px;
+  padding-top:18px;
+  border-top:1px solid #cbd5e1;
+  color:#475569;
+  font-size:calc(13.5px * var(--k));
+  font-weight:500;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:12px;
+}
+footer a{color:#1E3A5F;font-weight:600;text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+@media (max-width:780px){
+  header{flex-direction:column;align-items:flex-start}
+  .proj-btn{width:100%;justify-content:center}
+  .search-wrap{max-width:none;width:100%}
+}
+html[data-chieu] .card{border:1.5px solid #475569;box-shadow:none}
+html[data-chieu] .body p,html[data-chieu] .sub,html[data-chieu] footer{color:#0f172a}
+html[data-chieu] .tag{border-color:#64748b;background:#fff;color:#000}
+@media (prefers-reduced-motion:reduce){.card,.btn,.btn svg,.fbtn,.proj-btn{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand-row">
-      <img class="school-logo" src="./design/logo/logo-vtt.png" width="62" height="62" alt="Logo Trường THPT Võ Trường Toản - TP. Hồ Chí Minh">
+      <img class="school-logo" src="./design/logo/logo-vtt.png?v=vtt2026" width="68" height="68" alt="Logo Trường THPT Võ Trường Toản - TP. Hồ Chí Minh">
       <div>
-        <span class="eyebrow"><i></i> Trường THPT Võ Trường Toản · Bộ môn Công nghệ</span>
+        <div class="eyebrow-row">
+          <span class="eyebrow"><i></i> Trường THPT Võ Trường Toản · Bộ môn Công nghệ</span>
+          <span class="meta-pill">5 Phòng Lab 3D · GDPT 2018 · TCVN</span>
+        </div>
         <h1>Phòng Thí nghiệm Mô phỏng 3D Tương tác</h1>
-        <p class="sub">Học liệu số 3D đóng gói độc lập 100% — vận hành mượt offline trên máy chiếu lớp học, bảng tương tác thông minh, máy tính và điện thoại.</p>
+        <p class="sub">Học liệu số 3D đóng gói độc lập 100% — vận hành mượt trực tiếp trên máy chiếu lớp học, bảng tương tác thông minh, máy tính và điện thoại.</p>
       </div>
     </div>
-    <div class="head-actions">
-      <div class="kpi-strip" aria-label="Thông số hệ thống học liệu">
-        <span><b>5</b> phòng Lab 3D</span>
-        <span>·</span>
-        <span><b>100%</b> Offline</span>
-        <span>·</span>
-        <span>Chuẩn <b>TCVN</b></span>
-      </div>
-      <button type="button" class="proj-btn" id="projBtn" aria-pressed="false" title="Tăng tương phản đen-trắng và phóng chữ 120% cho học sinh bàn cuối">
-        <span aria-hidden="true">📽️</span> <span>Chế độ Máy chiếu</span>
-      </button>
-    </div>
+    <button type="button" class="proj-btn" id="projBtn" aria-pressed="false" title="Tăng tương phản đen-trắng và phóng chữ 120% cho học sinh bàn cuối">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="6" width="20" height="11" rx="2.5"/>
+        <circle cx="15.5" cy="11.5" r="2.5"/>
+        <line x1="6" y1="11.5" x2="9" y2="11.5"/>
+        <line x1="7" y1="17" x2="5" y2="20"/>
+        <line x1="17" y1="17" x2="19" y2="20"/>
+      </svg>
+      <span>Chế độ Máy chiếu</span>
+    </button>
   </header>
 
   <section class="toolbar" aria-label="Bộ lọc và tìm kiếm bài giảng">
     <div class="filters" role="tablist" aria-label="Lọc theo chương trình">
-      <button type="button" class="fbtn on" data-filter="all">Tất cả <small>5</small></button>
-      <button type="button" class="fbtn" data-filter="cn10">Công nghệ 10 <small>1</small></button>
-      <button type="button" class="fbtn" data-filter="che-tao">CN 11 · Cơ khí chế tạo <small>3</small></button>
-      <button type="button" class="fbtn" data-filter="dong-luc">CN 11 · Cơ khí động lực <small>1</small></button>
+      <button type="button" class="fbtn on" data-filter="all">Tất cả <span>5</span></button>
+      <button type="button" class="fbtn" data-filter="cn10">Công nghệ 10 <span>1</span></button>
+      <button type="button" class="fbtn" data-filter="che-tao">CN 11 · Cơ khí chế tạo <span>3</span></button>
+      <button type="button" class="fbtn" data-filter="dong-luc">CN 11 · Cơ khí động lực <span>1</span></button>
     </div>
     <div class="search-wrap">
-      <span class="search-ico" aria-hidden="true">🔍</span>
-      <input type="search" id="searchInp" class="search-inp" placeholder="Tìm bài, vật liệu, máy, p–V, TCVN..." aria-label="Tìm kiếm bài mô phỏng">
+      <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7.5"/>
+        <line x1="20" y1="20" x2="16.4" y2="16.4"/>
+      </svg>
+      <input type="search" id="searchInp" class="search-inp" placeholder="Tìm bài học, vật liệu, máy, p–V, TCVN..." aria-label="Tìm kiếm bài mô phỏng">
     </div>
   </section>
 
   <main class="grid" id="cardGrid">
     <article class="card" data-cat="cn10">
-      <div class="thumb">
-        <span class="grade">Công nghệ 10 · Thiết kế &amp; Vẽ kĩ thuật</span>
+      <div class="card-meta">
+        <span class="grade">Công nghệ 10 · Vẽ kĩ thuật</span>
         <span class="stage-code">TCVN 7583</span>
-        <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
-          <rect x="18" y="16" width="132" height="148" rx="10" fill="#fff" stroke="#cbd5e1"/>
-          <polygon points="48,122 86,142 122,122 122,86 96,72 96,98 74,110 48,96" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
-          <rect x="166" y="16" width="136" height="148" rx="6" fill="#fffdf8" stroke="#1f2937" stroke-width="1.5"/>
-          <path d="M180 34 V78 H234 V62 H198 V34 Z" fill="none" stroke="#111827" stroke-width="2.2"/>
-          <line x1="214" y1="62" x2="214" y2="78" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 2.5"/>
-          <rect x="248" y="34" width="40" height="44" fill="none" stroke="#111827" stroke-width="2"/>
-          <circle cx="268" cy="52" r="9" fill="none" stroke="#111827" stroke-width="1.8"/>
-          <rect x="180" y="94" width="54" height="40" fill="none" stroke="#111827" stroke-width="2"/>
-          <circle cx="214" cy="114" r="9" fill="none" stroke="#111827" stroke-width="1.8"/>
-          <line x1="242" y1="88" x2="288" y2="134" stroke="#b45309" stroke-width="1" stroke-dasharray="5 2"/>
+      </div>
+      <div class="thumb">
+        <svg viewBox="0 0 320 164" width="92%" height="92%" aria-hidden="true">
+          <rect x="18" y="10" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
+          <polygon points="48,116 86,136 122,116 122,80 96,66 96,92 74,104 48,90" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="166" y="10" width="136" height="144" rx="8" fill="#fffdf8" stroke="#1f2937" stroke-width="1.5"/>
+          <path d="M180 28 V72 H234 V56 H198 V28 Z" fill="none" stroke="#111827" stroke-width="2.2"/>
+          <line x1="214" y1="56" x2="214" y2="72" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 2.5"/>
+          <rect x="248" y="28" width="40" height="44" fill="none" stroke="#111827" stroke-width="2"/>
+          <circle cx="268" cy="46" r="9" fill="none" stroke="#111827" stroke-width="1.8"/>
+          <rect x="180" y="88" width="54" height="40" fill="none" stroke="#111827" stroke-width="2"/>
+          <circle cx="214" cy="108" r="9" fill="none" stroke="#111827" stroke-width="1.8"/>
+          <line x1="242" y1="82" x2="288" y2="128" stroke="#b45309" stroke-width="1.2" stroke-dasharray="5 2"/>
         </svg>
       </div>
       <div class="body">
         <h2>Phương pháp hình chiếu vuông góc</h2>
-        <p>Hộp 3 mặt phẳng chiếu P₁–P₂–P₃ mở phẳng 90°, liên kết cạnh 3D ⇄ 2D, Gia sư giải thích lỗi, Xưởng gia công phôi thép ảo, Hình chiếu trục đo, Thẩm định kích thước TCVN, Dao cắt A–A, Cắt lớp In 3D, Nhập/Xuất .STL, Quét ảnh 2D→3D và Đấu trường QR.</p>
+        <p>Hộp 3 mặt phẳng chiếu P₁–P₂–P₃ mở phẳng 90°, liên kết cạnh 3D ⇄ 2D, Gia sư giải thích lỗi, Xưởng gia công phôi thép ảo, Hình chiếu trục đo, Thẩm định kích thước TCVN, Dao cắt A–A, Cắt lớp In 3D, Nhập/Xuất .STL và Đấu trường QR.</p>
         <div class="tags">
-          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=phoi">⚙️ Xưởng phôi thép</a>
-          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=nhap3d">📂 File 3D → 3 HC</a>
-          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=suyluan">📷 Ảnh 3 HC → 3D</a>
-          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=in3d">🔥 Cắt lớp In 3D</a>
-          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=taode">🖨️ Xuất đề A4 &amp; QR</a>
-          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=dautruong">🏆 Đấu trường QR</a>
+          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=phoi">Xưởng phôi thép</a>
+          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=nhap3d">File 3D → 3 HC</a>
+          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=suyluan">Ảnh 3 HC → 3D</a>
+          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=in3d">Cắt lớp In 3D</a>
+          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=taode">Xuất đề A4 &amp; QR</a>
+          <a class="tag" href="./cong-nghe/hinh-chieu-vuong-goc/index.html?id=dautruong">Đấu trường QR</a>
         </div>
-        <a class="btn" href="./cong-nghe/hinh-chieu-vuong-goc/index.html">Mở bài Hình chiếu vuông góc →</a>
+        <a class="btn" href="./cong-nghe/hinh-chieu-vuong-goc/index.html">
+          <span>Mở bài Hình chiếu vuông góc</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+        </a>
       </div>
     </article>
 
     <article class="card" data-cat="che-tao">
+      <div class="card-meta">
+        <span class="grade">Công nghệ 11 · Cơ khí chế tạo</span>
+        <span class="stage-code">Chặng 1 · Bài 3–6</span>
+      </div>
       <div class="thumb">
-        <span class="grade">Công nghệ 11 · HK I · Cơ khí chế tạo</span>
-        <span class="stage-code">CHẶNG 1 · BÀI 3–6</span>
-        <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
-          <rect x="18" y="18" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
-          <rect x="44" y="32" width="80" height="14" rx="3" fill="#334155"/>
-          <rect x="44" y="134" width="80" height="14" rx="3" fill="#334155"/>
-          <path d="M72 46 L72 74 Q80 90 76 106 L72 134 M96 46 L96 74 Q88 90 92 106 L96 134" fill="none" stroke="#e3562a" stroke-width="3" stroke-linecap="round"/>
-          <line x1="70" y1="90" x2="98" y2="90" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 2"/>
-          <rect x="166" y="18" width="136" height="144" rx="10" fill="#fffdf8" stroke="#1f2937" stroke-width="1.4"/>
-          <line x1="184" y1="142" x2="286" y2="142" stroke="#64748b" stroke-width="1.4"/>
-          <line x1="184" y1="142" x2="184" y2="36" stroke="#64748b" stroke-width="1.4"/>
-          <path d="M184 142 L202 74 Q224 44 252 48 Q270 52 280 72" fill="none" stroke="#e3562a" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M184 142 L194 98" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="194" cy="98" r="3.5" fill="#dc2626"/>
-          <text x="234" y="128" font-size="11" font-weight="700" fill="#334155" font-family="JetBrains Mono,monospace">σ–ε · 55°C</text>
+        <svg viewBox="0 0 320 164" width="92%" height="92%" aria-hidden="true">
+          <rect x="18" y="10" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
+          <rect x="44" y="24" width="80" height="14" rx="3" fill="#334155"/>
+          <rect x="44" y="126" width="80" height="14" rx="3" fill="#334155"/>
+          <path d="M72 38 L72 66 Q80 82 76 98 L72 126 M96 38 L96 66 Q88 82 92 98 L96 126" fill="none" stroke="#e3562a" stroke-width="3" stroke-linecap="round"/>
+          <line x1="70" y1="82" x2="98" y2="82" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 2"/>
+          <rect x="166" y="10" width="136" height="144" rx="8" fill="#fffdf8" stroke="#1f2937" stroke-width="1.4"/>
+          <line x1="184" y1="134" x2="286" y2="134" stroke="#64748b" stroke-width="1.4"/>
+          <line x1="184" y1="134" x2="184" y2="28" stroke="#64748b" stroke-width="1.4"/>
+          <path d="M184 134 L202 66 Q224 36 252 40 Q270 44 280 64" fill="none" stroke="#e3562a" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M184 134 L194 90" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="194" cy="90" r="3.5" fill="#dc2626"/>
+          <text x="234" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">σ–ε · Nitinol 55°C</text>
         </svg>
       </div>
       <div class="body">
         <h2>Vật liệu cơ khí &amp; Vật liệu mới</h2>
-        <p>Phòng thí nghiệm Đấu đôi 3D 12 mẫu chuẩn SGK (Chương II, Bài 3–6): Gang xám, Thép C45, Thép hợp kim, Nhôm, Đồng thau, Nhựa nhiệt dẻo/rắn, Cao su (giãn 750%), Nano CNT, Composite, Biến thiên FGM 2000°C &amp; Nitinol nhớ hình (cốc đun nước Hình 6.5) kèm Sơ đồ cây tương tác &amp; Phòng Giám định Mù.</p>
+        <p>Phòng thí nghiệm Đấu đôi 3D 12 mẫu chuẩn SGK (Chương II, Bài 3–6): Gang xám, Thép C45, Thép hợp kim, Nhôm, Đồng thau, Nhựa nhiệt dẻo/rắn, Cao su (giãn 750%), Nano CNT, Composite, Biến thiên FGM 2000°C &amp; Nitinol nhớ hình kèm Sơ đồ cây &amp; Giám định Mù.</p>
         <div class="tags">
-          <span class="tag">⚖️ Đấu đôi 12 mẫu</span>
-          <span class="tag">🌳 Cây phân loại SGK</span>
-          <span class="tag">🕵️ Giám định Mù</span>
-          <span class="tag">🔥 FGM &amp; Nitinol 55°C</span>
+          <span class="tag">Đấu đôi 12 mẫu</span>
+          <span class="tag">Cây phân loại SGK</span>
+          <span class="tag">Giám định Mù</span>
+          <span class="tag">FGM &amp; Nitinol 55°C</span>
         </div>
-        <a class="btn" href="./cong-nghe/vat-lieu-co-khi/index.html">Mở bài Vật liệu cơ khí →</a>
+        <a class="btn" href="./cong-nghe/vat-lieu-co-khi/index.html">
+          <span>Mở bài Vật liệu cơ khí</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+        </a>
       </div>
     </article>
 
     <article class="card" data-cat="che-tao">
+      <div class="card-meta">
+        <span class="grade">Công nghệ 11 · Cơ khí chế tạo</span>
+        <span class="stage-code">Chặng 2 · Bài 7–10</span>
+      </div>
       <div class="thumb">
-        <span class="grade">Công nghệ 11 · HK I · Cơ khí chế tạo</span>
-        <span class="stage-code">CHẶNG 2 · BÀI 7–10</span>
-        <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
-          <rect x="18" y="18" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
-          <rect x="28" y="64" width="24" height="52" rx="4" fill="#334155"/>
-          <rect x="52" y="72" width="44" height="36" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
-          <rect x="96" y="80" width="32" height="20" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/>
-          <polygon points="102,102 114,102 108,128" fill="#e3562a"/>
-          <rect x="166" y="18" width="136" height="144" rx="10" fill="#fffdf8" stroke="#1f2937" stroke-width="1.4"/>
-          <circle cx="234" cy="90" r="42" fill="none" stroke="#1e293b" stroke-width="2"/>
-          <circle cx="234" cy="90" r="21" fill="#eef2f6" stroke="#1e293b" stroke-width="1.8"/>
-          <circle cx="234" cy="58" r="5.5" fill="#fde8df" stroke="#e3562a" stroke-width="1.6"/>
-          <circle cx="266" cy="90" r="5.5" fill="#fde8df" stroke="#e3562a" stroke-width="1.6"/>
-          <circle cx="234" cy="122" r="5.5" fill="#fde8df" stroke="#e3562a" stroke-width="1.6"/>
-          <circle cx="202" cy="90" r="5.5" fill="#fde8df" stroke="#e3562a" stroke-width="1.6"/>
+        <svg viewBox="0 0 320 164" width="92%" height="92%" aria-hidden="true">
+          <rect x="18" y="10" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
+          <rect x="28" y="56" width="24" height="52" rx="4" fill="#334155"/>
+          <rect x="52" y="64" width="44" height="36" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+          <rect x="96" y="72" width="32" height="20" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/>
+          <polygon points="102,94 114,94 108,120" fill="#e3562a"/>
+          <rect x="166" y="10" width="136" height="144" rx="8" fill="#fffdf8" stroke="#1f2937" stroke-width="1.4"/>
+          <circle cx="234" cy="82" r="42" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="234" cy="82" r="21" fill="#eef2f6" stroke="#1e293b" stroke-width="1.8"/>
+          <circle cx="234" cy="50" r="5.5" fill="#fde8df" stroke="#e3562a" stroke-width="1.6"/>
+          <circle cx="266" cy="82" r="5.5" fill="#fde8df" stroke="#e3562a" stroke-width="1.6"/>
+          <circle cx="234" cy="114" r="5.5" fill="#fde8df" stroke="#e3562a" stroke-width="1.6"/>
+          <circle cx="202" cy="82" r="5.5" fill="#fde8df" stroke="#e3562a" stroke-width="1.6"/>
         </svg>
       </div>
       <div class="body">
         <h2>Gia công cơ khí &amp; Quy trình Mặt bích</h2>
-        <p>Xưởng gia công 3D (Chương III, Bài 7–10): Đúc khuôn cát, Hàn hồ quang 5 liên kết hàn, Khoan đứng, Tiện vạn năng (Sch = √(Sng² + Sd²)), Phay đứng và lập quy trình 8 bước gia công Mặt bích thép C45 (Bảng 9.1) đồng bộ bản vẽ 2D TCVN.</p>
+        <p>Xưởng gia công 3D (Chương III, Bài 7–10): Đúc khuôn cát, Hàn hồ quang 5 liên kết hàn, Khoan đứng, Tiện vạn năng (Sch = √(Sng² + Sd²)), Phay đứng, Thẻ giải phẫu 3D và lập quy trình 8 bước gia công Mặt bích thép C45 (Bảng 9.1) chuẩn TCVN.</p>
         <div class="tags">
-          <span class="tag">⚙️ Tiện · Phay · Khoan</span>
-          <span class="tag">🔥 Đúc cát &amp; Hàn 5 mối</span>
-          <span class="tag">📐 Mặt bích 8 bước</span>
-          <span class="tag">🔍 Bắt lỗi gá đặt</span>
+          <span class="tag">Tiện · Phay · Khoan</span>
+          <span class="tag">Đúc cát &amp; Hàn 5 mối</span>
+          <span class="tag">Mặt bích 8 bước</span>
+          <span class="tag">Bắt lỗi gá đặt</span>
         </div>
-        <a class="btn" href="./cong-nghe/gia-cong-co-khi/index.html">Mở bài Gia công cơ khí →</a>
+        <a class="btn" href="./cong-nghe/gia-cong-co-khi/index.html">
+          <span>Mở bài Gia công cơ khí</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+        </a>
       </div>
     </article>
 
     <article class="card" data-cat="che-tao">
+      <div class="card-meta">
+        <span class="grade">Công nghệ 11 · Cơ khí chế tạo</span>
+        <span class="stage-code">Chặng 3 · Bài 11–14</span>
+      </div>
       <div class="thumb">
-        <span class="grade">Công nghệ 11 · HK I · Cơ khí chế tạo</span>
-        <span class="stage-code">CHẶNG 3 · BÀI 11–14</span>
-        <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
-          <rect x="18" y="18" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
-          <rect x="34" y="132" width="100" height="12" rx="3" fill="#334155"/>
-          <rect x="54" y="106" width="24" height="26" rx="3" fill="#ea580c"/>
-          <path d="M66 106 L86 72 L116 84" fill="none" stroke="#ea580c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="66" cy="106" r="5" fill="#1e293b"/><circle cx="86" cy="72" r="5" fill="#1e293b"/>
-          <rect x="106" y="114" width="26" height="14" rx="3" fill="#f59e0b"/><circle cx="112" cy="130" r="3.5" fill="#1e293b"/><circle cx="126" cy="130" r="3.5" fill="#1e293b"/>
-          <rect x="166" y="18" width="136" height="144" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
-          <rect x="180" y="116" width="108" height="24" rx="5" fill="#bae6fd" stroke="#0284c7"/>
-          <rect x="180" y="80" width="108" height="24" rx="5" fill="#cbd5e1" stroke="#334155"/>
-          <rect x="180" y="44" width="108" height="24" rx="5" fill="#fecdd3" stroke="#e11d48"/>
-          <text x="234" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#9f1239" font-family="Be Vietnam Pro,sans-serif">AI · CPS Digital Twin</text>
-          <text x="234" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b" font-family="Be Vietnam Pro,sans-serif">Big Data SCADA</text>
-          <text x="234" y="132" text-anchor="middle" font-size="10" font-weight="700" fill="#075985" font-family="Be Vietnam Pro,sans-serif">IIoT · Robot · AGV</text>
+        <svg viewBox="0 0 320 164" width="92%" height="92%" aria-hidden="true">
+          <rect x="18" y="10" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
+          <rect x="34" y="124" width="100" height="12" rx="3" fill="#334155"/>
+          <rect x="54" y="98" width="24" height="26" rx="3" fill="#ea580c"/>
+          <path d="M66 98 L86 64 L116 76" fill="none" stroke="#ea580c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="66" cy="98" r="5" fill="#1e293b"/><circle cx="86" cy="64" r="5" fill="#1e293b"/>
+          <rect x="106" y="106" width="26" height="14" rx="3" fill="#f59e0b"/><circle cx="112" cy="122" r="3.5" fill="#1e293b"/><circle cx="126" cy="122" r="3.5" fill="#1e293b"/>
+          <rect x="166" y="10" width="136" height="144" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+          <rect x="180" y="108" width="108" height="24" rx="5" fill="#bae6fd" stroke="#0284c7"/>
+          <rect x="180" y="72" width="108" height="24" rx="5" fill="#cbd5e1" stroke="#334155"/>
+          <rect x="180" y="36" width="108" height="24" rx="5" fill="#fecdd3" stroke="#e11d48"/>
+          <text x="234" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9f1239">AI · CPS Digital Twin</text>
+          <text x="234" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">Big Data SCADA</text>
+          <text x="234" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="#075985">IIoT · Robot · AGV</text>
         </svg>
       </div>
       <div class="body">
         <h2>Sản xuất cơ khí tự động, Robot &amp; Nhà máy 4.0</h2>
-        <p>Tổ hợp nhà máy 3D (Chương IV, Bài 11–14): Quá trình sản xuất 5 giai đoạn &amp; Lắp lẫn hoàn toàn, Cơ cấu Cam phẳng – Cam không gian (tự động cứng), Dây chuyền tự động mềm Robot – CNC – AGV, Hệ thống Vật lí Không gian mạng CPS / Digital Twin và An toàn lao động – Môi trường.</p>
+        <p>Tổ hợp nhà máy 3D (Chương IV, Bài 11–14): Quá trình sản xuất 5 giai đoạn &amp; Lắp lẫn hoàn toàn, Cơ cấu Cam phẳng – Cam không gian (tự động cứng), Dây chuyền tự động mềm Robot – CNC – AGV, Hệ thống CPS / Digital Twin và An toàn lao động.</p>
         <div class="tags">
-          <span class="tag">⚙️ Cam phẳng &amp; không gian</span>
-          <span class="tag">🤖 Robot · CNC · AGV</span>
-          <span class="tag">🌐 CPS Digital Twin 4.0</span>
-          <span class="tag">🛡️ Cảm biến quang &amp; MT</span>
+          <span class="tag">Cam phẳng &amp; không gian</span>
+          <span class="tag">Robot · CNC · AGV</span>
+          <span class="tag">CPS Digital Twin 4.0</span>
+          <span class="tag">Cảm biến quang &amp; MT</span>
         </div>
-        <a class="btn" href="./cong-nghe/day-chuyen-tu-dong/index.html">Mở bài Dây chuyền tự động 4.0 →</a>
+        <a class="btn" href="./cong-nghe/day-chuyen-tu-dong/index.html">
+          <span>Mở bài Dây chuyền tự động 4.0</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+        </a>
       </div>
     </article>
 
     <article class="card" data-cat="dong-luc">
+      <div class="card-meta">
+        <span class="grade">Công nghệ 11 · Cơ khí động lực</span>
+        <span class="stage-code">Chu trình 720° · 4 kì</span>
+      </div>
       <div class="thumb">
-        <span class="grade">Công nghệ 11 · HK II · Cơ khí động lực</span>
-        <span class="stage-code">720° · 4 KÌ</span>
-        <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
-          <rect x="18" y="18" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
-          <rect x="54" y="34" width="60" height="66" rx="4" fill="#fff7ed" stroke="#1e293b" stroke-width="1.8"/>
-          <rect x="58" y="60" width="52" height="22" rx="3" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6"/>
-          <line x1="84" y1="82" x2="94" y2="124" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
-          <circle cx="84" cy="128" r="18" fill="none" stroke="#1e293b" stroke-width="2.2"/>
-          <circle cx="94" cy="124" r="4" fill="#e3562a"/>
-          <line x1="72" y1="26" x2="72" y2="40" stroke="#2563eb" stroke-width="2.5"/>
-          <line x1="96" y1="26" x2="96" y2="40" stroke="#64748b" stroke-width="2.5"/>
-          <polygon points="84,36 80,48 86,47 83,56 90,44 84,45" fill="#e3562a"/>
-          <rect x="166" y="18" width="136" height="144" rx="10" fill="#fffdf8" stroke="#1f2937" stroke-width="1.4"/>
-          <line x1="184" y1="142" x2="288" y2="142" stroke="#64748b" stroke-width="1.4"/>
-          <line x1="184" y1="142" x2="184" y2="36" stroke="#64748b" stroke-width="1.4"/>
-          <path d="M196 134 C196 112 196 68 200 46 C222 52 254 96 280 124 C252 132 220 135 196 134 Z" fill="rgba(227,86,42,.14)" stroke="#e3562a" stroke-width="2.4" stroke-linejoin="round"/>
-          <circle cx="200" cy="46" r="4" fill="#dc2626"/>
-          <text x="236" y="54" font-size="11" font-weight="700" fill="#1e293b" font-family="JetBrains Mono,monospace">W = ∮p·dV</text>
-          <text x="236" y="155" font-size="10.5" font-weight="600" fill="#475569" font-family="JetBrains Mono,monospace">Vbc → Vtp · ε=9:1</text>
+        <svg viewBox="0 0 320 164" width="92%" height="92%" aria-hidden="true">
+          <rect x="18" y="10" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
+          <rect x="54" y="26" width="60" height="66" rx="4" fill="#fff7ed" stroke="#1e293b" stroke-width="1.8"/>
+          <rect x="58" y="52" width="52" height="22" rx="3" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="84" y1="74" x2="94" y2="116" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="84" cy="120" r="18" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+          <circle cx="94" cy="116" r="4" fill="#e3562a"/>
+          <line x1="72" y1="18" x2="72" y2="32" stroke="#2563eb" stroke-width="2.5"/>
+          <line x1="96" y1="18" x2="96" y2="32" stroke="#64748b" stroke-width="2.5"/>
+          <polygon points="84,28 80,40 86,39 83,48 90,36 84,37" fill="#e3562a"/>
+          <rect x="166" y="10" width="136" height="144" rx="8" fill="#fffdf8" stroke="#1f2937" stroke-width="1.4"/>
+          <line x1="184" y1="132" x2="288" y2="132" stroke="#64748b" stroke-width="1.4"/>
+          <line x1="184" y1="132" x2="184" y2="28" stroke="#64748b" stroke-width="1.4"/>
+          <path d="M196 124 C196 102 196 58 200 38 C222 44 254 88 280 114 C252 122 220 125 196 124 Z" fill="rgba(227,86,42,.14)" stroke="#e3562a" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="200" cy="38" r="4" fill="#dc2626"/>
+          <text x="238" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">W = ∮p·dV</text>
+          <text x="236" y="145" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">Vbc → Vtp · ε = 9:1</text>
         </svg>
       </div>
       <div class="body">
         <h2>Động cơ xăng 4 kì</h2>
-        <p>Mô phỏng 3D cắt dọc động cơ 1 xi lanh (Honda Wave Alpha 110 · 109,2 cm³): quan sát trực quan 4 kì Nạp – Nén – Cháy dãn nở – Thải (720°), nhảy nhanh từng kì 1 chạm, cơ cấu trục khuỷu – thanh truyền, phối khí xupap – trục cam, đánh lửa bugi, đồ thị công chỉ thị p–V và thực hành tháo lắp 15 cụm.</p>
+        <p>Mô phỏng 3D cắt dọc động cơ 1 xi lanh (Honda Wave Alpha 110 · 109,2 cm³): quan sát trực quan 4 kì Nạp – Nén – Cháy dãn nở – Thải (720°), khóa từng kì 1 chạm, quay tay trục khuỷu từng độ, phối khí xupap, đồ thị p–V và thực hành tháo lắp 15 cụm.</p>
         <div class="tags">
-          <span class="tag">🔩 Cắt dọc 3D · 720°</span>
-          <span class="tag">📈 Đồ thị p–V sống</span>
-          <span class="tag">⚡ Tỉ số nén &amp; Kích nổ</span>
-          <span class="tag">🔧 Tháo lắp 15 cụm</span>
+          <span class="tag">Cắt dọc 3D · 720°</span>
+          <span class="tag">Đồ thị p–V sống</span>
+          <span class="tag">Quay tay &amp; Kích nổ</span>
+          <span class="tag">Tháo lắp 15 cụm</span>
         </div>
-        <a class="btn" href="./cong-nghe/dong-co-4-ki/index.html">Mở bài Động cơ xăng 4 kì →</a>
+        <a class="btn" href="./cong-nghe/dong-co-4-ki/index.html">
+          <span>Mở bài Động cơ xăng 4 kì</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+        </a>
       </div>
     </article>
   </main>
 
-  <div class="empty" id="emptyMsg" role="status">Không tìm thấy bài mô phỏng phù hợp với từ khóa. Bấm <b>Tất cả</b> để xem toàn bộ 5 phòng thí nghiệm 3D.</div>
+  <div class="empty" id="emptyMsg" role="status" aria-atomic="true">Không tìm thấy bài mô phỏng phù hợp với từ khóa. Bấm <b>Tất cả</b> để xem toàn bộ 5 phòng thí nghiệm 3D.</div>
 
   <footer>
-    <span>Bộ học liệu số độc lập · Bộ môn Công nghệ (TCVN 7583 / TCVN 5705 · GDPT 2018 · Chuẩn <code>MASTER.md</code>)</span>
-    <span>Mẹo lớp học: Quét QR trên điện thoại cùng Wi-Fi bằng lệnh <code>python -m http.server 8765 --bind 0.0.0.0</code></span>
+    <span>Trường THPT Võ Trường Toản · TP. Hồ Chí Minh — Bộ môn Công nghệ (GDPT 2018 · TCVN 7583 / TCVN 5705)</span>
+    <span><a href="./dieu-khien/index.html">Điều khiển bài giảng từ điện thoại (QR) →</a></span>
   </footer>
 </div>
 

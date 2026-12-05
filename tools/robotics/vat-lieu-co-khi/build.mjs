@@ -18,7 +18,7 @@ const tokens = pickBlock(/<!--BG-TOKENS:start-->[\s\S]*?<!--BG-TOKENS:end-->/);
 const stdCss = pickBlock(/<!--BG-STD:start-->[\s\S]*?<!--BG-STD:end-->/);
 const vtCss = pickBlock(/<style id="bg-vt">[\s\S]*?<\/style>/);
 const vtJs = pickBlock(/<script id="bg-vt-js">[\s\S]*?<\/script>/);
-const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=moncn4"></script>';
+const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=vtt2026"></script>';
 
 const t0 = Date.now();
 const res = await esbuild.build({
@@ -50,7 +50,7 @@ const html = `<!doctype html>
 <html lang="vi">
 <head>
 <meta name="bg-root" content="../../">
-<link rel="icon" type="image/png" sizes="32x32" href="../../design/logo/favicon-32.png"><link rel="apple-touch-icon" href="../../design/logo/apple-touch-icon.png">
+<link rel="icon" type="image/x-icon" href="../../favicon.ico?v=vtt2026"><link rel="shortcut icon" href="../../favicon.ico?v=vtt2026"><link rel="icon" type="image/png" sizes="32x32" href="../../design/logo/favicon-32.png?v=vtt2026"><link rel="icon" type="image/png" sizes="128x128" href="../../design/logo/logo-vtt.png?v=vtt2026"><link rel="apple-touch-icon" href="../../design/logo/apple-touch-icon.png?v=vtt2026">
 <script>(function(){try{if(localStorage.getItem('bg-chieu')==='1')document.documentElement.setAttribute('data-chieu','')}catch(e){}})();</script>
 ${tokens}
 <meta charset="utf-8">
