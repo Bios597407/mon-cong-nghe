@@ -1,0 +1,30 @@
+# Changelog — Học liệu Mô phỏng 3D Bộ môn Công nghệ (THPT Võ Trường Toản)
+
+Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
+
+## [2026-12-06] — Chuẩn hóa Thương hiệu THPT Võ Trường Toản & UI/UX Pro Max
+
+### Added
+- **Hệ thống Thiết kế gốc (`design-system/mon-cong-nghe/MASTER.md` & `tokens.css`):** Khóa chuẩn bảng màu kỹ thuật cơ khí, thang chữ, kích thước điểm chạm `≥ 44px` và Chế độ Máy chiếu (`data-chieu` phóng chữ 120%, tương phản cao).
+- **Nhận diện chính thức Trường THPT Võ Trường Toản - TP.HCM:**
+  - Tạo `/favicon.ico` đa độ phân giải (`16×16, 32×32, 48×48, 64×64`), `design/logo/logo-vtt.png`, `mark.png`, `favicon-32.png`, `apple-touch-icon.png` và cấu hình chống cache `_headers` cho Netlify.
+  - Nhúng logo trường trực tiếp vào thanh điều hướng `shell/dist/bg-shell.min.js?v=vtt2026` và cập nhật nhãn điều hướng thành `← THƯ VIỆN BÀI GIẢNG`.
+- **Trang Điều khiển từ xa qua QR (`dieu-khien/index.html`):** Cho phép giáo viên chuyển Chế độ Máy chiếu và mở nhanh 5 phòng thí nghiệm 3D qua `BroadcastChannel`.
+- **Đóng gói & Kiểm thử Động cơ xăng 4 kì (`tools/robotics/dong-co/`):** Bổ sung `charts_hud.js` (Zero-DOM-Thrashing 60fps), `build.mjs`, `test_engine.mjs` (`5/5` nhóm kiểm thử), nút `⏸ DỪNG / ▶ CHẠY`, khóa từng kì 1 chạm và thanh trượt `QUAY TAY ψ (0°–720°)`.
+- **Giải phẫu 3D Chặng 2 (`cong-nghe/gia-cong-co-khi/`):** Bổ sung thẻ giải phẫu `.vl-insp` kèm tô sáng chi tiết máy trực tiếp trên mô hình 3D (`setHighlight`, `partAnchor`).
+
+### Fixed
+- **Đồng bộ 100% Typography trang chủ (`index.html`):** Tách đủ 8 khối `@font-face` `Be Vietnam Pro` (`400/500/600/700` × `latin` + `vietnamese`) có `unicode-range` chuẩn, chấm dứt lỗi ký tự ASCII rơi về `Segoe UI`; loại bỏ trộn font `JetBrains Mono` và emoji hệ điều hành trên thanh công cụ.
+- **Sửa lỗi đè nhãn đỉnh thẻ bài giảng:** Chuyển `.grade` và `.stage-code` từ `position: absolute` sang thanh tiêu đề thẻ `.card-meta` dàn hàng ngang an toàn trên mọi kích thước màn hình.
+
+## [2026-12-05] — Hoàn thiện 3 Chặng Học kì I Công nghệ 11 (Cơ khí chế tạo)
+
+### Added
+- **Chặng 1 (`cong-nghe/vat-lieu-co-khi/` — Bài 3–6):** Phòng thí nghiệm Đấu đôi 3D 12 mẫu vật liệu chuẩn 2 bộ SGK, kéo đứt `σ–ε`, Cao su giãn 750%, vật liệu FGM 2000°C, Nitinol nhớ hình 55°C, Cây phân loại, Kim tương 500× và Giám định Mù 9 mẫu (`test_physics.mjs` 6/6 PASS).
+- **Chặng 2 (`cong-nghe/gia-cong-co-khi/` — Bài 7–10):** Xưởng gia công 3D 6 trạm (Đúc khuôn cát, Hàn 5 mối hàn, Khoan đứng, Tiện vạn năng, Phay đứng, Quy trình 8 bước gia công Mặt bích Bảng 9.1 & bản vẽ 2D TCVN Hình 9.2) (`test_shop.mjs` 7/7 PASS).
+- **Chặng 3 (`cong-nghe/day-chuyen-tu-dong/` — Bài 11–14):** Nhà máy thông minh 4.0 (Quá trình sản xuất 5 giai đoạn & Lắp lẫn, Cơ cấu Cam phẳng/không gian tự thiết kế, Dây chuyền mềm Robot IK `0,000 mm` – CNC – AGV, CPS Digital Twin AI & Rèm quang an toàn) (`test_auto.mjs` 6/6 PASS).
+
+## [2026-12-04] — Phòng Thí nghiệm Hình chiếu vuông góc (Công nghệ 10)
+
+### Added
+- **Phương pháp hình chiếu vuông góc (`cong-nghe/hinh-chieu-vuong-goc/` — TCVN 7583):** Hộp 3 mặt phẳng chiếu `P₁–P₂–P₃` mở phẳng 90°, liên kết cạnh `3D ⇄ 2D`, Xưởng gia công phôi thép ảo, Hình chiếu trục đo, Dao cắt `A–A`, Cắt lớp In 3D, Nhập/Xuất `.STL`, Xuất đề A4 & Đấu trường QR (`test_projector.mjs` PASS).
