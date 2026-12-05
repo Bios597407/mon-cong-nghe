@@ -44,9 +44,9 @@ const seq = {
   crumb: [{t: 'Công nghệ 11 · Cơ khí động lực', href: '#bai-hoc'}],
   prev: {title: 'Sản xuất cơ khí tự động, Robot & Nhà máy 4.0', href: 'cong-nghe/day-chuyen-tu-dong/'},
   next: {
-    title: 'Vật liệu cơ khí & Vật liệu mới',
-    href: 'cong-nghe/vat-lieu-co-khi/',
-    sub: 'Đối chiếu vật liệu chế tạo thân máy, pít-tông hợp kim nhôm & xupap thép chịu nhiệt',
+    title: 'Động cơ 2 kì, Diesel & Hệ thống Động cơ',
+    href: 'cong-nghe/he-thong-dong-co/',
+    sub: 'Sang Chương V–VI (Bài 15–20): Động cơ 2 kì, Diesel 4 kì, Bôi trơn, Làm mát, EFI – Common Rail & Đánh lửa CDI',
   },
   cover: 'thu-vien/covers/dong-co.webp',
   subject: 'Công nghệ',

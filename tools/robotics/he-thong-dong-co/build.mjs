@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// Đóng gói độc lập Chặng 4: Động cơ 2 kì, Diesel & Các hệ thống Động cơ đốt trong ra cong-nghe/he-thong-dong-co/index.html
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import esbuild from '../node_modules/esbuild/lib/main.js';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROBO = path.resolve(HERE, '..');
+const REPO = path.resolve(ROBO, '..', '..');
+const NM = path.join(ROBO, 'node_modules');
+
+const meta = JSON.parse(fs.readFileSync(path.join(HERE, 'meta.json'), 'utf8'));
+const refHtml = fs.readFileSync(path.join(REPO, 'cong-nghe', 'dong-co-4-ki', 'index.html'), 'utf8');
+
+const pickBlock = (re) => (refHtml.match(re)?.[0] || '');
+const tokens = pickBlock(/<!--BG-TOKENS:start-->[\s\S]*?<!--BG-TOKENS:end-->/);
+const stdCss = pickBlock(/<!--BG-STD:start-->[\s\S]*?<!--BG-STD:end-->/);
+const vtCss = pickBlock(/<style id="bg-vt">[\s\S]*?<\/style>/);
+const vtJs = pickBlock(/<script id="bg-vt-js">[\s\S]*?<\/script>/);
+const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=vtt2026b"></script>';
+
+const t0 = Date.now();
+const res = await esbuild.build({
+  entryPoints: [path.join(HERE, 'main.js')],
+  bundle: true,
+  nodePaths: [NM],
+  format: 'esm',
+  minify: !process.env.DEBUG,
+  write: false,
+  target: 'es2022',
+  legalComments: 'none',
+  logLevel: 'warning',
+  define: {HUB_URL: JSON.stringify('../../'), ASSET_MAP: 'null'},
+});
+
+const js = res.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+const seq = {
+  slug: 'he-thong-dong-co',
+  title: 'Động cơ 2 kì, Diesel & Hệ thống Động cơ',
+  crumb: [{t: 'Công nghệ 11 · Cơ khí động lực', href: '#bai-hoc'}],
+  prev: {title: 'Động cơ xăng 4 kì', href: 'cong-nghe/dong-co-4-ki/'},
+  next: {title: 'Phương pháp hình chiếu vuông góc', href: 'cong-nghe/hinh-chieu-vuong-goc/', sub: 'Ôn tập bản vẽ kĩ thuật TCVN'},
+  cover: '',
+  subject: 'Công nghệ',
+  s: 'cong',
+};
+
+const html = `<!doctype html>
+<html lang="vi">
+<head>
+<meta name="bg-root" content="../../">
+<link rel="icon" type="image/x-icon" href="../../favicon.ico?v=vtt2026"><link rel="shortcut icon" href="../../favicon.ico?v=vtt2026"><link rel="icon" type="image/png" sizes="32x32" href="../../design/logo/favicon-32.png?v=vtt2026"><link rel="icon" type="image/png" sizes="128x128" href="../../design/logo/logo-vtt.png?v=vtt2026"><link rel="apple-touch-icon" href="../../design/logo/apple-touch-icon.png?v=vtt2026">
+<script>(function(){try{if(localStorage.getItem('bg-chieu')==='1')document.documentElement.setAttribute('data-chieu','')}catch(e){}})();</script>
+${tokens}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>${meta.title}</title>
+<meta name="description" content="${meta.description}">
+<link rel="canonical" href="https://bios597407.github.io/mon-cong-nghe/cong-nghe/he-thong-dong-co/">
+${stdCss}
+${vtCss}
+${vtJs}
+</head>
+<body>
+<div id="app"></div>
+<!-- Bộ môn Công nghệ 11 · Chương V–VI (Bài 15–20). Nguồn: tools/robotics/he-thong-dong-co -->
+<!--BG-SHELL:start-->
+<script>window.BG_SEQ=${JSON.stringify(seq)};</script>
+${shellSrc}
+<!--BG-SHELL:end-->
+<script type="module">
+${js}
+</script>
+</body>
+</html>
+`;
+
+const out = path.join(REPO, meta.out);
+fs.mkdirSync(path.dirname(out), {recursive: true});
+fs.writeFileSync(out, html, 'utf8');
+console.log(`BUILT: ${path.relative(REPO, out)}  ${(html.length / 1024).toFixed(1)} KB  ${Date.now() - t0} ms`);

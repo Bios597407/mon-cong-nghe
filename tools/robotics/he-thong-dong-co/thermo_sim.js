@@ -1,0 +1,109 @@
+// Mô hình Vật lý Nhiệt – Thủy lực – Điện tử Động cơ đốt trong (SGK CN11 Chương V–VI, Bài 15–20).
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export function computeTwoStrokeState(deg360) {
+  const d = ((deg360 % 360) + 360) % 360;
+  const rad = (d * Math.PI) / 180;
+  // yNorm = 1 tại ĐCT (0°), yNorm = 0 tại ĐCD (180°)
+  const r = 1, lam = 0.28;
+  const x = r * (1 - Math.cos(rad) + (lam / 2) * Math.sin(rad) ** 2);
+  const yNorm = 1 - x / 2;
+  const exhOpen = d >= 112 && d <= 248;
+  const trfOpen = d >= 128 && d <= 232;
+  const inlOpen = d >= 305 || d <= 55;
+  let phase = 'Cháy – giãn nở sinh công', pBar = 1.1;
+  if (d < 112) {
+    phase = d < 18 ? 'Bugi đánh lửa · Cháy đẳng tích' : 'Kì 1: Cháy – giãn nở sinh công & Nén sơ bộ các-te';
+    pBar = d < 18 ? 14 + (d / 18) * 24 : 38 * Math.pow(1 + (1 - yNorm) * 6.5, -1.28);
+  } else if (d <= 232) {
+    phase = d < 128 ? 'Mở sớm cửa thải · Xả giảm áp khí cháy' : 'Quét vòng: Hòa khí từ các-te lùa khí cháy ra cửa thải';
+    pBar = d < 128 ? 4.2 - ((d - 112) / 16) * 2.8 : 1.35;
+  } else {
+    phase = 'Kì 2: Đóng cửa quét/thải · Nén buồng cháy & Hút hòa khí vào các-te';
+    const compFrac = (d - 248) / 112;
+    pBar = d < 248 ? 1.25 : 1.25 * Math.pow(1 + clamp(compFrac, 0, 1) * 6.5, 1.32);
+  }
+  return {deg: d, yNorm, exhOpen, trfOpen, inlOpen, phase, pBar: +pBar.toFixed(2), spark: d >= 352 || d <= 10};
+}
+
+export function computeDiesel4State(deg720, eps = 18) {
+  const d = ((deg720 % 720) + 720) % 720;
+  const rad = (d * Math.PI) / 180;
+  const yNorm = 0.5 * (1 + Math.cos(rad));
+  const inOpen = d < 195 || d > 708;
+  const exOpen = d > 522 && d < 720;
+  const inject = d >= 348 && d <= 382;
+  let stroke = 1, phase = 'Kì 1 (0–180°): Nạp không khí sạch', pBar = 0.96, tempK = 315;
+  if (d >= 180 && d < 360) {
+    stroke = 2; phase = d >= 348 ? 'Cuối kì nén: Vòi phun sương dầu Diesel tự bốc cháy!' : 'Kì 2 (180–360°): Nén khí sạch tỉ số nén cao';
+    const vRatio = 1 + (1 - yNorm) * (eps - 1);
+    const ratio = eps / vRatio;
+    pBar = 1.0 * Math.pow(ratio, 1.36) + (d >= 348 ? ((d - 348) / 12) * 28 : 0);
+    tempK = 315 * Math.pow(ratio, 0.36) + (d >= 348 ? 520 : 0);
+  } else if (d >= 360 && d < 540) {
+    stroke = 3; phase = 'Kì 3 (360–540°): Cháy – giãn nở sinh công (Diesel)';
+    const expFrac = (d - 360) / 180;
+    pBar = d < 382 ? 78 - ((382 - d) / 22) * 8 : 76 * Math.pow(1 + expFrac * (eps - 1), -1.32);
+    tempK = d < 385 ? 2150 : Math.round(2150 * Math.pow(1 + expFrac * (eps - 1), -0.32));
+  } else if (d >= 540) {
+    stroke = 4; phase = 'Kì 4 (540–720°): Thải khí cháy ra ống xả';
+    pBar = 1.18; tempK = 740;
+  }
+  return {deg: d, stroke, yNorm, inOpen, exOpen, inject, phase, pBar: +pBar.toFixed(2), tempC: Math.round(tempK - 273)};
+}
+
+export function computeLubeMetrics(S) {
+  const rpm = S.rpm || 2400;
+  const oilTemp = S.oilTemp ?? 75;
+  const filterClog = !!S.filterClog;
+  const overPress = !!S.overPress;
+  // Van khống chế (7) đóng dần khi T_dầu >= 80°C để ép dầu qua két làm mát (8)
+  const coolerShare = oilTemp < 78 ? 0.08 : oilTemp >= 90 ? 1.0 : +((oilTemp - 78) / 12).toFixed(2);
+  const rawBar = (rpm / 2400) * 3.6 * (overPress ? 1.85 : 1.0) * (oilTemp > 95 ? 0.86 : 1.0);
+  const reliefPumpOpen = rawBar > 5.2;
+  const pumpBar = reliefPumpOpen ? 5.2 : rawBar;
+  const bypassFilterOpen = filterClog;
+  const mainGalleryBar = +(pumpBar - (filterClog ? 0.55 : 0.25) - coolerShare * 0.18).toFixed(2);
+  const outTempC = Math.round(oilTemp - coolerShare * Math.max(0, (oilTemp - 68) * 0.48));
+  let modeText = 'Bình thường: Dầu lọc sạch qua bầu lọc (6) → van (7) → đường dầu chính (10)';
+  if (reliefPumpOpen) modeText = '⚠️ Quá áp (>5,2 bar): Van an toàn bơm (4) mở xả dầu về trước bơm!';
+  else if (bypassFilterOpen) modeText = '⚠️ Tắc bầu lọc (6): Van an toàn lọc (5) mở cấp dầu nối tắt cứu trục khuỷu!';
+  else if (coolerShare > 0.6) modeText = '🌡️ Dầu nóng ≥ 80°C: Van khống chế (7) đóng, ép dầu qua Két làm mát (8)!';
+  return {pumpBar: +pumpBar.toFixed(2), mainGalleryBar, coolerShare, reliefPumpOpen, bypassFilterOpen, outTempC, modeText};
+}
+
+export function computeCoolingMetrics(S) {
+  const T = S.coolTemp ?? 86;
+  const stuck = !!S.stuckThermostat;
+  // Theo SGK tr.101-102: <80°C đóng két mở ống tắt (8); 80-95°C mở cả 2; >95°C mở 100% két (5) đóng ống tắt (8)
+  let radShare = T < 80 ? 0 : T > 95 ? 1 : +((T - 80) / 15).toFixed(2);
+  if (stuck) radShare = 0; // Kẹt đóng van hằng nhiệt -> sôi nước!
+  const bypassShare = +(1 - radShare).toFixed(2);
+  const fanRpm = T < 82 ? 650 : Math.round(900 + clamp((T - 82) / 25, 0, 1.3) * 1600);
+  const boiling = T >= 104 || (stuck && T >= 92);
+  const effectiveTemp = stuck && T > 85 ? Math.min(118, T + 18) : T;
+  const stateLabel = stuck
+    ? '🚨 SỰ CỐ KẸT ĐÓNG VAN (4): Nước không ra được két (5) → Quá nhiệt sôi nước!'
+    : T < 80
+      ? 'Chế độ 1 (< 80°C): Đóng đường két (5) · Mở 100% ống tắt (8) hâm nóng máy nhanh'
+      : T <= 95
+        ? `Chế độ 2 (80–95°C): Mở cả 2 đường (${Math.round(radShare * 100)}% qua két · ${Math.round(bypassShare * 100)}% ống tắt)`
+        : 'Chế độ 3 (> 95°C): Mở 100% qua két nước (5) · Đóng kín ống tắt (8) · Quạt hút tối đa';
+  return {radShare, bypassShare, fanRpm, boiling, effectiveTemp, stateLabel};
+}
+
+export function computeFuelAndIgnMetrics(S) {
+  const load = S.loadPct ?? 60;
+  const rpm = S.rpm || 2400;
+  const isDiesel = S.fuelType === 'diesel';
+  const swap = !!S.swapFilters;
+  const railBar = isDiesel ? Math.round(350 + (load / 100) * 1450) : 3.5;
+  const pulseMs = +(2.1 + (load / 100) * 6.4).toFixed(1);
+  const afr = isDiesel ? +(28 - (load / 100) * 10).toFixed(1) : 14.7;
+  const cloggedInjector = isDiesel && swap;
+  const freqHz = +((rpm / 60) * (S.engMode === '2t' ? 1 : 0.5)).toFixed(1);
+  const sparkKv = S.cranking ? 21.5 : 19.2;
+  const govThrottle = S.machIdx === 2 ? clamp(Math.round(28 + load * 0.68), 15, 98) : load;
+  const genHz = S.machIdx === 2 ? (S.govOff ? +(54.5 - load * 0.09).toFixed(1) : 50.0) : 50.0;
+  return {railBar, pulseMs, afr, cloggedInjector, freqHz, sparkKv, govThrottle, genHz};
+}

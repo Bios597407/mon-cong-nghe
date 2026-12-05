@@ -2,9 +2,10 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
-## [2026-12-06] — Chuẩn hóa Thương hiệu THPT Võ Trường Toản & UI/UX Pro Max
+## [2026-12-06] — Chuẩn hóa Thương hiệu THPT Võ Trường Toản, UI/UX Pro Max & Chặng 4 (Hệ thống Động cơ)
 
 ### Added
+- **Chặng 4 (`cong-nghe/he-thong-dong-co/` — Chương V–VI, Bài 15–20):** Phòng thí nghiệm 3D độc lập số 6 đối chiếu trọn bộ 5 sách PDF chuẩn (*SGK Kết nối tri thức*, *SGK Cánh Diều*, *Sách Cũ* & 2 cuốn *Chuyên đề học tập*): Hệ thống cơ khí động lực (Hình 15.2), Động cơ xăng 2 kì 360° vs Diesel 4 kì 720° (Hình 18.4), Bôi trơn cưỡng bức 14 chi tiết (Hình 20.2), Làm mát tuần hoàn Van hằng nhiệt 3 chế độ 80–95°C (Hình 20.3), Phun xăng EFI & Diesel Common Rail tích áp (KNTT Hình 20.6–20.7 & Cánh Diều Hình 21.4), Khởi động điện 1 chiều & Đánh lửa điện tử CDI/IC (KNTT Hình 20.8, Cánh Diều Hình 22.2–22.3, Sách Cũ Hình 29.2) (`test_systems.mjs` 5/5 PASS, `Box3 = 0,0000 m`, mọi file `≤ 183` dòng).
 - **Hệ thống Thiết kế gốc (`design-system/mon-cong-nghe/MASTER.md` & `tokens.css`):** Khóa chuẩn bảng màu kỹ thuật cơ khí, thang chữ, kích thước điểm chạm `≥ 44px` và Chế độ Máy chiếu (`data-chieu` phóng chữ 120%, tương phản cao).
 - **Nhận diện chính thức Trường THPT Võ Trường Toản - TP.HCM:**
   - Tạo `/favicon.ico` đa độ phân giải (`16×16, 32×32, 48×48, 64×64`), `design/logo/logo-vtt.png`, `mark.png`, `favicon-32.png`, `apple-touch-icon.png` và cấu hình chống cache `_headers` cho Netlify.
