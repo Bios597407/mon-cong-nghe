@@ -49,6 +49,34 @@ export function buildShop() {
 export function createShopScene(canvas) {
   const st = createStage({canvas, extent: 0.48, grid: 0.02, fade: 2.5, fov: 28});
   const shop = buildShop(); st.scene.add(shop.root);
+  let hiKey = '', hiSaved = [];
+  const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+  function setHighlight(key = '') {
+    if (key === hiKey) return;
+    for (const [m, oldMat] of hiSaved) m.material = oldMat;
+    hiSaved = []; hiKey = key;
+    if (key) {
+      shop.root.traverse((o) => {
+        if (o.isMesh && shown(o) && o.userData.part === key && o.material?.clone) {
+          const orig = o.material, cl = orig.clone();
+          if (cl.emissive) { cl.emissive.set('#e3562a'); cl.emissiveIntensity = 0.36; }
+          hiSaved.push([o, orig]); o.material = cl;
+        }
+      });
+    }
+    dirty();
+  }
+  function partAnchor(key) {
+    if (!key) return null;
+    const box = new THREE.Box3(), tmp = new THREE.Box3(); let found = false;
+    shop.root.updateMatrixWorld(true);
+    shop.root.traverse((o) => {
+      if (o.isMesh && shown(o) && o.userData.part === key) { tmp.setFromObject(o); box.union(tmp); found = true; }
+    });
+    if (!found) return null;
+    const c = box.getCenter(new THREE.Vector3());
+    return [c.x, box.max.y + 0.018, c.z];
+  }
   const VIEWS = {hero: {t: [0, 0.14, 0], az: 24, el: 20, d: 1.02}, close: {t: [0.01, 0.15, 0], az: 12, el: 14, d: 0.62}, top: {t: [0, 0.11, 0], az: 0, el: 62, d: 0.88}, compare: {t: [0.01, 0.14, 0], az: 8, el: 20, d: 1.15}};
   const cam = {t: [...VIEWS.hero.t], az: VIEWS.hero.az, el: VIEWS.hero.el, d: VIEWS.hero.d};
   let goal = null, need = 3, size = {w: 0, h: 0}, lowSpec = false;
@@ -72,7 +100,6 @@ export function createShopScene(canvas) {
   const pick = (cx, cy) => {
     const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     rc.setFromCamera(ndc, st.camera);
-    const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
     for (const h of rc.intersectObjects(shop.root.children, true)) {
       if (h.object.isMesh && shown(h.object) && (h.object.userData.part || h.object.userData.dragRole)) {
         return {part: h.object.userData.part || '', dragRole: h.object.userData.dragRole || null};
@@ -94,5 +121,5 @@ export function createShopScene(canvas) {
     st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: cam.d, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
     return true;
   };
-  return {st, cam, setView, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, frame, dirty, get lowSpec() { return lowSpec; }};
+  return {st, cam, setView, orbit, zoom, pan, resize, setLowSpec, pick, setHighlight, partAnchor, toScreen, frame, dirty, get lowSpec() { return lowSpec; }};
 }

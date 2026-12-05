@@ -13,8 +13,9 @@ const $ = (id) => document.getElementById(id);
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <nav class="vl-tabs" id="vlTabs"></nav>
   <section class="vl-stage vl-card" aria-label="Xưởng cơ khí 3D">
-    <canvas id="gl" tabindex="0"></canvas>
+    <canvas id="gl" role="img" tabindex="0" aria-label="Xưởng gia công cơ khí 3D: Tiện, Phay, Khoan, Đúc cát, Hàn và Mặt bích 8 bước. Kéo để xoay hoặc di chuyển dao, bấm chi tiết máy để soi thông số."></canvas>
     <div class="vl-ov tl" id="topOv"></div><div class="vl-ov bl" id="stOv"></div>
+    <div class="vl-insp" id="partCard" role="dialog" aria-label="Thông tin chi tiết máy"></div>
     <div class="vl-pin" id="pinHint"><i>!</i><span>Mẹo: Bấm vào bộ phận máy 3D để xem chức năng; nắm kéo bàn dao/mũi khoan; bấm nét Bản vẽ 2D để nhảy Bước!</span></div>
     <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (-)">−</button>
       <button class="vl-zb" data-z="fit" title="Góc chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>
@@ -30,7 +31,7 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
 const S = {
   step: 0, station: 'turning', compareMode: true, defectId: 'none', prog: 0.35, auto: false,
   rpm: 800, sd: 0.8, sng: 0.0, depth: 2.0, amp: 145, weldIdx: 0, fStep: 8, qIdx: 0, qPick: null,
-  tab: 'vectors', diagPick: {}, pan3d: false, soundOn: true,
+  tab: 'vectors', diagPick: {}, pan3d: false, soundOn: true, selPart: '',
   layout: (() => { try { return localStorage.getItem('gc:layout') || 'both'; } catch { return 'both'; } })(),
   lowSpec: (() => { try { return localStorage.getItem('gc:low') === '1'; } catch { return false; } })(),
   visited: new Set([0]),
@@ -40,6 +41,13 @@ const shop = createShopScene($('gl'));
 if (S.lowSpec) shop.setLowSpec(true);
 let toastT = 0;
 function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = `vl-toast on ${kind}`; clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'vl-toast'; }, 3200); }
+function setInspect(key = '') {
+  S.selPart = key && PART_INFO[key] ? key : ''; shop.setHighlight(S.selPart);
+  const c = $('partCard'); if (!S.selPart) { c.className = 'vl-insp'; return; }
+  const [hd, rest] = PART_INFO[S.selPart].split(/:\s*(.+)/);
+  c.innerHTML = `<div class="vl-insp-hd"><div><div class="vl-insp-k">Giải phẫu 3D · ${STATIONS[S.station].short}</div><div class="vl-insp-t">${hd}</div></div><button class="vl-insp-x" data-a="close_insp" title="Đóng">×</button></div><p class="vl-insp-b">${rest || hd}</p><div class="vl-insp-m">${computeCutting(S).summary}</div>`;
+  c.className = 'vl-insp on';
+}
 function applyLayout() {
   const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
   setTimeout(() => { const b = $('gl').getBoundingClientRect(); shop.resize(Math.round(b.width), Math.round(b.height)); }, 40);
@@ -80,21 +88,22 @@ function goStep(idx) {
   S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step);
   const st = STEPS[S.step];
   Object.assign(S, {station: st.station, compareMode: !!st.compareMode, defectId: st.defectId || 'none', fStep: st.fStep ?? S.fStep, tab: st.tab, prog: st.station === 'flange' ? 0.55 : 0.35, auto: false});
-  shop.setView(S.compareMode ? 'compare' : st.station === 'flange' ? 'close' : 'hero'); syncAll();
+  setInspect(''); shop.setView(S.compareMode ? 'compare' : st.station === 'flange' ? 'close' : 'hero'); syncAll();
 }
 
 $('vl').addEventListener('click', (e) => {
   const fHit = e.target.closest('[data-fstep]');
   if (fHit) { S.station = 'flange'; S.compareMode = false; S.fStep = +fHit.dataset.fstep; shopAudio.stepDone(); shop.setView('close'); toast(`Bản vẽ 2D → ${FLANGE_STEPS[S.fStep].name}`); syncAll(); return; }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.a === 'close_insp') { setInspect(''); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
-  if (b.id === 'cmpBtn') { S.compareMode = !S.compareMode; if (S.compareMode) S.station = 'turning'; shop.setView(S.compareMode ? 'compare' : 'hero'); syncAll(); return; }
+  if (b.id === 'cmpBtn') { S.compareMode = !S.compareMode; if (S.compareMode) S.station = 'turning'; setInspect(''); shop.setView(S.compareMode ? 'compare' : 'hero'); syncAll(); return; }
   if (b.id === 'defBtn') { S.station = 'flange'; S.compareMode = false; S.tab = 'defect'; S.defectId = S.defectId === 'none' ? 'unclamp_early' : 'none'; shop.setView('close'); if (S.defectId !== 'none') shopAudio.alarm(); syncAll(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; shopAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
   if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('gc:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('gc:low', S.lowSpec ? '1' : '0'); } catch {} shop.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
-  if (b.dataset.st) { S.station = b.dataset.st; S.compareMode = false; S.prog = 0.25; S.auto = false; shop.setView('close'); syncAll(); return; }
+  if (b.dataset.st) { S.station = b.dataset.st; S.compareMode = false; S.prog = 0.25; S.auto = false; setInspect(''); shop.setView('close'); syncAll(); return; }
   if (b.dataset.cprog) { S.prog = +b.dataset.cprog; S.auto = false; syncAll(); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); renderPaper(); return; }
   if (b.dataset.weld !== undefined) { S.station = 'welding'; S.weldIdx = +b.dataset.weld; syncAll(); return; }
@@ -145,8 +154,9 @@ gl.addEventListener('pointermove', (e) => {
   drag.x = e.clientX; drag.y = e.clientY;
 });
 gl.addEventListener('pointerup', (e) => {
-  if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5 && drag.part && PART_INFO[drag.part]) {
-    shopAudio.stepDone(); toast(`🔍 ${PART_INFO[drag.part]}`, 'ok');
+  if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) {
+    if (drag.part && PART_INFO[drag.part]) { shopAudio.stepDone(); setInspect(S.selPart === drag.part ? '' : drag.part); }
+    else setInspect('');
   }
   gl.classList.remove('drag'); drag = null;
 });
@@ -155,7 +165,7 @@ gl.addEventListener('wheel', (e) => { e.preventDefault(); shop.zoom(Math.exp(e.d
 addEventListener('resize', () => { const r = gl.getBoundingClientRect(); shop.resize(Math.round(r.width), Math.round(r.height)); });
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
-  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); shop.setView(S.compareMode ? 'compare' : 'hero'); }
+  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); setInspect(''); shop.setView(S.compareMode ? 'compare' : 'hero'); }
   if (e.key >= '1' && e.key <= '6') goStep(+e.key - 1);
   if (e.key === ' ') { e.preventDefault(); S.auto = !S.auto; renderGuide(); }
   if (k === 'c') $('cmpBtn')?.click();
@@ -180,7 +190,8 @@ function loop(now) {
   const anim = S.auto || S.compareMode || S.station === 'turning' || S.station === 'milling' || S.station === 'drilling' || (S.station === 'flange' && S.fStep >= 1);
   shop.frame(S, T, anim);
   const c = $('coach'), st = STEPS[S.step];
-  if (st.coach && S.layout !== 'a4') { const [x, y] = shop.toScreen(anchorOf(S.station, S.compareMode)), r = gl.getBoundingClientRect(); c.textContent = st.coach; c.style.left = `${x - r.left}px`; c.style.top = `${y - r.top}px`; c.style.display = 'block'; } else c.style.display = 'none';
+  if (st.coach && !S.selPart && S.layout !== 'a4') { const [x, y] = shop.toScreen(anchorOf(S.station, S.compareMode)), r = gl.getBoundingClientRect(); c.textContent = st.coach; c.style.left = `${x - r.left}px`; c.style.top = `${y - r.top}px`; c.style.display = 'block'; } else c.style.display = 'none';
+  if (S.selPart) { const anc = shop.partAnchor(S.selPart), ic = $('partCard'), r = gl.getBoundingClientRect(); if (anc && ic) { const [sx, sy] = shop.toScreen(anc); ic.style.left = `${Math.max(10, Math.min(r.width - 300, sx - r.left + 14))}px`; ic.style.top = `${Math.max(46, Math.min(r.height - 150, sy - r.top - 24))}px`; } }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

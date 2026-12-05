@@ -114,7 +114,7 @@ html,body{margin:0;background:#f4f5f7}
 .cv-drop{position:fixed;inset:0;z-index:9999;background:rgba(22,24,29,.68);display:none;place-items:center;color:#fff;font-size:22px;font-weight:700;pointer-events:none}
 .cv-drop.on{display:grid}
 .cv-ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.cv-op{height:34px;padding:0 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font:600 12.8px inherit;color:#1e293b;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.cv-op{height:38px;padding:0 13px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font:600 13px inherit;color:#1e293b;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .cv-op.on{background:#0f172a;border-color:#0f172a;color:#fff}
 .cv-board{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;background:#fff;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0}
 .cv-board th,.cv-board td{padding:6px 10px;text-align:left;border-bottom:1px solid #f1f5f9}
@@ -148,25 +148,26 @@ html,body{margin:0;background:#f4f5f7}
   .cv-tab span{display:none}.cv-tab{padding:0 6px}.cv-prog i{width:80px}
   .cv-ov.tl{right:12px}
 }
-html[data-chieu] .cv-gb{font-size:18px;color:#000}html[data-chieu] .cv-gt{font-size:24px}
+html[data-chieu] .cv-gb{font-size:18px;color:#000}html[data-chieu] .cv-gt{font-size:24px}html[data-chieu] .cv-tab{height:42px;font-size:15px;border-color:#475569}html[data-chieu] .cv-util,html[data-chieu] .cv-tg,html[data-chieu] .cv-chip{font-size:14px;border-color:#475569;color:#000}html[data-chieu] .cv-chip.on,html[data-chieu] .cv-tab.on{color:#fff}html[data-chieu] .cv-leg{font-size:13.5px;color:#000;font-weight:600}html[data-chieu] .cv-do,html[data-chieu] .cv-note{font-size:15.5px;color:#000;border-width:1.5px}
+.cv :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.cv-coach{animation:none}}
-.cv{gap:8px;padding:8px 12px 10px}
+.cv{gap:8px;padding:8px 12px 10px;font-variant-numeric:tabular-nums}
 .cv-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .cv-tabs::-webkit-scrollbar{display:none}
-.cv-tab{height:34px;padding:0 11px 0 4px;font-size:13px;flex:none;white-space:nowrap}
-.cv-tab b{width:26px;height:26px;font-size:12px}
+.cv-tab{height:38px;padding:0 13px 0 5px;font-size:13.5px;flex:none;white-space:nowrap}
+.cv-tab b{width:28px;height:28px;font-size:12.5px}
 .cv-tools{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
-.cv-util{height:32px;padding:0 10px}
+.cv-util{height:38px;padding:0 12px;font-size:13px}
 .cv-prog i{width:60px}
-@media (max-width:1600px){.cv-tab:not(.on) span{display:none}.cv-tab:not(.on){padding:0 4px}.cv-util .lbl{display:none}.cv-prog span{display:none}}
-.cv-ph{flex-wrap:nowrap;padding:6px 10px;gap:6px;position:relative;min-height:46px}
-.cv-ph h3{flex:1;min-width:0;margin:0 0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
-.cv-ph>.cv-tg{flex:none;height:30px}
+@media (max-width:1600px){.cv-tab:not(.on) span{display:none}.cv-tab:not(.on){padding:0 5px}.cv-util .lbl{display:none}.cv-prog span{display:none}}
+.cv-ph{flex-wrap:nowrap;padding:6px 10px;gap:6px;position:relative;min-height:48px}
+.cv-ph h3{flex:1;min-width:0;margin:0 0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.cv-ph>.cv-tg{flex:none;height:36px;padding:0 12px;font-size:13px}
 .cv-pinh{display:inline-flex;align-items:center;gap:7px;min-width:0;flex:1;font-size:12.5px;font-weight:600;color:#1e3a8a}
 .cv-pinh i{flex:none;width:20px;height:20px;border-radius:50%;background:#2563eb;color:#fff;font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center}
 .cv-pinh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv-vmenu{position:absolute;right:10px;top:44px;z-index:20;min-width:230px;padding:10px;border-radius:14px;background:#fff;border:1px solid #e2e5ea;box-shadow:0 18px 40px -16px rgba(16,24,40,.45);display:flex;flex-direction:column;gap:6px}
-.cv-vmenu .cv-tg{height:34px;width:100%;text-align:left;padding:0 12px}
+.cv-vmenu .cv-tg{height:38px;width:100%;text-align:left;padding:0 12px}
 .cv-vmenu h5{margin:0 0 2px;font-size:11.5px;color:#64748b;letter-spacing:.04em;text-transform:uppercase}
 .cv-sw{padding:6px}
 .cv-leg{padding:5px 12px;gap:12px;flex-wrap:nowrap;overflow:hidden;font-size:11.5px;white-space:nowrap}
@@ -182,17 +183,17 @@ html[data-chieu] .cv-gb{font-size:18px;color:#000}html[data-chieu] .cv-gt{font-s
 .cv-more summary{cursor:pointer;font-size:12.5px;font-weight:600;color:#475569;padding:2px 0}
 .cv-more .cv-gb{font-size:13.5px;line-height:1.5;margin-top:4px}
 .cv-note{margin-top:6px;padding:7px 10px;font-size:13px;line-height:1.45}
-.cv-chip{height:30px;padding:0 10px;font-size:12.5px}
-.cv-ov.tl{left:8px;top:8px;right:8px;gap:5px}.cv-ov.tr{right:8px;bottom:8px;left:8px;gap:5px}
-.cv-pin{top:44px;left:8px}
+.cv-chip{height:36px;padding:0 12px;font-size:13px}
+.cv-ov.tl{left:8px;top:8px;right:8px;gap:6px}.cv-ov.tr{right:8px;bottom:8px;left:8px;gap:6px}
+.cv-pin{top:50px;left:8px}
 @media (max-width:1400px){.cv-chip .nm{display:none}}
 .cv-sw{position:relative}
 .cv-zc{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5}
-.cv-zb{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(16,24,40,.14);background:rgba(255,255,255,.96);box-shadow:0 6px 16px -8px rgba(16,24,40,.45);font:700 17px/1 inherit;color:#16181d;cursor:pointer;display:grid;place-items:center}
+.cv-zb{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(16,24,40,.14);background:rgba(255,255,255,.96);box-shadow:0 6px 16px -8px rgba(16,24,40,.45);font:700 18px/1 inherit;color:#16181d;cursor:pointer;display:grid;place-items:center}
 .cv-zb:hover{background:#eef2ff}.cv-zb.on{background:#16181d;color:#fff}
-.cv-zlab{font:700 11px inherit;text-align:center;color:#475569;background:rgba(255,255,255,.92);border-radius:8px;padding:2px 0}
+.cv-zlab{font:700 11.5px var(--bg-mono,monospace);text-align:center;color:#475569;background:rgba(255,255,255,.92);border-radius:8px;padding:2px 0}
 .cv-seg{display:inline-flex;border:1px solid #d9dde3;border-radius:999px;overflow:hidden;background:#fff;flex:none}
-.cv-seg button{height:30px;padding:0 10px;border:0;background:transparent;font:600 12px inherit;color:#334155;cursor:pointer;white-space:nowrap}
+.cv-seg button{height:36px;padding:0 12px;border:0;background:transparent;font:600 12.5px inherit;color:#334155;cursor:pointer;white-space:nowrap}
 .cv-seg button.on{background:#16181d;color:#fff}
 @media (min-width:901px){
   .cv.l-3d{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "stage" "guide"}
@@ -221,7 +222,7 @@ app.innerHTML = `
 <div class="cv" id="cv">
   <nav class="cv-tabs" aria-label="Các chặng của bài"></nav>
   <section class="cv-stage cv-card" aria-label="Cảnh 3D">
-    <canvas id="gl" tabindex="0" aria-label="Cảnh 3D: hộp ba mặt phẳng chiếu và vật thể"></canvas>
+    <canvas id="gl" role="img" tabindex="0" aria-label="Cảnh 3D: hộp ba mặt phẳng chiếu P1, P2, P3 và vật thể cơ khí. Kéo chuột hoặc chạm để xoay, cuộn để thu phóng."></canvas>
     <div class="cv-ov tl" id="ovL"></div>
     <div class="cv-ov tr" id="ovR"></div>
     <div class="cv-pin" id="pin3d"></div>
@@ -2085,7 +2086,7 @@ if (window.BGShell && window.BGShell.mount) {
         'Xác định được vị trí, hướng chiếu, hình chiếu trục đo, mặt cắt – hình cắt và quy tắc ghi kích thước TCVN.',
         'Đọc, vẽ, gia công phôi ảo, cắt lớp in 3D và suy luận hai chiều giữa bản vẽ 2D và vật thể 3D.',
       ],
-      credit: 'Bài của Sáng Ăn Khoai. Hình chiếu do máy tính trực tiếp từ hình khối (dò cạnh, dò tia tìm nét khuất), theo TCVN 7583-1 / ISO 128. Tiến độ thử thách chỉ lưu trên máy của em.',
+      credit: 'Bộ môn Công nghệ 10 · Thiết kế & Vẽ kĩ thuật. Hình chiếu do máy tính trực tiếp từ hình khối (dò cạnh, dò tia tìm nét khuất), theo TCVN 7583-1 / ISO 128. Tiến độ thử thách chỉ lưu trên máy của em.',
     });
     window.BGShell.update(S.step);
   } catch (e) { console.error(e); }

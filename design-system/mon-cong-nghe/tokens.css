@@ -1,0 +1,51 @@
+/* Master Design Tokens — Bộ môn Công nghệ (GDPT 2018) */
+/* Source of Truth: design-system/mon-cong-nghe/MASTER.md */
+
+:root {
+  /* Semantic Colors */
+  --color-primary: #1E3A5F;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #2563EB;
+  --color-on-secondary: #FFFFFF;
+  --color-signal: #E3562A;
+  --color-accent: #B45309;
+  --color-on-accent: #FFFFFF;
+  --color-background: #F4F5F7;
+  --color-surface: #F8FAFC;
+  --color-card: #FFFFFF;
+  --color-sheet: #FFFDF8;
+  --color-foreground: #141416;
+  --color-muted: #E9EEF5;
+  --color-muted-foreground: #475569;
+  --color-border: #CBD5E1;
+  --color-ok: #15803D;
+  --color-destructive: #DC2626;
+  --color-on-destructive: #FFFFFF;
+  --color-ring: #2563EB;
+
+  /* Offline Vietnamese + Technical Fonts */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Scale & Touch Targets */
+  --scale-k: 1;
+  --tap-min: 44px;
+  --tap-chip: 38px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+}
+
+html[data-chieu] {
+  --color-background: #EEF0F4;
+  --color-foreground: #000000;
+  --color-muted-foreground: #1E293B;
+  --color-border: #64748B;
+  --scale-k: 1.2;
+}

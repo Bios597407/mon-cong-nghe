@@ -9,9 +9,14 @@ import {createAssembly} from '../kit/lap.js';
 import {E, VCT, cm3, vbc, vol, fromTDC, pressure, liftIn, liftEx, strokeIdx, STROKES, cycleWork, otto, pistonSpeed} from './kin.js';
 import {buildEngine, YC, DECK, CROWN_TDC, CROWN_BDC, CAMY, VX} from './engine.js';
 import {UNITS, ORDER} from './cum.js';
+import {createStrokeWheel, createPVIndicator} from './charts_hud.js';
 
 const app = document.getElementById('app');
-const canvas = document.createElement('canvas'); canvas.id = 'gl'; app.appendChild(canvas);
+const canvas = document.createElement('canvas');
+canvas.id = 'gl';
+canvas.setAttribute('role', 'img');
+canvas.setAttribute('aria-label', 'Mô phỏng 3D cắt dọc động cơ xăng 4 kì Honda Wave Alpha 110. Kéo chuột hoặc chạm để xoay góc nhìn, cuộn để thu phóng, bấm trực tiếp vào chi tiết máy để xem thông số.');
+app.appendChild(canvas);
 const st = createStage({canvas, extent: 0.32, grid: 0.01, fade: 1.6, fov: 26});
 const ui = createUI(app);
 const eng = buildEngine(); st.scene.add(eng.root);
@@ -19,47 +24,49 @@ const vn = (v, n = 1) => fx(v, n).replace('.', ',');
 const vnInt = (v) => Math.round(v).toLocaleString('vi-VN');
 
 // ---------------- trạng thái: một đầu vào ψ, cộng các nút người xem chỉnh
-const S = {hold: null, psi: 0, rpm: 1500, rpmT: 1500, slow: 1 / 100, eps: E.eps, spark: true, real: false, mode: 'cut', sys: null, labels: true, asm: false, knock: false, stalled: false, gasK: 1, pvPath: '', W: 0, imep: 0};
+const S = {hold: null, paused: false, psi: 0, rpm: 1500, rpmT: 1500, slow: 1 / 100, eps: E.eps, spark: true, real: false, mode: 'cut', sys: null, labels: true, asm: false, knock: false, stalled: false, gasK: 1, pvPath: '', W: 0, imep: 0};
 const recompute = () => { const c = cycleWork({eps: S.eps, spark: S.spark}); S.W = c.W; S.imep = c.imep; S.knock = S.eps > 11.5 && S.spark; buildPV(); };
 
-// ---------------- bảng điều khiển 1600 × 900
-ui.header({code: '4 kì', kicker: 'CÔNG NGHỆ 11 · CƠ KHÍ ĐỘNG LỰC · ĐỘNG CƠ ĐỐT TRONG', title: 'Động cơ xăng 4 kì', sub: 'Một xi lanh · làm mát bằng không khí · thông số Honda Wave Alpha 110', hub: HUB_URL, hubLabel: '← SÁNG ĂN KHOAI',
+// ---------------- bảng điều khiển 1600 × 900 (chuẩn MASTER.md: không chữ < 11.5px, tabular-nums)
+ui.header({code: '4 kì', kicker: 'CÔNG NGHỆ 11 · CƠ KHÍ ĐỘNG LỰC · ĐỘNG CƠ ĐỐT TRONG', title: 'Động cơ xăng 4 kì', sub: 'Một xi lanh · làm mát bằng không khí · thông số Honda Wave Alpha 110', hub: HUB_URL, hubLabel: '← THƯ VIỆN BÀI GIẢNG',
   right: [['109,2 cm³', 'DUNG TÍCH'], ['9,0 : 1', 'TỈ SỐ NÉN'], ['6,12 kW', 'CÔNG SUẤT']]});
 // 01 chu trình 720°
 ui.panel(28, 112, 300, 292, 'CHU TRÌNH 4 KÌ · 720° TRỤC KHUỶU', '01');
 const wheel = ui.svg(42, 146, 130, 130);
-const kName = ui.text(184, 150, '', 'v', 'font-size:15px;font-weight:700;white-space:normal;width:132px;line-height:1.25;font-family:var(--bg-font,system-ui,sans-serif)');
-const bigAng = ui.text(184, 200, '', 'mo', 'position:absolute;font-size:30px;font-weight:700;letter-spacing:-1px');
-ui.text(184, 240, 'Góc trục khuỷu trong chu trình', 'sm', 'font-size:10.5px;white-space:normal;width:130px');
-const kRows = [['Góc trục cam', 'cam'], ['Vòng quay thứ', 'rev'], ['Pít-tông cách ĐCT', 'pos'], ['Xupap nạp', 'in'], ['Xupap thải', 'ex'], ['Bugi', 'sp']].map(([t], i) => { ui.text(42, 290 + i * 18, t, 'sm', 'font-size:10.5px'); return ui.text(150, 290 + i * 18, '', 'v', 'width:164px;text-align:right'); });
+const kKicker = ui.text(184, 148, '', 'sm', 'font-size:12px;font-weight:600;color:#475569');
+const kTitle = ui.text(184, 166, '', 'v', 'font-size:15.5px;font-weight:700;white-space:normal;width:132px;line-height:1.22;font-family:var(--bg-font,system-ui,sans-serif)');
+const bigAng = ui.text(184, 202, '', 'mo', 'position:absolute;font-size:28px;font-weight:700;letter-spacing:-.8px;font-variant-numeric:tabular-nums');
+ui.text(184, 238, 'Bấm ô 1–4 để khóa kì giảng', 'sm', 'font-size:11.5px;white-space:normal;width:132px;line-height:1.3;color:#475569');
+const kRows = [['Góc trục cam', 'cam'], ['Vòng quay thứ', 'rev'], ['Pít-tông cách ĐCT', 'pos'], ['Xupap nạp', 'in'], ['Xupap thải', 'ex'], ['Bugi', 'sp']].map(([t], i) => { ui.text(42, 290 + i * 18, t, 'sm', 'font-size:11.8px;color:#475569'); return ui.text(154, 290 + i * 18, '', 'v', 'width:160px;text-align:right;font-size:12px'); });
 const xRows = kRows.slice(3);
 // 02 xupap
 ui.panel(28, 416, 300, 122, 'ĐỘ NÂNG XUPAP THEO GÓC (mm)', '02');
 const valveChart = ui.chart(42, 448, 272, 58, {min: 0, max: E.lift * 1000 * 1.1, colors: ['#3c79a8', '#8b8278'], zero: false});
-ui.text(42, 514, 'Nạp xanh · thải xám · độ nâng 5,5 mm là minh hoạ', 'sm', 'font-size:10.5px');
+ui.text(42, 513, 'Nạp xanh · thải xám · độ nâng tối đa 5,5 mm', 'sm', 'font-size:11.5px;color:#475569');
 // 03 thông số
 ui.panel(28, 550, 300, 216, 'THÔNG SỐ KĨ THUẬT', '03');
 const spec = [];
-for (let i = 0; i < 9; i++) { spec.push([ui.text(42, 582 + i * 19, '', 'sm', 'font-size:10.5px'), ui.text(170, 582 + i * 19, '', 'v', 'width:144px;text-align:right;font-size:11.5px')]); }
+for (let i = 0; i < 9; i++) { spec.push([ui.text(42, 582 + i * 19, '', 'sm', 'font-size:11.8px;color:#475569'), ui.text(168, 582 + i * 19, '', 'v', 'width:146px;text-align:right;font-size:12px')]); }
 // 04 áp suất theo góc
 ui.panel(1272, 112, 300, 152, 'ÁP SUẤT TRONG XI LANH (bar)', '04');
 const pChart = ui.chart(1286, 146, 272, 84, {min: 0, max: 80, colors: [C.or], zero: false});
-const pNow = ui.text(1286, 236, '', 'v', 'width:272px;text-align:right');
-ui.text(1286, 236, '0 → 720° · MÔ HÌNH GẦN ĐÚNG', 'sm', 'font-size:10.5px');
+const pNow = ui.text(1286, 236, '', 'v', 'width:272px;text-align:right;font-size:12.5px');
+ui.text(1286, 236, '0 → 720° · Chu trình nhiệt', 'sm', 'font-size:11.5px;color:#475569');
 // 05 p–V
 ui.panel(1272, 274, 300, 222, 'ĐỒ THỊ p–V · CÔNG CHỈ THỊ', '05');
 const pv = ui.svg(1286, 306, 272, 112);
-const pvRows = [0, 1, 2, 3].map((i) => [ui.text(1286, 426 + i * 17, '', 'sm', 'font-size:10.5px'), ui.text(1420, 426 + i * 17, '', 'v', 'width:138px;text-align:right;font-size:11px')]);
+const pvRows = [0, 1, 2, 3].map((i) => [ui.text(1286, 426 + i * 17, '', 'sm', 'font-size:11.8px;color:#475569'), ui.text(1420, 426 + i * 17, '', 'v', 'width:138px;text-align:right;font-size:12px')]);
 // 06 cơ cấu và hệ thống
 ui.panel(1272, 506, 300, 152, 'CƠ CẤU VÀ HỆ THỐNG', '06');
 ui.buttons([['sys_crank', 'TRỤC KHUỶU – THANH TRUYỀN'], ['sys_valve', 'PHÂN PHỐI KHÍ'], ['sys_fuel', 'NHIÊN LIỆU, KHÔNG KHÍ'], ['sys_ign', 'ĐÁNH LỬA'], ['sys_cool', 'LÀM MÁT'], ['sys_lube', 'BÔI TRƠN'], ['sys_start', 'KHỞI ĐỘNG']], 1286, 540, 272);
-// 07 điều khiển, thử phá
-ui.panel(1272, 668, 300, 98, 'ĐIỀU KHIỂN · THỬ PHÁ', '07');
-const sRpm = ui.slider('rpm', 1286, 704, 272, 'TAY GA', {lw: 74, vw: 92});
-const sEps = ui.slider('eps', 1286, 726, 272, 'TỈ SỐ NÉN', {lw: 74, vw: 92});
-const sSlow = ui.slider('slow', 1286, 748, 272, 'TUA CHẬM', {lw: 74, vw: 92});
-ui.buttons([['v_hero', 'TOÀN CẢNH'], ['v_front', 'CHÍNH DIỆN'], ['v_head', 'NẮP MÁY'], ['v_crank', 'TRỤC KHUỶU'], ['v_inside', 'TRONG XI LANH']], 360, 120, 600);
-ui.buttons([['cut', 'CẮT DỌC'], ['glass', 'NHÌN XUYÊN'], ['solid', 'NGUYÊN KHỐI'], ['spark', 'BUGI'], ['real', 'PHA THỰC TẾ'], ['labels', 'NHÃN'], ['asm', 'LẮP RÁP']], 360, 744, 900);
+// 07 điều khiển, thử phá & quay tay từng độ
+ui.panel(1272, 668, 300, 122, 'ĐIỀU KHIỂN · QUAY TAY 720°', '07');
+const sRpm = ui.slider('rpm', 1286, 702, 272, 'TAY GA', {lw: 78, vw: 90});
+const sEps = ui.slider('eps', 1286, 724, 272, 'TỈ SỐ NÉN', {lw: 78, vw: 90});
+const sSlow = ui.slider('slow', 1286, 746, 272, 'TUA CHẬM', {lw: 78, vw: 90});
+const sPsi = ui.slider('psi', 1286, 768, 272, 'QUAY TAY ψ', {lw: 78, vw: 90});
+ui.buttons([['v_hero', 'TOÀN CẢNH'], ['v_front', 'CHÍNH DIỆN'], ['v_head', 'NẮP MÁY'], ['v_crank', 'TRỤC KHUỶU'], ['v_inside', 'TRONG XI LANH'], ['k_0', '1 · NẠP'], ['k_1', '2 · NÉN'], ['k_2', '3 · CHÁY'], ['k_3', '4 · THẢI']], 352, 120, 896);
+ui.buttons([['pause', 'DỪNG'], ['cut', 'CẮT DỌC'], ['glass', 'NHÌN XUYÊN'], ['solid', 'NGUYÊN KHỐI'], ['spark', 'BUGI'], ['real', 'PHA THỰC TẾ'], ['labels', 'NHÃN'], ['asm', 'LẮP RÁP']], 352, 740, 900);
 ui.cap = ui.caption(348, 772, 904, 126);
 const alert = ui.alert(400, 712);
 ui.callouts([
@@ -74,30 +81,31 @@ const marks = [mk(CROWN_TDC), mk(CROWN_BDC)];
 const dim = new THREE.Mesh(new THREE.BoxGeometry(0.0008, CROWN_TDC - CROWN_BDC, 0.0008), new THREE.MeshBasicMaterial({color: C.ink})); dim.position.set(-0.06, (CROWN_TDC + CROWN_BDC) / 2, 0.012); eng.root.add(dim); marks.push(dim);
 for (const m of marks) m.userData.noPick = true;
 
-// ---------------- đồ thị
+// ---------------- đồ thị (Zero-DOM-Thrashing SVG HUD)
 const PV = {w: 272, h: 112};
+let pvPeak = 0;
 function buildPV() {
   const Vmax = S.eps, pts = [];
-  for (let a = 0; a <= 720; a += 2) pts.push([vol(a, S.eps) / Vmax, pressure(a, {eps: S.eps, spark: S.spark})]);
+  let pk = 0;
+  for (let a = 0; a <= 720; a += 2) {
+    const pr = pressure(a, {eps: S.eps, spark: S.spark});
+    if (pr > pk) pk = pr;
+    pts.push([vol(a, S.eps) / Vmax, pr]);
+  }
   S.pvPts = pts;
+  pvPeak = pk;
   S.pvPath = pts.map(([v, p], i) => `${i ? 'L' : 'M'}${(8 + v * (PV.w - 16)).toFixed(1)} ${(PV.h - 6 - (Math.min(p, 80) / 80) * (PV.h - 12)).toFixed(1)}`).join('');
 }
-const drawWheel = (ps) => {
-  const c = 65, r = 56, rr = 40;
-  let g = '';
-  STROKES.forEach((k, i) => {
-    const a0 = (i * 90 - 90) * Math.PI / 180, a1 = ((i + 1) * 90 - 90) * Math.PI / 180;
-    const on = i === strokeIdx(ps);
-    const p = (a, R0) => `${(c + R0 * Math.cos(a)).toFixed(1)} ${(c + R0 * Math.sin(a)).toFixed(1)}`;
-    g += `<path d="M${p(a0, rr)} L${p(a0, r)} A${r} ${r} 0 0 1 ${p(a1, r)} L${p(a1, rr)} A${rr} ${rr} 0 0 0 ${p(a0, rr)}Z" fill="${k.c}" opacity="${on ? 0.95 : 0.22}" stroke="#fff" stroke-width="2"/>`;
-    const am = (a0 + a1) / 2;
-    g += `<text x="${(c + 48 * Math.cos(am)).toFixed(1)}" y="${(c + 48 * Math.sin(am) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${on ? '#fff' : C.ink}" font-family="Be Vietnam Pro,sans-serif">${i + 1}</text>`;
-  });
-  const a = (ps / 720) * 2 * Math.PI - Math.PI / 2;
-  g += `<line x1="${c}" y1="${c}" x2="${(c + 60 * Math.cos(a)).toFixed(1)}" y2="${(c + 60 * Math.sin(a)).toFixed(1)}" stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="4" fill="${C.ink}"/>`;
-  g += `<text x="${c}" y="${c + 20}" text-anchor="middle" font-size="10.5" fill="#626773" font-family="JetBrains Mono,monospace">${Math.round(ps)}°</text>`;
-  wheel.innerHTML = g;
+const toggleStrokeHold = (idx) => {
+  if (S.asm) return;
+  const a0 = idx * 180;
+  if (S.hold && S.hold[0] === a0) { S.hold = null; return; }
+  S.psi = a0 + 2;
+  S.hold = [a0, a0 + 180];
+  if (S.slow > 1 / 120) S.slow = 1 / 150;
 };
+const wheelHud = createStrokeWheel(wheel, C.ink, toggleStrokeHold);
+const pvHud = createPVIndicator(pv, PV.w, PV.h, C);
 
 // ---------------- lắp ráp (kit/lap.js): chi tiết chờ lắp nằm trên khay bên phải máy (3 cột × 5 hàng), đi tới điểm chờ rồi vào theo hướng lắp
 const U = Object.fromEntries(UNITS.map((u) => [u.id, u]));
@@ -152,7 +160,7 @@ const SYSMAP = {sys_crank: 'crank', sys_valve: 'valve', sys_fuel: 'fuel', sys_ig
 const sim = {
   reset() {
     if (S.asm) sim.act('asm');
-    Object.assign(S, {hold: null, psi: 0, rpm: 1500, rpmT: 1500, slow: 1 / 100, eps: E.eps, spark: true, real: false, mode: 'cut', sys: null, labels: true, stalled: false});
+    Object.assign(S, {hold: null, paused: false, psi: 0, rpm: 1500, rpmT: 1500, slow: 1 / 100, eps: E.eps, spark: true, real: false, mode: 'cut', sys: null, labels: true, stalled: false});
     eng.look('cut', null); recompute();
   },
   act(k) {
@@ -165,7 +173,9 @@ const sim = {
       LIVE.setView(S.asm ? 'asm' : 'hero');
       return;
     }
-    if (S.asm && (SYSMAP[k] || k === 'spark' || k === 'real')) return; // đang lắp ráp: máy đứng yên, nút hệ thống và bugi tạm khoá
+    if (S.asm && (SYSMAP[k] || k === 'spark' || k === 'real' || k === 'pause' || k.startsWith('k_'))) return; // đang lắp ráp: máy đứng yên, nút hệ thống và bugi tạm khoá
+    if (k === 'pause') { S.paused = !S.paused; return; }
+    if (k.startsWith('k_')) { S.paused = false; toggleStrokeHold(Number(k.slice(2))); return; }
     if (k !== 'labels') S.hold = null;
     if (SYSMAP[k]) { S.sys = S.sys === SYSMAP[k] ? null : SYSMAP[k]; eng.look(S.mode, S.sys); return; }
     if (k === 'cut' || k === 'glass' || k === 'solid') { S.mode = k; eng.look(S.mode, S.sys); return; }
@@ -174,14 +184,15 @@ const sim = {
     if (k === 'labels') S.labels = !S.labels;
   },
   slide(k, t) {
+    if (k === 'psi') { S.paused = true; S.hold = null; S.psi = Math.min(719.9, Math.max(0, t * 720)); return; }
     if (k !== 'slow') S.hold = null;
-    if (k === 'rpm') { S.rpmT = 1500 + t * 7500; if (S.stalled && S.spark) { S.stalled = false; S.rpm = 900; } }
+    if (k === 'rpm') { S.paused = false; S.rpmT = 1500 + t * 7500; if (S.stalled && S.spark) { S.stalled = false; S.rpm = 900; } }
     if (k === 'eps') { S.eps = 6 + t * 8; recompute(); }
-    if (k === 'slow') S.slow = Math.exp(Math.log(1 / 400) + t * (Math.log(1 / 20) - Math.log(1 / 400)));
+    if (k === 'slow') { S.paused = false; S.slow = Math.exp(Math.log(1 / 400) + t * (Math.log(1 / 20) - Math.log(1 / 400))); }
   },
   step(dt) {
     lap.step(dt);
-    if (S.film || S.asm) return; // quay phim: ψ đặt từ ngoài theo từng khung; lắp ráp: máy đứng yên ở ĐCT
+    if (S.film || S.asm || S.paused) return; // quay phim / lắp ráp / tạm dừng quay tay: giữ nguyên góc ψ
     if (S.spark && !S.stalled) S.rpm += (S.rpmT - S.rpm) * Math.min(1, dt * 1.6);
     else { S.rpm *= Math.exp(-dt / 1.4); if (S.rpm < 320) { S.rpm = 0; S.stalled = true; } }
     S.psi = (S.psi + 6 * S.rpm * dt * S.slow) % 720;
@@ -205,10 +216,14 @@ const sim = {
     const ps = S.psi, k = strokeIdx(ps);
     eng.update(S);
     lap.draw();
-    // 01
-    drawWheel(ps);
-    kName.innerHTML = ((a, b) => `<span style="display:block;font-size:12px;font-weight:600;color:${C.mute || '#626773'}">${a}</span><span style="display:block;white-space:nowrap;color:${STROKES[k].c}">${b || ''}</span>`)(...STROKES[k].t.split(' · '));
-    bigAng.innerHTML = `${vnInt(ps)}°<span style="font-size:14px;color:#9aa0aa;letter-spacing:0"> / 720°</span>`;
+    // 01 (Zero-DOM-Thrashing)
+    const heldIdx = S.hold ? Math.round(S.hold[0] / 180) : -1;
+    wheelHud.update(ps, heldIdx);
+    const [stCode, stLabel] = STROKES[k].t.split(' · ');
+    kKicker.textContent = S.hold ? `${stCode} · ĐANG KHÓA GIẢNG` : stCode;
+    kTitle.textContent = stLabel || '';
+    kTitle.style.color = STROKES[k].c;
+    bigAng.textContent = `${vnInt(ps)}° / 720°`;
     kRows[0].textContent = `${vnInt(ps / 2)}° / 360°`; kRows[1].textContent = ps < 360 ? '1 / 2' : '2 / 2';
     kRows[2].textContent = `${vn(fromTDC(ps) * 1000, 1)} mm`;
     const li = liftIn(ps, S.real), le = liftEx(ps, S.real), sparkOn = S.spark && ps % 720 >= 350 && ps % 720 < 364;
@@ -229,21 +244,22 @@ const sim = {
     const P = []; for (let a = 0; a <= 720; a += 4) P.push(pressure(a, {eps: S.eps, spark: S.spark}));
     pChart.set([P], {cursor: ps / 720});
     pNow.textContent = `${vn(pressure(ps, {eps: S.eps, spark: S.spark}), 1)} bar`;
-    // 05
+    // 05 (Zero-DOM-Thrashing)
     const v = vol(ps, S.eps) / S.eps, p = pressure(ps, {eps: S.eps, spark: S.spark});
     const cx = 8 + v * (PV.w - 16), cy = PV.h - 6 - (Math.min(p, 80) / 80) * (PV.h - 12);
-    pv.innerHTML = `<rect x="0" y="0" width="${PV.w}" height="${PV.h}" fill="${C.chart}" stroke="${C.line}"/><path d="${S.pvPath}Z" fill="${C.or}" fill-opacity=".1" stroke="${C.or}" stroke-width="1.5"/>`
-      + `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4" fill="${STROKES[k].c}" stroke="#fff" stroke-width="1.5"/>`
-      + `<text x="${PV.w - 6}" y="${PV.h - 20}" text-anchor="end" font-size="10.5" fill="#626773" font-family="Be Vietnam Pro,sans-serif">V → Vtp</text><text x="${PV.w - 6}" y="13" text-anchor="end" font-size="10.5" fill="#626773" font-family="Be Vietnam Pro,sans-serif">p (bar) · cao nhất ${vn(Math.max(...S.pvPts.map((q) => q[1])), 0)} bar</text>`;
+    pvHud.update(S.pvPath, cx, cy, STROKES[k].c, `p max: ${vn(pvPeak, 0)} bar`);
     const rowsPV = [['W = ∮ p·dV (một chu trình)', `${vn(S.W, 0)} J`], ['p TB chỉ thị = W / Vct', `${vn(S.imep, 1)} bar`], ['Công suất chỉ thị W·n / 120', S.stalled ? '0 kW' : `${vn((S.W * S.rpm) / 120 / 1000, 2)} kW`], ['Hiệu suất lí thuyết (Otto)', `${vn(otto(S.eps) * 100, 1)} %`]];
     rowsPV.forEach(([a, b], i) => { pvRows[i][0].textContent = a; pvRows[i][1].textContent = b; });
     // nút
     for (const [b, sys] of Object.entries(SYSMAP)) ui.setOn(b, S.sys === sys);
     for (const m of ['cut', 'glass', 'solid']) ui.setOn(m, S.mode === m);
-    ui.setOn('spark', S.spark); ui.setOn('real', S.real); ui.setOn('labels', S.labels); ui.setOn('asm', S.asm);
+    for (let i = 0; i < 4; i++) ui.setOn(`k_${i}`, heldIdx === i);
+    ui.setOn('pause', S.paused); ui.setOn('spark', S.spark); ui.setOn('real', S.real); ui.setOn('labels', S.labels); ui.setOn('asm', S.asm);
+    if (ui.btn.pause) ui.btn.pause.textContent = S.paused ? '▶ CHẠY' : '⏸ DỪNG';
     sRpm.set((S.rpmT - 1500) / 7500, `${vnInt(S.rpmT)} v/ph`);
     sEps.set((S.eps - 6) / 8, `ε = ${vn(S.eps, 1)}`);
     sSlow.set((Math.log(S.slow) - Math.log(1 / 400)) / (Math.log(1 / 20) - Math.log(1 / 400)), `chậm ${vnInt(1 / S.slow)} lần`);
+    sPsi.set(S.psi / 720, `${vnInt(S.psi)}°`);
     alert.set(S.stalled ? 'KHÔNG CÓ TIA LỬA · KHÔNG CÓ KÌ SINH CÔNG · MÁY DỪNG' : S.knock ? `ε = ${vn(S.eps, 1)} · NGUY CƠ KÍCH NỔ: HOÀ KHÍ TỰ BỐC CHÁY` : !S.spark ? 'BUGI TẮT · MÁY CHẠY THEO ĐÀ, CHẬM DẦN' : '');
     // nhãn có đường dẫn
     const pr = (x, y, z) => st.project(x, y, z);
@@ -321,7 +337,7 @@ step(118, 11, 'asm', () => sim.act('asm_demo'));
 ev.sort((a, b) => a.at - b.at);
 
 runLive({stage: st, ui, sim, views, captions: CAP, script: {events: ev, duration: 142}, firstView: 'hero', extra: [{key: 'asm', label: 'Lắp ráp'}],
-  keys: {1: 'v_hero', 2: 'v_front', 3: 'v_head', 4: 'v_crank', 5: 'v_inside', c: 'cut', g: 'glass', o: 'solid', l: 'spark', r: 'real', n: 'labels'},
+  keys: {1: 'v_hero', 2: 'v_front', 3: 'v_head', 4: 'v_crank', 5: 'v_inside', p: 'pause', ' ': 'pause', c: 'cut', g: 'glass', o: 'solid', l: 'spark', r: 'real', n: 'labels'},
   shell: {subject: 'Công nghệ 11', variant: 'pho-thong',
     objectives: ['Trình bày được khái niệm, phân loại động cơ đốt trong.', 'Mô tả được cấu tạo, giải thích được nguyên lí làm việc của động cơ đốt trong.', 'Giải thích được ý nghĩa một số thông số kĩ thuật cơ bản của động cơ đốt trong.'],
-    credit: 'Bài của Sáng Ăn Khoai, dựng theo quy trình teardown của elvarofficial và claude-motion của whaleyxbt (MIT). Thông số máy: Honda Việt Nam (Wave Alpha 110). Thanh truyền 100 mm, độ nâng xupap và góc phối khí thực tế là giả định minh hoạ; áp suất là mô hình gần đúng. Xi lanh đặt đứng cho dễ nhìn.'}});
+    credit: 'Bộ môn Công nghệ 11 · Cơ khí động lực (GDPT 2018). Thông số tham chiếu: Honda Việt Nam (Wave Alpha 110: D = 50,0 mm, S = 55,6 mm, Vct = 109,2 cm³, ε = 9,0 : 1). Thanh truyền 100 mm, độ nâng xupap và góc phối khí thực tế là giá trị minh hoạ sư phạm.'}});

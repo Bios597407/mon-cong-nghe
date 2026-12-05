@@ -16,7 +16,7 @@ const $ = (id) => document.getElementById(id);
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <nav class="vl-tabs" id="vlTabs"></nav>
   <section class="vl-stage vl-card" aria-label="Phòng thí nghiệm 3D">
-    <canvas id="gl" tabindex="0"></canvas>
+    <canvas id="gl" role="img" tabindex="0" aria-label="Phòng thí nghiệm Vật liệu cơ khí 3D: Máy kéo đứt, Búa rèn, Đúc khuôn cát, Phun muối ăn mòn và Khò nhiệt nhớ hình Nitinol."></canvas>
     <div class="vl-ov tl" id="matOv"></div><div class="vl-ov bl" id="stOv"></div>
     <aside class="vl-insp" id="inspCard" aria-live="polite"></aside>
     <div class="vl-pin" id="pinHint"><i>!</i><span>Bấm lên máy/mẫu 3D để mở Thẻ Kỹ thuật; kéo trực tiếp dầm kéo (lên), búa/dây (xuống), gáo (nghiêng phải)!</span></div>

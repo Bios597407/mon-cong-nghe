@@ -20,8 +20,7 @@ const tokens = pickBlock(/<!--BG-TOKENS:start-->[\s\S]*?<!--BG-TOKENS:end-->/);
 const stdCss = pickBlock(/<!--BG-STD:start-->[\s\S]*?<!--BG-STD:end-->/);
 const vtCss = pickBlock(/<style id="bg-vt">[\s\S]*?<\/style>/);
 const vtJs = pickBlock(/<script id="bg-vt-js">[\s\S]*?<\/script>/);
-const shellSrc = refHtml.match(/<script src="\.\.\/\.\.\/shell\/dist\/bg-shell\.min\.js[^"]*"><\/script>/)?.[0]
-  || '<script src="../../shell/dist/bg-shell.min.js"></script>';
+const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=moncn4"></script>';
 
 const t0 = Date.now();
 const res = await esbuild.build({
@@ -41,8 +40,8 @@ const js = res.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 const seq = {
   slug: 'hinh-chieu-vuong-goc',
   title: 'Phương pháp hình chiếu vuông góc',
-  crumb: [{t: 'Công nghệ 10', href: '#bai-hoc'}],
-  next: {title: 'Động cơ xăng 4 kì', href: 'cong-nghe/dong-co-4-ki/', sub: 'Từ vẽ kĩ thuật sang cơ khí động lực'},
+  crumb: [{t: 'Công nghệ 10 · Thiết kế & Vẽ kĩ thuật', href: '#bai-hoc'}],
+  next: {title: 'Vật liệu cơ khí & Vật liệu mới', href: 'cong-nghe/vat-lieu-co-khi/', sub: 'Sang Công nghệ 11 Chương II: Thử nghiệm 12 vật liệu cơ khí 3D'},
   cover: '',
   subject: 'Công nghệ',
   s: 'cong',
@@ -53,19 +52,21 @@ const html = `<!doctype html>
 <head>
 <meta name="bg-root" content="../../">
 <link rel="icon" type="image/png" sizes="32x32" href="../../design/logo/favicon-32.png"><link rel="apple-touch-icon" href="../../design/logo/apple-touch-icon.png">
+<script>(function(){try{if(localStorage.getItem('bg-chieu')==='1')document.documentElement.setAttribute('data-chieu','')}catch(e){}})();</script>
 ${tokens}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
-<title>${meta.title}</title>
+<title>${meta.title} · Bộ môn Công nghệ</title>
 <meta name="description" content="${meta.description}">
+<link rel="canonical" href="https://bios597407.github.io/mon-cong-nghe/cong-nghe/hinh-chieu-vuong-goc/">
 ${stdCss}
 ${vtCss}
 ${vtJs}
 </head>
 <body>
 <div id="app"></div>
-<!-- Dựng theo bộ khung Sáng Ăn Khoai (MIT). Nguồn: tools/robotics/hinh-chieu-vuong-goc -->
+<!-- Dựng theo bộ khung Bộ môn Công nghệ (MIT). Nguồn: tools/robotics/hinh-chieu-vuong-goc -->
 <!--BG-SHELL:start-->
 <script>window.BG_SEQ=${JSON.stringify(seq)};</script>
 ${shellSrc}

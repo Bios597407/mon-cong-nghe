@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <nav class="vl-tabs" id="vlTabs"></nav>
   <section class="vl-stage vl-card" aria-label="Xưởng tự động hóa 3D">
-    <canvas id="gl" tabindex="0"></canvas>
+    <canvas id="gl" role="img" tabindex="0" aria-label="Xưởng sản xuất cơ khí tự động 3D: Cơ cấu Cam, Cánh tay Robot 6 bậc tự do, CNC, AGV, Digital Twin CPS và Rèm quang an toàn."></canvas>
     <div class="vl-ov tl" id="topOv"></div><div class="vl-ov bl" id="stOv"></div>
     <aside class="vl-insp" id="inspCard" aria-live="polite"></aside>
     <div class="vl-pin" id="pinHint"><i>!</i><span>Bấm vào bất kì máy/cơ cấu 3D nào để mở Thẻ Kỹ thuật &amp; phát sáng 3D; nắm kéo Cam / Robot / Công nhân ngay trên 3D!</span></div>

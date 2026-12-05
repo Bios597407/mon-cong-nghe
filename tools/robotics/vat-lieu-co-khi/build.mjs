@@ -18,8 +18,7 @@ const tokens = pickBlock(/<!--BG-TOKENS:start-->[\s\S]*?<!--BG-TOKENS:end-->/);
 const stdCss = pickBlock(/<!--BG-STD:start-->[\s\S]*?<!--BG-STD:end-->/);
 const vtCss = pickBlock(/<style id="bg-vt">[\s\S]*?<\/style>/);
 const vtJs = pickBlock(/<script id="bg-vt-js">[\s\S]*?<\/script>/);
-const shellSrc = refHtml.match(/<script src="\.\.\/\.\.\/shell\/dist\/bg-shell\.min\.js[^"]*"><\/script>/)?.[0]
-  || '<script src="../../shell/dist/bg-shell.min.js"></script>';
+const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=moncn4"></script>';
 
 const t0 = Date.now();
 const res = await esbuild.build({
@@ -40,6 +39,7 @@ const seq = {
   slug: 'vat-lieu-co-khi',
   title: meta.title,
   crumb: [{t: 'Công nghệ 11 · Cơ khí chế tạo', href: '#bai-hoc'}],
+  prev: {title: 'Phương pháp hình chiếu vuông góc', href: 'cong-nghe/hinh-chieu-vuong-goc/'},
   next: {title: 'Gia công cơ khí & Quy trình Mặt bích', href: 'cong-nghe/gia-cong-co-khi/', sub: 'Sang Chương III: Đúc, Hàn, Khoan, Tiện, Phay'},
   cover: '',
   subject: 'Công nghệ',
@@ -51,19 +51,21 @@ const html = `<!doctype html>
 <head>
 <meta name="bg-root" content="../../">
 <link rel="icon" type="image/png" sizes="32x32" href="../../design/logo/favicon-32.png"><link rel="apple-touch-icon" href="../../design/logo/apple-touch-icon.png">
+<script>(function(){try{if(localStorage.getItem('bg-chieu')==='1')document.documentElement.setAttribute('data-chieu','')}catch(e){}})();</script>
 ${tokens}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <title>${meta.title}</title>
 <meta name="description" content="${meta.description}">
+<link rel="canonical" href="https://bios597407.github.io/mon-cong-nghe/cong-nghe/vat-lieu-co-khi/">
 ${stdCss}
 ${vtCss}
 ${vtJs}
 </head>
 <body>
 <div id="app"></div>
-<!-- Dựng theo bộ khung Sáng Ăn Khoai (MIT). Nguồn: tools/robotics/vat-lieu-co-khi -->
+<!-- Dựng theo bộ khung Bộ môn Công nghệ (MIT). Nguồn: tools/robotics/vat-lieu-co-khi -->
 <!--BG-SHELL:start-->
 <script>window.BG_SEQ=${JSON.stringify(seq)};</script>
 ${shellSrc}

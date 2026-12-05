@@ -10,7 +10,8 @@ const HOUSE_CSS = `
 :is(#app,.dk-card) .ph i{width:6px;height:6px;border-radius:50%;background:#1D1B16}
 :is(#app,.dk-card) .pn{color:#9aa0aa}
 :is(#app,.dk-card) .sm{color:#626773}
-:is(#app,.dk-card) .bt{box-sizing:border-box;height:24px;padding:0 10px;border:1px solid #e3e6ea;border-radius:999px;background:#fff;color:#1D1B16;font-weight:600}
+:is(#app,.dk-card) .bt{box-sizing:border-box;height:26px;padding:0 11px;border:1px solid #d5d9e0;border-radius:999px;background:#fff;color:#1D1B16;font-weight:600;font-size:11.8px}
+:is(#app,.dk-card) .bt::after{content:'';position:absolute;inset:-6px -2px}
 :is(#app,.dk-card) .bt.on{background:#1D1B16;border-color:#1D1B16;color:#fff}
 :is(#app,.dk-card) .call{background:rgba(255,255,255,.94);border-radius:8px;padding:3px 8px 4px;box-shadow:0 1px 3px rgba(16,24,40,.08),0 0 0 .5px rgba(16,24,40,.08)}
 :is(#app,.dk-card) .call b{background:none;padding:0;box-shadow:none}
@@ -25,6 +26,10 @@ const HOUSE_CSS = `
 :is(#app,.dk-card) .cap .k:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D1B16;margin:0 8px 1px 0;vertical-align:middle}
 :is(#app,.dk-card) .tourchip{border:0;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 0 0 .5px rgba(16,24,40,.1),0 6px 16px -8px rgba(16,24,40,.3);color:#1D1B16;font-family:'Be Vietnam Pro',system-ui,sans-serif}
 :is(#app,.dk-card) .alert{border-radius:999px;padding:4px 10px}
+html[data-chieu] :is(#app,.dk-card) .cp{border:1.5px solid #64748b;box-shadow:none}
+html[data-chieu] :is(#app,.dk-card) .sm{color:#1e293b!important;font-weight:600}
+html[data-chieu] :is(#app,.dk-card) .bt{border-color:#64748b;color:#000}
+html[data-chieu] :is(#app,.dk-card) .bt.on{background:#000;border-color:#000;color:#fff}
 `;
 const CSS = () => `
 #app,.dk-card .in{font-family:var(--bg-font,system-ui,sans-serif);color:${C.ink};-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
@@ -155,11 +160,11 @@ export function createUI(app) {
   ui.buttons = (items, x0, y, wmax) => {
     let x = x0;
     for (const [key, label] of items) {
-      const w = Math.round(sc(label).length * 5.9 + 24);
-      if (x + w > x0 + wmax) { x = x0; y += 29; }
+      const w = Math.round(sc(label).length * 6.2 + 24);
+      if (x + w > x0 + wmax) { x = x0; y += 30; }
       ui.button(key, x, y, w, label); x += w + 6;
     }
-    return y + 29;
+    return y + 30;
   };
   ui.setOn = (key, on) => { const b = btn[key]; if (!b) return; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', String(!!on)); };
   // thanh trượt: live.js gắn vùng bấm theo ui.sliders

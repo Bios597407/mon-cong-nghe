@@ -5,50 +5,116 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" sizes="32x32" href="./design/logo/favicon-32.png">
 <link rel="apple-touch-icon" href="./design/logo/apple-touch-icon.png">
-<title>Bộ môn Công nghệ · Mô phỏng 3D Tương tác</title>
+<title>Bộ môn Công nghệ · Phòng Thí nghiệm Mô phỏng 3D Tương tác</title>
+<meta name="description" content="Hệ thống học liệu mô phỏng 3D tương tác Bộ môn Công nghệ (GDPT 2018 · TCVN 7583 / TCVN 5705): Hình chiếu vuông góc, Vật liệu cơ khí, Gia công cơ khí, Dây chuyền tự động 4.0 & Động cơ đốt trong.">
+<link rel="stylesheet" href="./design-system/mon-cong-nghe/tokens.css">
+<script>
+(function(){try{if(localStorage.getItem('bg-chieu')==='1')document.documentElement.setAttribute('data-chieu','')}catch(e){}})();
+</script>
 <style>
 @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2'),url('./design/fonts/be-vietnam-pro-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:500;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2'),url('./design/fonts/be-vietnam-pro-latin-500-normal.woff2') format('woff2')}
 @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:600;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-600-normal.woff2') format('woff2'),url('./design/fonts/be-vietnam-pro-latin-600-normal.woff2') format('woff2')}
 @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:700;font-display:swap;src:url('./design/fonts/be-vietnam-pro-vietnamese-700-normal.woff2') format('woff2'),url('./design/fonts/be-vietnam-pro-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('./design/fonts/jetbrains-mono-vietnamese-500-normal.woff2') format('woff2'),url('./design/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:swap;src:url('./design/fonts/jetbrains-mono-vietnamese-600-normal.woff2') format('woff2'),url('./design/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2')}
+
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5f7;color:#16181d;font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1080px;margin:0 auto;padding:36px 20px 64px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
-.brand{display:flex;align-items:center;gap:14px}
-.badge{padding:6px 12px;border-radius:999px;background:#16181d;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
-h1{margin:6px 0 4px;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.02em}
-.sub{margin:0;color:#5b6472;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
-.card{background:#fff;border-radius:20px;overflow:hidden;border:1px solid rgba(16,24,40,.08);box-shadow:0 16px 36px -22px rgba(16,24,40,.35);display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
-.card:hover{transform:translateY(-3px);box-shadow:0 22px 44px -20px rgba(16,24,40,.45)}
-.thumb{height:210px;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 55%,#fff7ed 100%);border-bottom:1px solid #eef0f3;overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover}
-.grade{position:absolute;left:14px;top:14px;padding:5px 11px;border-radius:999px;background:rgba(22,24,29,.88);color:#fff;font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
+body{margin:0;background:var(--color-background,#f4f5f7);color:var(--color-foreground,#141416);font-family:var(--font-sans,'Be Vietnam Pro',system-ui,sans-serif);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+:is(a,button,input):focus-visible{outline:2px solid var(--color-ring,#2563EB);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:32px 20px 64px}
+header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
+.brand-row{display:flex;align-items:center;gap:16px}
+.school-logo{width:62px;height:62px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(15,23,42,.12))}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:#141416;color:#fff;font-size:calc(12.5px * var(--scale-k,1));font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#E3562A;display:inline-block}
+h1{margin:10px 0 6px;font-size:clamp(26px,3.4vw,calc(34px * var(--scale-k,1)));letter-spacing:-.025em;line-height:1.18}
+.sub{margin:0;color:var(--color-muted-foreground,#475569);font-size:calc(15px * var(--scale-k,1));line-height:1.5;max-width:68ch}
+.head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.proj-btn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--color-border,#cbd5e1);background:#fff;color:var(--color-foreground,#141416);font:600 calc(13.5px * var(--scale-k,1)) inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .16s,border-color .16s}
+.proj-btn:hover{border-color:#141416;background:#f8fafc}
+.proj-btn[aria-pressed="true"]{background:#1E3A5F;border-color:#1E3A5F;color:#fff}
+.kpi-strip{display:flex;gap:14px;padding:8px 14px;border-radius:14px;background:#fff;border:1px solid rgba(16,24,40,.08);font-size:calc(12.5px * var(--scale-k,1));color:var(--color-muted-foreground,#475569)}
+.kpi-strip b{font-family:var(--font-mono,monospace);color:var(--color-foreground,#141416);font-weight:600}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid rgba(16,24,40,.08);box-shadow:0 8px 24px -18px rgba(16,24,40,.2)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:#f1f5f9;color:#334155;font:600 calc(13.5px * var(--scale-k,1)) inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.fbtn:hover{background:#e2e8f0;color:#0f172a}
+.fbtn.on{background:#141416;color:#fff}
+.fbtn small{font-family:var(--font-mono,monospace);font-size:11.5px;opacity:.8}
+.search-wrap{position:relative;flex:1;min-width:230px;max-width:340px}
+.search-inp{width:100%;height:40px;padding:0 14px 0 36px;border-radius:999px;border:1px solid var(--color-border,#cbd5e1);background:#f8fafc;color:var(--color-foreground,#141416);font:500 calc(13.8px * var(--scale-k,1)) inherit;transition:border-color .15s,background .15s}
+.search-inp:focus{background:#fff;border-color:#2563EB}
+.search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:#64748b;font-size:14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px}
+.card{background:var(--color-card,#fff);border-radius:20px;overflow:hidden;border:1px solid rgba(16,24,40,.09);box-shadow:0 16px 36px -22px rgba(16,24,40,.32);display:flex;flex-direction:column;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 22px 44px -20px rgba(16,24,40,.44)}
+.card[hidden]{display:none}
+.thumb{height:208px;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 55%,#fff7ed 100%);border-bottom:1px solid #e2e8f0;overflow:hidden}
+.grade{position:absolute;left:14px;top:12px;padding:5px 11px;border-radius:999px;background:rgba(20,20,22,.9);color:#fff;font-size:12px;font-weight:700}
+.stage-code{position:absolute;right:14px;top:12px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.92);border:1px solid rgba(16,24,40,.12);color:#1E3A5F;font:600 11.5px var(--font-mono,monospace)}
 .body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
-.body h2{margin:0 0 8px;font-size:21px;line-height:1.3}
-.body p{margin:0 0 14px;color:#475569;font-size:14.2px;line-height:1.6;flex:1}
+.body h2{margin:0 0 8px;font-size:calc(20.5px * var(--scale-k,1));line-height:1.28;letter-spacing:-.015em}
+.body p{margin:0 0 15px;color:var(--color-muted-foreground,#475569);font-size:calc(14.3px * var(--scale-k,1));line-height:1.58;flex:1}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.tag{padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:600;text-decoration:none}
-a.tag:hover{background:#e0e7ff;color:#3730a3}
-.btn{height:44px;padding:0 18px;border-radius:999px;background:#16181d;color:#fff;text-decoration:none;font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn:hover{background:#2563eb}
-footer{margin-top:36px;padding-top:18px;border-top:1px solid #e2e8f0;color:#64748b;font-size:13.2px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.tag{min-height:36px;padding:0 11px;border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0;color:#1e293b;font-size:calc(12.5px * var(--scale-k,1));font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:background .15s,border-color .15s}
+a.tag:hover{background:#e0e7ff;border-color:#a5b4fc;color:#1e3a8a}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;background:#141416;color:#fff;text-decoration:none;font-weight:700;font-size:calc(14.5px * var(--scale-k,1));display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .16s}
+.btn:hover{background:#2563EB}
+.empty{display:none;padding:36px 20px;text-align:center;background:#fff;border-radius:18px;border:1px dashed #cbd5e1;color:#475569;font-size:15px}
+.empty.on{display:block}
+footer{margin-top:38px;padding-top:18px;border-top:1px solid #cbd5e1;color:var(--color-muted-foreground,#475569);font-size:calc(13.2px * var(--scale-k,1));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer code{font-family:var(--font-mono,monospace);background:#e2e8f0;color:#0f172a;padding:2px 7px;border-radius:6px;font-size:12.5px}
+html[data-chieu] .card{border:1.5px solid #64748b;box-shadow:none}
+html[data-chieu] .tag{border-color:#94a3b8;background:#fff;color:#000}
+@media (prefers-reduced-motion:reduce){.card,.btn,.fbtn,.proj-btn{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <span class="badge">Bộ môn Công nghệ · GDPT 2018</span>
-      <h1>Phòng Thí nghiệm Mô phỏng 3D Tương tác</h1>
-      <p class="sub">Gói bài giảng số độc lập — chạy mượt trực tiếp trên máy chiếu lớp học, máy tính cá nhân và điện thoại.</p>
+    <div class="brand-row">
+      <img class="school-logo" src="./design/logo/logo-vtt.png" width="62" height="62" alt="Logo Trường THPT Võ Trường Toản - TP. Hồ Chí Minh">
+      <div>
+        <span class="eyebrow"><i></i> Trường THPT Võ Trường Toản · Bộ môn Công nghệ</span>
+        <h1>Phòng Thí nghiệm Mô phỏng 3D Tương tác</h1>
+        <p class="sub">Học liệu số 3D đóng gói độc lập 100% — vận hành mượt offline trên máy chiếu lớp học, bảng tương tác thông minh, máy tính và điện thoại.</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <div class="kpi-strip" aria-label="Thông số hệ thống học liệu">
+        <span><b>5</b> phòng Lab 3D</span>
+        <span>·</span>
+        <span><b>100%</b> Offline</span>
+        <span>·</span>
+        <span>Chuẩn <b>TCVN</b></span>
+      </div>
+      <button type="button" class="proj-btn" id="projBtn" aria-pressed="false" title="Tăng tương phản đen-trắng và phóng chữ 120% cho học sinh bàn cuối">
+        <span aria-hidden="true">📽️</span> <span>Chế độ Máy chiếu</span>
+      </button>
     </div>
   </header>
 
-  <main class="grid">
-    <article class="card">
+  <section class="toolbar" aria-label="Bộ lọc và tìm kiếm bài giảng">
+    <div class="filters" role="tablist" aria-label="Lọc theo chương trình">
+      <button type="button" class="fbtn on" data-filter="all">Tất cả <small>5</small></button>
+      <button type="button" class="fbtn" data-filter="cn10">Công nghệ 10 <small>1</small></button>
+      <button type="button" class="fbtn" data-filter="che-tao">CN 11 · Cơ khí chế tạo <small>3</small></button>
+      <button type="button" class="fbtn" data-filter="dong-luc">CN 11 · Cơ khí động lực <small>1</small></button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-ico" aria-hidden="true">🔍</span>
+      <input type="search" id="searchInp" class="search-inp" placeholder="Tìm bài, vật liệu, máy, p–V, TCVN..." aria-label="Tìm kiếm bài mô phỏng">
+    </div>
+  </section>
+
+  <main class="grid" id="cardGrid">
+    <article class="card" data-cat="cn10">
       <div class="thumb">
         <span class="grade">Công nghệ 10 · Thiết kế &amp; Vẽ kĩ thuật</span>
+        <span class="stage-code">TCVN 7583</span>
         <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
           <rect x="18" y="16" width="132" height="148" rx="10" fill="#fff" stroke="#cbd5e1"/>
           <polygon points="48,122 86,142 122,122 122,86 96,72 96,98 74,110 48,96" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
@@ -77,9 +143,10 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid #e2e8f0;color:#6474
       </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-cat="che-tao">
       <div class="thumb">
         <span class="grade">Công nghệ 11 · HK I · Cơ khí chế tạo</span>
+        <span class="stage-code">CHẶNG 1 · BÀI 3–6</span>
         <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
           <rect x="18" y="18" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
           <rect x="44" y="32" width="80" height="14" rx="3" fill="#334155"/>
@@ -92,7 +159,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid #e2e8f0;color:#6474
           <path d="M184 142 L202 74 Q224 44 252 48 Q270 52 280 72" fill="none" stroke="#e3562a" stroke-width="2.6" stroke-linecap="round"/>
           <path d="M184 142 L194 98" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
           <circle cx="194" cy="98" r="3.5" fill="#dc2626"/>
-          <text x="234" y="128" font-size="11" font-weight="700" fill="#334155" font-family="system-ui,sans-serif">σ – ε · Nitinol 55°C</text>
+          <text x="234" y="128" font-size="11" font-weight="700" fill="#334155" font-family="JetBrains Mono,monospace">σ–ε · 55°C</text>
         </svg>
       </div>
       <div class="body">
@@ -108,9 +175,10 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid #e2e8f0;color:#6474
       </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-cat="che-tao">
       <div class="thumb">
         <span class="grade">Công nghệ 11 · HK I · Cơ khí chế tạo</span>
+        <span class="stage-code">CHẶNG 2 · BÀI 7–10</span>
         <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
           <rect x="18" y="18" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
           <rect x="28" y="64" width="24" height="52" rx="4" fill="#334155"/>
@@ -139,9 +207,10 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid #e2e8f0;color:#6474
       </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-cat="che-tao">
       <div class="thumb">
         <span class="grade">Công nghệ 11 · HK I · Cơ khí chế tạo</span>
+        <span class="stage-code">CHẶNG 3 · BÀI 11–14</span>
         <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
           <rect x="18" y="18" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
           <rect x="34" y="132" width="100" height="12" rx="3" fill="#334155"/>
@@ -153,9 +222,9 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid #e2e8f0;color:#6474
           <rect x="180" y="116" width="108" height="24" rx="5" fill="#bae6fd" stroke="#0284c7"/>
           <rect x="180" y="80" width="108" height="24" rx="5" fill="#cbd5e1" stroke="#334155"/>
           <rect x="180" y="44" width="108" height="24" rx="5" fill="#fecdd3" stroke="#e11d48"/>
-          <text x="234" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#9f1239" font-family="system-ui,sans-serif">AI · CPS Digital Twin</text>
-          <text x="234" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b" font-family="system-ui,sans-serif">Big Data SCADA</text>
-          <text x="234" y="132" text-anchor="middle" font-size="10" font-weight="700" fill="#075985" font-family="system-ui,sans-serif">IIoT · Robot · AGV</text>
+          <text x="234" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#9f1239" font-family="Be Vietnam Pro,sans-serif">AI · CPS Digital Twin</text>
+          <text x="234" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b" font-family="Be Vietnam Pro,sans-serif">Big Data SCADA</text>
+          <text x="234" y="132" text-anchor="middle" font-size="10" font-weight="700" fill="#075985" font-family="Be Vietnam Pro,sans-serif">IIoT · Robot · AGV</text>
         </svg>
       </div>
       <div class="body">
@@ -171,29 +240,96 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid #e2e8f0;color:#6474
       </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-cat="dong-luc">
       <div class="thumb">
-        <span class="grade">Công nghệ 11 · Cơ khí động lực</span>
-        <img src="./thu-vien/covers/dong-co.webp" alt="Mô phỏng 3D Động cơ xăng 4 kì">
+        <span class="grade">Công nghệ 11 · HK II · Cơ khí động lực</span>
+        <span class="stage-code">720° · 4 KÌ</span>
+        <svg viewBox="0 0 320 180" width="90%" height="88%" aria-hidden="true">
+          <rect x="18" y="18" width="132" height="144" rx="10" fill="#fff" stroke="#cbd5e1"/>
+          <rect x="54" y="34" width="60" height="66" rx="4" fill="#fff7ed" stroke="#1e293b" stroke-width="1.8"/>
+          <rect x="58" y="60" width="52" height="22" rx="3" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="84" y1="82" x2="94" y2="124" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="84" cy="128" r="18" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+          <circle cx="94" cy="124" r="4" fill="#e3562a"/>
+          <line x1="72" y1="26" x2="72" y2="40" stroke="#2563eb" stroke-width="2.5"/>
+          <line x1="96" y1="26" x2="96" y2="40" stroke="#64748b" stroke-width="2.5"/>
+          <polygon points="84,36 80,48 86,47 83,56 90,44 84,45" fill="#e3562a"/>
+          <rect x="166" y="18" width="136" height="144" rx="10" fill="#fffdf8" stroke="#1f2937" stroke-width="1.4"/>
+          <line x1="184" y1="142" x2="288" y2="142" stroke="#64748b" stroke-width="1.4"/>
+          <line x1="184" y1="142" x2="184" y2="36" stroke="#64748b" stroke-width="1.4"/>
+          <path d="M196 134 C196 112 196 68 200 46 C222 52 254 96 280 124 C252 132 220 135 196 134 Z" fill="rgba(227,86,42,.14)" stroke="#e3562a" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="200" cy="46" r="4" fill="#dc2626"/>
+          <text x="236" y="54" font-size="11" font-weight="700" fill="#1e293b" font-family="JetBrains Mono,monospace">W = ∮p·dV</text>
+          <text x="236" y="155" font-size="10.5" font-weight="600" fill="#475569" font-family="JetBrains Mono,monospace">Vbc → Vtp · ε=9:1</text>
+        </svg>
       </div>
       <div class="body">
         <h2>Động cơ xăng 4 kì</h2>
-        <p>Mô phỏng 3D cắt dọc động cơ 1 xi lanh (Honda Wave Alpha 110): quan sát trực quan 4 kì Nạp – Nén – Cháy dãn nở – Thải, cơ cấu trục khuỷu thanh truyền, phối khí xupap – trục cam, đánh lửa bugi, đồ thị áp suất p–V và tháo lắp từng cụm.</p>
+        <p>Mô phỏng 3D cắt dọc động cơ 1 xi lanh (Honda Wave Alpha 110 · 109,2 cm³): quan sát trực quan 4 kì Nạp – Nén – Cháy dãn nở – Thải (720°), nhảy nhanh từng kì 1 chạm, cơ cấu trục khuỷu – thanh truyền, phối khí xupap – trục cam, đánh lửa bugi, đồ thị công chỉ thị p–V và thực hành tháo lắp 15 cụm.</p>
         <div class="tags">
-          <span class="tag">🔩 Cắt dọc 3D</span>
-          <span class="tag">📈 Đồ thị p–V</span>
-          <span class="tag">⚡ Tỉ số nén &amp; Bugi</span>
-          <span class="tag">🔧 Tháo lắp chi tiết</span>
+          <span class="tag">🔩 Cắt dọc 3D · 720°</span>
+          <span class="tag">📈 Đồ thị p–V sống</span>
+          <span class="tag">⚡ Tỉ số nén &amp; Kích nổ</span>
+          <span class="tag">🔧 Tháo lắp 15 cụm</span>
         </div>
         <a class="btn" href="./cong-nghe/dong-co-4-ki/index.html">Mở bài Động cơ xăng 4 kì →</a>
       </div>
     </article>
   </main>
 
+  <div class="empty" id="emptyMsg" role="status">Không tìm thấy bài mô phỏng phù hợp với từ khóa. Bấm <b>Tất cả</b> để xem toàn bộ 5 phòng thí nghiệm 3D.</div>
+
   <footer>
-    <span>Bộ học liệu số độc lập · Bộ môn Công nghệ (TCVN 7583 / TCVN 5705 · GDPT 2018)</span>
-    <span>Mẹo: Để quét QR trên điện thoại cùng Wi-Fi, chạy <code>python -m http.server 8765 --bind 0.0.0.0</code> tại thư mục này.</span>
+    <span>Bộ học liệu số độc lập · Bộ môn Công nghệ (TCVN 7583 / TCVN 5705 · GDPT 2018 · Chuẩn <code>MASTER.md</code>)</span>
+    <span>Mẹo lớp học: Quét QR trên điện thoại cùng Wi-Fi bằng lệnh <code>python -m http.server 8765 --bind 0.0.0.0</code></span>
   </footer>
 </div>
+
+<script>
+(function(){
+  const html = document.documentElement;
+  const projBtn = document.getElementById('projBtn');
+  const syncProj = () => {
+    const on = html.hasAttribute('data-chieu');
+    projBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  };
+  syncProj();
+  projBtn.addEventListener('click', () => {
+    const next = !html.hasAttribute('data-chieu');
+    if (next) html.setAttribute('data-chieu', ''); else html.removeAttribute('data-chieu');
+    try { localStorage.setItem('bg-chieu', next ? '1' : '0'); } catch (e) {}
+    syncProj();
+  });
+
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const cards = Array.from(document.querySelectorAll('#cardGrid .card'));
+  const fbtns = Array.from(document.querySelectorAll('.fbtn'));
+  const inp = document.getElementById('searchInp');
+  const empty = document.getElementById('emptyMsg');
+  let curCat = 'all';
+
+  function applyFilter() {
+    const q = norm(inp.value.trim());
+    let shown = 0;
+    for (const c of cards) {
+      const okCat = curCat === 'all' || c.dataset.cat === curCat;
+      const okQ = !q || norm(c.textContent).includes(q);
+      const vis = okCat && okQ;
+      c.hidden = !vis;
+      if (vis) shown++;
+    }
+    empty.classList.toggle('on', shown === 0);
+  }
+
+  for (const b of fbtns) {
+    b.addEventListener('click', () => {
+      curCat = b.dataset.filter;
+      for (const x of fbtns) x.classList.toggle('on', x === b);
+      applyFilter();
+    });
+  }
+  inp.addEventListener('input', applyFilter);
+})();
+</script>
 </body>
 </html>
