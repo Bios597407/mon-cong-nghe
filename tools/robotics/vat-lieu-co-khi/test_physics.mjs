@@ -9,6 +9,7 @@ import {STATION_PHASES, PART_INFO, PREDICTIONS, CHALLENGES, CLASSROOM_CASES} fro
 import {tensileState, buildStressCurve, forgeState, castState, corrosionState, smartBendState, probeMystery, evaluateChoice} from './physics.js';
 import {MYSTERY_POOL, audio, createMysteryCase, runMysteryProbe, checkMysteryGuess} from './forensics_audio.js';
 import {buildLab, anchorOf} from './lab3d.js';
+import {getMaterialCallouts} from './callouts3d.js';
 import {renderAnalysisHtml, renderInspectorHtml, updateLiveMatDom} from './analysis_panel.js';
 import {STEPS, runSelfCheck} from './curriculum.js';
 
@@ -60,6 +61,11 @@ test('Phòng Giám định Mù 9 mẫu: Phân biệt duy nhất 100% & TUYỆT �
   }
   const insp = renderInspectorHtml({inspKey: 'rig_a', mystery: true, mCase: mc, matId: mc.secretId});
   assert.ok(insp.includes('Mẫu Ẩn Danh') && !insp.includes(BY_ID[mc.secretId].name));
+  for (const st of ['tensile', 'forge', 'cast', 'corrode', 'smart']) {
+    const co = getMaterialCallouts({station: st, matId: mc.secretId, compareId: 'thep_c45', twin: true, mystery: true, prog: 0.5, tempC: 75, mCase: mc});
+    const dump = JSON.stringify(co);
+    assert.ok(!dump.includes(BY_ID[mc.secretId].name) && !dump.includes(BY_ID[mc.secretId].short), `Callout ${st} lộ tên mẫu Giám định Mù!`);
+  }
   runMysteryProbe(mc, 'magnet');
   assert.ok(checkMysteryGuess(mc, mc.secretId).ok);
   audio.snap(true); audio.hammer(BY_ID.hop_kim_dong); audio.recover(); audio.alarm();

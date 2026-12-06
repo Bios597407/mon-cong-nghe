@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {STATIONS, STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, evalCamLift, computeFactoryMetrics, AUTO_QUIZ} from './automation_db.js';
 import {autoAudio} from './auto_audio.js';
 import {buildFactory} from './factory3d.js';
+import {getAutoCallouts} from './callouts3d.js';
 import {renderAutoPanelHtml, renderInspectorHtml, nextChallengeCase, updateLiveDom} from './scada_panel.js';
 import {STEPS, runSelfCheck} from './curriculum.js';
 
@@ -115,6 +116,8 @@ test('6 câu hỏi Kỹ sư, runSelfCheck(), giới hạn nghiêm ngặt ≤ 200
   assert.ok(fs.existsSync(OUT_HTML));
   const html = fs.readFileSync(OUT_HTML, 'utf8');
   assert.ok(html.length > 400_000 && html.includes('"slug":"day-chuyen-tu-dong"') && html.includes('scadaVibLine') && html.includes('vl-insp'));
+  assert.ok(getAutoCallouts({station: 'robot_line', prog: 0.5}).items.length >= 4);
+  assert.ok(getAutoCallouts({station: 'cam', compareMode: true, prog: 0.3, lotSize: 2500}).items.length >= 5);
 });
 
 console.log(`\nKẾT QUẢ: ${passed}/6 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 3 FINAL ĐẠT 100%`);

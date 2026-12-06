@@ -4,6 +4,8 @@ import {createStage, MAT} from '../kit/stage.js';
 import {rbox, roundCyl, alongY} from '../kit/shapes.js';
 import {MATERIALS} from './materials_db.js';
 import {createRigUnit} from './twin_rig3d.js';
+import {attachMatCutaways} from './cutaway_mat3d.js';
+import {applyXray} from '../kit/cad_cut.js';
 
 const D2R = Math.PI / 180;
 const cylY = (r, h, f = 0.0018, seg = 20) => alongY(roundCyl(r, -h / 2, h / 2, f, f, seg));
@@ -47,6 +49,7 @@ export function buildLab() {
   });
 
   const rigA = createRigUnit('rig_a'), rigB = createRigUnit('rig_b');
+  const cutA = attachMatCutaways(rigA.root), cutB = attachMatCutaways(rigB.root);
   rigA.root.position.z = -0.032; rigB.root.position.z = -0.032;
   root.add(rigA.root, rigB.root);
 
@@ -67,8 +70,8 @@ export function buildLab() {
     rigA.root.position.x = twin ? -0.150 : 0;
     rigB.root.position.x = 0.150;
     rigB.root.visible = twin;
-    rigA.update(S.matId, S, T);
-    if (twin) rigB.update(S.compareId || 'thep_c45', S, T);
+    rigA.update(S.matId, S, T); cutA.sync(S);
+    if (twin) { rigB.update(S.compareId || 'thep_c45', S, T); cutB.sync(S); }
     for (const m of MATERIALS) {
       ringsA[m.id].visible = !S.mystery && m.id === S.matId;
       ringsB[m.id].visible = twin && m.id === (S.compareId || 'thep_c45');
@@ -131,7 +134,8 @@ export function createLabScene(canvas) {
     }
     return null;
   };
-  const toScreen = (p) => { const v = new THREE.Vector3(p[0], p[1], p[2]).project(st.camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; };
+  const setXray = (on) => { applyXray(lab.root, on, (o) => o.userData.part === 'ban_may'); dirty(); };
+  const toScreen = (p) => { const v = new THREE.Vector3(p[0], p[1], p[2]).project(st.camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height, v.z <= 1]; };
   const frame = (S, T, anim) => {
     if (goal) {
       const k = 0.16; for (let i = 0; i < 3; i++) cam.t[i] += (goal.t[i] - cam.t[i]) * k;
@@ -145,5 +149,5 @@ export function createLabScene(canvas) {
     st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: cam.d, sx: 0, sy: 0}, new THREE.Vector3(0, 0.12, 0));
     return true;
   };
-  return {st, cam, setView, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, partAnchor: lab.partAnchor, frame, dirty, get lowSpec() { return lowSpec; }};
+  return {st, cam, setView, setXray, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, partAnchor: lab.partAnchor, frame, dirty, get lowSpec() { return lowSpec; }};
 }

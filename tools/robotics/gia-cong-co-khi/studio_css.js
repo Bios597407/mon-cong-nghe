@@ -22,19 +22,10 @@ html,body{margin:0;background:#f4f5f7;overflow:hidden}
 .vl-stage{grid-area:stage;position:relative;overflow:hidden;min-height:260px}
 .vl-stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab;outline:none}
 .vl-stage canvas.drag{cursor:grabbing}.vl-stage canvas.grip{cursor:ns-resize}
-.vl-ov{position:absolute;left:10px;right:52px;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;z-index:3}
-.vl-ov.tl{top:10px}.vl-ov.bl{bottom:10px}.vl-ov>*{pointer-events:auto}
-.vl-chip{height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(16,24,40,.14);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);font-weight:600;font-size:12.2px;color:#16181d;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.vl-chip.on{background:#16181d;color:#fff;border-color:#16181d}.vl-chip.b{border-color:#3b82f6;background:#eff6ff;color:#1e3a8a}
-.vl-pin{position:absolute;left:10px;bottom:48px;max-width:min(470px,calc(100% - 64px));padding:6px 11px;border-radius:10px;background:rgba(15,23,42,.82);backdrop-filter:blur(6px);color:#f8fafc;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:7px;pointer-events:none;z-index:3}
-.vl-pin i{flex:none;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#0f172a;font-style:normal;font-weight:800;font-size:11.5px;display:grid;place-items:center}
-.vl-zc{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:4}
+.vl-zc{position:absolute;right:10px;top:52%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:6}
 .vl-zb{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(16,24,40,.14);background:rgba(255,255,255,.96);box-shadow:0 6px 16px -8px rgba(16,24,40,.45);font:700 17px/1 inherit;color:#16181d;display:grid;place-items:center}
 .vl-zb.on{background:#16181d;color:#fff}
-.vl-coach{position:absolute;pointer-events:none;padding:5px 10px;border-radius:10px;background:#f97316;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;transform:translate(-50%,-135%);box-shadow:0 8px 20px -10px rgba(0,0,0,.5);animation:vlBob 1.4s ease-in-out infinite;z-index:4;display:none}
-.vl-coach:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#f97316}
-@keyframes vlBob{50%{transform:translate(-50%,-155%)}}
-.vl-toast{position:absolute;left:50%;top:50px;transform:translateX(-50%) translateY(6px);max-width:min(520px,calc(100% - 24px));padding:9px 15px;border-radius:12px;background:#16181d;color:#fff;font-size:13.5px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;text-align:center;z-index:5}
+.vl-toast{position:absolute;left:50%;top:62px;transform:translateX(-50%) translateY(6px);max-width:min(520px,calc(100% - 24px));padding:9px 15px;border-radius:12px;background:#16181d;color:#fff;font-size:13.5px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;text-align:center;z-index:7}
 .vl-toast.on{opacity:1;transform:translateX(-50%)}.vl-toast.ok{background:#15803d}.vl-toast.bad{background:#b91c1c}
 .vl-insp{position:absolute;z-index:6;width:min(290px,calc(100% - 24px));padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.97);border:1.5px solid #fdba74;box-shadow:0 18px 38px -16px rgba(15,23,42,.42);display:none;pointer-events:auto}
 .vl-insp.on{display:block}

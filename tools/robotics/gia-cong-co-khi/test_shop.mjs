@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {STATIONS, PART_INFO, TOOL_ANGLES, WELD_JOINTS, FLANGE_STEPS, DEFECT_CASES, PREDICTIONS, computeCutting, PROC_QUIZ} from './process_db.js';
 import {shopAudio} from './shop_audio.js';
 import {buildShop, anchorOf} from './shop3d.js';
+import {getShopCallouts} from './callouts3d.js';
 import {renderShopPanelHtml} from './blueprint_panel.js';
 import {STEPS, runSelfCheck} from './curriculum.js';
 
@@ -94,6 +95,8 @@ test('Bản đóng gói HTML tồn tại và chứa slug gia-cong-co-khi', () =>
   assert.ok(fs.existsSync(OUT_HTML));
   const html = fs.readFileSync(OUT_HTML, 'utf8');
   assert.ok(html.length > 400_000 && html.includes('"slug":"gia-cong-co-khi"'));
+  assert.ok(getShopCallouts({station: 'turning', rpm: 800, sd: 0.8, sng: 0, depth: 2, fStep: 8}).items.length >= 4);
+  assert.ok(getShopCallouts({station: 'turning', compareMode: true, rpm: 800, sd: 0.8, sng: 0, depth: 2, fStep: 8}).items.length >= 5);
 });
 
 console.log(`\nKẾT QUẢ: ${passed}/7 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 2 ĐẠT 100%`);

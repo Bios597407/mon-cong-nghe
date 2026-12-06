@@ -26,27 +26,20 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl-stage{grid-area:stage;position:relative;overflow:hidden;min-height:260px}
 .vl-stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab;outline:none}
 .vl-stage canvas.drag{cursor:grabbing}.vl-stage canvas.grip{cursor:ew-resize}
-.vl-ov{position:absolute;left:10px;right:52px;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;z-index:3}
-.vl-ov.tl{top:10px}.vl-ov.bl{bottom:10px}.vl-ov>*{pointer-events:auto}
 .vl-chip{height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(15,23,42,.15);background:rgba(255,255,255,.95);backdrop-filter:blur(8px);font-weight:600;font-size:12.2px;color:#16181d;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .vl-chip:hover:not(.on){background:#fff;border-color:#64748b}
 .vl-chip.on{background:#0f172a;color:#fff;border-color:#0f172a}.vl-chip.b{border-color:#3b82f6;background:rgba(239,246,255,.95);color:#1e3a8a}
-.vl-insp{position:absolute;right:54px;top:48px;width:min(305px,calc(100% - 66px));padding:10px 12px;border-radius:14px;background:rgba(15,23,42,.93);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.45);color:#f8fafc;box-shadow:0 16px 34px -14px rgba(0,0,0,.6);z-index:5;display:none}
+.vl-insp{position:absolute;right:54px;top:62px;width:min(305px,calc(100% - 66px));padding:10px 12px;border-radius:14px;background:rgba(15,23,42,.95);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.48);color:#f8fafc;box-shadow:0 16px 34px -14px rgba(0,0,0,.6);z-index:6;display:none}
 .vl-insp.on{display:block;animation:vlPop .18s ease-out}
 @keyframes vlPop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .vl-insp-h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
 .vl-insp-h span{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(14,165,233,.25);color:#7dd3fc}
 .vl-insp-x{width:22px;height:22px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
 .vl-insp h4{margin:0 0 4px;font-size:13.5px;color:#fff}.vl-insp p{margin:0;font-size:11.8px;line-height:1.45;color:#cbd5e1}
-.vl-pin{position:absolute;left:10px;bottom:46px;max-width:min(520px,calc(100% - 64px));padding:5px 10px;border-radius:10px;background:rgba(15,23,42,.82);backdrop-filter:blur(6px);color:#f8fafc;font-size:11.8px;font-weight:500;display:inline-flex;align-items:center;gap:7px;pointer-events:none;z-index:3}
-.vl-pin i{flex:none;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#0f172a;font-style:normal;font-weight:800;font-size:11.5px;display:grid;place-items:center}
-.vl-zc{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:4}
+.vl-zc{position:absolute;right:10px;top:52%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:6}
 .vl-zb{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(15,23,42,.15);background:rgba(255,255,255,.96);box-shadow:0 6px 16px -8px rgba(15,23,42,.45);font:700 17px/1 inherit;color:#16181d;display:grid;place-items:center}
 .vl-zb.on{background:#0f172a;color:#fff}
-.vl-coach{position:absolute;pointer-events:none;padding:5px 10px;border-radius:10px;background:#ea580c;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;transform:translate(-50%,-135%);box-shadow:0 8px 20px -10px rgba(0,0,0,.55);animation:vlBob 1.4s ease-in-out infinite;z-index:4;display:none}
-.vl-coach:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#ea580c}
-@keyframes vlBob{50%{transform:translate(-50%,-155%)}}
-.vl-toast{position:absolute;left:50%;top:48px;transform:translateX(-50%) translateY(6px);max-width:min(540px,calc(100% - 24px));padding:8px 15px;border-radius:12px;background:#0f172a;color:#fff;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;text-align:center;z-index:6}
+.vl-toast{position:absolute;left:50%;top:62px;transform:translateX(-50%) translateY(6px);max-width:min(540px,calc(100% - 24px));padding:8px 15px;border-radius:12px;background:#0f172a;color:#fff;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;text-align:center;z-index:7}
 .vl-toast.on{opacity:1;transform:translateX(-50%)}.vl-toast.ok{background:#15803d}.vl-toast.bad{background:#b91c1c}
 .vl-paper{grid-area:paper;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .vl-ph{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid #eef0f3;flex-wrap:wrap}

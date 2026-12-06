@@ -5,6 +5,8 @@ import {rbox} from '../kit/shapes.js';
 import {buildTurningRig, buildMillingRig, buildDrillingRig} from './machines3d.js';
 import {buildCastWeldRigs} from './cast_weld3d.js';
 import {buildFlangeRig} from './flange3d.js';
+import {attachShopCutaways} from './cutaway_shop3d.js';
+import {applyXray} from '../kit/cad_cut.js';
 
 const D2R = Math.PI / 180;
 
@@ -25,6 +27,7 @@ export function buildShop() {
   pad.userData.part = 'be_may'; root.add(pad);
 
   const turn = buildTurningRig(), mill = buildMillingRig(), drill = buildDrillingRig(), cw = buildCastWeldRigs(), fl = buildFlangeRig();
+  const cutSync = attachShopCutaways(turn, mill, drill, cw, fl);
   root.add(turn.group, mill.group, drill.group, cw.gCast, cw.gWeld, fl.gFlange);
 
   function update(S, T = 0) {
@@ -42,6 +45,7 @@ export function buildShop() {
     if (drill.group.visible) drill.update(S, T);
     if (!cmp && (cw.gCast.visible || cw.gWeld.visible)) cw.updateCastWeld(S, T);
     if (!cmp && fl.gFlange.visible) fl.updateFlange(S, T);
+    cutSync.sync(S, T);
   }
   return {root, update};
 }
@@ -107,7 +111,8 @@ export function createShopScene(canvas) {
     }
     return null;
   };
-  const toScreen = (p) => { const v = new THREE.Vector3(p[0], p[1], p[2]).project(st.camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; };
+  const setXray = (on) => { applyXray(shop.root, on, (o) => o.userData.part === 'be_may'); dirty(); };
+  const toScreen = (p) => { const v = new THREE.Vector3(p[0], p[1], p[2]).project(st.camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height, v.z <= 1]; };
   const frame = (S, T, anim) => {
     if (goal) {
       const k = 0.16; for (let i = 0; i < 3; i++) cam.t[i] += (goal.t[i] - cam.t[i]) * k;
@@ -121,5 +126,5 @@ export function createShopScene(canvas) {
     st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: cam.d, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
     return true;
   };
-  return {st, cam, setView, orbit, zoom, pan, resize, setLowSpec, pick, setHighlight, partAnchor, toScreen, frame, dirty, get lowSpec() { return lowSpec; }};
+  return {st, cam, setView, setXray, orbit, zoom, pan, resize, setLowSpec, pick, setHighlight, partAnchor, toScreen, frame, dirty, get lowSpec() { return lowSpec; }};
 }

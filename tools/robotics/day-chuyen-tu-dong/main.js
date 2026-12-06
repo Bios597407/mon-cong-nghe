@@ -1,25 +1,26 @@
 // Giao diện Split-Studio Xưởng Sản xuất Cơ khí Tự động, Robot & Nhà máy 4.0 (SGK CN11 — Chương IV, Bài 11–14).
-import {STATIONS, STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, computeFactoryMetrics, PREDICTIONS, AUTO_QUIZ} from './automation_db.js';
+import {STATIONS, STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, computeFactoryMetrics, PREDICTIONS} from './automation_db.js';
 import {autoAudio} from './auto_audio.js';
-import {createFactoryScene, anchorOf} from './factory3d.js';
+import {createFactoryScene} from './factory3d.js';
+import {mountCalloutsOverlay, syncCalloutsOverlay, CALLOUT_CSS} from '../kit/callouts_ui.js';
+import {getAutoCallouts} from './callouts3d.js';
 import {renderAutoPanelHtml, updateLiveDom, renderTopBarHtml, renderGuideHtml, renderInspectorHtml, nextChallengeCase} from './scada_panel.js';
 import {STUDIO_CSS} from './studio_css.js';
 import {STEPS, openPrintAutoSheet, runSelfCheck} from './curriculum.js';
 
-const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
+const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS + CALLOUT_CSS; document.head.appendChild(stTag);
+const ST_LIST = Object.values(STATIONS).map((x) => [x.id, x.short]);
 const TABS = [['diagram', '📊 Sơ đồ & Đồ thị'], ['scada', '🖥️ Sóng SCADA 4.0'], ['flex_safe', '⚙️ Cam · Lô · An toàn'], ['quiz_a4', '🖨️ Kỹ sư & A4']];
 const $ = (id) => document.getElementById(id);
 
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <nav class="vl-tabs" id="vlTabs"></nav>
-  <section class="vl-stage vl-card" aria-label="Xưởng tự động hóa 3D">
+  <section class="vl-stage vl-card" id="vlStage" aria-label="Xưởng tự động hóa 3D">
     <canvas id="gl" role="img" tabindex="0" aria-label="Xưởng sản xuất cơ khí tự động 3D: Cơ cấu Cam, Cánh tay Robot 6 bậc tự do, CNC, AGV, Digital Twin CPS và Rèm quang an toàn."></canvas>
-    <div class="vl-ov tl" id="topOv"></div><div class="vl-ov bl" id="stOv"></div>
     <aside class="vl-insp" id="inspCard" aria-live="polite"></aside>
-    <div class="vl-pin" id="pinHint"><i>!</i><span>Bấm vào bất kì máy/cơ cấu 3D nào để mở Thẻ Kỹ thuật &amp; phát sáng 3D; nắm kéo Cam / Robot / Công nhân ngay trên 3D!</span></div>
     <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (-)">−</button>
       <button class="vl-zb" data-z="fit" title="Góc chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>
-    <div class="vl-coach" id="coach"></div><div class="vl-toast" id="toast" role="status"></div>
+    <div class="vl-toast" id="toast" role="status"></div>
   </section>
   <section class="vl-paper vl-card" aria-label="Hồ sơ Tự động hóa & SCADA"><div class="vl-ph"><h3>Điều hành Tự động &amp; CPS 4.0</h3><div id="tabBar" style="display:flex;gap:4px;flex-wrap:wrap"></div></div><div class="vl-pbody" id="pBody"></div></section>
   <section class="vl-guide vl-card" id="guide"></section>
@@ -33,7 +34,7 @@ const S = {
   speed: 1.0, tolMm: 0.02, wear: 22, faultM1: false, dryRunTwin: false,
   camIdx: 0, customLift: 19, customSpan: 200, prodIdx: 0, lotSize: 2500,
   guardOn: true, intrude: false, workerX: 0.185, filterOn: true, ppeOn: true,
-  inspKey: null, hist: [], chalIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {}, pan3d: false, soundOn: true,
+  inspKey: null, hist: [], chalIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {}, pan3d: false, soundOn: true, xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('at:layout') || 'both'; } catch { return 'both'; } })(),
   lowSpec: (() => { try { return localStorage.getItem('at:low') === '1'; } catch { return false; } })(),
   visited: new Set([0]),
@@ -44,25 +45,24 @@ if (S.lowSpec) fac.setLowSpec(true);
 let toastT = 0;
 function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = `vl-toast on ${kind}`; clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'vl-toast'; }, 3200); }
 const syncSize = () => { const b = $('gl').getBoundingClientRect(); fac.resize(Math.round(b.width), Math.round(b.height)); };
-function applyLayout() {
-  const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
-  syncSize(); requestAnimationFrame(syncSize);
-}
+const applyLayout = () => { $('vl').className = `vl${S.layout === '3d' ? ' l-3d' : S.layout === 'a4' ? ' l-a4' : ''}`; syncSize(); requestAnimationFrame(syncSize); };
 function renderInspector() { const box = $('inspCard'), h = renderInspectorHtml(S.inspKey); box.classList.toggle('on', !!h); box.innerHTML = h; fac.dirty(); }
 function updatePhaseHighlights() {
   const phs = STATION_PHASES[S.station] || [];
   document.querySelectorAll('.vl-phbtn').forEach((el, i) => { const n = phs[i + 1] ? phs[i + 1][0] : 1.01; el.classList.toggle('on', S.prog >= phs[i][0] - 0.04 && S.prog < n - 0.04); });
 }
 function renderTopAndOverlays() {
-  const m = computeFactoryMetrics(S);
   $('vlTabs').innerHTML = renderTopBarHtml(S, STEPS);
-  $('topOv').innerHTML = S.compareMode
-    ? `<span class="vl-chip b">⚖️ Lô ${m.lot.toLocaleString('vi-VN')} sp · Cứng ${m.hardCostM} tr vs Mềm ${m.softCostM} tr</span>`
-    : `<span class="vl-chip b">${STATIONS[S.station].name} · <span class="mono">${m.throughput} sp/h</span></span>`;
-  $('stOv').innerHTML = Object.values(STATIONS).map((x) => `<button class="vl-chip ${!S.compareMode && S.station === x.id ? 'on' : ''}" data-st="${x.id}">${x.short}</button>`).join('');
   $('tabBar').innerHTML = TABS.map(([k, lb]) => `<button class="vl-tg ${S.tab === k ? 'on' : ''}" data-tab="${k}">${lb}</button>`).join('');
   renderInspector();
 }
+const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
+  if (op === 'play') { S.auto = !S.auto; renderGuide(); fac.dirty(); }
+  else if (op === 'xray') { S.xrayOn = !S.xrayOn; fac.setXray(S.xrayOn); }
+  else if (op === 'labels') { S.labelsOn = S.labelsOn === false; fac.dirty(); }
+  else if (op === 'station') { S.station = val; S.compareMode = false; S.inspKey = null; fac.setView(val === 'cam' ? 'close' : 'hero'); syncAll(); }
+  else if (op === 'inspect' && PART_INFO[val]) { S.inspKey = val; autoAudio.stepDone(); renderInspector(); }
+}, {stations: ST_LIST});
 function renderPaper() { $('pBody').innerHTML = renderAutoPanelHtml(S); }
 function renderGuide() { $('guide').innerHTML = renderGuideHtml(S, STEPS); updatePhaseHighlights(); }
 function syncAll() { renderTopAndOverlays(); renderPaper(); renderGuide(); fac.dirty(); }
@@ -101,12 +101,9 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.a === 'random_challenge') { triggerChallenge(); return; }
   if (b.dataset.a === 'reset_wear') { S.wear = 10; S.faultM1 = false; autoAudio.stepDone(); toast('🔧 Đã thay dao mới — sóng rung & nhiệt độ về ngưỡng xanh!', 'ok'); syncAll(); return; }
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; renderPaper(); return; }
-  if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : AUTO_QUIZ.length - 1)) % AUTO_QUIZ.length; S.qPick = null; renderPaper(); return; }
+  if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : 5)) % 6; S.qPick = null; renderPaper(); return; }
   if (b.dataset.a === 'print_a4') { openPrintAutoSheet(); return; }
-  if (b.dataset.z) {
-    if (b.dataset.z === 'in') fac.zoom(0.84); else if (b.dataset.z === 'out') fac.zoom(1.18);
-    else if (b.dataset.z === 'fit') fac.setView(S.compareMode ? 'compare' : 'hero'); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return;
-  }
+  if (b.dataset.z) { const z = b.dataset.z; if (z === 'pan') $('panBtn').classList.toggle('on', S.pan3d = !S.pan3d); else if (z === 'fit') fac.setView(S.compareMode ? 'compare' : 'hero'); else fac.zoom(z === 'in' ? 0.84 : 1.18); return; }
   if (b.dataset.dp !== undefined) {
     const i = +b.dataset.dp, p = PREDICTIONS[S.station]; S.diagPick[S.station] = i;
     Object.assign(S, p.setup, {prog: 0.05, auto: true}); if (p.setup.intrude !== undefined) S.workerX = p.setup.intrude ? 0.082 : 0.185;
@@ -188,10 +185,7 @@ function loop(now) {
       updateLiveDom(S); // Cập nhật đồ thị trực tiếp — không đụng chạm các nút bấm!
     }
   }
-  fac.frame(S, T, true);
-  const c = $('coach'), st = STEPS[S.step], pAnc = S.inspKey ? fac.partAnchor(S.inspKey) : null;
-  const anc = pAnc || (st.coach ? anchorOf(S.station, S.compareMode) : null);
-  if (anc && S.layout !== 'a4') { const [x, y] = fac.toScreen(anc), r = gl.getBoundingClientRect(); c.textContent = pAnc && PART_INFO[S.inspKey] ? `📍 ${PART_INFO[S.inspKey].title}` : st.coach; c.style.left = `${x - r.left}px`; c.style.top = `${y - r.top}px`; c.style.display = 'block'; } else c.style.display = 'none';
+  if (fac.frame(S, T, true)) syncCalloutsOverlay(ov, S, fac.toScreen, gl.getBoundingClientRect(), getAutoCallouts);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

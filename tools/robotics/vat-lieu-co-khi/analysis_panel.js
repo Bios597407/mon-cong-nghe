@@ -94,12 +94,12 @@ export function renderTopOverlayHtml(S) {
     return `<span class="vl-chip b">🕵️ ĐANG KHÁM NGHIỆM MẪU ẨN DANH #${S.mCase.idx + 1} (Tên đã khóa kín — Hãy thử 5 trạm &amp; 4 dụng cụ!)</span>`;
   }
   const grp = S.grpFilter || 'all', list = grp === 'all' ? MATERIALS : MATERIALS.filter((m) => m.group === grp);
-  return `<div style="display:flex;gap:4px;flex-wrap:wrap;width:100%">
-      ${Object.entries(GROUPS).map(([gk, glb]) => `<button class="vl-chip ${grp === gk ? 'on' : ''}" data-grp="${gk}" style="height:26px;font-size:11.5px">${glb}</button>`).join('')}
-      ${S.twin ? `<button class="vl-chip b" data-a="toggle_slot" style="height:26px;font-size:11.5px" title="Chọn nạp mẫu vào Máy trái A hoặc Máy phải B">🎯 Nạp cho: <b>${S.pickSlot === 'B' ? 'Máy B (Xanh)' : 'Máy A (Cam)'}</b> ⇄</button>` : ''}
+  return `<div class="vl-matstrip">
+      ${Object.entries(GROUPS).map(([gk, glb]) => `<button class="vl-chip ${grp === gk ? 'on' : ''}" data-grp="${gk}" style="height:26px;font-size:11.5px;flex:none">${glb}</button>`).join('')}
+      ${S.twin ? `<button class="vl-chip b" data-a="toggle_slot" style="height:26px;font-size:11.5px;flex:none" title="Chọn nạp mẫu vào Máy trái A hoặc Máy phải B">🎯 Nạp: <b>${S.pickSlot === 'B' ? 'Máy B' : 'Máy A'}</b> ⇄</button>` : ''}
     </div>
-    <div style="display:flex;gap:4px;flex-wrap:wrap">
-      ${list.map((m) => `<button class="vl-chip ${S.matId === m.id ? 'on' : S.twin && S.compareId === m.id ? 'b' : ''}" data-mat="${m.id}" style="height:28px;font-size:11.6px"><i class="dot" style="background:${m.badge}"></i>${esc(m.short)}${S.matId === m.id ? ' [A]' : S.twin && S.compareId === m.id ? ' [B]' : ''}</button>`).join('')}
+    <div class="vl-matstrip">
+      ${list.map((m) => `<button class="vl-chip ${S.matId === m.id ? 'on' : S.twin && S.compareId === m.id ? 'b' : ''}" data-mat="${m.id}" style="height:26px;font-size:11.5px;flex:none"><i class="dot" style="background:${m.badge}"></i>${esc(m.short)}${S.matId === m.id ? ' [A]' : S.twin && S.compareId === m.id ? ' [B]' : ''}</button>`).join('')}
     </div>`;
 }
 

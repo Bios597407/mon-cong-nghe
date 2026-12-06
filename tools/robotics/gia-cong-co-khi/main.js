@@ -1,25 +1,26 @@
 // Giao diện Split-Studio Xưởng Gia công Cơ khí & Quy trình Mặt bích (SGK CN11 — Chương III, Bài 7–10).
 import {STATIONS, PART_INFO, FLANGE_STEPS, DEFECT_CASES, computeCutting, PREDICTIONS, PROC_QUIZ} from './process_db.js';
 import {shopAudio} from './shop_audio.js';
-import {createShopScene, anchorOf} from './shop3d.js';
+import {createShopScene} from './shop3d.js';
+import {mountCalloutsOverlay, syncCalloutsOverlay, CALLOUT_CSS} from '../kit/callouts_ui.js';
+import {getShopCallouts} from './callouts3d.js';
 import {renderShopPanelHtml, renderStationSliders} from './blueprint_panel.js';
 import {STUDIO_CSS} from './studio_css.js';
 import {STEPS, openPrintShopSheet, runSelfCheck} from './curriculum.js';
 
-const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
+const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS + CALLOUT_CSS; document.head.appendChild(stTag);
+const ST_LIST = Object.values(STATIONS).map((x) => [x.id, x.short]);
 const TABS = [['blueprint', '📐 Bản vẽ TCVN'], ['vectors', '🧭 Vectơ & Sơ đồ'], ['defect', '🔧 Quy trình & Phế phẩm'], ['quiz_a4', '🖨️ Kỹ sư & A4']];
 const $ = (id) => document.getElementById(id);
 
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <nav class="vl-tabs" id="vlTabs"></nav>
-  <section class="vl-stage vl-card" aria-label="Xưởng cơ khí 3D">
+  <section class="vl-stage vl-card" id="vlStage" aria-label="Xưởng cơ khí 3D">
     <canvas id="gl" role="img" tabindex="0" aria-label="Xưởng gia công cơ khí 3D: Tiện, Phay, Khoan, Đúc cát, Hàn và Mặt bích 8 bước. Kéo để xoay hoặc di chuyển dao, bấm chi tiết máy để soi thông số."></canvas>
-    <div class="vl-ov tl" id="topOv"></div><div class="vl-ov bl" id="stOv"></div>
     <div class="vl-insp" id="partCard" role="dialog" aria-label="Thông tin chi tiết máy"></div>
-    <div class="vl-pin" id="pinHint"><i>!</i><span>Mẹo: Bấm vào bộ phận máy 3D để xem chức năng; nắm kéo bàn dao/mũi khoan; bấm nét Bản vẽ 2D để nhảy Bước!</span></div>
     <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (-)">−</button>
       <button class="vl-zb" data-z="fit" title="Góc chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>
-    <div class="vl-coach" id="coach"></div><div class="vl-toast" id="toast" role="status"></div>
+    <div class="vl-toast" id="toast" role="status"></div>
   </section>
   <section class="vl-paper vl-card" aria-label="Bản vẽ & Thông số"><div class="vl-ph"><h3>Hồ sơ Công nghệ · TCVN</h3><div id="tabBar" style="display:flex;gap:4px;flex-wrap:wrap"></div></div><div class="vl-pbody" id="pBody"></div></section>
   <section class="vl-guide vl-card" id="guide"></section>
@@ -31,7 +32,7 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
 const S = {
   step: 0, station: 'turning', compareMode: true, defectId: 'none', prog: 0.35, auto: false,
   rpm: 800, sd: 0.8, sng: 0.0, depth: 2.0, amp: 145, weldIdx: 0, fStep: 8, qIdx: 0, qPick: null,
-  tab: 'vectors', diagPick: {}, pan3d: false, soundOn: true, selPart: '',
+  tab: 'vectors', diagPick: {}, pan3d: false, soundOn: true, selPart: '', xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('gc:layout') || 'both'; } catch { return 'both'; } })(),
   lowSpec: (() => { try { return localStorage.getItem('gc:low') === '1'; } catch { return false; } })(),
   visited: new Set([0]),
@@ -58,15 +59,16 @@ function renderTopAndOverlays() {
       <button class="vl-util ${S.soundOn ? 'on' : ''}" id="sndBtn">${S.soundOn ? '🔊 Loa' : '🔇 Tắt'}</button>
       <div class="vl-seg">${[['3d', '3D'], ['both', '3D+Bản vẽ'], ['a4', 'Bản vẽ']].map(([k, lb]) => `<button data-lay="${k}" class="${S.layout === k ? 'on' : ''}">${lb}</button>`).join('')}</div>
       <button class="vl-util eco ${S.lowSpec ? 'on' : ''}" id="ecoBtn">⚡ Máy yếu</button><button class="vl-util help" id="helpBtn">?</button></div>`;
-  const fl = FLANGE_STEPS[S.fStep], cut = computeCutting(S);
-  $('topOv').innerHTML = S.compareMode
-    ? `<span class="vl-chip b">⚖️ Trái: Máy Tiện (Phôi quay + Dao tiến) · Phải: Máy Phay (Dao quay + Bàn tiến)</span>`
-    : S.station === 'flange'
-    ? `<button class="vl-chip on" data-a="fl_prev">‹ B${Math.max(0, S.fStep - 1)}</button><span class="vl-chip b">${fl.name}</span><button class="vl-chip on" data-a="fl_next">B${Math.min(8, S.fStep + 1)} ›</button>`
-    : `<span class="vl-chip b">${STATIONS[S.station].name}: ${cut.summary}</span>`;
-  $('stOv').innerHTML = Object.values(STATIONS).map((x) => `<button class="vl-chip ${!S.compareMode && S.station === x.id ? 'on' : ''}" data-st="${x.id}">${x.short}</button>`).join('');
   $('tabBar').innerHTML = TABS.map(([k, lb]) => `<button class="vl-tg ${S.tab === k ? 'on' : ''}" data-tab="${k}">${lb}</button>`).join('');
 }
+const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
+  if (op === 'play') { if (S.prog >= 0.98) S.prog = 0; S.auto = !S.auto; renderGuide(); shop.dirty(); }
+  else if (op === 'xray') { S.xrayOn = !S.xrayOn; shop.setXray(S.xrayOn); }
+  else if (op === 'labels') { S.labelsOn = S.labelsOn === false; shop.dirty(); }
+  else if (op === 'fl_prev' || op === 'fl_next') { S.fStep = Math.max(0, Math.min(8, S.fStep + (op === 'fl_next' ? 1 : -1))); S.prog = 0.5; shopAudio.stepDone(); syncAll(); }
+  else if (op === 'station') { S.station = val; S.compareMode = false; S.prog = 0.25; S.auto = false; setInspect(''); shop.setView('close'); syncAll(); }
+  else if (op === 'inspect' && PART_INFO[val]) { shopAudio.stepDone(); setInspect(S.selPart === val ? '' : val); }
+}, {stations: ST_LIST});
 function renderPaper() { $('pBody').innerHTML = renderShopPanelHtml(S); }
 function renderGuide() {
   const st = STEPS[S.step], pred = PREDICTIONS[S.station], pick = S.diagPick[S.station];
@@ -187,10 +189,8 @@ function loop(now) {
     renderPaper();
   }
   const anim = S.auto || S.compareMode || S.station === 'turning' || S.station === 'milling' || S.station === 'drilling' || (S.station === 'flange' && S.fStep >= 1);
-  shop.frame(S, T, anim);
-  const c = $('coach'), st = STEPS[S.step];
-  if (st.coach && !S.selPart && S.layout !== 'a4') { const [x, y] = shop.toScreen(anchorOf(S.station, S.compareMode)), r = gl.getBoundingClientRect(); c.textContent = st.coach; c.style.left = `${x - r.left}px`; c.style.top = `${y - r.top}px`; c.style.display = 'block'; } else c.style.display = 'none';
-  if (S.selPart) { const anc = shop.partAnchor(S.selPart), ic = $('partCard'), r = gl.getBoundingClientRect(); if (anc && ic) { const [sx, sy] = shop.toScreen(anc); ic.style.left = `${Math.max(10, Math.min(r.width - 300, sx - r.left + 14))}px`; ic.style.top = `${Math.max(46, Math.min(r.height - 150, sy - r.top - 24))}px`; } }
+  if (shop.frame(S, T, anim)) syncCalloutsOverlay(ov, S, shop.toScreen, gl.getBoundingClientRect(), getShopCallouts);
+  if (S.selPart) { const anc = shop.partAnchor(S.selPart), ic = $('partCard'), r = gl.getBoundingClientRect(); if (anc && ic) { const [sx, sy] = shop.toScreen(anc); ic.style.left = `${Math.max(10, Math.min(r.width - 300, sx - r.left + 14))}px`; ic.style.top = `${Math.max(60, Math.min(r.height - 150, sy - r.top - 24))}px`; } }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

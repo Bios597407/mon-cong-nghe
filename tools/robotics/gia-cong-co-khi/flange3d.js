@@ -4,6 +4,7 @@ import {MAT} from '../kit/stage.js';
 import {rbox, roundCyl, alongX, alongY} from '../kit/shapes.js';
 import {FLANGE_STEPS} from './process_db.js';
 import {makeTwistDrillGeo} from './machines3d.js';
+import {makeCutHousing, makeGear} from '../kit/cad_cut.js';
 
 const MM = 0.00115;
 const cylX = (r, l, f = 0.001, seg = 24) => alongX(roundCyl(r, -l / 2, l / 2, f, f, seg));
@@ -54,8 +55,11 @@ export function buildFlangeRig() {
   const errMat = new THREE.MeshStandardMaterial({color: '#dc2626', emissive: '#b91c1c', emissiveIntensity: 0.75});
   const gFlange = new THREE.Group();
 
-  // Kết cấu đỡ trên Máy tiện (Bước 1–6): Ụ trục chính + Mâm cặp + Trụ bàn xe dao
-  const hsStand = new THREE.Mesh(rbox(0.095, 0.20, 0.15, 0.005), MAT.dark()); hsStand.position.set(-0.095, 0.126, 0);
+  // Kết cấu đỡ trên Máy tiện (Bước 1–6): Ụ trục chính cắt dọc lộ bánh răng + Mâm cặp + Trụ bàn xe dao
+  const hsStand = makeCutHousing(0.095, 0.20, 0.145, 0.005, MAT.dark()); hsStand.position.set(-0.095, 0.126, 0);
+  const hsGear = makeGear(0.026, 0.012, 16, MAT.steel(), 0.009); hsGear.geometry.rotateY(Math.PI / 2); hsGear.position.set(0.008, 0.039, 0);
+  const hsShaft = new THREE.Mesh(cylX(0.010, 0.085), MAT.steel()); hsShaft.position.set(0.008, 0.039, 0);
+  hsShaft.userData.keepXray = true; hsStand.add(hsGear, hsShaft);
   const flChuck = new THREE.Group();
   const chDisk = new THREE.Mesh(cylX(0.072, 0.028, 0.003), MAT.steel()); chDisk.position.x = -0.015;
   const chJaws = [0, 1, 2].map((i) => {
@@ -103,7 +107,7 @@ export function buildFlangeRig() {
       const wob = df === 'unclamp_early' && st.step >= 2 ? 0.0065 : 0;
       flLatheWrap.rotation.set(spin, 0, 0); flLatheWrap.position.set(0.004, 0.165 + Math.cos(spin) * wob, Math.sin(spin) * wob);
       flChuck.position.set(0.004 - st.lenLeft * MM - 0.005, 0.165, 0); flChuck.rotation.x = spin;
-      hsStand.position.x = flChuck.position.x - 0.062;
+      hsStand.position.x = flChuck.position.x - 0.062; hsGear.rotation.x = spin;
       chJaws.forEach((jw) => { jw.position.y = st.dLeft * 0.5 * MM + 0.007; });
       const bend = [1, 3, 4, 6].includes(st.step); lTip.rotation.y = bend ? 0.55 : 0;
       const xR = st.lenRight * MM;

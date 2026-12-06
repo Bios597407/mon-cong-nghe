@@ -1,28 +1,29 @@
 // Studio Vật liệu Cơ khí & Vật liệu Mới Pro (12 mẫu chuẩn SGK, Đấu đôi A/B đồng bộ, Sơ đồ cây H3.2–5.2, Giám định Mù kín 100% & Zero-Thrashing).
 import {MATERIALS, BY_ID} from './materials_db.js';
-import {STATION_PHASES, PART_INFO, PREDICTIONS, CHALLENGES} from './part_info_db.js';
+import {STATION_PHASES, PREDICTIONS, CHALLENGES} from './part_info_db.js';
 import {tensileState, forgeState, smartBendState} from './physics.js';
 import {audio, createMysteryCase, runMysteryProbe, checkMysteryGuess} from './forensics_audio.js';
-import {createLabScene, anchorOf} from './lab3d.js';
+import {createLabScene} from './lab3d.js';
+import {mountCalloutsOverlay, syncCalloutsOverlay, CALLOUT_CSS} from '../kit/callouts_ui.js';
+import {getMaterialCallouts} from './callouts3d.js';
 import {renderAnalysisHtml, updateLiveMatDom, renderTopStepsBarHtml, renderTopOverlayHtml, renderGuideHtml, renderInspectorHtml, nextMaterialIncident} from './analysis_panel.js';
 import {STUDIO_CSS} from './studio_css.js';
 import {STEPS, openPrintWorksheet, runSelfCheck} from './curriculum.js';
 
-const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
+const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS + CALLOUT_CSS; document.head.appendChild(stTag);
 const ST_LIST = [['tensile', '1·Kéo σ–ε'], ['forge', '2·Búa rèn'], ['cast', '3·Đúc/Tái chế'], ['corrode', '4·Ăn mòn'], ['smart', '5·Nhớ hình/FGM']];
 const TABS = [['curve', '📈 σ–ε'], ['tree', '🌳 Cây SGK'], ['micro', '🔬 Vi mô 500×'], ['radar', '🕸️ Radar'], ['bench_cd', '🔨 B5·Cánh Diều'], ['forensic', '🕵️ Giám định'], ['sheet', '🖨️ Kỹ sư·A4']];
 const $ = (id) => document.getElementById(id);
 
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <nav class="vl-tabs" id="vlTabs"></nav>
-  <section class="vl-stage vl-card" aria-label="Phòng thí nghiệm 3D">
+  <section class="vl-stage vl-card has-matov" id="vlStage" aria-label="Phòng thí nghiệm 3D">
     <canvas id="gl" role="img" tabindex="0" aria-label="Phòng thí nghiệm Vật liệu cơ khí 3D: Máy kéo đứt, Búa rèn, Đúc khuôn cát, Phun muối ăn mòn và Khò nhiệt nhớ hình Nitinol."></canvas>
-    <div class="vl-ov tl" id="matOv"></div><div class="vl-ov bl" id="stOv"></div>
+    <div class="vl-ov tl" id="matOv"></div>
     <aside class="vl-insp" id="inspCard" aria-live="polite"></aside>
-    <div class="vl-pin" id="pinHint"><i>!</i><span>Bấm lên máy/mẫu 3D để mở Thẻ Kỹ thuật; kéo trực tiếp dầm kéo (lên), búa/dây (xuống), gáo (nghiêng phải)!</span></div>
     <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (-)">−</button>
       <button class="vl-zb" data-z="fit" title="Góc nhìn chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>
-    <div class="vl-coach" id="coach"></div><div class="vl-toast" id="toast" role="status"></div>
+    <div class="vl-toast" id="toast" role="status"></div>
   </section>
   <section class="vl-paper vl-card" aria-label="Phân tích kỹ thuật"><div class="vl-ph"><h3>Phân tích Vật liệu · SGK CN11</h3><div id="tabBar" style="display:flex;gap:4px;flex-wrap:wrap"></div></div><div class="vl-pbody" id="pBody"></div></section>
   <section class="vl-guide vl-card" id="guide"></section>
@@ -34,7 +35,7 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
 const S = {
   step: 0, matId: 'gang_xam', compareId: 'thep_c45', grpFilter: 'all', pickSlot: 'A', zoomSoft: false,
   twin: true, mystery: false, mCase: createMysteryCase(0), station: 'tensile', prog: 0, auto: false, tempC: 25,
-  tab: 'curve', pinned: ['thep_c45'], inspKey: null, incIdx: 0, diagPick: {}, chalIdx: 0, chalPick: null, pan3d: false, soundOn: true,
+  tab: 'curve', pinned: ['thep_c45'], inspKey: null, incIdx: 0, diagPick: {}, chalIdx: 0, chalPick: null, pan3d: false, soundOn: true, xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('vl:layout') || 'both'; } catch { return 'both'; } })(),
   lowSpec: (() => { try { return localStorage.getItem('vl:low') === '1'; } catch { return false; } })(),
   visited: new Set([0]),
@@ -45,10 +46,7 @@ if (S.lowSpec) lab.setLowSpec(true);
 let toastT = 0;
 function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = `vl-toast on ${kind}`; clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'vl-toast'; }, 3000); }
 const syncSize = () => { const b = $('gl').getBoundingClientRect(); lab.resize(Math.round(b.width), Math.round(b.height)); };
-function applyLayout() {
-  const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
-  syncSize(); requestAnimationFrame(syncSize);
-}
+const applyLayout = () => { $('vl').className = `vl${S.layout === '3d' ? ' l-3d' : S.layout === 'a4' ? ' l-a4' : ''}`; syncSize(); requestAnimationFrame(syncSize); };
 const activeMatId = () => (S.mystery ? S.mCase.secretId : S.matId);
 const maxTempFor = (st) => (st === 'smart' || st === 'corrode' ? 105 : st === 'cast' ? 300 : 700);
 function renderInspector() { const box = $('inspCard'), h = renderInspectorHtml(S); box.classList.toggle('on', !!h); box.innerHTML = h; lab.dirty(); }
@@ -57,15 +55,25 @@ function updatePhaseHighlights() {
   document.querySelectorAll('.vl-phbtn').forEach((el, i) => { const n = phs[i + 1] ? phs[i + 1][0] : 1.01; el.classList.toggle('on', S.prog >= phs[i][0] - 0.04 && S.prog < n - 0.04); });
 }
 function renderTopAndOverlays() {
+  const showMat = !(S.mystery && !S.mCase?.solved);
   $('vlTabs').innerHTML = renderTopStepsBarHtml(S, STEPS);
-  $('matOv').innerHTML = renderTopOverlayHtml(S);
-  $('stOv').innerHTML = ST_LIST.map(([k, lb]) => `<button class="vl-chip ${S.station === k ? 'on' : ''}" data-st="${k}">${lb}</button>`).join('');
+  $('matOv').style.display = showMat ? 'flex' : 'none';
+  $('matOv').innerHTML = showMat ? renderTopOverlayHtml(S) : '';
+  $('vlStage').classList.toggle('has-matov', showMat);
   $('tabBar').innerHTML = TABS.map(([k, lb]) => `<button class="vl-tg ${S.tab === k ? 'on' : ''}" data-tab="${k}">${lb}</button>`).join('');
   renderInspector();
 }
-function renderPaper() { $('pBody').innerHTML = renderAnalysisHtml({...S, matId: activeMatId()}); }
-function renderGuide() { $('guide').innerHTML = renderGuideHtml(S, STEPS); updatePhaseHighlights(); }
-function syncAll() { renderTopAndOverlays(); renderPaper(); renderGuide(); lab.dirty(); }
+const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
+  if (op === 'play') { if (S.prog >= 0.98) S.prog = 0; S.auto = !S.auto; renderGuide(); lab.dirty(); }
+  else if (op === 'xray') { S.xrayOn = !S.xrayOn; lab.setXray(S.xrayOn); }
+  else if (op === 'labels') { S.labelsOn = S.labelsOn === false; lab.dirty(); }
+  else if (op === 'station') switchStation(val);
+  else if (op === 'inspect' && val) { S.inspKey = val; audio.probe(true); renderInspector(); }
+}, {extraTopEl: $('matOv'), stations: ST_LIST});
+const switchStation = (st) => { S.station = st; S.prog = 0; S.auto = false; S.tempC = Math.min(S.tempC, maxTempFor(st)); lab.setView(S.twin ? 'twin' : 'close'); syncAll(); };
+const renderPaper = () => { $('pBody').innerHTML = renderAnalysisHtml({...S, matId: activeMatId()}); };
+const renderGuide = () => { $('guide').innerHTML = renderGuideHtml(S, STEPS); updatePhaseHighlights(); };
+const syncAll = () => { renderTopAndOverlays(); renderPaper(); renderGuide(); lab.dirty(); };
 function selectMaterial(id, forceB = false) {
   if (S.mystery && !S.mCase.solved) return;
   if ((forceB || S.pickSlot === 'B') && S.twin) S.compareId = id; else S.matId = id;
@@ -95,7 +103,6 @@ $('vl').addEventListener('click', (e) => {
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
   if (b.dataset.mat) { selectMaterial(b.dataset.mat, e.shiftKey); return; }
   if (b.dataset.cmp) { S.compareId = b.dataset.cmp; S.twin = true; syncAll(); return; }
-  if (b.dataset.st) { S.station = b.dataset.st; S.prog = 0; S.auto = false; S.tempC = Math.min(S.tempC, maxTempFor(S.station)); lab.setView(S.twin ? 'twin' : 'close'); syncAll(); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); renderPaper(); return; }
   if (b.dataset.probe) { runMysteryProbe(S.mCase, b.dataset.probe); renderPaper(); return; }
   if (b.dataset.guess) { const r = checkMysteryGuess(S.mCase, b.dataset.guess); toast(r.msg, r.ok ? 'ok' : 'bad'); syncAll(); return; }
@@ -103,10 +110,7 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.pick) { S.chalPick = b.dataset.pick; renderPaper(); return; }
   if (b.dataset.a === 'ch_prev' || b.dataset.a === 'ch_next') { S.chalIdx = (S.chalIdx + (b.dataset.a === 'ch_next' ? 1 : CHALLENGES.length - 1)) % CHALLENGES.length; S.chalPick = null; renderPaper(); return; }
   if (b.dataset.a === 'print_a4') { openPrintWorksheet(); return; }
-  if (b.dataset.z) {
-    if (b.dataset.z === 'in') lab.zoom(0.84); else if (b.dataset.z === 'out') lab.zoom(1.18);
-    else if (b.dataset.z === 'fit') lab.setView(S.twin ? 'twin' : 'hero'); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return;
-  }
+  if (b.dataset.z) { const z = b.dataset.z; if (z === 'pan') $('panBtn').classList.toggle('on', S.pan3d = !S.pan3d); else if (z === 'fit') lab.setView(S.twin ? 'twin' : 'hero'); else lab.zoom(z === 'in' ? 0.84 : 1.18); return; }
   if (b.dataset.dp !== undefined) {
     const i = +b.dataset.dp, p = PREDICTIONS[S.station]; S.diagPick[S.station] = i;
     Object.assign(S, {matId: p.setup.matId, compareId: p.setup.compareId, twin: true, mystery: false, tempC: p.setup.tempC, prog: 0, auto: true});
@@ -141,25 +145,22 @@ gl.addEventListener('pointermove', (e) => {
 });
 gl.addEventListener('pointerup', () => {
   gl.classList.remove('drag');
-  if (drag && !moved && drag.part) { if (!S.mystery && drag.part.startsWith('mat_')) { const id = drag.part.slice(4); selectMaterial(id, drag.shift); S.inspKey = drag.part; renderInspector(); toast(`Đã nạp ${BY_ID[id].name} vào Máy ${drag.shift || S.pickSlot === 'B' ? 'B' : 'A'}`); } else { S.inspKey = drag.part; audio.probe(true); renderInspector(); } }
+  if (drag && !moved && drag.part) { if (!S.mystery && drag.part.startsWith('mat_')) { const id = drag.part.slice(4); selectMaterial(id, drag.shift); toast(`Đã nạp ${BY_ID[id].name} vào Máy ${drag.shift || S.pickSlot === 'B' ? 'B' : 'A'}`); } else audio.probe(true); S.inspKey = drag.part; renderInspector(); }
   drag = null;
 });
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => { e.preventDefault(); lab.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
-new ResizeObserver(syncSize).observe(gl.parentElement);
+new ResizeObserver(syncSize).observe($('vlStage'));
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(), stMap = {q: 'tensile', w: 'forge', e: 'cast', t: 'corrode', y: 'smart'};
   if (e.key === 'Escape') { $('helpModal').classList.remove('on'); S.inspKey = null; renderInspector(); lab.setView(S.twin ? 'twin' : 'hero'); }
-  if (stMap[k]) { S.station = stMap[k]; S.prog = 0; S.auto = false; syncAll(); }
-  if (e.key === ' ') { e.preventDefault(); S.auto = !S.auto; renderGuide(); }
+  if (stMap[k]) switchStation(stMap[k]);
+  if (e.key === ' ') { e.preventDefault(); S.auto = !S.auto; renderGuide(); lab.dirty(); }
   if (k === 'd') $('twinBtn')?.click(); if (k === 'p') $('pinBtn')?.click(); if (k === 'f') document.querySelector('[data-a="incident"]')?.click();
 });
-
-if (window.BGShell) {
-  window.BGShell.mount({id: 'vat-lieu-co-khi', title: 'Vật liệu cơ khí & Vật liệu mới', subject: 'Công nghệ 11', variant: 'pho-thong',
-    objectives: ['Phân loại 3 nhóm vật liệu cơ khí (Hình 3.2 tr.19).', 'So sánh kim loại đen, kim loại màu (Al, Cu) & phi kim (nhựa dẻo, nhựa rắn, cao su) (Bài 4–5).', 'Giải thích vật liệu Nano, Composite, biến thiên FGM 2000 °C & nhớ hình Nitinol 55 °C (Bài 6).'],
-    steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask})), go: (i) => goStep(i), end: () => {}});
-}
+window.BGShell?.mount({id: 'vat-lieu-co-khi', title: 'Vật liệu cơ khí & Vật liệu mới', subject: 'Công nghệ 11', variant: 'pho-thong',
+  objectives: ['Phân loại 3 nhóm vật liệu cơ khí (Hình 3.2 tr.19).', 'So sánh kim loại đen, kim loại màu (Al, Cu) & phi kim (nhựa dẻo, nhựa rắn, cao su) (Bài 4–5).', 'Giải thích vật liệu Nano, Composite, biến thiên FGM 2000 °C & nhớ hình Nitinol 55 °C (Bài 6).'],
+  steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask})), go: (i) => goStep(i), end: () => {}});
 
 applyLayout(); syncAll();
 let lastT = performance.now(), brkA = false, brkB = false, skCnt = 0, recA = false, recB = false;
@@ -175,22 +176,11 @@ function loop(now) {
     }
   }
   if (S.prog < 0.02) { brkA = brkB = recA = recB = false; skCnt = 0; }
-  if (S.station === 'tensile') {
-    const aNow = tensileState(mA, S.prog * 0.24, S.tempC).broken, bNow = mB ? tensileState(mB, S.prog * 0.24, S.tempC).broken : false;
-    if (aNow && !brkA) audio.snap(mA.brittle > 0.6); if (bNow && !brkB) audio.snap(mB.brittle > 0.6); brkA = aNow; brkB = bNow;
-  } else if (S.station === 'forge') {
-    const sk = Math.floor(S.prog * 6);
-    if (sk > skCnt && S.prog > 0.05) { const fA = forgeState(mA, S.prog, S.tempC), fB = mB ? forgeState(mB, S.prog, S.tempC) : null; if (fA.shattered || fB?.shattered) audio.snap(true); else audio.hammer(mA); }
-    skCnt = sk;
-  } else if (S.station === 'smart') {
-    const rA = smartBendState(mA, S.prog, S.tempC).recovered && mA.shapeMemory, rB = mB ? smartBendState(mB, S.prog, S.tempC).recovered && mB.shapeMemory : false;
-    if ((rA && !recA) || (rB && !recB)) audio.recover(); recA = rA; recB = rB;
-  }
+  if (S.station === 'tensile') { const aN = tensileState(mA, S.prog * 0.24, S.tempC).broken, bN = mB ? tensileState(mB, S.prog * 0.24, S.tempC).broken : false; if (aN && !brkA) audio.snap(mA.brittle > 0.6); if (bN && !brkB) audio.snap(mB.brittle > 0.6); brkA = aN; brkB = bN; }
+  else if (S.station === 'forge') { const sk = Math.floor(S.prog * 6); if (sk > skCnt && S.prog > 0.05) { const fA = forgeState(mA, S.prog, S.tempC), fB = mB ? forgeState(mB, S.prog, S.tempC) : null; if (fA.shattered || fB?.shattered) audio.snap(true); else audio.hammer(mA); } skCnt = sk; }
+  else if (S.station === 'smart') { const rA = smartBendState(mA, S.prog, S.tempC).recovered && mA.shapeMemory, rB = mB ? smartBendState(mB, S.prog, S.tempC).recovered && mB.shapeMemory : false; if ((rA && !recA) || (rB && !recB)) audio.recover(); recA = rA; recB = rB; }
   const anim = S.auto || !!S.inspKey || (S.station === 'corrode' && S.prog > 0.02) || (S.station === 'smart' && S.tempC > 42);
-  lab.frame({...S, matId: activeMatId()}, T, anim);
-  const c = $('coach'), st = STEPS[S.step], pAnc = S.inspKey ? lab.partAnchor(S.inspKey) : null;
-  const anc = pAnc || (st.coach ? anchorOf(S.station, activeMatId(), S.twin) : null);
-  if (anc && S.layout !== 'a4') { const [x, y] = lab.toScreen(anc), r = gl.getBoundingClientRect(); c.textContent = pAnc && PART_INFO[S.inspKey] ? `📍 ${PART_INFO[S.inspKey].title}` : st.coach; c.style.left = `${x - r.left}px`; c.style.top = `${y - r.top}px`; c.style.display = 'block'; } else c.style.display = 'none';
+  if (lab.frame({...S, matId: activeMatId()}, T, anim)) syncCalloutsOverlay(ov, S, lab.toScreen, gl.getBoundingClientRect(), getMaterialCallouts);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

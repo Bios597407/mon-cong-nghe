@@ -6,6 +6,8 @@ import {buildCamRig} from './cam_rig3d.js';
 import {buildRobotLineRig} from './robot_cell3d.js';
 import {buildFlowLineRig} from './flow_line3d.js';
 import {buildCpsSafetyRigs} from './cps_safety3d.js';
+import {attachAutoCutaways} from './cutaway_auto3d.js';
+import {applyXray} from '../kit/cad_cut.js';
 
 const D2R = Math.PI / 180;
 
@@ -28,6 +30,7 @@ export function buildFactory() {
   pad.add(cmpDivider); root.add(pad);
 
   const cam = buildCamRig(), rob = buildRobotLineRig(), flow = buildFlowLineRig(), cs = buildCpsSafetyRigs();
+  const cutSync = attachAutoCutaways(cam, rob, flow, cs);
   root.add(cam.group, rob.group, flow.group, cs.gCps, cs.gSafety);
 
   // Clone riêng material cho từng mesh tiêu chuẩn để highlight độc lập không ảnh hưởng đèn LED / Hologram!
@@ -57,6 +60,7 @@ export function buildFactory() {
     if (rob.group.visible) rob.update(S, T);
     if (flow.group.visible) flow.update(S, T);
     if (!cmp && (cs.gCps.visible || cs.gSafety.visible)) cs.updateCpsSafety(S, T);
+    cutSync.sync(S, T);
 
     // Hiệu ứng Highlight phát sáng nhẹ chi tiết đang mở Thẻ Kỹ thuật 3D
     if (S.inspKey || prevInsp) {
@@ -124,7 +128,8 @@ export function createFactoryScene(canvas) {
     }
     return null;
   };
-  const toScreen = (p) => { const v = new THREE.Vector3(p[0], p[1], p[2]).project(st.camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; };
+  const setXray = (on) => { applyXray(fac.root, on, (o) => o.userData.part === 'be_san'); dirty(); };
+  const toScreen = (p) => { const v = new THREE.Vector3(p[0], p[1], p[2]).project(st.camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height, v.z <= 1]; };
   const frame = (S, T, anim) => {
     if (goal) {
       const k = 0.16; for (let i = 0; i < 3; i++) cam.t[i] += (goal.t[i] - cam.t[i]) * k;
@@ -138,5 +143,5 @@ export function createFactoryScene(canvas) {
     st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: cam.d, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
     return true;
   };
-  return {st, cam, setView, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, partAnchor: fac.partAnchor, frame, dirty, get lowSpec() { return lowSpec; }};
+  return {st, cam, setView, setXray, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, partAnchor: fac.partAnchor, frame, dirty, get lowSpec() { return lowSpec; }};
 }
