@@ -134,9 +134,9 @@ export function renderSystemDiagramSvg(S) {
         <rect x="130" y="112" width="76" height="36" rx="6" fill="#fde68a" stroke="#d97706"/><text x="168" y="135" text-anchor="middle" font-size="11.5" font-weight="700">2.Lọc xăng</text>
         <rect x="222" y="112" width="82" height="36" rx="6" fill="#fed7aa" stroke="#ea580c"/><text x="263" y="135" text-anchor="middle" font-size="11.5" font-weight="700">3.Bơm xăng</text>
         <rect x="322" y="98" width="114" height="64" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><circle cx="356" cy="120" r="11" fill="#fef08a" stroke="#b45309"/><text x="379" y="150" text-anchor="middle" font-size="11.5" font-weight="700">4.Buồng phao</text>
-        <path d="M484 46 L500 108 L484 196 M560 46 L544 108 L560 196" fill="none" stroke="#1e293b" stroke-width="3"/>
-        <line x1="436" y1="142" x2="516" y2="112" stroke="#0284c7" stroke-width="3"/><text x="444" y="182" font-size="11.5" font-weight="700" fill="#0369a1">5.Gíc-lơ → 6.Venturi</text>
-        <line x1="504" y1="162" x2="540" y2="148" stroke="#dc2626" stroke-width="4"/><text x="566" y="160" font-size="11.5" font-weight="700" fill="#b91c1c">7.Ga (${S.loadPct}%)</text>
+        <path d="M484 46 L500 106 L484 180 M560 46 L544 106 L560 180" fill="none" stroke="#1e293b" stroke-width="3"/>
+        <line x1="436" y1="138" x2="516" y2="108" stroke="#0284c7" stroke-width="3"/><text x="434" y="204" font-size="11.5" font-weight="700" fill="#0369a1">5.Gíc-lơ → 6.Họng Venturi</text>
+        <line x1="504" y1="158" x2="540" y2="144" stroke="#dc2626" stroke-width="4"/><text x="564" y="156" font-size="11.5" font-weight="700" fill="#b91c1c">7.Ga (${S.loadPct}%)</text>
         <text x="340" y="232" text-anchor="middle" font-size="11.5" fill="#334155">Dòng khí qua chỗ thắt Venturi (6) hút xăng từ buồng phao (4) qua gíc-lơ (5) tán sương thành hòa khí</text>
       </svg>`;
     }

@@ -33,7 +33,7 @@ const S = {
   machIdx: 0, govOff: false, engMode: '2t', dieselEps: 18, subCyc: 'cycles',
   oilTemp: 76, filterClog: false, overPress: false, coolMode: 'water', coolTemp: 86, stuckThermostat: false,
   fuelType: 'diesel', swapFilters: false, cranking: false, killSwitch: false,
-  inspKey: null, hist: [], faultIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {}, pan3d: false, soundOn: true,
+  inspKey: null, hist: Array.from({length: 14}, (_, i) => ({p: 3.3 + Math.sin(i * 0.6) * 0.1, t: 85 + Math.cos(i * 0.4) * 1.2})), faultIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {}, pan3d: false, soundOn: true,
   xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('htdc:layout') || 'both'; } catch { return 'both'; } })(),
   lowSpec: (() => { try { return localStorage.getItem('htdc:low') === '1'; } catch { return false; } })(),

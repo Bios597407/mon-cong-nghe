@@ -81,8 +81,10 @@ export function buildFuelStation() {
   const fCrHi = makeFlowStream(pCrHi.curve, 12, 0.0042, '#fca5a5'), fCrRet = makeFlowStream(pCrRet.curve, 12, 0.0036, '#86efac');
   crSub.add(pCrHi.mesh, pCrRet.mesh, fCrHi.mesh, fCrRet.mesh); tagPart(crSub, 'common_rail');
 
-  // ---- 2B. PHUN XĂNG EFI ----
+  // ---- 2B. PHUN XĂNG EFI (Đủ giá đỡ Lọc khí/Ổn áp + ống xăng nối thông lên Vòi phun) ----
+  const airPost = new THREE.Mesh(rbox(0.014, 0.145, 0.016, 0.003), MAT.steel()); airPost.position.set(0.045, Y0 + 0.086, 0);
   const airFilter = new THREE.Mesh(rbox(0.070, 0.064, 0.086, 0.006), MAT.anod('#334155')); airFilter.position.set(0.045, Y0 + 0.172, 0);
+  const regPost = new THREE.Mesh(rbox(0.010, 0.095, 0.010, 0.002), MAT.steel()); regPost.position.set(0.11, Y0 + 0.062, 0);
   const efiReg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.032, 16), MAT.gold()); efiReg.position.set(0.11, Y0 + 0.116, 0);
   const efiCyl = latY([[0.032, 0], [0.038, 0], [0.038, 0.108], [0.032, 0.108]], 26, Math.PI * 0.18, Math.PI * 1.62, MAT.steel()); efiCyl.position.set(0.24, Y0 + 0.028, 0);
   const efiHead = new THREE.Mesh(rbox(0.095, 0.024, 0.084, 0.004), MAT.alu()); efiHead.position.set(0.24, Y0 + 0.148, -0.01);
@@ -91,10 +93,11 @@ export function buildFuelStation() {
   const efiInj = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.005, 0.042, 14), MAT.anod('#0284c7')); efiInj.position.set(0.158, Y0 + 0.162, 0); efiInj.rotation.z = -0.68;
   const efiSpray = new THREE.Mesh(new THREE.ConeGeometry(0.020, 0.046, 14), new THREE.MeshBasicMaterial({color: '#38bdf8', transparent: true, opacity: 0.85}));
   efiSpray.position.set(0.185, Y0 + 0.142, 0); efiSpray.rotation.z = -0.68; efiSpray.userData.keepXray = true;
+  const pEfiFeed = makePipe([[0.030, Y0 + 0.068, 0], [0.075, Y0 + 0.082, 0.022], [0.11, Y0 + 0.116, 0], [0.145, Y0 + 0.175, 0]], 0.005, MAT.gold());
   const pEfiAir = makePipe([[0.07, Y0 + 0.172, 0], [0.16, Y0 + 0.148, 0], [0.228, Y0 + 0.130, 0]], 0.011, MAT.anod('#0284c7'));
   const pEfiRet = makePipe([[0.11, Y0 + 0.128, -0.02], [0.02, Y0 + 0.175, -0.03], [-0.27, Y0 + 0.120, -0.03]], 0.0045, MAT.anod('#16a34a'));
-  const fEfiAir = makeFlowStream(pEfiAir.curve, 12, 0.0046, '#7dd3fc');
-  efiSub.add(airFilter, efiReg, efiCyl, efiHead, efiValve, efiPis, efiInj, efiSpray, pEfiAir.mesh, pEfiRet.mesh, fEfiAir.mesh); tagPart(efiSub, 'efi_ecu');
+  const fEfiAir = makeFlowStream(pEfiAir.curve, 12, 0.0046, '#7dd3fc'), fEfiFuel = makeFlowStream(pEfiFeed.curve, 10, 0.0038, '#fde047');
+  efiSub.add(airPost, airFilter, regPost, efiReg, efiCyl, efiHead, efiValve, efiPis, efiInj, efiSpray, pEfiFeed.mesh, pEfiAir.mesh, pEfiRet.mesh, fEfiAir.mesh, fEfiFuel.mesh); tagPart(efiSub, 'efi_ecu');
   comGrp.add(crSub, efiSub); g.add(carbGrp, comGrp);
 
   function update(S, T) {
@@ -122,7 +125,7 @@ export function buildFuelStation() {
     } else {
       const stroke = Math.sin(T * 5 * sp); efiPis.position.y = Y0 + 0.072 + stroke * 0.015;
       efiValve.position.y = Y0 + (stroke < 0 ? 0.128 : 0.136); efiSpray.visible = ((T * 2.2 * sp) % 1) < 0.45;
-      fEfiAir.update(ph * 1.2, true, '#7dd3fc', 1);
+      fEfiAir.update(ph * 1.2, true, '#7dd3fc', 1); fEfiFuel.update(ph * 1.1, true, '#fde047', 1);
     }
   }
   return {group: g, update};
