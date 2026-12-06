@@ -95,12 +95,12 @@ export function getStationCallouts(S) {
           : `Đẳng thức động học luôn giữ chuẩn: nL + nR = ${ml + mr} = 2 × ${mc} (v/p).`,
       bannerTone: df.tractionLost ? 'bad' : df.lock ? 'ok' : 'on', inspKey: S.inspKey,
       items: [
-        L([-0.315, Y0 + 0.180, 0.02], 'L', '(8) Bán trục & Bánh Trái', `n_Trái = ${ml} v/p`, 'half_shafts_58', ml === 0 ? 'bad' : 'ok'),
-        L([-0.060, Y0 + 0.232, -0.01], 'L', '(2) Vành chậu (Crown)', `36 răng côn · ${mc} v/p`, 'crown_wheel_2', 'on'),
-        L([-0.077, Y0 + 0.158, 0.165], 'L', '(1) BR chủ động & Các-đăng', `Vào: ${Math.round(df.propRpm)} v/p`, 'final_pinion_1', 'ok'),
-        L([0.042, Y0 + 0.212, -0.01], 'R', '(7) Vỏ vi sai (Cage)', `Cắt bổ 180° · ${mc} v/p`, 'crown_wheel_2'),
-        L([0.010, Y0 + 0.182, 0.01], 'R', '(3) BR hành tinh nhỏ', Math.abs(df.planetSpinRpm) < 1 ? 'Đứng im cùng vỏ (0 v/p)' : `Tự quay (${Math.round(df.planetSpinRpm)} v/p)`, 'planet_spider_3', Math.abs(df.planetSpinRpm) > 1 ? 'on' : ''),
-        L([0.315, Y0 + 0.155, 0.02], 'R', '(4–5) BR lớn & Bánh Phải', `n_Phải = ${mr} v/p`, 'half_shafts_58', df.tractionLost ? 'bad' : 'ok'),
+        L([-0.310, Y0 + 0.180, 0.02], 'L', '(8) Bán trục & Bánh Trái', `n_Trái = ${ml} v/p`, 'half_shafts_58', ml === 0 ? 'bad' : 'ok'),
+        L([-0.044, Y0 + 0.236, -0.01], 'L', '(2) Vành chậu (Crown)', `36 răng côn · ${mc} v/p`, 'crown_wheel_2', 'on'),
+        L([-0.018, Y0 + 0.152, 0.175], 'L', '(1) BR chủ động & Các-đăng', `Vào: ${Math.round(df.propRpm)} v/p`, 'final_pinion_1', 'ok'),
+        L([0.068, Y0 + 0.212, -0.01], 'R', '(7) Vỏ vi sai (Cage)', `Cắt bổ 180° · ${mc} v/p`, 'crown_wheel_2'),
+        L([0.022, Y0 + 0.186, 0.01], 'R', '(3) BR hành tinh nhỏ', Math.abs(df.planetSpinRpm) < 1 ? 'Đứng im cùng vỏ (0 v/p)' : `Tự quay (${Math.round(df.planetSpinRpm)} v/p)`, 'planet_spider_3', Math.abs(df.planetSpinRpm) > 1 ? 'on' : ''),
+        L([0.340, Y0 + 0.155, 0.02], 'R', '(4–5) BR lớn & Bánh Phải', `n_Phải = ${mr} v/p`, 'half_shafts_58', df.tractionLost ? 'bad' : 'ok'),
       ],
     };
   }
