@@ -1,126 +1,138 @@
-// Trạm 1 (3D Cutaway): Khái quát Ô tô & 6 Bố trí Truyền lực (FR, FF, RR, 4WD H O7.1, EV 1 cấp, Xe máy B34).
+// Trạm 1 (3D Cutaway CAD): Ô tô với khung gầm chữ H, 4 treo lò xo, dáng xe bán trong suốt & 5 cấu hình truyền lực (FR, FF, RR, 4WD, EV) + Xe máy (st1_moto3d.js).
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
-import {makeCutHousing, tagCut, markKeepXray} from '../kit/cad_cut.js';
+import {makeCutHousing, makeCutCylChamber, makeHelix, tagCut, markKeepXray} from '../kit/cad_cut.js';
 import {computeClutchState, computeGearboxState} from './kinematics_sim.js';
-import {Y0, makeGearX, makeWheelAssy, makePipe, makeFlowStream} from './cad_drv.js';
+import {Y0, makeGearX, makeWheelAssy, makeEngineCut, makeUJointFork, makeSpiderCross, makeCarSilhouette, makePipe, makeFlowStream} from './cad_drv.js';
+import {buildMotoAssy} from './st1_moto3d.js';
 
 export function buildLayoutStation() {
-  const g = new THREE.Group();
-  const yc = Y0 + 0.080;
-
-  // Khung gầm & 4 bánh xe ô tô đặt trên trụ đỡ băng thử (giữ min.y >= Y0)
+  const g = new THREE.Group(), yc = Y0 + 0.068, axF = -0.245, axR = 0.245;
   const carGrp = new THREE.Group();
-  for (const pz of [-0.078, 0.078]) {
-    const rail = new THREE.Mesh(rbox(0.68, 0.014, 0.016, 0.003), MAT.dark());
-    rail.position.set(0, yc + 0.012, pz); carGrp.add(rail);
+
+  // 1. Khung gầm sắt-xi chữ H + Dầm ngang + Ụ nâng đặt khít sàn Y0 + 4 lò xo treo + Dáng xe kính mờ
+  const liftPad = new THREE.Mesh(rbox(0.62, 0.012, 0.14, 0.004), MAT.dark()); liftPad.position.set(0, Y0 + 0.006, 0); carGrp.add(liftPad);
+  for (const pz of [-0.072, 0.072]) {
+    const rail = new THREE.Mesh(rbox(0.68, 0.014, 0.015, 0.003), MAT.dark()); rail.position.set(0, yc + 0.010, pz); carGrp.add(rail);
   }
-  for (const px of [-0.26, 0.26]) {
-    const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.24, 12), MAT.steel());
+  for (const cx of [-0.33, -0.14, 0.05, 0.33]) {
+    const xm = new THREE.Mesh(rbox(0.015, 0.013, 0.158, 0.003), MAT.anod('#334155')); xm.position.set(cx, yc + 0.008, 0); carGrp.add(xm);
+  }
+  for (const px of [axF, axR]) {
+    const ped = new THREE.Mesh(rbox(0.036, yc - Y0 - 0.008, 0.088, 0.004), MAT.anod('#475569'));
+    ped.position.set(px, Y0 + (yc - Y0 + 0.004) / 2, 0); carGrp.add(ped);
+    const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.25, 12), MAT.steel());
     ax.rotation.x = Math.PI / 2; ax.position.set(px, yc, 0); carGrp.add(ax);
-    const ped = new THREE.Mesh(rbox(0.036, yc - Y0 - 0.01, 0.024, 0.003), MAT.anod('#475569'));
-    ped.position.set(px, Y0 + (yc - Y0 - 0.01) / 2, 0); carGrp.add(ped);
+    for (const pz of [-0.072, 0.072]) {
+      const sp = makeHelix(0.008, 0.0018, 4, 0.030, MAT.gold()); sp.position.set(px, yc + 0.015, pz); carGrp.add(sp);
+    }
   }
   const fWh = [], rWh = [];
-  for (const px of [-0.26, 0.26]) {
-    for (const pz of [-0.125, 0.125]) {
-      const w = makeWheelAssy(0.048, 0.025, 'z'); w.position.set(px, yc, pz);
+  for (const px of [axF, axR]) {
+    for (const pz of [-0.130, 0.130]) {
+      const w = makeWheelAssy(0.054, 0.028, 'z', pz > 0 ? -1 : 1); w.position.set(px, yc, pz);
       tagCut(w, 'half_shafts_58'); carGrp.add(w);
       (px < 0 ? fWh : rWh).push(w);
     }
   }
-  // Cụm Động cơ cắt mở đặt trước (cho FR/FF/4WD) và đặt sau (cho RR)
-  const engBlk = new THREE.Group();
-  const eShell = makeCutHousing(0.115, 0.085, 0.074, 0.005, MAT.anod('#dc2626'), {top: false});
-  const eHead = new THREE.Mesh(rbox(0.118, 0.018, 0.076, 0.003), MAT.alu()); eHead.position.y = 0.050;
-  const ePist = [-0.032, 0, 0.032].map((dx) => {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.020, 14), MAT.steel());
-    p.position.set(dx, 0.008, 0.004); p.userData.keepXray = true; engBlk.add(p); return p;
+  const carShell = makeCarSilhouette(false); carShell.position.set(0, yc - 0.016, 0); carGrp.add(carShell);
+
+  // 2. Động cơ 4 xi-lanh cắt dọc có piston thật -> Cụm Ly hợp + Hộp số cắt dọc lộ 3 bánh răng
+  const eng = makeEngineCut(4, 0.90); eng.group.position.set(-0.20, yc + 0.028, 0);
+  const bell = new THREE.Group();
+  const bellShell = makeCutCylChamber(0.032, 0.026, 0.036, MAT.anod('#475569'), Math.PI * 0.28, Math.PI * 1.44);
+  bellShell.rotation.z = -Math.PI / 2; bell.add(bellShell);
+  const clDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 20), MAT.accent()); clDisc.rotation.z = Math.PI / 2;
+  bell.add(clDisc); tagCut(bell, 'clutch_disc_2', null, true);
+
+  const gbBox = new THREE.Group();
+  const gbShell = makeCutHousing(0.095, 0.062, 0.060, 0.0045, MAT.anod('#475569'), {top: false});
+  const gbCap = new THREE.Mesh(rbox(0.096, 0.010, 0.060, 0.002), MAT.alu()); gbCap.position.y = 0.034;
+  const gbShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.115, 12), MAT.steel()); gbShaft.rotation.z = Math.PI / 2; gbShaft.position.y = 0.006;
+  const gbGears = [-0.024, 0, 0.024].map((gx, i) => {
+    const gr = makeGearX(0.015 + i * 0.003, 0.010, 12 + i * 2, i === 0 ? MAT.gold() : MAT.steel(), 0.005);
+    gr.position.set(gx, 0.006, 0); return gr;
   });
-  engBlk.add(eShell, eHead); markKeepXray(eHead); tagCut(engBlk, 'flywheel_1');
-  carGrp.add(engBlk);
+  gbBox.add(gbShell, gbCap, gbShaft, ...gbGears); markKeepXray(gbBox); tagCut(gbBox, 'input_shaft_1');
 
-  // Ly hợp + Hộp số chính + Hộp số phụ (8) cho FR/RR/4WD
-  const clDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.014, 18), MAT.accent());
-  clDisc.rotation.z = Math.PI / 2; tagCut(clDisc, 'clutch_disc_2', null, true);
-  const gbBox = makeCutHousing(0.105, 0.068, 0.068, 0.005, MAT.anod('#475569'));
-  const gbGear = makeGearX(0.020, 0.014, 14, MAT.gold(), 0.005); gbBox.add(gbGear);
-  tagCut(gbBox, 'input_shaft_1');
-  const tcBox = new THREE.Mesh(rbox(0.062, 0.064, 0.068, 0.005), MAT.anod('#0369a1'));
-  tcBox.position.set(0.015, yc + 0.004, 0); tagCut(tcBox, 'transfer_case_8', null, true);
-  const ffUnit = new THREE.Mesh(rbox(0.095, 0.066, 0.096, 0.006), MAT.anod('#0284c7'));
-  ffUnit.position.set(-0.245, yc, 0); tagCut(ffUnit, 'transaxle_ff', null, true);
+  // Hộp số phụ (8) cắt mở lộ bánh răng chia 2 cầu (cho 4WD H O7.1)
+  const tcBox = new THREE.Group(); tcBox.position.set(0.028, yc + 0.008, 0);
+  const tcShell = makeCutHousing(0.056, 0.058, 0.062, 0.0045, MAT.anod('#0369a1'), {top: true});
+  const tcG1 = makeGearX(0.016, 0.010, 14, MAT.gold(), 0.005); tcG1.position.y = 0.008;
+  const tcG2 = makeGearX(0.016, 0.010, 14, MAT.alu(), 0.005); tcG2.position.set(0, -0.010, -0.012);
+  tcBox.add(tcShell, tcG1, tcG2); markKeepXray(tcBox); tagCut(tcBox, 'transfer_case_8');
 
-  const propMain = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.30, 12), MAT.steel());
-  propMain.rotation.z = Math.PI / 2; tagCut(propMain, 'cardan_cross_2', null, true);
-  const propFront = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.22, 12), MAT.gold());
-  propFront.rotation.z = Math.PI / 2; propFront.position.set(-0.12, yc - 0.008, -0.022);
-  tagCut(propFront, 'transfer_case_8', null, true);
-  const diffRear = new THREE.Mesh(new THREE.SphereGeometry(0.030, 16, 12), MAT.anod('#334155'));
-  diffRear.position.set(0.26, yc, 0); tagCut(diffRear, 'crown_wheel_2', null, true);
-  const diffFront = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 10), MAT.anod('#0284c7'));
-  diffFront.position.set(-0.26, yc, -0.015); tagCut(diffFront, 'transaxle_ff', null, true);
+  // Cụm hộp số 2 trục liền vi sai FF (H22.5) nằm ngang trên cầu trước
+  const ffUnit = new THREE.Group(); ffUnit.position.set(-0.228, yc + 0.008, 0);
+  const ffShell = makeCutHousing(0.088, 0.058, 0.088, 0.0045, MAT.anod('#0284c7'), {top: true});
+  const ffG1 = makeGearX(0.018, 0.012, 14, MAT.gold(), 0.005); ffG1.position.set(-0.012, 0.008, 0);
+  const ffG2 = makeGearX(0.022, 0.012, 16, MAT.alu(), 0.005); ffG2.position.set(0.014, -0.006, 0);
+  ffUnit.add(ffShell, ffG1, ffG2); markKeepXray(ffUnit); tagCut(ffUnit, 'transaxle_ff');
 
-  // Khối Ô tô điện EV (Pin gầm + Mô-tơ điện sau + Hộp giảm tốc 1 cấp)
+  // Trục Các-đăng sau có 2 khớp chữ thập thật + Trục Các-đăng trước (AWD) + Vỏ cầu Vi sai cắt dọc
+  const propGrp = new THREE.Group(); propGrp.position.set(0, yc + 0.008, 0);
+  const pBar = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.25, 14), MAT.steel()); pBar.rotation.z = Math.PI / 2;
+  const pU1 = makeUJointFork(0.012, 0, MAT.dark()); pU1.position.x = -0.125;
+  const pC1 = makeSpiderCross(0.012); pC1.position.x = -0.120;
+  const pU2 = makeUJointFork(0.012, Math.PI, MAT.dark()); pU2.position.x = 0.125;
+  const pC2 = makeSpiderCross(0.012); pC2.position.x = 0.120;
+  propGrp.add(pBar, pU1, pC1, pU2, pC2); tagCut(propGrp, 'cardan_cross_2', null, true);
+
+  const propFront = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.25, 12), MAT.gold());
+  propFront.rotation.z = Math.PI / 2; propFront.position.set(-0.11, yc - 0.006, -0.024); tagCut(propFront, 'transfer_case_8', null, true);
+
+  const diffRear = makeCutCylChamber(0.034, 0.027, 0.056, MAT.anod('#334155'), Math.PI * 0.25, Math.PI * 1.48);
+  diffRear.rotation.z = Math.PI / 2; diffRear.position.set(axR, yc, 0);
+  const drCrown = makeGearX(0.024, 0.010, 18, MAT.anod('#1d4ed8'), 0.006); drCrown.position.set(axR - 0.008, yc, 0);
+  const diffFront = makeCutCylChamber(0.028, 0.022, 0.048, MAT.anod('#0284c7'), Math.PI * 0.25, Math.PI * 1.48);
+  diffFront.rotation.z = Math.PI / 2; diffFront.position.set(axF, yc, -0.018);
+  tagCut(diffRear, 'crown_wheel_2', null, true); tagCut(drCrown, 'crown_wheel_2', null, true); tagCut(diffFront, 'transaxle_ff', null, true);
+
+  // Cụm Xe điện EV: Khối pin sàn + Bộ biến tần có cánh tản nhiệt + Mô-tơ điện cắt vỏ lộ cuộn đồng
   const evPack = new THREE.Group();
-  const bat = new THREE.Mesh(rbox(0.34, 0.026, 0.13, 0.005), MAT.anod('#16a34a')); bat.position.set(0, yc + 0.002, 0);
-  const inv = new THREE.Mesh(rbox(0.075, 0.032, 0.072, 0.004), MAT.pcb('#1e293b')); inv.position.set(0.14, yc + 0.032, 0);
-  const eMot = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.088, 20), MAT.anod('#0284c7'));
-  eMot.rotation.x = Math.PI / 2; eMot.position.set(0.25, yc + 0.01, 0);
-  evPack.add(bat, inv, eMot); markKeepXray(evPack); tagCut(evPack, 'transaxle_ff');
-  carGrp.add(clDisc, gbBox, tcBox, ffUnit, propMain, propFront, diffRear, diffFront, evPack);
+  const bat = new THREE.Mesh(rbox(0.36, 0.024, 0.135, 0.005), MAT.anod('#16a34a')); bat.position.set(-0.02, yc + 0.004, 0);
+  const inv = new THREE.Mesh(rbox(0.075, 0.028, 0.075, 0.004), MAT.alu()); inv.position.set(0.14, yc + 0.032, 0);
+  const motShell = makeCutCylChamber(0.036, 0.029, 0.088, MAT.anod('#0284c7'), Math.PI * 0.25, Math.PI * 1.48);
+  motShell.rotation.x = Math.PI / 2; motShell.position.set(axR - 0.025, yc + 0.006, 0);
+  const motCore = makeCutCylChamber(0.027, 0.016, 0.074, MAT.glossy('#b45309'), Math.PI * 0.28, Math.PI * 1.42);
+  motCore.rotation.x = Math.PI / 2; motCore.position.set(axR - 0.025, yc + 0.006, 0);
+  evPack.add(bat, inv, motShell, motCore); markKeepXray(evPack); tagCut(evPack, 'transaxle_ff');
 
-  // Mô hình Xe máy (Bài 34 Sách cũ: Động cơ-ly hợp-hộp số vỏ chung + nhông xích ra 1 bánh sau)
-  const motoGrp = new THREE.Group();
-  const mFrame = new THREE.Mesh(rbox(0.46, 0.020, 0.026, 0.004), MAT.dark()); mFrame.position.set(0, yc + 0.075, 0);
-  const mPed = new THREE.Mesh(rbox(0.22, 0.022, 0.075, 0.004), MAT.anod('#334155')); mPed.position.set(-0.02, Y0 + 0.011, 0);
-  const mWhF = makeWheelAssy(0.050, 0.020, 'z'); mWhF.position.set(-0.22, yc, 0);
-  const mWhR = makeWheelAssy(0.050, 0.024, 'z'); mWhR.position.set(0.22, yc, 0);
-  const mCase = makeCutHousing(0.15, 0.084, 0.068, 0.005, MAT.alu()); mCase.position.set(-0.02, yc + 0.015, 0);
-  const mClutch = makeGearX(0.024, 0.016, 16, MAT.accent(), 0.006); mClutch.position.set(-0.055, yc + 0.012, 0.006);
-  const mSprock = makeGearX(0.018, 0.008, 12, MAT.gold(), 0.005); mSprock.position.set(0.025, yc + 0.008, 0.024);
-  const rSprock = makeGearX(0.030, 0.008, 20, MAT.steel(), 0.008); rSprock.position.set(0.22, yc, 0.024);
-  const chainTop = makePipe([[0.025, yc + 0.024, 0.024], [0.22, yc + 0.028, 0.024]], 0.0035, MAT.gold(), 12);
-  const chainBot = makePipe([[0.025, yc - 0.008, 0.024], [0.22, yc - 0.028, 0.024]], 0.0035, MAT.gold(), 12);
-  motoGrp.add(mFrame, mPed, mWhF, mWhR, mCase, mClutch, mSprock, rSprock, chainTop.mesh, chainBot.mesh);
-  tagCut(motoGrp, 'clutch_disc_2'); motoGrp.visible = false;
+  carGrp.add(eng.group, bell, gbBox, tcBox, ffUnit, propGrp, propFront, diffRear, drCrown, diffFront, evPack);
+  const moto = buildMotoAssy(); moto.group.visible = false;
 
-  const flowRear = makePipe([[-0.22, yc + 0.016, 0.02], [-0.04, yc + 0.016, 0.02], [0.25, yc + 0.016, 0.02]], 0.003, MAT.glass('#f97316'), 20);
-  const streamRear = makeFlowStream(flowRear.curve, 14, 0.0046, '#f97316');
-  const flowFront = makePipe([[0.015, yc + 0.016, -0.02], [-0.25, yc + 0.016, -0.02]], 0.003, MAT.glass('#38bdf8'), 16);
-  const streamFront = makeFlowStream(flowFront.curve, 10, 0.0042, '#38bdf8');
-  g.add(carGrp, motoGrp, streamRear.mesh, streamFront.mesh);
+  const flowR = makePipe([[-0.20, yc + 0.016, 0.026], [0.02, yc + 0.016, 0.026], [axR, yc + 0.016, 0.026]], 0.003, MAT.glass('#f97316'), 20);
+  const streamR = makeFlowStream(flowR.curve, 14, 0.0046, '#f97316');
+  const flowF = makePipe([[0.02, yc + 0.016, -0.026], [axF, yc + 0.016, -0.026]], 0.003, MAT.glass('#38bdf8'), 16);
+  const streamF = makeFlowStream(flowF.curve, 10, 0.0042, '#38bdf8');
+  g.add(carGrp, moto.group, streamR.mesh, streamF.mesh);
 
   function update(S, T) {
-    const lm = S.layoutMode || 'fr', isMoto = lm === 'moto', isEv = lm === 'ev';
+    const lm = S.layoutMode || 'fr', isM = lm === 'moto', isEv = lm === 'ev';
     const cl = computeClutchState(S), gb = computeGearboxState(S), sp = S.speed || 0.5;
-    const wEng = T * ((S.rpm || 2200) / 360) * sp;
-    const wOut = gb.ratio === 0 ? 0 : (wEng * cl.engageK) / Math.abs(gb.ratio);
-    const dir = gb.isReverse ? -1 : 1;
-    carGrp.visible = !isMoto; motoGrp.visible = isMoto;
-    if (isMoto) {
-      mClutch.rotation.x = wEng; mSprock.rotation.x = wEng * 0.45; rSprock.rotation.x = wOut;
-      mWhR.rotation.z = -wOut; mWhF.rotation.z = -wOut;
-      streamRear.update((T * 0.7 * sp) % 1, cl.engageK > 0.1, '#f97316', 1);
-      streamFront.update(0, false);
-      return;
-    }
-    engBlk.visible = !isEv; evPack.visible = isEv;
-    engBlk.position.set(lm === 'rr' ? 0.22 : -0.24, yc + 0.025, 0);
-    ePist.forEach((p, i) => { p.position.y = 0.008 + Math.sin(wEng * 2 + i * 2.1) * 0.014; });
-    clDisc.visible = !isEv && lm !== 'ff'; clDisc.position.set(lm === 'rr' ? 0.13 : -0.15, yc + 0.012, 0);
-    gbBox.visible = !isEv && lm !== 'ff'; gbBox.position.set(lm === 'rr' ? 0.075 : -0.085, yc + 0.012, 0);
-    gbGear.rotation.x = wEng * 0.7;
+    const wEng = T * ((S.rpm || 2200) / 360) * sp, wOut = gb.ratio === 0 ? 0 : (wEng * cl.engageK) / Math.abs(gb.ratio);
+    const dir = gb.isReverse ? -1 : 1, go = cl.engageK > 0.12 && (gb.ratio !== 0 || isEv);
+    carGrp.visible = !isM; moto.group.visible = isM;
+    if (isM) { moto.spin(wEng, wOut, (T * 0.7 * sp) % 1, cl.engageK > 0.1); streamR.update(0, false); streamF.update(0, false); return; }
+    eng.group.visible = !isEv; evPack.visible = isEv;
+    eng.group.position.set(lm === 'rr' ? 0.165 : -0.205, yc + 0.028, 0);
+    if (lm === 'ff') eng.group.rotation.y = Math.PI / 2; else eng.group.rotation.y = 0;
+    eng.spin(wEng);
+    bell.visible = !isEv && lm !== 'ff'; bell.position.set(lm === 'rr' ? 0.088 : -0.125, yc + 0.010, 0);
+    clDisc.rotation.x = wEng;
+    gbBox.visible = !isEv && lm !== 'ff'; gbBox.position.set(lm === 'rr' ? 0.032 : -0.062, yc + 0.010, 0);
+    gbShaft.rotation.x = wOut; gbGears.forEach((m) => { m.rotation.x = wEng * 0.7; });
     tcBox.visible = lm === 'awd'; ffUnit.visible = lm === 'ff';
-    propMain.visible = lm === 'fr' || lm === 'awd';
-    propMain.position.set(lm === 'awd' ? 0.13 : 0.09, yc + 0.008, 0);
-    propFront.visible = lm === 'awd'; diffFront.visible = lm === 'ff' || lm === 'awd';
-    diffRear.visible = lm !== 'ff';
+    ffG1.rotation.x = wEng * 0.8; ffG2.rotation.x = -wOut;
+    propGrp.visible = lm === 'fr' || lm === 'awd';
+    propGrp.position.x = lm === 'awd' ? 0.138 : 0.112; propGrp.scale.x = lm === 'awd' ? 0.72 : 1.0;
+    propGrp.rotation.x = wOut * dir;
+    propFront.visible = lm === 'awd'; diffFront.visible = lm === 'ff' || lm === 'awd'; diffRear.visible = lm !== 'ff'; drCrown.visible = lm !== 'ff';
+    drCrown.rotation.x = wOut * dir;
     fWh.forEach((w) => { w.rotation.z = -wOut * dir; }); rWh.forEach((w) => { w.rotation.z = -wOut * dir; });
-    const go = cl.engageK > 0.12 && (gb.ratio !== 0 || isEv);
-    streamRear.update((T * 0.75 * sp) % 1, go && lm !== 'ff', isEv ? '#22c55e' : '#f97316', 1);
-    streamFront.update((T * 0.75 * sp) % 1, go && (lm === 'ff' || lm === 'awd'), '#38bdf8', 1);
+    streamR.update((T * 0.75 * sp) % 1, go && lm !== 'ff', isEv ? '#22c55e' : '#f97316', 1);
+    streamF.update((T * 0.75 * sp) % 1, go && (lm === 'ff' || lm === 'awd'), '#38bdf8', 1);
   }
   return {group: g, update};
 }

@@ -12,12 +12,12 @@ import {buildDynoStation} from './st6_dyno3d.js';
 
 const D2R = Math.PI / 180;
 export const STATION_VIEWS = {
-  overview: {t: [0, 0.125, 0], az: 16, el: 22, d: 1.38},
-  clutch: {t: [0, 0.135, 0], az: 12, el: 17, d: 1.24},
-  gearbox: {t: [0, 0.135, 0], az: 10, el: 16, d: 1.22},
-  cardan: {t: [0, 0.140, 0], az: 10, el: 16, d: 1.26},
-  differential: {t: [0, 0.125, 0], az: 18, el: 22, d: 1.20},
-  dyno_ops: {t: [0, 0.125, 0], az: 15, el: 20, d: 1.36},
+  overview: {t: [0, 0.115, 0], az: 16, el: 22, d: 1.24},
+  clutch: {t: [0.02, 0.130, 0], az: 12, el: 17, d: 1.24},
+  gearbox: {t: [0, 0.135, 0], az: 10, el: 16, d: 1.18},
+  cardan: {t: [0, 0.135, 0], az: 10, el: 16, d: 1.18},
+  differential: {t: [0, 0.125, 0], az: 18, el: 22, d: 1.15},
+  dyno_ops: {t: [-0.03, 0.115, 0], az: 15, el: 20, d: 1.32},
 };
 
 export function buildDrivetrainWorld() {
