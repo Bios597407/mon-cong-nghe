@@ -33,6 +33,10 @@ export function createStage({canvas, extent = 1.6, grid = 0.1, fade = 6, fov = 2
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.localClippingEnabled = true;
+  const glCtx = renderer.getContext(), dbg = glCtx?.getExtension('WEBGL_debug_renderer_info');
+  const gpuName = dbg ? String(glCtx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+  const maxSamples = Math.max(0, renderer.capabilities?.maxSamples ?? 0);
+  const isSw = /SwiftShader|llvmpipe|Software|Microsoft Basic Render/i.test(gpuName) || maxSamples === 0;
   const scene = new THREE.Scene();
   // OutputPass ánh xạ tông màu (Khronos PBR Neutral) cả nền lẫn sàn, nên trắng ra xám ~240. Với nền nhà (exact) tính ngược
   // màu tuyến tính cần đưa vào để màn hình ra đúng màu đặt (xám trung tính: lệch 0,04, nén đỉnh từ 0,76).
@@ -44,13 +48,14 @@ export function createStage({canvas, extent = 1.6, grid = 0.1, fade = 6, fov = 2
   scene.background = col(P.bg);
   scene.fog = new THREE.Fog(col(P.bg), fade * 1.3, fade * 3.2);
   const camera = new THREE.PerspectiveCamera(fov, 16 / 9, near, far);
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 8}));
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: isSw ? 0 : Math.min(8, maxSamples)}));
   composer.addPass(new RenderPass(scene, camera));
   const gtao = new GTAOPass(scene, camera, 4, 4);
   gtao.output = GTAOPass.OUTPUT.Default;
   gtao.blendIntensity = 0.8;
   gtao.updateGtaoMaterial({radius: extent * 0.04, distanceExponent: 1.4, thickness: extent * 0.35, scale: 1.0, samples: 16, distanceFallOff: 1.0, screenSpaceRadius: false, ...ao});
   gtao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16});
+  if (isSw) gtao.enabled = false;
   class Toggle extends Pass {
     constructor(fn) { super(); this.needsSwap = false; this.fn = fn; }
     render() { this.fn(); }
@@ -78,7 +83,8 @@ export function createStage({canvas, extent = 1.6, grid = 0.1, fade = 6, fov = 2
   const sun = new THREE.DirectionalLight('#ffffff', 2.3);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {left: -extent, right: extent, top: extent, bottom: -extent, near: 0.05 * extent, far: 14 * extent});
-  sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 10; sun.shadow.blurSamples = 20; sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.002 * extent;
+  const shDef = isSw ? 1024 : 4096;
+  sun.shadow.mapSize.set(shDef, shDef); sun.shadow.radius = 10; sun.shadow.blurSamples = 20; sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.002 * extent;
   scene.add(sun, sun.target, new THREE.HemisphereLight(P.sky, P.hemiGround, 0.65));
   const groundMat = new THREE.ShaderMaterial({vertexShader: GV, fragmentShader: GF, toneMapped: false,
     uniforms: {uG: {value: col(P.ground)}, uMi: {value: col(P.minor)}, uMa: {value: col(P.major)}, uBg: {value: col(P.bg)}, uC: {value: new V3()}, uStep: {value: grid}, uFade: {value: fade}}});
@@ -120,9 +126,9 @@ export function createStage({canvas, extent = 1.6, grid = 0.1, fade = 6, fov = 2
     return [(pv.x * 0.5 + 0.5) * size.w, (-pv.y * 0.5 + 0.5) * size.h];
   };
   const setQuality = ({samples, ao: aoOn, shadow}) => {
-    if (samples !== undefined) for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.samples = samples; t.dispose(); }
-    if (aoOn !== undefined) gtao.enabled = aoOn;
-    if (shadow !== undefined) { sun.shadow.mapSize.set(shadow, shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; texel = (2 * extent) / shadow; }
+    if (samples !== undefined) { const s = isSw ? 0 : Math.min(samples, maxSamples); for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.samples = s; t.dispose(); } }
+    if (aoOn !== undefined) gtao.enabled = isSw ? false : aoOn;
+    if (shadow !== undefined) { const sm = isSw ? Math.min(1024, shadow) : shadow; sun.shadow.mapSize.set(sm, sm); sun.shadow.map?.dispose(); sun.shadow.map = null; texel = (2 * extent) / sm; }
   };
   return {renderer, scene, camera, composer, gtao, sun, ground, resize, frame, project, size, setQuality, noAO, framing};
 }

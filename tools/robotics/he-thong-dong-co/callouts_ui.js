@@ -15,7 +15,7 @@ export function mountCalloutsOverlay(stageEl, onAct) {
   const bar = document.createElement('div'); bar.className = 'vl-stbar'; bar.id = 'stBar';
   bar.onclick = (e) => { const b = e.target.closest('button'); if (b) onAct(b.dataset.op, b.dataset.val); };
   stageEl.append(banner, svg, ...calls, bar);
-  return {banner, svg, calls, bar};
+  return {stage: stageEl, banner, svg, calls, bar};
 }
 
 function layoutColumn(arr, topY, botY) {
@@ -54,7 +54,9 @@ export function syncCalloutsOverlay(ov, S, toScreen, rect) {
     + `<button class="vl-chip ${S.labelsOn !== false ? 'on' : ''}" data-op="labels">🏷️ ${narrow ? 'Nhãn' : 'Nhãn 3D'}</button>`;
   if (ov.bar.dataset.k !== barHtml) { ov.bar.dataset.k = barHtml; ov.bar.innerHTML = barHtml; }
 
-  const show = S.labelsOn !== false && rect.width >= 580 && rect.height >= 280;
+  const show = S.labelsOn !== false && rect.width >= 380 && rect.height >= 240;
+  const compact = rect.width < 600;
+  ov.stage?.classList?.toggle('compact-call', compact);
   if (!show) { ov.calls.forEach((c) => { c.style.display = 'none'; }); ov.svg.innerHTML = ''; return; }
 
   const topSafe = (bn.offsetHeight || 46) + 20;
@@ -84,9 +86,9 @@ export function syncCalloutsOverlay(ov, S, toScreen, rect) {
     for (const o of grp) {
       used.add(o.idx); const c = ov.calls[o.idx];
       c.style.visibility = 'visible';
-      const isL = o.it.side === 'L', ly = o.top + o.h * 0.5;
-      c.style.left = isL ? '10px' : ''; c.style.right = isL ? '' : '54px'; c.style.top = `${Math.round(o.top)}px`;
-      const ex = isL ? o.w + 10 : rect.width - 54 - o.w;
+      const isL = o.it.side === 'L', ly = o.top + o.h * 0.5, padL = compact ? 8 : 10, padR = compact ? 48 : 54;
+      c.style.left = isL ? `${padL}px` : ''; c.style.right = isL ? '' : `${padR}px`; c.style.top = `${Math.round(o.top)}px`;
+      const ex = isL ? o.w + padL : rect.width - padR - o.w;
       const midX = isL ? Math.max(ex + 10, (o.px + ex) * 0.5) : Math.min(ex - 10, (o.px + ex) * 0.5);
       const col = o.it.tone === 'bad' ? '#dc2626' : o.it.tone === 'on' ? '#ea580c' : o.it.tone === 'ok' ? '#16a34a' : '#475569';
       svgStr += `<path d="M${o.px.toFixed(1)},${o.py.toFixed(1)} L${midX.toFixed(1)},${ly.toFixed(1)} L${ex.toFixed(1)},${ly.toFixed(1)}" stroke="${col}" stroke-width="1.25" fill="none" opacity="0.88"/><circle cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="3.2" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;

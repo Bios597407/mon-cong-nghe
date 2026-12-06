@@ -118,7 +118,9 @@ for (const f of fs.readdirSync(HERE)) {
 }
 const outHtml = path.join(REPO, 'cong-nghe', 'he-thong-dong-co', 'index.html');
 assert.ok(fs.existsSync(outHtml), 'Chưa xuất bản cong-nghe/he-thong-dong-co/index.html');
+const coUi = fs.readFileSync(path.join(HERE, 'callouts_ui.js'), 'utf8');
+assert.ok(coUi.includes('compact-call') && !coUi.includes('rect.width >= 580'), 'Nhãn gióng 3D phải thích nghi màn hẹp (< 580 px) thay vì ẩn mất');
 const html = fs.readFileSync(outHtml, 'utf8');
-assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026c') && html.includes('favicon.ico?v=vtt2026') && html.includes('he-thong-dong-co'));
+assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026d') && html.includes('favicon.ico?v=vtt2026') && html.includes('https://mon-cong-nghe-thpt.netlify.app/cong-nghe/he-thong-dong-co/'));
 console.log('  ✓ Cỡ chữ ≥ 11.5px, mọi file ≤ 200 dòng, runSelfCheck() 6/6 & Gói HTML đạt chuẩn MASTER.md');
 console.log('\nKẾT QUẢ: 5/5 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 4 ĐẠT 100%');

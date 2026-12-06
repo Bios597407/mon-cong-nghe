@@ -48,10 +48,8 @@ function setInspect(key = '') {
   c.innerHTML = `<div class="vl-insp-hd"><div><div class="vl-insp-k">Giải phẫu 3D · ${STATIONS[S.station].short}</div><div class="vl-insp-t">${hd}</div></div><button class="vl-insp-x" data-a="close_insp" title="Đóng">×</button></div><p class="vl-insp-b">${rest || hd}</p><div class="vl-insp-m">${computeCutting(S).summary}</div>`;
   c.className = 'vl-insp on';
 }
-function applyLayout() {
-  const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
-  setTimeout(() => { const b = $('gl').getBoundingClientRect(); shop.resize(Math.round(b.width), Math.round(b.height)); }, 40);
-}
+const syncSize = () => { const b = $('gl').getBoundingClientRect(); shop.resize(Math.round(b.width), Math.round(b.height)); };
+function applyLayout() { $('vl').className = `vl${S.layout === '3d' ? ' l-3d' : S.layout === 'a4' ? ' l-a4' : ''}`; syncSize(); requestAnimationFrame(syncSize); }
 function renderTopAndOverlays() {
   $('vlTabs').innerHTML = STEPS.map((st, i) => `<button class="vl-tab ${i === S.step ? 'on' : ''} ${S.visited.has(i) ? 'done' : ''}" data-step="${i}"><b>${st.badge}</b><span>${st.label}</span></button>`).join('')
     + `<div class="vl-tools">
@@ -163,7 +161,7 @@ gl.addEventListener('pointerup', (e) => {
 });
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => { e.preventDefault(); shop.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
-addEventListener('resize', () => { const r = gl.getBoundingClientRect(); shop.resize(Math.round(r.width), Math.round(r.height)); });
+new ResizeObserver(syncSize).observe(gl.parentElement);
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (e.key === 'Escape') { $('helpModal').classList.remove('on'); setInspect(''); shop.setView(S.compareMode ? 'compare' : 'hero'); }

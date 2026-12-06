@@ -44,9 +44,10 @@ const lab = createLabScene($('gl'));
 if (S.lowSpec) lab.setLowSpec(true);
 let toastT = 0;
 function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = `vl-toast on ${kind}`; clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'vl-toast'; }, 3000); }
+const syncSize = () => { const b = $('gl').getBoundingClientRect(); lab.resize(Math.round(b.width), Math.round(b.height)); };
 function applyLayout() {
   const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
-  setTimeout(() => { const b = $('gl').getBoundingClientRect(); lab.resize(Math.round(b.width), Math.round(b.height)); }, 40);
+  syncSize(); requestAnimationFrame(syncSize);
 }
 const activeMatId = () => (S.mystery ? S.mCase.secretId : S.matId);
 const maxTempFor = (st) => (st === 'smart' || st === 'corrode' ? 105 : st === 'cast' ? 300 : 700);
@@ -145,7 +146,7 @@ gl.addEventListener('pointerup', () => {
 });
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => { e.preventDefault(); lab.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
-addEventListener('resize', () => { const r = gl.getBoundingClientRect(); lab.resize(Math.round(r.width), Math.round(r.height)); });
+new ResizeObserver(syncSize).observe(gl.parentElement);
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(), stMap = {q: 'tensile', w: 'forge', e: 'cast', t: 'corrode', y: 'smart'};
   if (e.key === 'Escape') { $('helpModal').classList.remove('on'); S.inspKey = null; renderInspector(); lab.setView(S.twin ? 'twin' : 'hero'); }

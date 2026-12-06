@@ -11,14 +11,15 @@ const REPO = path.resolve(ROBO, '..', '..');
 const NM = path.join(ROBO, 'node_modules');
 
 const meta = JSON.parse(fs.readFileSync(path.join(HERE, 'meta.json'), 'utf8'));
-const refHtml = fs.readFileSync(path.join(REPO, 'cong-nghe', 'dong-co-4-ki', 'index.html'), 'utf8');
+const blocksPath = path.join(ROBO, 'kit', 'shell_blocks.html');
+const refHtml = fs.readFileSync(fs.existsSync(blocksPath) ? blocksPath : path.join(REPO, 'cong-nghe', 'dong-co-4-ki', 'index.html'), 'utf8');
 
 const pickBlock = (re) => (refHtml.match(re)?.[0] || '');
 const tokens = pickBlock(/<!--BG-TOKENS:start-->[\s\S]*?<!--BG-TOKENS:end-->/);
 const stdCss = pickBlock(/<!--BG-STD:start-->[\s\S]*?<!--BG-STD:end-->/);
 const vtCss = pickBlock(/<style id="bg-vt">[\s\S]*?<\/style>/);
 const vtJs = pickBlock(/<script id="bg-vt-js">[\s\S]*?<\/script>/);
-const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=vtt2026c"></script>';
+const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=vtt2026d"></script>';
 
 const t0 = Date.now();
 const res = await esbuild.build({

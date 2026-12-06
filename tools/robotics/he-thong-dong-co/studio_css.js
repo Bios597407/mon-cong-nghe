@@ -39,6 +39,8 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl-call.ok{border-color:#16a34a}.vl-call.ok b i{background:#16a34a}.vl-call.ok .s{color:#15803d;font-weight:600}
 .vl-call.bad{border-color:#dc2626;background:rgba(254,242,242,.96)}.vl-call.bad b i{background:#dc2626}.vl-call.bad b,.vl-call.bad .s{color:#b91c1c;font-weight:700}
 .vl-call.hi{outline:2px solid #0284c7;outline-offset:1px}
+.vl-stage.compact-call .vl-call{max-width:144px;padding:2px 6px}
+.vl-stage.compact-call .vl-call b,.vl-stage.compact-call .vl-call .s{max-width:130px}
 .vl-stbar{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;flex-wrap:nowrap;z-index:5;pointer-events:auto;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
 .vl-stbar::-webkit-scrollbar{display:none}
 .vl-chip{height:28px;padding:0 8px;border-radius:999px;border:1px solid rgba(15,23,42,.15);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);font-weight:600;font-size:11.5px;color:#16181d;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
