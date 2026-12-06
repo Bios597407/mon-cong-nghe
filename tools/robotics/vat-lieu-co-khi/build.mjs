@@ -58,8 +58,8 @@ ${tokens}
 <meta name="theme-color" content="#FFFFFF">
 <title>${meta.title}</title>
 <meta name="description" content="${meta.description}">
-<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="${meta.title}"><meta property="og:description" content="${meta.description}"><meta property="og:image" content="https://mon-cong-nghe.netlify.app/design/logo/logo-vtt.png">
-<link rel="canonical" href="https://mon-cong-nghe.netlify.app/cong-nghe/vat-lieu-co-khi/">
+<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="${meta.title}"><meta property="og:description" content="${meta.description}"><meta property="og:image" content="https://mon-cong-nghe-thpt.netlify.app/design/logo/logo-vtt.png">
+<link rel="canonical" href="https://mon-cong-nghe-thpt.netlify.app/cong-nghe/vat-lieu-co-khi/">
 ${stdCss}
 ${vtCss}
 ${vtJs}
