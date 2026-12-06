@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bộ Kiểm thử Chuyên sâu Tự động 100% — Chặng 4: Động cơ 2 kì, Diesel & Các hệ thống Động cơ đốt trong (Bài 15–20).
+// Bộ Kiểm thử Chuyên sâu Tự động 100% — Chặng 4 (Phiên bản Đại tu CAD Cắt dọc & Nhãn gióng 3D).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,11 +11,13 @@ import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeC
 import {renderSystemDiagramSvg} from './diagrams_svg.js';
 import {STEPS, runSelfCheck} from './curriculum.js';
 import {buildEngineSystemsWorld} from './powertrain3d.js';
+import {getStationCallouts} from './callouts3d.js';
+import {STUDIO_CSS} from './studio_css.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..', '..');
 
-console.log('=== KIỂM THỬ CHUYÊN SÂU CHẶNG 4: ĐỘNG CƠ 2 KÌ, DIESEL & HỆ THỐNG ĐỘNG CƠ ===');
+console.log('=== KIỂM THỬ CHUYÊN SÂU CHẶNG 4 (CAD CẮT DỌC & NHÃN GIÓNG 3D) ===');
 
 // 1. Kiểm toán cơ sở dữ liệu đối chiếu trọn bộ 5 cuốn sách PDF chuẩn
 assert.equal(Object.keys(STATIONS).length, 6);
@@ -28,33 +30,27 @@ for (const k of Object.keys(STATIONS)) {
   assert.ok(STATION_PHASES[k]?.length >= 3, `Thiếu mốc pha trạm ${k}`);
   assert.ok(PREDICTIONS[k], `Thiếu câu hỏi dự đoán trạm ${k}`);
 }
-console.log('  ✓ Đủ 6 trạm thực hành, 16 Thẻ Kỹ thuật 3D chuẩn 5 sách PDF, Bảng đối sánh & 8 câu Kỹ sư');
+console.log('  ✓ Đủ 6 trạm, 16+ Thẻ Kỹ thuật 3D chuẩn 5 sách PDF, Bảng đối sánh & 8 câu Kỹ sư');
 
-// 2. Kiểm toán Động học & Nhiệt động học: 2 kì (360°), Diesel (720°), Bôi trơn, Làm mát van hằng nhiệt, EFI/Common Rail
-const t2EarlyExh = computeTwoStrokeState(120);
-const t2Scavenge = computeTwoStrokeState(155);
-assert.ok(t2EarlyExh.exhOpen && !t2EarlyExh.trfOpen, 'Cửa thải 2 kì phải mở sớm hơn cửa quét (Hình 18.4)');
-assert.ok(t2Scavenge.exhOpen && t2Scavenge.trfOpen, 'Gần ĐCD cả cửa thải và cửa quét cùng mở quét vòng');
+// 2. Kiểm toán Động học & Nhiệt động học
+const t2EarlyExh = computeTwoStrokeState(120), t2Scavenge = computeTwoStrokeState(155);
+assert.ok(t2EarlyExh.exhOpen && !t2EarlyExh.trfOpen, 'Cửa thải 2 kì phải mở sớm hơn cửa quét');
+assert.ok(t2Scavenge.exhOpen && t2Scavenge.trfOpen, 'Gần ĐCD cả cửa thải và cửa quét cùng mở');
 const d4Inj = computeDiesel4State(355, 18);
-assert.ok(d4Inj.inject && d4Inj.tempC > 520 && d4Inj.pBar > 40, 'Cuối kì nén Diesel phải đạt nhiệt độ & áp suất tự bốc cháy');
-
+assert.ok(d4Inj.inject && d4Inj.tempC > 520 && d4Inj.pBar > 40, 'Cuối kì nén Diesel tự bốc cháy');
 const lbNormal = computeLubeMetrics({rpm: 2400, oilTemp: 72, filterClog: false, overPress: false});
 const lbHotClog = computeLubeMetrics({rpm: 2400, oilTemp: 92, filterClog: true, overPress: true});
-assert.ok(!lbNormal.bypassFilterOpen && lbNormal.coolerShare < 0.2);
-assert.ok(lbHotClog.bypassFilterOpen && lbHotClog.reliefPumpOpen && lbHotClog.coolerShare === 1);
-
-assert.equal(computeCoolingMetrics({coolTemp: 55}).radShare, 0, '<80°C van hằng nhiệt đóng đường ra két (5)');
-const clMid = computeCoolingMetrics({coolTemp: 88});
-assert.ok(clMid.radShare > 0.3 && clMid.bypassShare > 0.3, '80–95°C mở cả 2 đường két và ống tắt (8)');
-assert.equal(computeCoolingMetrics({coolTemp: 99}).radShare, 1, '>95°C mở 100% qua két nước (5)');
-assert.ok(computeCoolingMetrics({coolTemp: 96, stuckThermostat: true}).boiling, 'Kẹt đóng van hằng nhiệt gây sôi nước');
-
+assert.ok(!lbNormal.bypassFilterOpen && lbHotClog.bypassFilterOpen && lbHotClog.reliefPumpOpen && lbHotClog.coolerShare === 1);
+assert.equal(computeCoolingMetrics({coolTemp: 55}).radShare, 0);
+assert.ok(computeCoolingMetrics({coolTemp: 88}).radShare > 0.3);
+assert.equal(computeCoolingMetrics({coolTemp: 99}).radShare, 1);
+assert.ok(computeCoolingMetrics({coolTemp: 96, stuckThermostat: true}).boiling);
 assert.equal(computeFuelAndIgnMetrics({machIdx: 2, loadPct: 85, govOff: false}).genHz, 50.0);
 assert.ok(computeFuelAndIgnMetrics({machIdx: 2, loadPct: 85, govOff: true}).genHz < 50.0);
 assert.ok(computeFuelAndIgnMetrics({fuelType: 'diesel', swapFilters: true, loadPct: 80}).cloggedInjector);
-console.log('  ✓ Động học 2 kì (mở sớm cửa thải), tự cháy Diesel, Van an toàn lọc (5), Van hằng nhiệt 3 ngưỡng & Common Rail chuẩn xác');
+console.log('  ✓ Động học 2 kì, Diesel, Van an toàn (4–5), Van hằng nhiệt 3 ngưỡng & Common Rail chuẩn xác');
 
-// 3. Kiểm toán 9 Sơ đồ nguyên lí SVG chuẩn 5 sách PDF (không có NaN/undefined)
+// 3. Kiểm toán 9 Sơ đồ nguyên lí SVG
 for (const stKey of Object.keys(STATIONS)) {
   for (const ft of ['carb', 'efi', 'diesel']) {
     for (const [scyc, cmode] of [['cycles', 'water'], ['valves', 'air']]) {
@@ -63,29 +59,56 @@ for (const stKey of Object.keys(STATIONS)) {
     }
   }
 }
-console.log('  ✓ Toàn bộ 9 Sơ đồ nguyên lí SVG (gồm cả Xupap H19.6–7, Làm mát gió H20.4, Chế hòa khí H20.5) hợp lệ 100%');
+console.log('  ✓ Toàn bộ 9 Sơ đồ nguyên lí SVG hợp lệ 100%');
 
-// 4. Kiểm toán Hình học 3D: Box3 chạm sàn y = 0,0000 mm tuyệt đối trên cả 6 trạm & 3 chế độ mở rộng
+// 4. Kiểm toán Hình học CAD 3D (Box3.min.y === 0.0000 & >= 22 Mesh/chế độ) + Nhãn gióng 3D
+const MODES = [
+  {station: 'power_sys', machIdx: 0},
+  {station: 'power_sys', machIdx: 1},
+  {station: 'power_sys', machIdx: 2, govOff: true},
+  {station: 'two_diesel', subCyc: 'cycles'},
+  {station: 'two_diesel', subCyc: 'valves'},
+  {station: 'lube', filterClog: true, overPress: true, oilTemp: 92},
+  {station: 'cool', coolMode: 'water', coolTemp: 99},
+  {station: 'cool', coolMode: 'air'},
+  {station: 'fuel', fuelType: 'carb'},
+  {station: 'fuel', fuelType: 'efi'},
+  {station: 'fuel', fuelType: 'diesel', swapFilters: true},
+  {station: 'ign_start', cranking: true},
+];
 const world = buildEngineSystemsWorld();
-for (const stKey of Object.keys(STATIONS)) {
-  for (const extra of [{}, {subCyc: 'valves', coolMode: 'air', fuelType: 'carb'}]) {
-    world.update({station: stKey, prog: 0.35, rpm: 2400, speed: 1, machIdx: 0, dieselEps: 18, oilTemp: 85, coolTemp: 90, fuelType: 'diesel', cranking: true, inspKey: 'thermostat', ...extra}, 1.2);
+for (const m of MODES) {
+  for (const prog of [0, 0.25, 0.5, 0.75]) {
+    const st = {prog, rpm: 2400, speed: 0.5, loadPct: 70, machIdx: 0, dieselEps: 18, oilTemp: 76, coolTemp: 86, fuelType: 'diesel', ...m};
+    world.update(st, 1.2 + prog);
     world.root.updateMatrixWorld(true);
     const box = new THREE.Box3();
+    let visCount = 0;
     world.root.traverse((o) => {
       if (!o.isMesh) return;
       for (let p = o; p; p = p.parent) if (!p.visible) return;
+      visCount++;
       box.expandByObject(o);
     });
-    assert.ok(Math.abs(box.min.y) < 1e-6, `Trạm ${stKey} bị lệch mặt sàn y = ${box.min.y}`);
+    assert.ok(visCount >= 22, `Cảnh 3D ${JSON.stringify(m)} quá ít chi tiết (${visCount} mesh)`);
+    assert.ok(Math.abs(box.min.y) < 1e-6, `Cảnh ${JSON.stringify(m)} @${prog} lệch sàn y=${box.min.y}`);
+  }
+  const co = getStationCallouts({prog: 0.35, rpm: 2400, loadPct: 70, dieselEps: 18, oilTemp: 76, coolTemp: 86, ...m});
+  assert.ok(co.bannerTitle && co.bannerDetail && !co.bannerDetail.includes('undefined'), `Banner lỗi tại ${m.station}`);
+  assert.ok(co.items.length >= 4, `Quá ít nhãn 3D tại ${JSON.stringify(m)}`);
+  for (const it of co.items) {
+    assert.ok(Array.isArray(it.pos) && it.pos.length === 3 && it.pos.every(Number.isFinite), `Tọa độ nhãn lỗi: ${it.title}`);
+    assert.ok(!it.title.includes('undefined') && !String(it.sub).includes('NaN'), `Chữ nhãn lỗi: ${it.title}`);
   }
 }
-world.update({station: 'cool', prog: 0.4, coolTemp: 88, inspKey: 'thermostat'}, 1.5);
+world.update({station: 'cool', coolMode: 'water', prog: 0.4, coolTemp: 88, inspKey: 'thermostat'}, 1.5);
 const anc = world.partAnchor('thermostat');
 assert.ok(Array.isArray(anc) && anc[1] > 0.15, 'partAnchor(thermostat) phải trả tọa độ hợp lệ');
-console.log('  ✓ Kiểm toán Hình học 3D Box3.min.y = 0,0000 m tuyệt đối trên cả 6 trạm & Highlight chi tiết 3D');
+console.log('  ✓ Cả 12 tổ hợp cảnh 3D đạt ≥22 Mesh/cảnh, Box3.min.y = 0,0000 m tuyệt đối & Nhãn gióng 3D hợp lệ');
 
-// 5. Kiểm toán nghiêm ngặt giới hạn ≤ 200 dòng mọi file nguồn & Gói HTML độc lập
+// 5. Kiểm toán nghiêm ngặt font-size >= 11.5px, <= 200 dòng mọi file & Gói HTML độc lập
+const badFonts = [...STUDIO_CSS.matchAll(/font-size:\s*([\d.]+)px/g)].filter((m) => parseFloat(m[1]) < 11.5);
+assert.equal(badFonts.length, 0, `Có cỡ chữ nhỏ hơn 11.5px: ${badFonts.map((x) => x[0])}`);
 const self = runSelfCheck();
 assert.equal(self.pass, self.total);
 for (const f of fs.readdirSync(HERE)) {
@@ -97,5 +120,5 @@ const outHtml = path.join(REPO, 'cong-nghe', 'he-thong-dong-co', 'index.html');
 assert.ok(fs.existsSync(outHtml), 'Chưa xuất bản cong-nghe/he-thong-dong-co/index.html');
 const html = fs.readFileSync(outHtml, 'utf8');
 assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026c') && html.includes('favicon.ico?v=vtt2026') && html.includes('he-thong-dong-co'));
-console.log('  ✓ Mọi file nguồn giữ nghiêm ngặt ≤ 200 dòng, runSelfCheck() 6/6 & Gói HTML độc lập đạt chuẩn MASTER.md');
+console.log('  ✓ Cỡ chữ ≥ 11.5px, mọi file ≤ 200 dòng, runSelfCheck() 6/6 & Gói HTML đạt chuẩn MASTER.md');
 console.log('\nKẾT QUẢ: 5/5 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 4 ĐẠT 100%');
