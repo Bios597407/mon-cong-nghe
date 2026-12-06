@@ -26,7 +26,11 @@ function renderStationControlsHtml(S) {
       + `<button class="vl-mini ${S.govOff ? 'bad' : ''}" data-a="toggle_gov">${S.govOff ? '⚠️ Đã tắt Bộ điều tốc' : '🛡️ Bộ điều tốc: BẬT (50 Hz)'}</button></div>`;
   }
   if (S.station === 'two_diesel') {
-    return `<table class="vl-tbl"><tr><th>Tiêu chí đối sánh</th><th>Xăng 2 kì (360°)</th><th>Xăng 4 kì (720°)</th><th>Diesel 4 kì (720°)</th></tr>`
+    const modeBtns = `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px">`
+      + `<button class="vl-mini ${S.subCyc !== 'valves' ? 'on' : ''}" data-scyc="cycles">🔄 Bài 18: Xăng 2 kì (360°) vs Diesel 4 kì (720°)</button>`
+      + `<button class="vl-mini ${S.subCyc === 'valves' ? 'on' : ''}" data-scyc="valves">⚙️ Bài 19: Phối khí Xupap treo (H19.6) vs Xupap đặt (H19.7)</button></div>`;
+    if (S.subCyc === 'valves') return modeBtns;
+    return `${modeBtns}<table class="vl-tbl"><tr><th>Tiêu chí đối sánh</th><th>Xăng 2 kì (360°)</th><th>Xăng 4 kì (720°)</th><th>Diesel 4 kì (720°)</th></tr>`
       + ENGINE_CMP.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + `</table>`;
   }
   if (S.station === 'lube') {
@@ -36,17 +40,19 @@ function renderStationControlsHtml(S) {
       + `<button class="vl-mini" data-a="reset_all">🔧 Bảo dưỡng thay dầu &amp; lọc mới</button></div>`;
   }
   if (S.station === 'cool') {
-    return `<div style="display:flex;gap:6px;flex-wrap:wrap">`
-      + `<button class="vl-mini ${S.coolTemp < 80 ? 'on' : ''}" data-ct="52">❄️ Máy nguội 52°C (&lt;80°C)</button>`
-      + `<button class="vl-mini ${S.coolTemp >= 80 && S.coolTemp <= 95 ? 'on' : ''}" data-ct="88">🌤️ Định mức 88°C (80–95°C)</button>`
-      + `<button class="vl-mini ${S.coolTemp > 95 ? 'on' : ''}" data-ct="99">🔥 Tải nặng 99°C (&gt;95°C)</button>`
-      + `<button class="vl-mini ${S.stuckThermostat ? 'bad' : ''}" data-a="toggle_stuck">${S.stuckThermostat ? '🚨 Van (4) ĐANG KẸT ĐÓNG!' : '🧪 Giả lập Kẹt van hằng nhiệt'}</button></div>`;
+    return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
+      + `<button class="vl-mini ${S.coolMode !== 'air' && S.coolTemp < 80 ? 'on' : ''}" data-ct="52">❄️ Nước &lt;80°C</button>`
+      + `<button class="vl-mini ${S.coolMode !== 'air' && S.coolTemp >= 80 && S.coolTemp <= 95 ? 'on' : ''}" data-ct="88">🌤️ Nước 80–95°C</button>`
+      + `<button class="vl-mini ${S.coolMode !== 'air' && S.coolTemp > 95 ? 'on' : ''}" data-ct="99">🔥 Nước &gt;95°C</button>`
+      + `<button class="vl-mini ${S.stuckThermostat ? 'bad' : ''}" data-a="toggle_stuck">${S.stuckThermostat ? '🚨 Van (4) KẸT!' : '🧪 Kẹt van (4)'}</button>`
+      + `<button class="vl-mini ${S.coolMode === 'air' ? 'on' : ''}" data-cmode="air">🌬️ Làm mát gió (H20.4)</button></div>`;
   }
   if (S.station === 'fuel') {
-    return `<div style="display:flex;gap:6px;flex-wrap:wrap">`
-      + `<button class="vl-mini ${S.fuelType === 'efi' ? 'on' : ''}" data-ft="efi">⛽ Phun xăng điện tử EFI (H20.6)</button>`
-      + `<button class="vl-mini ${S.fuelType === 'diesel' ? 'on' : ''}" data-ft="diesel">🚛 Diesel Common Rail (KNTT H20.7 · CD H21.4)</button>`
-      + (S.fuelType === 'diesel' ? `<button class="vl-mini ${S.swapFilters ? 'bad' : ''}" data-a="toggle_swap">${S.swapFilters ? '🚨 Đã hoán đổi Lọc thô ⇄ Tinh!' : '🧪 Thử hoán đổi Lọc thô ⇄ Lọc tinh'}</button>` : '') + `</div>`;
+    return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
+      + `<button class="vl-mini ${S.fuelType === 'carb' ? 'on' : ''}" data-ft="carb">🍯 Bộ chế hòa khí (H20.5 · CD H21.1)</button>`
+      + `<button class="vl-mini ${S.fuelType === 'efi' ? 'on' : ''}" data-ft="efi">⛽ Phun xăng EFI (H20.6)</button>`
+      + `<button class="vl-mini ${S.fuelType === 'diesel' ? 'on' : ''}" data-ft="diesel">🚛 Diesel tích áp (H20.7 · CD H21.4)</button>`
+      + (S.fuelType === 'diesel' ? `<button class="vl-mini ${S.swapFilters ? 'bad' : ''}" data-a="toggle_swap">${S.swapFilters ? '🚨 Đã đổi Lọc thô⇄Tinh!' : '🧪 Đổi Lọc thô⇄Tinh'}</button>` : '') + `</div>`;
   }
   return `<div style="display:flex;gap:6px;flex-wrap:wrap">`
     + `<button class="vl-mini ${S.cranking ? 'on' : ''}" data-a="toggle_crank">${S.cranking ? '🔑 Khóa đề (8) ĐANG ĐÓNG (Ăn khớp bánh đà)' : '🔑 Bấm Đóng khóa đề (8) gài khớp 1 chiều'}</button>`

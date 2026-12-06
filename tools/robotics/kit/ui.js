@@ -1,6 +1,6 @@
 // Bảng điều khiển 1600 × 900 dùng chung: tiêu đề, khung số, thanh đo, biểu đồ chạy theo thời gian, nút, thanh trượt,
 // nhãn có đường dẫn vào chi tiết, con trỏ của chuyến tham quan và khung lời giảng. Phong cách theo teardown (MIT).
-// Giao diện nhà Sáng Ăn Khoai: nền trắng, khung trắng bo 14 px, Be Vietnam Pro, cam chỉ dành cho dữ liệu và bộ phận đang làm việc.
+// Giao diện nhà Bộ môn Công nghệ: nền trắng, khung trắng bo 14 px, Be Vietnam Pro, cam chỉ dành cho dữ liệu và bộ phận đang làm việc.
 export const C = {ink: '#1D1B16', mute: '#626773', faint: '#d5d8de', line: '#e7e9ed', panel: '#ffffff', chart: '#f7f8fa', track: '#e9ebef', track2: '#e3e6ea', sub: '#626773', dot: '#1D1B16',
   or: '#e3562a', green: '#2fa36b', blue: '#3c79a8', violet: '#7a5ab8', gold: '#c99a2e'};
 const HOUSE_CSS = `
@@ -10,18 +10,18 @@ const HOUSE_CSS = `
 :is(#app,.dk-card) .ph i{width:6px;height:6px;border-radius:50%;background:#1D1B16}
 :is(#app,.dk-card) .pn{color:#9aa0aa}
 :is(#app,.dk-card) .sm{color:#626773}
-:is(#app,.dk-card) .bt{box-sizing:border-box;height:26px;padding:0 11px;border:1px solid #d5d9e0;border-radius:999px;background:#fff;color:#1D1B16;font-weight:600;font-size:11.8px}
+:is(#app,.dk-card) .bt{box-sizing:border-box;height:26px;padding:0 11.5px;border:1px solid #d5d9e0;border-radius:999px;background:#fff;color:#1D1B16;font-weight:600;font-size:11.8px}
 :is(#app,.dk-card) .bt::after{content:'';position:absolute;inset:-6px -2px}
 :is(#app,.dk-card) .bt.on{background:#1D1B16;border-color:#1D1B16;color:#fff}
 :is(#app,.dk-card) .call{background:rgba(255,255,255,.94);border-radius:8px;padding:3px 8px 4px;box-shadow:0 1px 3px rgba(16,24,40,.08),0 0 0 .5px rgba(16,24,40,.08)}
 :is(#app,.dk-card) .call b{background:none;padding:0;box-shadow:none}
-:is(#app,.dk-card) .call span{color:#626773;padding-left:11px}
+:is(#app,.dk-card) .call span{color:#626773;padding-left:11.5px}
 :is(#app,.dk-card) .call b i{width:5px;height:5px;border-radius:50%;background:#1D1B16}
 :is(#app,.dk-card) .cap .b{font-size:12px;line-height:1.45}
 :is(#app,.dk-card) .cap .t{margin:2px 0 4px}
 :is(#app,.dk-card) .cap .k{color:#5B6472;font-weight:600}
 :is(#app,.dk-card) .cap .b{color:#454A55}
-:is(#app,.dk-card) .cap .e{background:#f3f4f6;border-radius:6px;position:absolute;top:-3px;right:62px;margin:0;font-size:11px}
+:is(#app,.dk-card) .cap .e{background:#f3f4f6;border-radius:6px;position:absolute;top:-3px;right:62px;margin:0;font-size:11.5px}
 :is(#app,.dk-card) .cap .k{font-size:12.5px}
 :is(#app,.dk-card) .cap .k:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D1B16;margin:0 8px 1px 0;vertical-align:middle}
 :is(#app,.dk-card) .tourchip{border:0;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 0 0 .5px rgba(16,24,40,.1),0 6px 16px -8px rgba(16,24,40,.3);color:#1D1B16;font-family:'Be Vietnam Pro',system-ui,sans-serif}
@@ -38,17 +38,17 @@ const CSS = () => `
 .cp{position:absolute;background:${C.panel};border:1px solid ${C.line};border-radius:6px;box-shadow:0 2px 10px rgba(16,24,40,.06)}
 .ph{position:absolute;display:flex;align-items:center;gap:9px;font:700 12.5px var(--bg-font,system-ui,sans-serif);letter-spacing:0;white-space:nowrap}
 .ph i{display:block;width:3px;height:13px;background:${C.or}}
-.pn{position:absolute;font:500 11px 'JetBrains Mono',monospace;color:#9aa0aa;letter-spacing:0}
-.sm{font:500 11px var(--bg-font,system-ui,sans-serif);letter-spacing:0;color:#626773;white-space:nowrap}
+.pn{position:absolute;font:500 11.5px 'JetBrains Mono',monospace;color:#9aa0aa;letter-spacing:0}
+.sm{font:500 11.5px var(--bg-font,system-ui,sans-serif);letter-spacing:0;color:#626773;white-space:nowrap}
 .v{font:600 12px 'JetBrains Mono',monospace;white-space:nowrap}
-.bt{position:absolute;height:22px;padding:0 9px;display:flex;align-items:center;justify-content:center;border:1px solid ${C.faint};border-radius:4px;background:#fff;font:600 11px var(--bg-font,system-ui,sans-serif);letter-spacing:0;color:${C.ink};white-space:nowrap;transition:background .15s,color .15s}
+.bt{position:absolute;height:22px;padding:0 9px;display:flex;align-items:center;justify-content:center;border:1px solid ${C.faint};border-radius:4px;background:#fff;font:600 11.5px var(--bg-font,system-ui,sans-serif);letter-spacing:0;color:${C.ink};white-space:nowrap;transition:background .15s,color .15s}
 .bt.on{background:${C.ink};color:#fff;border-color:${C.ink}}
 .bt:focus-visible{outline:2px solid ${C.or};outline-offset:2px}
 .bt.acc{background:#1D1B16;color:#fff;border-color:#1D1B16}
 .call{position:absolute;white-space:nowrap;transition:opacity .25s}
-.call b{display:flex;align-items:center;gap:6px;font:600 11px var(--bg-font,system-ui,sans-serif);letter-spacing:0;color:${C.ink};background:rgba(255,255,255,.9);padding:1px 4px;border-radius:2px}
+.call b{display:flex;align-items:center;gap:6px;font:600 11.5px var(--bg-font,system-ui,sans-serif);letter-spacing:0;color:${C.ink};background:rgba(255,255,255,.9);padding:1px 4px;border-radius:2px}
 .call b i{display:block;width:6px;height:6px;background:${C.or}}
-.call span{display:block;font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:0;color:#626773;margin-top:1px;padding-left:16px}
+.call span{display:block;font:500 11.5px 'JetBrains Mono',monospace;letter-spacing:0;color:#626773;margin-top:1px;padding-left:16px}
 .cur{position:absolute;left:0;top:0;z-index:50;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
 .ring{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.5px solid ${C.or};opacity:0;z-index:49}
 .cap{position:absolute;transition:opacity .35s}
@@ -56,7 +56,7 @@ const CSS = () => `
 .cap .t{font-size:15px;font-weight:700;margin:3px 0 5px;letter-spacing:-.1px}
 .cap .b{font-size:12.5px;line-height:1.45;color:#454A55}
 .cap .e{font:600 11.5px 'JetBrains Mono',monospace;color:${C.ink};background:#f3f4f6;border-radius:3px;padding:4px 7px;margin-top:6px;display:inline-block}
-.alert{position:absolute;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:1.4px;color:#fff;background:#C2410C;padding:3px 8px;border-radius:3px;white-space:nowrap;transition:opacity .2s}
+.alert{position:absolute;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:1.4px;color:#fff;background:#C2410C;padding:3px 8px;border-radius:3px;white-space:nowrap;transition:opacity .2s}
 `;
 // nhãn trong dữ liệu viết hoa: đổi sang chữ thường kiểu câu, giữ từ viết tắt ASCII ngắn (TCP, DH, PID, MOVEJ) và số
 const ACR = new Set('ĐCT ĐCD TCP DH IK FK PID PD PI ISO ROS LDS IMU ESC PWM AMCL SLAM LIDAR MOVEJ MOVEL DOF RX RY RZ CPU GPU API EKF UR CW CCW BLDC AX OK DC USB SE TB GPS RPM MIT ABAD FR FL RR RL AA WAN LAN VLAN IP RTT MDF IDF POE UPS AP UE UPF MEC RAN NR LTE EPC NSA SBA SLA SLO KPI CU DU RU AMF SMF PCF DN URLLC EMBB MMTC NG ECMP QOS DSCP ACK BER BFD BE CIDR DCF DS ECN EF FIB FIFO IEEE LMS MTBF MTTR MTU NVR OSPF PHY RFC RPO RTO SNMP SPF SSM UDP VLSM VNI VRF VTEP VXLAN WLAN NTU SMR BT PA KV CI II III IV VII NCKH GB MN ITUR TPHCM RF RM LF LM LR'.split(' '));

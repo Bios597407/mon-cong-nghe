@@ -20,7 +20,7 @@ html,body{background:#ffffff;overflow:hidden;margin:0}
 .bt{pointer-events:auto;cursor:pointer}
 @media (hover:hover){.bt:hover{filter:brightness(.96)}}
 .hit{position:absolute;pointer-events:auto;cursor:ew-resize}
-.tourchip{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:24px;padding:0 12px;border:1px solid #e7e9ed;border-radius:4px;background:rgba(255,255,255,.95);color:#1D1B16;font:600 11px var(--bg-font,system-ui,sans-serif);letter-spacing:0;white-space:nowrap;cursor:pointer;pointer-events:auto}
+.tourchip{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:24px;padding:0 12px;border:1px solid #e7e9ed;border-radius:4px;background:rgba(255,255,255,.95);color:#1D1B16;font:600 11.5px var(--bg-font,system-ui,sans-serif);letter-spacing:0;white-space:nowrap;cursor:pointer;pointer-events:auto}
 .tourchip i{display:block;width:6px;height:6px;border-radius:50%;background:#e3562a}
 .tourchip.on i{animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:.15}}
@@ -44,13 +44,13 @@ body.cmp .mob.top{display:flex}
 .mob.cap.min .b,.mob.cap.min .e{display:none}
 .mob .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:9px}
 .mob .row::-webkit-scrollbar{display:none}
-.mob .row button{flex:none;height:36px;padding:0 12px;border:1px solid #e3e6ea;background:#fff;border-radius:4px;font:600 11px 'JetBrains Mono',monospace;letter-spacing:1px;color:#1D1B16}
+.mob .row button{flex:none;height:36px;padding:0 12px;border:1px solid #e3e6ea;background:#fff;border-radius:4px;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:1px;color:#1D1B16}
 .mob .row button.on{background:#1D1B16;color:#fff;border-color:#1D1B16}
 .mob .row button.acc{background:#1D1B16;color:#fff;border-color:#1D1B16}
 .mob.back{right:10px;top:calc(10px + env(safe-area-inset-top));display:none!important}
 body.full .mob.back{display:block!important}
 @media (orientation:landscape) and (max-height:520px){.mob.cap{left:auto;right:10px;width:min(46vw,440px);top:calc(64px + env(safe-area-inset-top));max-height:none}.mob.top{margin-right:calc(min(46vw,440px) + 10px)}}
-.mob.back button{height:40px;padding:0 14px;border:0;border-radius:4px;background:#1D1B16;color:#fff;font:600 11px 'JetBrains Mono',monospace;letter-spacing:1px;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+.mob.back button{height:40px;padding:0 14px;border:0;border-radius:4px;background:#1D1B16;color:#fff;font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:1px;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
 /* Bản 14: thẻ lời giảng kiểu nhà; cảnh 3D là màn hình ở mọi cỡ màn, bảng số là ngăn kéo của thanh đầu bài */
 body.bgs-on .mob.top,body.bgs-on .mob.back{display:none!important}
 body.bgs-on .turn{display:none!important}
@@ -118,7 +118,7 @@ html[data-chieu] .lv-insp{background:#fff}html[data-chieu] .lv-insp .b{font-size
 export function runLive({stage: st, ui, sim, views, script, captions, keys = {}, idle = 25, chip = [800, 152], W = 1600, H = 900, firstView = 'hero', shell = {}, extra = []}) {
   const style = document.createElement('style'); style.textContent = CSS(W, H); document.head.appendChild(style);
   const app = document.getElementById('app');
-  const canvas = st.renderer.domElement;
+  const canvas = st.renderer.domElement; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', shell.title || document.title || 'Mô phỏng 3D Công nghệ');
   const tourChip = document.createElement('div'); tourChip.className = 'tourchip';
   Object.assign(tourChip.style, {left: `${chip[0]}px`, top: `${chip[1]}px`}); ui.root.appendChild(tourChip);
   const note = document.createElement('div'); note.className = 'turn'; note.textContent = 'Xoay ngang điện thoại để thấy đủ bảng điều khiển'; document.body.appendChild(note);
@@ -303,7 +303,7 @@ export function runLive({stage: st, ui, sim, views, script, captions, keys = {},
   canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('wheel', (e) => { if (DOC && !e.ctrlKey && !e.metaKey && document.fullscreenElement !== DOC.stage) return; e.preventDefault(); takeOver(); off.k = clamp(off.k * Math.exp(e.deltaY * 0.0012), 0.3, 3); }, {passive: false});
 
-  // chế độ lên lớp (vỏ Sáng Ăn Khoai): mỗi lời giảng là một bước; nhảy tới bước i = tua nhanh chuyến tham quan tới đầu đoạn đó
+  // chế độ lên lớp (vỏ Bộ môn Công nghệ): mỗi lời giảng là một bước; nhảy tới bước i = tua nhanh chuyến tham quan tới đầu đoạn đó
   const capAt = []; for (const e of E) if (e.cap !== undefined && capAt[e.cap] === undefined) capAt[e.cap] = e.at;
   const CL = {on: false, i: 0};
   const classGo = (i) => {
@@ -454,7 +454,7 @@ export function runLive({stage: st, ui, sim, views, script, captions, keys = {},
   warmComposer(st.renderer, st.composer, st.scene, st.camera).then(() => requestAnimationFrame(frame));
   window.LIVE = {st, cam, sim, startTour, takeOver, setView, classGo, classEnd, setRate, inspect: openInsp, closeInspect: closeInsp, pickAt,
     get rate() { return rate; }, get view() { return view; }, get inspecting() { return FOL ? FOL.info : null; }, get tier() { return tier; }, get T() { return T; }, get auto() { return AP.on; }, get compact() { return compact; }};
-  // vỏ Sáng Ăn Khoai: lên lớp bằng bút trình chiếu, màn hình giáo viên, điện thoại (shell/bg-shell.js nhúng khi đóng gói)
+  // vỏ Bộ môn Công nghệ: lên lớp bằng bút trình chiếu, màn hình giáo viên, điện thoại (shell/bg-shell.js nhúng khi đóng gói)
   if (window.BGShell) {
     const strip = (h) => String(h || '').replace(/<[^>]+>/g, '');
     window.BGShell.mount({

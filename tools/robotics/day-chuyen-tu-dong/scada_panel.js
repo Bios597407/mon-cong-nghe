@@ -160,7 +160,7 @@ export function renderGuideHtml(S, steps) {
   return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h2 class="vl-gt">${st.title}</h2><p class="vl-gb">${st.body}</p></div>
     <div class="vl-diag"><div class="vl-diag-q">${pred.prompt}</div>
       <div class="vl-dopts">${pred.options.map((op, i) => `<button class="vl-dopt ${pick === i ? (i === pred.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${['A', 'B', 'C'][i]}. ${op}</button>`).join('')}</div>
-      ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.4px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
+      ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
     <div class="vl-ctrls">
       <div class="vl-phases">${phs.map(([pv, lb]) => `<button class="vl-phbtn" data-ph="${pv}">${lb}</button>`).join('')}</div>
       <label class="vl-slrow">Chu kì <input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b class="mono">${Math.round(S.prog * 100)}%</b></label>

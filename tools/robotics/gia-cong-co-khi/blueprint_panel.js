@@ -33,12 +33,12 @@ function renderVectorsTab(S) {
       <polygon points="488,156 576,174 576,208 502,208" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
       <line x1="488" y1="112" x2="488" y2="225" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
       <line x1="488" y1="156" x2="576" y2="156" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
-      <text x="424" y="160" font-size="11" font-weight="700">Phôi</text><text x="514" y="122" font-size="11" font-weight="700" fill="#c2410c">Phoi</text>
-      <text x="542" y="167" font-size="10.8" font-weight="700" fill="#15803d">γ=${TOOL_ANGLES.gamma}°</text>
-      <text x="512" y="188" font-size="11" font-weight="700" fill="#1e293b">β=${TOOL_ANGLES.beta}°</text>
-      <text x="491" y="222" font-size="11" font-weight="700" fill="#2563eb">α=${TOOL_ANGLES.alpha}°</text>
-      <text x="402" y="248" font-size="10.4" fill="#334155">Mặt trước thoát phoi · Mặt sau giảm ma sát</text>
-      <text x="402" y="266" font-size="10.6" font-weight="700" fill="#e3562a">Chiều sâu cắt t = ${vn(S.depth, 1)} mm</text>
+      <text x="424" y="160" font-size="11.5" font-weight="700">Phôi</text><text x="514" y="122" font-size="11.5" font-weight="700" fill="#c2410c">Phoi</text>
+      <text x="540" y="167" font-size="11.5" font-weight="700" fill="#15803d">γ=${TOOL_ANGLES.gamma}°</text>
+      <text x="512" y="188" font-size="11.5" font-weight="700" fill="#1e293b">β=${TOOL_ANGLES.beta}°</text>
+      <text x="491" y="222" font-size="11.5" font-weight="700" fill="#2563eb">α=${TOOL_ANGLES.alpha}°</text>
+      <text x="400" y="248" font-size="11.5" fill="#334155">Mặt trước thoát phoi · Mặt sau</text>
+      <text x="400" y="266" font-size="11.5" font-weight="700" fill="#e3562a">Chiều sâu cắt t = ${vn(S.depth, 1)} mm</text>
     </svg><div class="vl-metrics"><div><small>TRẠNG THÁI CẮT</small><b>${esc(cut.summary)}</b></div><div class="hi"><small>CẢNH BÁO DAO</small><b>${cut.overload ? 'QUÁ TẢI LỰC CẮT!' : 'Chế độ cắt an toàn'}</b></div></div>`;
   }
   if (S.station === 'milling' || S.station === 'drilling') {
@@ -66,7 +66,23 @@ function renderVectorsTab(S) {
       <div class="vl-metrics"><div><small>NGUYÊN LÍ CHUYỂN ĐỘNG</small><b>${esc(info.mainMotion)}</b></div><div class="hi"><small>THÔNG SỐ ĐO</small><b>${esc(cut.summary)}</b></div></div>`;
   }
   if (S.station === 'casting') {
-    return `<svg class="vl-svg" viewBox="0 0 600 280"><defs><marker id="cArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#475569"/></marker></defs>
+    const fm = S.forgeMode || '';
+    const modeBar = `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px">`
+      + `<button class="vl-mini ${!fm ? 'on' : ''}" data-fmode="">🔥 Đúc khuôn cát (KNTT H8.2)</button>`
+      + `<button class="vl-mini ${fm === 'free' ? 'on' : ''}" data-fmode="free">⚒️ Rèn tự do (Cánh Diều H7.5)</button>`
+      + `<button class="vl-mini ${fm === 'die' ? 'on' : ''}" data-fmode="die">🗜️ Rèn khuôn (Cánh Diều H7.6)</button></div>`;
+    if (fm) {
+      const isDie = fm === 'die';
+      return `${modeBar}<svg class="vl-svg" viewBox="0 0 600 220"><rect width="600" height="220" fill="#fffdf8"/>
+        <text x="18" y="24" font-size="13" font-weight="700">${isDie ? 'Hình 7.6 SGK Cánh Diều tr.33 — Các bước Rèn khuôn (biến dạng hạn chế trong lòng khuôn, chính xác cao)' : 'Hình 7.5 SGK Cánh Diều tr.33 — Các bước Rèn tự do (biến dạng tự do theo các hướng, thiết bị đơn giản)'}</text>
+        <circle cx="62" cy="112" r="26" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/><text x="62" y="162" text-anchor="middle" font-size="11.5" font-weight="700">a) Phôi</text>
+        <circle cx="172" cy="112" r="26" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><text x="172" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">b) Nung nóng</text>
+        <rect x="272" y="124" width="108" height="28" rx="3" fill="#334155"/><rect x="294" y="${96 + Math.round(S.prog * 14)}" width="64" height="${28 - Math.round(S.prog * 12)}" rx="4" fill="#f97316"/>
+        <rect x="282" y="${54 + Math.round(S.prog * 22)}" width="88" height="26" rx="3" fill="#64748b" stroke="#0f172a"/><text x="326" y="172" text-anchor="middle" font-size="11.5" font-weight="700">c) Ngoại lực P (${isDie ? 'Lòng khuôn' : 'Đe phẳng'})</text>
+        <rect x="448" y="102" width="114" height="${isDie ? 28 : 22}" rx="${isDie ? 8 : 3}" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/><text x="505" y="162" text-anchor="middle" font-size="11.5" font-weight="700">d) Sản phẩm rèn</text>
+      </svg><div class="vl-fb" style="margin:0;font-size:11.6px"><b>Đối sánh Cánh Diều tr.33 &amp; Bài 10 tr.46:</b> Rèn tự do linh hoạt cho đơn chiếc; Rèn khuôn cho năng suất &amp; độ chính xác cao. Dự án <i>Gia công giá treo đồ trang trí</i> (Bài 10 CD): Vạch dấu → Cắt phôi → Dũa biên dạng → Khoan lỗ → Taro/Ghép nối.</div>`;
+    }
+    return `${modeBar}<svg class="vl-svg" viewBox="0 0 600 280"><defs><marker id="cArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#475569"/></marker></defs>
       <rect width="600" height="280" fill="#fffdf8"/><text x="18" y="25" font-size="13.5" font-weight="700">Sơ đồ Quá trình Đúc gang trong khuôn cát (Hình 8.2 SGK tr.40)</text>
       <rect x="20" y="55" width="155" height="54" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="97" y="79" text-anchor="middle" font-size="11.5" font-weight="700">Chuẩn bị mẫu &amp;</text><text x="97" y="96" text-anchor="middle" font-size="11.5" font-weight="700">vật liệu làm khuôn</text>
       <rect x="205" y="55" width="115" height="54" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="262" y="86" text-anchor="middle" font-size="12" font-weight="700">Làm khuôn</text>
@@ -74,10 +90,10 @@ function renderVectorsTab(S) {
       <rect x="205" y="165" width="115" height="54" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="262" y="188" text-anchor="middle" font-size="11.5" font-weight="700">Nấu chảy</text><text x="262" y="204" text-anchor="middle" font-size="11.5" font-weight="700">vật liệu</text>
       <rect x="355" y="55" width="105" height="54" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="407" y="86" text-anchor="middle" font-size="12" font-weight="700">Khuôn đúc</text>
       <rect x="488" y="55" width="96" height="54" rx="6" fill="#fde68a" stroke="#b45309"/><text x="536" y="86" text-anchor="middle" font-size="12" font-weight="700">Sản phẩm đúc</text>
-      <rect x="488" y="145" width="96" height="62" rx="6" fill="#f1f5f9" stroke="#64748b"/><text x="536" y="172" text-anchor="middle" font-size="11">Vật liệu nguội,</text><text x="536" y="188" text-anchor="middle" font-size="11">dỡ khuôn</text>
+      <rect x="488" y="145" width="96" height="62" rx="6" fill="#f1f5f9" stroke="#64748b"/><text x="536" y="172" text-anchor="middle" font-size="11.5">Vật liệu nguội,</text><text x="536" y="188" text-anchor="middle" font-size="11.5">dỡ khuôn</text>
       <path d="M175 82 H203 M320 82 H353 M460 82 H486 M175 192 H203" stroke="#475569" stroke-width="1.8" marker-end="url(#cArr)"/>
-      <path d="M320 192 H407 V111" fill="none" stroke="#e3562a" stroke-width="2.2" marker-end="url(#cArr)"/><text x="398" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#c2410c">Rót kim loại lỏng vào khuôn</text>
-    </svg><div class="vl-fb" style="margin:0;font-size:11.8px"><b>Tổng hợp Bài 7 (tr.37–39):</b> • <i>Không phoi:</i> đúc, rèn, dập, cán, kéo, ép, hàn &nbsp;|&nbsp; • <i>Có phoi:</i> tiện, phay, khoan, doa, mài &nbsp;|&nbsp; • <i>Gia công khác (Hình 7.5):</i> <b>Tia lửa điện (EDM), Tia nước, Siêu âm, Tia Laser</b> (cắt vật liệu cứng &amp; phi kim).</div>`;
+      <path d="M320 192 H407 V111" fill="none" stroke="#e3562a" stroke-width="2.2" marker-end="url(#cArr)"/><text x="398" y="214" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">Rót kim loại lỏng vào khuôn</text>
+    </svg><div class="vl-fb" style="margin:0;font-size:11.8px"><b>Tổng hợp Bài 7 (tr.37–39):</b> • <i>Không phoi:</i> đúc, rèn, dập, cán, kéo, ép, hàn &nbsp;|&nbsp; • <i>Có phoi:</i> tiện, phay, khoan, doa, mài &nbsp;|&nbsp; • <i>Gia công khác (Hình 7.5):</i> <b>Tia lửa điện (EDM), Tia nước, Siêu âm, Tia Laser</b>.</div>`;
   }
   if (S.station === 'welding') {
     const j = S.weldIdx || 0;

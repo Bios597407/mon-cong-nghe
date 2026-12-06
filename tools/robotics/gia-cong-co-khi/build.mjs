@@ -18,7 +18,7 @@ const tokens = pickBlock(/<!--BG-TOKENS:start-->[\s\S]*?<!--BG-TOKENS:end-->/);
 const stdCss = pickBlock(/<!--BG-STD:start-->[\s\S]*?<!--BG-STD:end-->/);
 const vtCss = pickBlock(/<style id="bg-vt">[\s\S]*?<\/style>/);
 const vtJs = pickBlock(/<script id="bg-vt-js">[\s\S]*?<\/script>/);
-const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=vtt2026b"></script>';
+const shellSrc = '<script src="../../shell/dist/bg-shell.min.js?v=vtt2026c"></script>';
 
 const t0 = Date.now();
 const res = await esbuild.build({
@@ -58,7 +58,8 @@ ${tokens}
 <meta name="theme-color" content="#FFFFFF">
 <title>${meta.title}</title>
 <meta name="description" content="${meta.description}">
-<link rel="canonical" href="https://bios597407.github.io/mon-cong-nghe/cong-nghe/gia-cong-co-khi/">
+<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="${meta.title}"><meta property="og:description" content="${meta.description}"><meta property="og:image" content="https://mon-cong-nghe.netlify.app/design/logo/logo-vtt.png">
+<link rel="canonical" href="https://mon-cong-nghe.netlify.app/cong-nghe/gia-cong-co-khi/">
 ${stdCss}
 ${vtCss}
 ${vtJs}

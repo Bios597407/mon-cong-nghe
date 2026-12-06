@@ -90,7 +90,9 @@ $('vl').addEventListener('click', (e) => {
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('htdc:low', S.lowSpec ? '1' : '0'); } catch {} scn.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
   if (b.dataset.mach !== undefined) { S.machIdx = +b.dataset.mach; engAudio.stepDone(); syncAll(); return; }
-  if (b.dataset.ct !== undefined) { S.coolTemp = +b.dataset.ct; S.stuckThermostat = false; engAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.scyc) { S.subCyc = b.dataset.scyc; engAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.cmode) { S.coolMode = S.coolMode === 'air' ? 'water' : 'air'; engAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.ct !== undefined) { S.coolMode = 'water'; S.coolTemp = +b.dataset.ct; S.stuckThermostat = false; engAudio.stepDone(); syncAll(); return; }
   if (b.dataset.ft) { S.fuelType = b.dataset.ft; S.swapFilters = false; engAudio.stepDone(); syncAll(); return; }
   if (b.dataset.a === 'toggle_gov') { S.govOff = !S.govOff; S.machIdx = 2; syncAll(); return; }
   if (b.dataset.a === 'toggle_clog') { S.filterClog = !S.filterClog; if (S.filterClog) engAudio.alarm(); syncAll(); return; }

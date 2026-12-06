@@ -1,7 +1,7 @@
 // Cơ sở dữ liệu Kỹ thuật Cơ khí Động lực & Các Hệ thống Động cơ đốt trong (SGK CN11 Chương V–VI, Bài 15–20 & Sách Cũ Bài 20–31).
 export const STATIONS = {
   power_sys: {id: 'power_sys', short: '1·Hệ ĐL (B15)', name: 'Hệ thống Cơ khí động lực (Hình 15.2 SGK tr.75)', unit: 'kW'},
-  two_diesel: {id: 'two_diesel', short: '2·2 Kì vs Diesel (B18)', name: 'Động cơ Xăng 2 kì (360°) vs Diesel 4 kì (720°)', unit: 'bar'},
+  two_diesel: {id: 'two_diesel', short: '2·2K/Diesel/Xupap', name: 'Động cơ 2 kì – Diesel 4 kì (B18) & Phối khí Xupap (B19)', unit: 'bar'},
   lube: {id: 'lube', short: '3·Bôi trơn (H20.2)', name: 'Hệ thống Bôi trơn cưỡng bức 14 chi tiết (Hình 20.2)', unit: 'bar'},
   cool: {id: 'cool', short: '4·Làm mát (H20.3)', name: 'Hệ thống Làm mát tuần hoàn & Van hằng nhiệt (Hình 20.3)', unit: '°C'},
   fuel: {id: 'fuel', short: '5·EFI & Diesel (H20.6–7)', name: 'Hệ thống Phun xăng EFI & Nhiên liệu Diesel (Hình 20.6–20.7)', unit: 'bar'},
@@ -39,6 +39,10 @@ export const PART_INFO = {
   port_exhaust: {code: 'H18.4 · Cửa thải', title: 'Cửa thải động cơ 2 kì', desc: 'Bố trí cao hơn cửa quét trên thành xi lanh để mở sớm hơn khi pít-tông đi xuống, giúp áp suất khí cháy giảm nhanh trước khi hòa khí mới tràn vào.'},
   piston_2t: {code: 'H18.4 · Pít-tông', title: 'Pít-tông kiêm van trượt đóng mở 3 cửa', desc: 'Ngoài nhiệm vụ nhận lực khí cháy truyền cho trục khuỷu, thân pít-tông 2 kì trực tiếp đóng/mở cửa nạp, cửa quét và cửa thải.'},
   diesel_inj: {code: 'H20.7 · Vòi phun', title: 'Vòi phun cao áp động cơ Diesel', desc: 'Phun tơi dầu diesel ở áp suất 200–2000 bar vào buồng cháy chứa khí nén nóng 600–800°C cuối kì nén để nhiên liệu tự bốc cháy không cần bugi.'},
+  ohv_rocker: {code: 'KNTT H19.6 · CD H19.8', title: 'Cơ cấu phối khí Xupap treo (Cam – Con đội – Đũa đẩy – Cần mở)', desc: 'Xupap đặt trên nắp máy giúp buồng cháy gọn, tỉ số nén cao; trục cam quay bằng 1/2 tốc độ trục khuỷu đẩy con đội → đũa đẩy → cần mở ép lò xo mở xupap.'},
+  sv_direct: {code: 'KNTT H19.7 · Xupap đặt', title: 'Cơ cấu phối khí Xupap đặt (Đặt trong thân máy)', desc: 'Cấu tạo đơn giản hơn: xupap đặt trong thân máy nên con đội trực tiếp dẫn động đuôi xupap đẩy mở lên mà không cần đũa đẩy và cần mở.'},
+  air_baffle: {code: 'KNTT H20.4 · CD H20.4', title: 'Cánh tản nhiệt, Quạt gió (1) & Tấm hướng gió (3)', desc: 'Hệ thống làm mát bằng không khí: quạt gió tăng lưu lượng gió, các tấm hướng gió (3) phân phối luồng khí mát đồng đều qua các cánh tản nhiệt (2) của mọi xi lanh.'},
+  carb_venturi: {code: 'KNTT H20.5 · CD H21.1', title: 'Bộ chế hòa khí: Buồng phao (4), Gíc-lơ (5), Họng khuếch tán (6) & Bướm ga (7)', desc: 'Ở kì nạp, dòng khí tốc độ cao qua chỗ thắt họng khuếch tán (6) tạo độ chân không hút xăng từ buồng phao (4) qua gíc-lơ (5) tán sương thành hòa khí; bướm ga (7) điều chỉnh lượng hòa khí theo tải.'},
   oil_pump: {code: 'H20.2 · Số (3)&(4)', title: 'Bơm dầu & Van an toàn bơm dầu (4)', desc: 'Hút dầu từ các-te (1) qua lưới lọc (2). Nếu áp suất đường ống vượt ngưỡng cho phép, van bi (4) mở cho dầu quay về trước bơm để bảo vệ ống.'},
   oil_filter: {code: 'H20.2 · Số (5)&(6)', title: 'Bầu lọc dầu tinh (6) & Van an toàn lọc (5)', desc: 'Lọc sạch mạt kim loại trước khi vào đường dầu chính (10). Nếu bầu lọc (6) bị tắc bẩn, van nối tắt (5) tự mở cấp dầu thẳng lên trục khuỷu chống cháy biên!'},
   oil_cooler: {code: 'H20.2 · Số (7)&(8)', title: 'Van khống chế (7) & Két làm mát dầu (8)', desc: 'Khi nhiệt độ dầu vượt ~80°C, độ nhớt giảm, van khống chế (7) đóng lại ép toàn bộ dòng dầu đi qua két tản nhiệt (8) trước khi lên đường dầu chính.'},

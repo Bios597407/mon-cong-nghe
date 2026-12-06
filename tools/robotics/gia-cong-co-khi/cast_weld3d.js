@@ -29,8 +29,8 @@ export function buildCastWeldRigs() {
   const weldHot = new THREE.MeshStandardMaterial({color: '#ff5a1f', emissive: '#e8490f', emissiveIntensity: 1.45, roughness: 0.32});
   const arc = new THREE.MeshBasicMaterial({color: '#74c0fc'});
 
-  // 4. Đúc khuôn cát cắt bổ (ống rót – rãnh dẫn – phôi bích 2 bậc – đậu hơi thông liền khít 0 mm)
-  const gCast = new THREE.Group();
+  // 4. Đúc khuôn cát cắt bổ (sandGrp) + Búa Rèn tự do & Rèn khuôn Hình 7.5–7.6 Cánh Diều (forgeGrp)
+  const gCast = new THREE.Group(), sandGrp = new THREE.Group(), forgeGrp = new THREE.Group();
   const drag = buildSandBoxCutaway(0.070, '#c09e6b', false); drag.position.y = 0.061;
   const cope = buildSandBoxCutaway(0.068, '#d4b483', true); cope.position.y = 0.130;
   const runner = new THREE.Mesh(cylX(0.009, 0.165, 0.001), castHot); runner.position.set(-0.010, 0.082, 0.015);
@@ -42,7 +42,19 @@ export function buildCastWeldRigs() {
   const cBoss = new THREE.Mesh(cylY(0.026, 0.022, 0.002), castHot); cBoss.position.y = 0.034;
   castPart.add(cBase, cBoss);
   const ladle = new THREE.Mesh(cylY(0.030, 0.052, 0.004), MAT.dark()); ladle.position.set(-0.112, 0.232, 0.015); setDrag(ladle);
-  gCast.add(tag(drag, 'vat_duc'), tag(cope, 'vat_duc'), runner, sprue, riser, pourStream, tag(castPart, 'vat_duc'), ladle);
+  sandGrp.add(tag(drag, 'vat_duc'), tag(cope, 'vat_duc'), runner, sprue, riser, pourStream, tag(castPart, 'vat_duc'), ladle);
+
+  const forgeHot = new THREE.MeshStandardMaterial({color: '#ff6b1a', emissive: '#ea580c', emissiveIntensity: 1.5, roughness: 0.35});
+  const anvil = new THREE.Mesh(rbox(0.22, 0.056, 0.16, 0.004), MAT.dark()); anvil.position.set(0, 0.054, 0);
+  const colL = new THREE.Mesh(rbox(0.026, 0.24, 0.04, 0.003), MAT.anod('#334155')); colL.position.set(-0.125, 0.146, 0);
+  const colR = new THREE.Mesh(rbox(0.026, 0.24, 0.04, 0.003), MAT.anod('#334155')); colR.position.set(0.125, 0.146, 0);
+  const crown = new THREE.Mesh(rbox(0.29, 0.032, 0.09, 0.004), MAT.anod('#1e293b')); crown.position.set(0, 0.278, 0);
+  const dieLow = new THREE.Mesh(rbox(0.12, 0.024, 0.10, 0.003), MAT.steel()); dieLow.position.set(0, 0.094, 0);
+  const billet = new THREE.Mesh(cylY(0.034, 0.068, 0.004), forgeHot); billet.position.set(0, 0.116, 0);
+  const ram = new THREE.Mesh(rbox(0.12, 0.048, 0.10, 0.004), MAT.steel()); setDrag(ram);
+  forgeGrp.visible = false;
+  forgeGrp.add(tag(anvil, 'bua_ren'), colL, colR, crown, tag(dieLow, 'bua_ren'), tag(billet, 'bua_ren'), tag(ram, 'bua_ren'));
+  gCast.add(sandGrp, forgeGrp);
 
   // 5. Hàn hồ quang 5 liên kết có Bàn hàn sắt đỡ sát đáy tấm hàn (không lơ lửng, chữ T không lún)
   const gWeld = new THREE.Group();
@@ -61,14 +73,26 @@ export function buildCastWeldRigs() {
   function updateCastWeld(S, T) {
     const cutInfo = computeCutting(S), p = S.prog;
     if (S.station === 'casting') {
-      cope.position.y = p < 0.18 ? 0.190 - p * 0.33 : p > 0.82 ? 0.130 + (p - 0.82) * 0.55 : 0.130;
-      ladle.rotation.z = p >= 0.18 && p <= 0.62 ? -0.82 : 0;
-      const fill = Math.max(0.05, Math.min(1, (p - 0.20) / 0.40));
-      pourStream.visible = p >= 0.20 && p <= 0.62;
-      sprue.visible = runner.visible = riser.visible = p >= 0.20 && p <= 0.82;
-      riser.scale.y = fill; riser.position.y = 0.080 + 0.039 * fill;
-      castPart.visible = p >= 0.22; castPart.scale.y = fill;
-      castHot.color.set(p > 0.72 ? '#686e76' : '#ff6b1a'); castHot.emissiveIntensity = Math.max(0, 1.5 - p * 1.85);
+      const fm = S.forgeMode || '';
+      sandGrp.visible = !fm; forgeGrp.visible = !!fm;
+      if (!fm) {
+        cope.position.y = p < 0.18 ? 0.190 - p * 0.33 : p > 0.82 ? 0.130 + (p - 0.82) * 0.55 : 0.130;
+        ladle.rotation.z = p >= 0.18 && p <= 0.62 ? -0.82 : 0;
+        const fill = Math.max(0.05, Math.min(1, (p - 0.20) / 0.40));
+        pourStream.visible = p >= 0.20 && p <= 0.62;
+        sprue.visible = runner.visible = riser.visible = p >= 0.20 && p <= 0.82;
+        riser.scale.y = fill; riser.position.y = 0.080 + 0.039 * fill;
+        castPart.visible = p >= 0.22; castPart.scale.y = fill;
+        castHot.color.set(p > 0.72 ? '#686e76' : '#ff6b1a'); castHot.emissiveIntensity = Math.max(0, 1.5 - p * 1.85);
+      } else {
+        dieLow.visible = fm === 'die';
+        const baseY = fm === 'die' ? 0.106 : 0.082, sq = Math.max(0.45, 1 - p * 0.52), rad = fm === 'die' ? Math.min(1.42, 1 / Math.sqrt(sq)) : 1 / Math.sqrt(sq);
+        const hNow = 0.068 * sq;
+        billet.scale.set(rad, sq, fm === 'free' ? 1.15 * rad : rad);
+        billet.position.y = baseY + hNow * 0.5;
+        ram.position.set(0, Math.max(baseY + hNow + 0.024, 0.215 - p * 0.095), 0);
+        forgeHot.emissiveIntensity = Math.max(0.35, 1.55 - p * 0.85);
+      }
     } else if (S.station === 'welding') {
       const warp = (cutInfo.warpDeg || 0) * (Math.PI / 180) * p, j = S.weldIdx || 0;
       pA.rotation.set(0, 0, 0); pB.rotation.set(0, 0, 0); pA.scale.set(1, 1, 1); pB.scale.set(1, 1, 1); bead2.visible = false;

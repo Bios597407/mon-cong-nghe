@@ -3,7 +3,7 @@
 //     KẾT HỢP BroadcastChannel cục bộ để chạy thử nhiều tab / mô phỏng trực tiếp ngay cả khi không có Internet!
 //   - Xoay thứ tự câu cho từng học sinh chống chép bài, cập nhật Bảng xếp hạng thời gian thực và thống kê câu cả lớp sai nhiều nhất.
 
-const PEERJS_CDN = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+const PEERJS_CDN = (typeof document !== 'undefined' && document.querySelector('meta[name="bg-root"]')?.content || '../../') + 'shell/vendor/peerjs.min.js';
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export function randomRoomCode() {

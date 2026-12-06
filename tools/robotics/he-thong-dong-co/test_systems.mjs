@@ -54,27 +54,31 @@ assert.ok(computeFuelAndIgnMetrics({machIdx: 2, loadPct: 85, govOff: true}).genH
 assert.ok(computeFuelAndIgnMetrics({fuelType: 'diesel', swapFilters: true, loadPct: 80}).cloggedInjector);
 console.log('  ✓ Động học 2 kì (mở sớm cửa thải), tự cháy Diesel, Van an toàn lọc (5), Van hằng nhiệt 3 ngưỡng & Common Rail chuẩn xác');
 
-// 3. Kiểm toán 6 Sơ đồ nguyên lí SVG chuẩn SGK (không có NaN/undefined)
+// 3. Kiểm toán 9 Sơ đồ nguyên lí SVG chuẩn 5 sách PDF (không có NaN/undefined)
 for (const stKey of Object.keys(STATIONS)) {
-  for (const ft of ['efi', 'diesel']) {
-    const svg = renderSystemDiagramSvg({station: stKey, prog: 0.45, machIdx: 2, rpm: 2400, loadPct: 70, dieselEps: 18, oilTemp: 86, filterClog: false, coolTemp: 88, fuelType: ft, cranking: true});
-    assert.ok(svg.startsWith('<svg') && !svg.includes('NaN') && !svg.includes('undefined'), `SVG lỗi tại ${stKey}/${ft}`);
+  for (const ft of ['carb', 'efi', 'diesel']) {
+    for (const [scyc, cmode] of [['cycles', 'water'], ['valves', 'air']]) {
+      const svg = renderSystemDiagramSvg({station: stKey, subCyc: scyc, coolMode: cmode, prog: 0.45, machIdx: 2, rpm: 2400, loadPct: 70, dieselEps: 18, oilTemp: 86, filterClog: false, coolTemp: 88, fuelType: ft, cranking: true});
+      assert.ok(svg.startsWith('<svg') && !svg.includes('NaN') && !svg.includes('undefined'), `SVG lỗi tại ${stKey}/${ft}/${scyc}`);
+    }
   }
 }
-console.log('  ✓ Toàn bộ Sơ đồ nguyên lí SVG chuẩn 5 sách PDF hợp lệ 100% (0 NaN / undefined)');
+console.log('  ✓ Toàn bộ 9 Sơ đồ nguyên lí SVG (gồm cả Xupap H19.6–7, Làm mát gió H20.4, Chế hòa khí H20.5) hợp lệ 100%');
 
-// 4. Kiểm toán Hình học 3D: Box3 chạm sàn y = 0,0000 mm tuyệt đối trên cả 6 trạm & Highlight 3D
+// 4. Kiểm toán Hình học 3D: Box3 chạm sàn y = 0,0000 mm tuyệt đối trên cả 6 trạm & 3 chế độ mở rộng
 const world = buildEngineSystemsWorld();
 for (const stKey of Object.keys(STATIONS)) {
-  world.update({station: stKey, prog: 0.35, rpm: 2400, speed: 1, machIdx: 0, dieselEps: 18, oilTemp: 85, coolTemp: 90, fuelType: 'diesel', cranking: true, inspKey: 'thermostat'}, 1.2);
-  world.root.updateMatrixWorld(true);
-  const box = new THREE.Box3();
-  world.root.traverse((o) => {
-    if (!o.isMesh) return;
-    for (let p = o; p; p = p.parent) if (!p.visible) return;
-    box.expandByObject(o);
-  });
-  assert.ok(Math.abs(box.min.y) < 1e-6, `Trạm ${stKey} bị lệch mặt sàn y = ${box.min.y}`);
+  for (const extra of [{}, {subCyc: 'valves', coolMode: 'air', fuelType: 'carb'}]) {
+    world.update({station: stKey, prog: 0.35, rpm: 2400, speed: 1, machIdx: 0, dieselEps: 18, oilTemp: 85, coolTemp: 90, fuelType: 'diesel', cranking: true, inspKey: 'thermostat', ...extra}, 1.2);
+    world.root.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    world.root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (let p = o; p; p = p.parent) if (!p.visible) return;
+      box.expandByObject(o);
+    });
+    assert.ok(Math.abs(box.min.y) < 1e-6, `Trạm ${stKey} bị lệch mặt sàn y = ${box.min.y}`);
+  }
 }
 world.update({station: 'cool', prog: 0.4, coolTemp: 88, inspKey: 'thermostat'}, 1.5);
 const anc = world.partAnchor('thermostat');
@@ -92,6 +96,6 @@ for (const f of fs.readdirSync(HERE)) {
 const outHtml = path.join(REPO, 'cong-nghe', 'he-thong-dong-co', 'index.html');
 assert.ok(fs.existsSync(outHtml), 'Chưa xuất bản cong-nghe/he-thong-dong-co/index.html');
 const html = fs.readFileSync(outHtml, 'utf8');
-assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026b') && html.includes('favicon.ico?v=vtt2026') && html.includes('he-thong-dong-co'));
+assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026c') && html.includes('favicon.ico?v=vtt2026') && html.includes('he-thong-dong-co'));
 console.log('  ✓ Mọi file nguồn giữ nghiêm ngặt ≤ 200 dòng, runSelfCheck() 6/6 & Gói HTML độc lập đạt chuẩn MASTER.md');
 console.log('\nKẾT QUẢ: 5/5 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 4 ĐẠT 100%');

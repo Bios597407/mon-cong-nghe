@@ -1,6 +1,9 @@
 /favicon.ico
   Cache-Control: public, max-age=0, must-revalidate
 
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /design/logo/*
   Cache-Control: public, max-age=0, must-revalidate
 

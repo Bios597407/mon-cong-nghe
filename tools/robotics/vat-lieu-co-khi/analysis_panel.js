@@ -95,8 +95,8 @@ export function renderTopOverlayHtml(S) {
   }
   const grp = S.grpFilter || 'all', list = grp === 'all' ? MATERIALS : MATERIALS.filter((m) => m.group === grp);
   return `<div style="display:flex;gap:4px;flex-wrap:wrap;width:100%">
-      ${Object.entries(GROUPS).map(([gk, glb]) => `<button class="vl-chip ${grp === gk ? 'on' : ''}" data-grp="${gk}" style="height:26px;font-size:11.2px">${glb}</button>`).join('')}
-      ${S.twin ? `<button class="vl-chip b" data-a="toggle_slot" style="height:26px;font-size:11.2px" title="Chọn nạp mẫu vào Máy trái A hoặc Máy phải B">🎯 Nạp cho: <b>${S.pickSlot === 'B' ? 'Máy B (Xanh)' : 'Máy A (Cam)'}</b> ⇄</button>` : ''}
+      ${Object.entries(GROUPS).map(([gk, glb]) => `<button class="vl-chip ${grp === gk ? 'on' : ''}" data-grp="${gk}" style="height:26px;font-size:11.5px">${glb}</button>`).join('')}
+      ${S.twin ? `<button class="vl-chip b" data-a="toggle_slot" style="height:26px;font-size:11.5px" title="Chọn nạp mẫu vào Máy trái A hoặc Máy phải B">🎯 Nạp cho: <b>${S.pickSlot === 'B' ? 'Máy B (Xanh)' : 'Máy A (Cam)'}</b> ⇄</button>` : ''}
     </div>
     <div style="display:flex;gap:4px;flex-wrap:wrap">
       ${list.map((m) => `<button class="vl-chip ${S.matId === m.id ? 'on' : S.twin && S.compareId === m.id ? 'b' : ''}" data-mat="${m.id}" style="height:28px;font-size:11.6px"><i class="dot" style="background:${m.badge}"></i>${esc(m.short)}${S.matId === m.id ? ' [A]' : S.twin && S.compareId === m.id ? ' [B]' : ''}</button>`).join('')}
@@ -109,7 +109,7 @@ export function renderGuideHtml(S, steps) {
   return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h2 class="vl-gt">${st.title}</h2><p class="vl-gb">${st.body}</p></div>
     <div class="vl-diag"><div class="vl-diag-q">${pred.prompt}</div>
       <div class="vl-dopts">${pred.options.map((op, i) => `<button class="vl-dopt ${pick === i ? (i === pred.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${['A', 'B', 'C'][i]}. ${op}</button>`).join('')}</div>
-      ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.3px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
+      ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
     <div class="vl-ctrls">
       <div class="vl-phases">${phs.map(([pv, lb]) => `<button class="vl-phbtn" data-ph="${pv}">${lb}</button>`).join('')}</div>
       <label class="vl-slrow">Mức tải <input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b class="mono">${Math.round(S.prog * 100)}%</b></label>
@@ -131,11 +131,45 @@ export function renderInspectorHtml(S) {
 
 export function nextMaterialIncident(idx) { return CLASSROOM_CASES[idx % CLASSROOM_CASES.length]; }
 
+function renderBenchPracticeTab(S, mat) {
+  const masked = !!(S.mystery && !S.mCase?.solved);
+  const lb = masked ? `Mẫu Bí Ẩn #${(S.mCase?.idx || 0) + 1}` : mat.name;
+  const hardFile = mat.sigmaU >= 380 || mat.id === 'gang_xam' ? 'Khó dũa (mạt mịn, trượt dũa · độ cứng cao)' : 'Dễ dũa (ăn phoi nhanh · độ cứng thấp/vừa)';
+  const handBend = mat.brittle ? 'Khó uốn · gãy giòn đột ngột' : mat.sigmaU > 450 ? 'Rất cứng, tay khó uốn cong' : 'Dễ uốn cong bằng lực tay (độ dẻo cao)';
+  const hammerHit = mat.brittle ? 'Nứt vỡ vụn mặt gãy hạt xám/giòn' : mat.rho < 2.2 ? 'Đàn hồi / lún mềm không vang' : 'Đầu thanh bẹp dẹt dẻo, không nứt';
+  const cd5 = [
+    ['Gang xám', 'Xám tối, mặt gãy hạt thô · Nặng (7,2)', 'Khó uốn (giòn) · Khó dũa vỏ', 'Nứt vỡ giòn trên đe'],
+    ['Thép C45', 'Trắng xám ánh kim · Nặng (7,85)', 'Khó uốn hơn nhôm · Khó dũa', 'Bẹp đầu ít, tiếng đanh vang'],
+    ['Hợp kim nhôm', 'Trắng bạc sáng · Nhẹ (2,70)', 'Dễ uốn cong · Dễ ăn dũa', 'Đầu thanh bẹp dẹt nhanh'],
+    ['Hợp kim đồng', 'Vàng đồng / đỏ · Nặng (8,50)', 'Uốn dẻo êm · Dễ dũa vừa', 'Biến dạng dẻo tốt, không nứt'],
+    ['Nhựa thông dụng', 'Màu đa dạng · Rất nhẹ (~1,2)', 'Rất dễ uốn · Rất dễ dũa', 'Lún mềm hoặc nứt nhẹ, tiếng trầm'],
+  ];
+  return `<div class="vl-sheet">
+    <div class="vl-chhead"><span>🔨 BÀI 5 SGK CÁNH DIỀU (tr.25 · Bảng 5.1) — Thực hành Ê-tô, Dũa nguội &amp; Uốn thanh Ø4×200 mm</span></div>
+    <svg class="vl-svg" viewBox="0 0 600 118" aria-label="Mô phỏng kẹp ê-tô dũa kim loại, uốn tay và đập búa trên đe">
+      <rect x="18" y="64" width="84" height="42" rx="5" fill="#334155"/><rect x="34" y="42" width="52" height="24" rx="3" fill="#475569"/>
+      <rect x="86" y="48" width="128" height="8" rx="3" fill="${masked ? '#64748b' : mat.badge}"/>
+      <rect x="122" y="24" width="110" height="11" rx="2" transform="rotate(14 122 24)" fill="#94a3b8" stroke="#0f172a"/>
+      <text x="115" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. Kẹp Ê-tô &amp; Dũa nguội</text>
+      <path d="M268 74 Q326 ${mat.brittle ? 68 : 34} 384 74" fill="none" stroke="${masked ? '#64748b' : mat.badge}" stroke-width="7" stroke-linecap="round"/>
+      <text x="326" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">2. Lực tay uốn thanh Ø4 mm</text>
+      <path d="M446 76 H564 L548 96 H462 Z" fill="#1e293b"/><rect x="488" y="66" width="38" height="10" rx="3" fill="${masked ? '#64748b' : mat.badge}"/>
+      <rect x="496" y="22" width="28" height="18" rx="3" fill="#ea580c"/><line x1="510" y1="40" x2="510" y2="64" stroke="#78350f" stroke-width="5"/>
+      <text x="505" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">3. Đập búa nguội trên đe</text>
+    </svg>
+    <div class="vl-fb ok" style="margin:2px 0"><b>Đang thử trên bàn nguội (${esc(lb)}):</b> • <b>Uốn tay:</b> ${handBend} &nbsp;|&nbsp; • <b>Dũa:</b> ${hardFile} &nbsp;|&nbsp; • <b>Đập búa:</b> ${hammerHit}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;border:1px solid #cbd5e1">
+      <tr style="background:#f1f5f9;text-align:left"><th style="padding:5px 7px">Mẫu Ø4×200 (Bảng 5.1)</th><th style="padding:5px 7px">a) Màu sắc · Mặt gãy · ρ</th><th style="padding:5px 7px">b) Uốn tay &amp; Dũa nguội</th><th style="padding:5px 7px">c) Đập búa biến dạng</th></tr>
+      ${cd5.map((r) => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:4px 7px;font-weight:700">${r[0]}</td><td style="padding:4px 7px">${r[1]}</td><td style="padding:4px 7px">${r[2]}</td><td style="padding:4px 7px">${r[3]}</td></tr>`).join('')}
+    </table></div>`;
+}
+
 export function renderAnalysisHtml(S) {
   const mat = BY_ID[S.matId] || MATERIALS[1];
   if (S.tab === 'tree') return renderTreeTab(S);
   if (S.tab === 'micro') return renderMicroTab(S, mat);
   if (S.tab === 'radar') return renderRadarTab(S, mat);
+  if (S.tab === 'bench_cd') return renderBenchPracticeTab(S, mat);
   if (S.tab === 'forensic') return renderForensicTab(S);
   if (S.tab === 'sheet') return renderSheetTab(S, mat);
   return renderCurveTab(S, mat);

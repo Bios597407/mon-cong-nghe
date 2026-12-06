@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {createStage, MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
 import {buildTwoStrokeVsDieselRig} from './cycle2_diesel3d.js';
+import {buildValvetrainRig} from './valvetrain3d.js';
 import {buildLubeAndCoolRigs} from './lube_cool3d.js';
 import {buildFuelAndIgnRigs} from './fuel_ign3d.js';
 
@@ -63,8 +64,8 @@ export function buildEngineSystemsWorld() {
   pad.position.set(0, 0.013, 0); pad.castShadow = true; pad.receiveShadow = true; pad.userData.part = 'be_san';
   root.add(pad);
 
-  const pwr = buildPowertrainStation(), cyc = buildTwoStrokeVsDieselRig(), lc = buildLubeAndCoolRigs(), fi = buildFuelAndIgnRigs();
-  root.add(pwr.group, cyc.group, lc.gLube, lc.gCool, fi.gFuel, fi.gIgn);
+  const pwr = buildPowertrainStation(), cyc = buildTwoStrokeVsDieselRig(), vlv = buildValvetrainRig(), lc = buildLubeAndCoolRigs(), fi = buildFuelAndIgnRigs();
+  root.add(pwr.group, cyc.group, vlv.group, lc.gLube, lc.gCool, fi.gFuel, fi.gIgn);
 
   root.traverse((x) => {
     if (x.isMesh && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.5) {
@@ -75,13 +76,15 @@ export function buildEngineSystemsWorld() {
   let prevInsp = null;
   function update(S, T = 0) {
     pwr.group.visible = S.station === 'power_sys';
-    cyc.group.visible = S.station === 'two_diesel';
+    cyc.group.visible = S.station === 'two_diesel' && S.subCyc !== 'valves';
+    vlv.group.visible = S.station === 'two_diesel' && S.subCyc === 'valves';
     lc.gLube.visible = S.station === 'lube';
     lc.gCool.visible = S.station === 'cool';
     fi.gFuel.visible = S.station === 'fuel';
     fi.gIgn.visible = S.station === 'ign_start';
     if (pwr.group.visible) pwr.update(S, T);
     if (cyc.group.visible) cyc.update(S);
+    if (vlv.group.visible) vlv.update(S);
     if (lc.gLube.visible || lc.gCool.visible) lc.update(S, T);
     if (fi.gFuel.visible || fi.gIgn.visible) fi.update(S, T);
 

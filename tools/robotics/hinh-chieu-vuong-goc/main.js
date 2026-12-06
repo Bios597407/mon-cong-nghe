@@ -85,7 +85,7 @@ html,body{margin:0;background:#f4f5f7}
 .cv-note.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.cv-note.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}.cv-note.hint{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
 .cv-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cv-ch{width:52px;height:52px;border-radius:12px;border:1px solid #e2e5ea;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#16181d;gap:1px}
-.cv-ch small{font-size:10px;letter-spacing:1px;color:#f59e0b;font-weight:700;min-height:12px}
+.cv-ch small{font-size:11.5px;letter-spacing:1px;color:#f59e0b;font-weight:700;min-height:12px}
 .cv-ch.on{border-color:#16181d;box-shadow:0 0 0 2px #16181d inset}
 .cv-ch.lv2{background:#fffbeb}.cv-ch.lv3{background:#fef2f2}
 .cv-stars{font-size:18px;letter-spacing:2px;color:#f59e0b}
@@ -131,7 +131,7 @@ html,body{margin:0;background:#f4f5f7}
 .cv-pin{position:absolute;left:12px;top:54px;max-width:min(440px,calc(100% - 24px));padding:6px 11px;border-radius:10px;background:rgba(15,23,42,.82);backdrop-filter:blur(6px);color:#f8fafc;font-size:12.5px;font-weight:500;line-height:1.35;pointer-events:none;display:inline-flex;align-items:center;gap:7px;z-index:4}
 .cv-pin i{flex:none;width:20px;height:20px;border-radius:50%;background:#f59e0b;color:#0f172a;font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center}
 .cv-pin2d{margin-left:auto;padding:3px 9px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.cv-pin2d i{width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;font-style:normal;font-weight:800;font-size:11px;display:grid;place-items:center}
+.cv-pin2d i{width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;font-style:normal;font-weight:800;font-size:11.5px;display:grid;place-items:center}
 .cv-htip{position:fixed;left:0;top:0;z-index:10000;max-width:310px;padding:7px 11px;border-radius:10px;background:rgba(15,23,42,.94);color:#fff;font:500 12.8px/1.42 var(--bg-font,'Be Vietnam Pro',system-ui,sans-serif);box-shadow:0 10px 26px -8px rgba(0,0,0,.5);pointer-events:none;display:none}
 .cv-htip.on{display:block}
 .cv-helpcard{background:#fff;border-radius:20px;padding:20px 24px;max-width:680px;width:100%;max-height:86svh;overflow:auto;text-align:left;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);font-family:var(--bg-font,'Be Vietnam Pro',system-ui,sans-serif)}
@@ -1341,7 +1341,7 @@ function openQRModal(mode = 'auto') {
   const modal = $('qrModal');
   modal.dataset.url = url;
   $('qrCard').innerHTML = `<h3>${esc(heading)}</h3>`
-    + `<p>${isLocal ? 'Lưu ý: để điện thoại cùng Wi-Fi quét được, hãy mở trang bằng IP mạng nội bộ (vd: <b>http://192.168.0.109:8765/cong-nghe/hinh-chieu-vuong-goc/</b>).' : 'Học sinh dùng camera điện thoại quét mã dưới đây để vào trực tiếp.'}</p>`
+    + `<p>${isLocal ? `Lưu ý: để điện thoại cùng Wi-Fi quét được, hãy mở trang qua IP mạng LAN của máy chiếu (ví dụ: <b>http://&lt;IP-LAN&gt;:${location.port || '8765'}${location.pathname}</b>).` : 'Học sinh dùng camera điện thoại quét mã dưới đây để vào trực tiếp.'}</p>`
     + `<div class="qr-big">${qr || '<em>URL quá dài (hãy dùng domain ngắn khi đăng web)</em>'}</div>`
     + `<div class="qr-url">${esc(url)}</div>`
     + `<div class="cv-acts" style="justify-content:center">${btn('copyQR', '📋 Chép đường dẫn')}${btn('closeQR', 'Đóng', 'pri')}</div>`;

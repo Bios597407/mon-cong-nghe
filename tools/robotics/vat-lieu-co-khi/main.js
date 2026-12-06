@@ -10,7 +10,7 @@ import {STEPS, openPrintWorksheet, runSelfCheck} from './curriculum.js';
 
 const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
 const ST_LIST = [['tensile', '1·Kéo σ–ε'], ['forge', '2·Búa rèn'], ['cast', '3·Đúc/Tái chế'], ['corrode', '4·Ăn mòn'], ['smart', '5·Nhớ hình/FGM']];
-const TABS = [['curve', '📈 σ–ε'], ['tree', '🌳 Cây SGK'], ['micro', '🔬 Vi mô 500×'], ['radar', '🕸️ Radar'], ['forensic', '🕵️ Giám định'], ['sheet', '🖨️ Kỹ sư·A4']];
+const TABS = [['curve', '📈 σ–ε'], ['tree', '🌳 Cây SGK'], ['micro', '🔬 Vi mô 500×'], ['radar', '🕸️ Radar'], ['bench_cd', '🔨 B5·Cánh Diều'], ['forensic', '🕵️ Giám định'], ['sheet', '🖨️ Kỹ sư·A4']];
 const $ = (id) => document.getElementById(id);
 
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">

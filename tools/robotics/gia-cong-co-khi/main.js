@@ -105,6 +105,7 @@ $('vl').addEventListener('click', (e) => {
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
   if (b.dataset.st) { S.station = b.dataset.st; S.compareMode = false; S.prog = 0.25; S.auto = false; setInspect(''); shop.setView('close'); syncAll(); return; }
   if (b.dataset.cprog) { S.prog = +b.dataset.cprog; S.auto = false; syncAll(); return; }
+  if (b.dataset.fmode !== undefined) { S.station = 'casting'; S.forgeMode = b.dataset.fmode; S.prog = 0.45; S.auto = true; shopAudio.stepDone(); syncAll(); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); renderPaper(); return; }
   if (b.dataset.weld !== undefined) { S.station = 'welding'; S.weldIdx = +b.dataset.weld; syncAll(); return; }
   if (b.dataset.def) { S.station = 'flange'; S.compareMode = false; S.defectId = b.dataset.def; if (S.defectId !== 'none') shopAudio.alarm(); else shopAudio.stepDone(); toast(DEFECT_CASES[S.defectId].msg, DEFECT_CASES[S.defectId].ok ? 'ok' : 'bad'); syncAll(); return; }

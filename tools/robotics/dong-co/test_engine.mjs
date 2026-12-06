@@ -64,7 +64,7 @@ suite('5. Kiểm toán gói HTML xuất bản (BG-TOKENS, không link chết 404
   assert.ok(html.includes('<!--BG-TOKENS:start-->') && html.includes('<!--BG-TOKENS:end-->'), 'Phải giữ nguyên khối BG-TOKENS');
   assert.ok(html.includes('<!--BG-STD:start-->') && html.includes('<!--BG-STD:end-->'), 'Phải giữ nguyên khối BG-STD');
   assert.ok(!html.includes('robotics/ur5e/'), 'Đã xóa sạch link chết 404 robotics/ur5e/');
-  assert.ok(!html.includes('nclamvn.github.io'), 'Đã cập nhật canonical domain về kho MÔN CÔNG NGHỆ');
+  assert.ok(!html.includes('legacy-ext-host.github.io'), 'Đã cập nhật canonical domain về kho MÔN CÔNG NGHỆ');
   assert.ok(html.includes('aria-label') && html.includes('bg-chieu'), 'Có aria-label cho Canvas và đồng bộ Chế độ Máy chiếu bg-chieu');
   assert.ok(html.includes('pause'), 'Có nút tạm dừng và thanh quay tay trục khuỷu 720°');
 });

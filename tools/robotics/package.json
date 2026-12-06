@@ -1,7 +1,7 @@
 {
-  "name": "bai-giang-robotics",
+  "name": "vtt-mon-cong-nghe-3d",
   "private": true,
-  "description": "Mô phỏng robot 3D cho Sáng Ăn Khoai, dựng trên bộ khung teardown (MIT).",
+  "description": "Mô phỏng robot 3D cho Trường THPT Võ Trường Toản · Bộ môn Công nghệ, dựng trên bộ khung teardown (MIT).",
   "license": "MIT",
   "type": "module",
   "scripts": {

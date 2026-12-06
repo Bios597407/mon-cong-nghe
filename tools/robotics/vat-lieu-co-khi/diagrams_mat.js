@@ -53,8 +53,8 @@ export function renderCurveTab(S, mat) {
       <circle id="dotCurveA" cx="${X(tsA.eps).toFixed(1)}" cy="${Y(tsA.broken ? 0 : tsA.sigma).toFixed(1)}" r="6" fill="${tsA.broken ? '#dc2626' : '#ea580c'}" stroke="#fff" stroke-width="2"/>
     </svg>
     <div class="vl-metrics">
-      <div><small>${masked ? 'TRẠNG THÁI MẪU ẨN DANH' : `MẪU A · ${esc(mat.short.toUpperCase())}`}</small><b id="liveValA" class="mono">${esc(valA)}</b><span id="liveHeadA" style="display:block;font-size:10.8px;color:#475569;margin-top:2px">${esc(headA)}</span></div>
-      <div class="hi"><small>${twinOn ? `ĐẤU ĐÔI MẪU B · ${esc(cmp.short.toUpperCase())}` : 'ĐẶC TRƯNG CƠ TÍNH'}</small><b id="liveValB" class="mono">${esc(twinOn ? valB : `σbn = ${mat.sigmaComp} MPa · ${mat.hardness}`)}</b><span style="display:block;font-size:10.8px;color:#475569;margin-top:2px">${twinOn ? 'Đang chịu tải đồng thời trên Máy phải B' : 'Bấm ⚖️ Đấu đôi 3D để so trực tiếp 2 mẫu'}</span></div>
+      <div><small>${masked ? 'TRẠNG THÁI MẪU ẨN DANH' : `MẪU A · ${esc(mat.short.toUpperCase())}`}</small><b id="liveValA" class="mono">${esc(valA)}</b><span id="liveHeadA" style="display:block;font-size:11.5px;color:#475569;margin-top:2px">${esc(headA)}</span></div>
+      <div class="hi"><small>${twinOn ? `ĐẤU ĐÔI MẪU B · ${esc(cmp.short.toUpperCase())}` : 'ĐẶC TRƯNG CƠ TÍNH'}</small><b id="liveValB" class="mono">${esc(twinOn ? valB : `σbn = ${mat.sigmaComp} MPa · ${mat.hardness}`)}</b><span style="display:block;font-size:11.5px;color:#475569;margin-top:2px">${twinOn ? 'Đang chịu tải đồng thời trên Máy phải B' : 'Bấm ⚖️ Đấu đôi 3D để so trực tiếp 2 mẫu'}</span></div>
     </div>`;
 }
 
@@ -67,7 +67,7 @@ export function renderTreeTab(S) {
   ];
   return `<svg class="vl-svg" viewBox="0 0 600 325" aria-label="Sơ đồ cây phân loại Vật liệu cơ khí Hình 3.2, 4.2, 5.2">
     <rect width="600" height="325" fill="#fffdf8"/>
-    <rect x="205" y="10" width="190" height="28" rx="8" fill="#0f172a"/><text x="300" y="29" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">VẬT LIỆU CƠ KHÍ (Hình 3.2 tr.19)</text>
+    <rect x="174" y="10" width="252" height="28" rx="8" fill="#0f172a"/><text x="300" y="29" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">VẬT LIỆU CƠ KHÍ (Hình 3.2 tr.19)</text>
     <path d="M300 38 V50 M104 50 H496 M104 50 V60 M300 50 V60 M496 50 V60" stroke="#334155" stroke-width="1.8" fill="none"/>
     ${cols.map(([title, bg, bd, ids], ci) => {
       const cx = 104 + ci * 196;
