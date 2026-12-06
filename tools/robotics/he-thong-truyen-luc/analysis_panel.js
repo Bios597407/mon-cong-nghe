@@ -47,7 +47,8 @@ function renderStationControlsHtml(S) {
   if (S.station === 'differential') {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
       + [['straight', '⬆️ Đi thẳng'], ['left', '↖️ Rẽ Trái'], ['right', '↗️ Rẽ Phải'], ['slip', '❄️ Trượt sa lầy 1 bánh']].map(([k, l]) => `<button class="vl-mini ${S.diffMode === k ? (k === 'slip' && !S.diffLock ? 'bad' : 'on') : ''}" data-dmode="${k}">${l}</button>`).join('')
-      + `<button class="vl-mini ${S.diffLock ? 'on' : ''}" data-a="toggle_lock">${S.diffLock ? '🔒 Khóa Vi sai / TCS: BẬT' : '🔓 Khóa Vi sai / TCS: Tắt'}</button></div>`;
+      + `<button class="vl-mini ${S.diffLock ? 'on' : ''}" data-a="toggle_lock">${S.diffLock ? '🔒 Khóa Vi sai / TCS: BẬT' : '🔓 Khóa Vi sai / TCS: Tắt'}</button>`
+      + `<button class="vl-mini on" data-a="open_diff_vid" title="Phóng to Video 3D có giọng thuyết minh tiếng Việt">🎬 Phóng to Video 12s</button></div>`;
   }
   return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
     + `<button class="vl-mini ${S.gear === 'N' ? 'on' : ''}" data-a="safe_start">🔑 Đưa cần về N (Chuẩn bị đề)</button>`
@@ -80,7 +81,12 @@ export function renderDrvPanelHtml(S) {
       + `<div><small>VI SAI (nL + nR = 2·n_vỏ)</small><b id="lvDiff" class="mono">L=${Math.round(df.leftRpm)} | R=${Math.round(df.rightRpm)} v/p</b></div>`
       + `<div><small>TOÀN TUYẾN &amp; CÔNG SUẤT</small><b id="lvVeh" class="mono">${vm.wheelTorqueNm} N·m · ${vm.speedKmh} km/h</b></div></div>`;
   }
-  return `${renderDrivetrainSvg(S)}${renderStationControlsHtml(S)}`;
+  const diffVid = S.station === 'differential'
+    ? `<div style="margin-top:4px;padding:7px 9px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1">`
+      + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px"><b style="font-size:12px;color:#0f172a">🎬 Video 3D Thuyết minh Vi sai (12s · 60 / 40 / 80 v/p)</b><button class="vl-mini on" data-a="open_diff_vid">⛶ Chiếu lớn</button></div>`
+      + `<video controls playsinline preload="auto" src="./bo-vi-sai-3d-12s.mp4#t=0.5" style="width:100%;max-height:205px;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;object-fit:contain"></video></div>`
+    : '';
+  return `${renderDrivetrainSvg(S)}${renderStationControlsHtml(S)}${diffVid}`;
 }
 
 export function updateLiveDom(S) {
@@ -105,7 +111,8 @@ export function renderGuideHtml(S, STEPS) {
     const act = Object.entries(patch).every(([k, v]) => S[k] === v);
     return `<button class="vl-phbtn ${act ? 'on' : ''}" data-phidx="${idx}">${lb}</button>`;
   }).join('');
-  return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h3 class="vl-gt">${st.title}</h3><p class="vl-gb">${st.body}</p><div class="vl-phases" style="margin-top:5px">${phs}</div></div>`
+  const vidBtn = S.station === 'differential' ? `<button class="vl-phbtn on" data-a="open_diff_vid" style="background:#0f172a;color:#fff;border-color:#0f172a">🎬 Video Vi sai 12s</button>` : '';
+  return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h3 class="vl-gt">${st.title}</h3><p class="vl-gb">${st.body}</p><div class="vl-phases" style="margin-top:5px">${phs}${vidBtn}</div></div>`
     + `<div class="vl-diag"><div class="vl-diag-q">${pr.q}</div><div class="vl-dopts">${pr.opts.map((o, i) => `<button class="vl-dopt ${picked === i ? (i === pr.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${o}</button>`).join('')}</div></div>`
     + `<div class="vl-ctrls">`
     + `<div class="vl-slrow"><span>Bàn đạp côn</span><input type="range" id="slClutch" min="0" max="100" value="${S.clutchPct}"><b class="mono">${S.clutchPct}%</b></div>`

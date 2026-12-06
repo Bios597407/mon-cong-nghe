@@ -27,7 +27,10 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
 </div>
 <div class="vl-modal" id="helpModal"><div class="vl-mcard"><h3>Hướng dẫn Thực hành Hệ thống Truyền lực 3D</h3>
   <p style="font-size:14px;line-height:1.6;color:#334155">• <b>Nhãn gióng 3D</b>: Bấm trực tiếp vào thẻ tên hoặc chi tiết cơ khí cắt dọc để xem giải phẫu và mã hình chuẩn 5 sách SGK.<br>• <b>Thao tác nhanh</b>: Kéo trực tiếp bàn đạp ly hợp / trục then hoa trên 3D; bấm <b>🔪 Nhìn xuyên</b> để quan sát đồng tốc G1–G3 và bánh răng hành tinh vi sai bên trong.<br>• <b>Phím tắt</b>: <b>1–6</b> đổi trạm · <b>Space</b> dừng/chạy · <b>F</b> tung sự cố bắt bệnh · <b>Esc</b> góc chuẩn.</p>
-  <button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>`;
+  <button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>
+<div class="vl-modal" id="vidModal"><div class="vl-mcard" style="max-width:860px;width:94vw"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><h3 style="margin:0">🎬 Video 3D Nguyên lí Bộ Vi sai (12 giây · Thuyết minh tiếng Việt)</h3><button class="vl-btn" id="closeVid">Đóng (Esc)</button></div>
+  <video id="diffVidEl" controls playsinline preload="metadata" src="./bo-vi-sai-3d-12s.mp4" style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#0f172a;display:block"></video>
+  <p style="margin:8px 0 0;font-size:12.5px;color:#475569">0–3s Truyền chuyển động · 3–6s Xe chạy thẳng (60/60 v/p) · 6–10s Vào cua trái (Vỏ 60 · Trái 40 · Phải 80 v/p, hành tinh tự quay) · 10–12s Ra khỏi cua.</p></div></div>`;
 
 const S = {
   step: 0, station: 'overview', prog: 0.12, auto: true, speed: 0.5, rpm: 2200, loadPct: 60,
@@ -117,6 +120,7 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
   if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : DRV_QUIZ.length - 1)) % DRV_QUIZ.length; S.qPick = null; $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
   if (b.dataset.a === 'print_a4') { openPrintDrivetrainSheet(S); return; }
+  if (b.dataset.a === 'open_diff_vid') { $('vidModal').classList.add('on'); const v = $('diffVidEl'); if (v) { v.currentTime = 0; v.play().catch(() => {}); } return; }
   if (b.dataset.z) {
     if (b.dataset.z === 'in') scn.zoom(0.84); else if (b.dataset.z === 'out') scn.zoom(1.18);
     else if (b.dataset.z === 'fit') scn.setView(S.station); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return;
@@ -137,6 +141,9 @@ $('vl').addEventListener('input', (e) => {
   renderTopAndOverlays(); $('pBody').innerHTML = renderDrvPanelHtml(S); scn.dirty();
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
+const closeVid = () => { $('vidModal').classList.remove('on'); const v = $('diffVidEl'); if (v) v.pause(); };
+$('closeVid').onclick = closeVid;
+$('vidModal').addEventListener('click', (e) => { if (e.target === $('vidModal')) closeVid(); });
 
 const gl = $('gl'); let drag = null;
 gl.addEventListener('pointerdown', (e) => { gl.setPointerCapture(e.pointerId); const h = scn.pick(e.clientX, e.clientY); drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: S.pan3d || e.button === 2 || e.shiftKey, role: h?.dragRole || null, part: h?.part || ''}; gl.classList.add('drag'); });
@@ -153,7 +160,7 @@ gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => { e.preventDefault(); scn.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
 new ResizeObserver(syncSize).observe($('vlStage'));
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); S.inspKey = null; renderInspector(); scn.setView(S.station); }
+  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); closeVid(); S.inspKey = null; renderInspector(); scn.setView(S.station); }
   if (e.key >= '1' && e.key <= '6') goStep(+e.key - 1);
   if (e.key === ' ') { e.preventDefault(); S.auto = !S.auto; $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
   if (e.key.toLowerCase() === 'f') triggerFault();

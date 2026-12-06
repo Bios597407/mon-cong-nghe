@@ -42,7 +42,8 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl-tg{height:30px;padding:0 10px;border-radius:999px;border:1px solid #e2e5ea;background:#fff;font-size:11.6px;font-weight:600;color:#16181d}
 .vl-tg.on{background:#0f172a;border-color:#0f172a;color:#fff}
 .vl-pbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:9px 12px;overflow:auto;background:#fbfbfc;gap:8px}
-.vl-svg{width:100%;height:auto;border-radius:10px;border:1px solid #e2e8f0;background:#fffdf8;display:block}
+.vl-pbody>*{flex-shrink:0}
+.vl-svg{width:100%;height:auto;border-radius:10px;border:1px solid #e2e8f0;background:#fffdf8;display:block;flex-shrink:0}
 .vl-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vl-metrics>div{padding:7px 10px;border-radius:10px;background:#fff;border:1px solid #e2e8f0}
 .vl-metrics small{display:block;font-size:11.5px;font-weight:700;color:#475569}.vl-metrics b{display:block;margin-top:2px;font-size:12.4px}
