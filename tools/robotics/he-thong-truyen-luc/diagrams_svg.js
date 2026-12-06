@@ -73,21 +73,32 @@ export function renderDrivetrainSvg(S) {
       <text x="340" y="246" text-anchor="middle" font-size="11.5" fill="#475569">Vỏ hộp số/cầu đúc gang – hợp kim nhôm (tạo mẫu thử in 3D SLS CĐ CD H10.6a)</text></svg>`;
   }
   if (S.station === 'clutch') {
-    const gap = Math.round(cl.gapMm * 5);
-    return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Ly hợp H22.3 và H24.2">
-      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.3 &amp; Cánh Diều H24.2 — Mặt cắt Ly hợp ma sát 1 đĩa (${cl.pct}% bàn đạp · ${cl.discTempC}°C)</text>
-      <line x1="36" y1="126" x2="365" y2="126" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="10 3 2 3"/>
-      <path d="M56 54 H222 V92 M56 198 H222 V160" fill="none" stroke="#475569" stroke-width="5"/>
-      <rect x="64" y="64" width="28" height="124" rx="3" fill="#334155"/><text x="78" y="216" text-anchor="middle" font-size="11.5" font-weight="700">1. Bánh đà</text>
-      <rect x="${98 + gap}" y="72" width="14" height="108" rx="3" fill="${S.wornDisc ? '#ef4444' : '#d97706'}"/><text x="114" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">2. Đĩa ma sát</text>
-      <rect x="${120 + gap * 2}" y="72" width="24" height="108" rx="4" fill="#94a3b8" stroke="#334155"/><text x="152" y="216" text-anchor="middle" font-size="11.5" font-weight="700">3. Đĩa ép</text>
-      <path d="M${146 + gap * 2} 90 H214 M${146 + gap * 2} 162 H214" stroke="#ea580c" stroke-width="5" stroke-dasharray="6 3"/>
-      <text x="208" y="76" font-size="11.5" font-weight="700" fill="#c2410c">4. Lò xo &amp; 12. Đòn mở</text>
-      <rect x="112" y="118" width="212" height="16" rx="3" fill="#64748b"/><text x="304" y="106" text-anchor="middle" font-size="11.5" font-weight="700">9. Trục ra (${cl.outRpm} v/p)</text>
-      <rect x="${244 - Math.round(cl.pct * 0.20)}" y="106" width="24" height="40" rx="4" fill="#0284c7"/><text x="234" y="184" text-anchor="start" font-size="11.5" font-weight="700" fill="#0369a1">5. Bi tì &amp; 10. Càng mở</text>
-      <path d="M268 134 L360 134 L438 164" fill="none" stroke="#0284c7" stroke-width="3"/>
-      ${node(442, 128, 210, 68, '#eff6ff', '#2563eb', '6–8. Bàn đạp &amp; Xilanh Pascal', `Đạp ${cl.pct}% · Cắt ${Math.round((1 - cl.engageK) * 100)}%`)}
-      <text x="340" y="244" text-anchor="middle" font-size="11.5" font-weight="600" fill="${S.wornDisc ? '#b91c1c' : '#1e293b'}">${cl.stateText}</text></svg>`;
+    const gap = Math.round(cl.gapMm * 5), sh = Math.round(cl.pct * 0.16);
+    return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Ly hợp H22.3 SGK KNTT">
+      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.3 (tr.116) &amp; Cánh Diều H24.2 — Li hợp ma sát 1 đĩa ô tô con (${cl.pct}% bàn đạp · ${cl.discTempC}°C)</text>
+      <path d="M56 54 H90 M64 54 L72 44 M76 54 L84 44" stroke="#334155" stroke-width="2.5"/>
+      <path d="M74 54 Q70 112 ${38 + sh} 156" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+      <rect x="${26 + sh}" y="148" width="18" height="8" rx="2" transform="rotate(-32 ${35 + sh} 152)" fill="#ef4444"/><text x="58" y="182" text-anchor="middle" font-size="11.5" font-weight="700">Bàn đạp</text>
+      <line x1="${66 + Math.round(sh * 0.5)}" y1="100" x2="${122 + Math.round(sh * 0.5)}" y2="100" stroke="#475569" stroke-width="4"/>
+      <rect x="114" y="88" width="66" height="24" rx="3" fill="#fef3c7" stroke="#334155" stroke-width="2"/><rect x="132" y="58" width="28" height="26" rx="3" fill="#fef9c3" stroke="#64748b" stroke-width="1.6"/>
+      <line x1="146" y1="84" x2="146" y2="88" stroke="#334155" stroke-width="3"/><path d="M132 100 H176" stroke="#ca8a04" stroke-width="4" stroke-dasharray="4 2"/>
+      <path d="M172 112 V206 H298" fill="none" stroke="#64748b" stroke-width="3.5"/>
+      <rect x="298" y="194" width="62" height="24" rx="3" fill="#fef3c7" stroke="#334155" stroke-width="2"/><path d="M304 206 H342" stroke="#ca8a04" stroke-width="4" stroke-dasharray="4 2"/>
+      <text x="235" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">Dẫn động thủy lực (${cl.pct}%)</text>
+      <rect x="242" y="54" width="24" height="132" rx="3" fill="#334155"/><text x="226" y="45" text-anchor="end" font-size="11.5" font-weight="700">1. Bánh đà</text>
+      <rect x="${270 + gap}" y="66" width="12" height="108" rx="2" fill="${S.wornDisc ? '#ef4444' : '#d97706'}"/><text x="284" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">2. Đĩa ma sát</text>
+      <path d="M266 56 H356 V104 M266 184 H356 V136" fill="none" stroke="#64748b" stroke-width="3.5"/>
+      <rect x="${288 + gap * 2}" y="68" width="20" height="38" rx="2" fill="#93c5fd" stroke="#334155" stroke-width="1.6"/>
+      <rect x="${288 + gap * 2}" y="134" width="20" height="38" rx="2" fill="#93c5fd" stroke="#334155" stroke-width="1.6"/><text x="344" y="45" text-anchor="start" font-size="11.5" font-weight="700">3. Đĩa ép</text>
+      <path d="M${310 + gap * 2} 82 H352 M${310 + gap * 2} 158 H352" stroke="#ea580c" stroke-width="5" stroke-dasharray="5 3"/>
+      <path d="M${308 + gap * 2} 74 L${368 - sh} 108 M${308 + gap * 2} 166 L${368 - sh} 132" stroke="#ca8a04" stroke-width="3.2"/>
+      <text x="412" y="72" font-size="11.5" font-weight="700" fill="#c2410c">4. Lò xo ép xoắn thẳng</text>
+      <rect x="228" y="114" width="256" height="12" rx="2" fill="#64748b"/><text x="536" y="124" font-size="11.5" font-weight="700">5. Trục li hợp (${cl.outRpm} v/p)</text>
+      <rect x="${368 - sh}" y="103" width="20" height="34" rx="3" fill="#0284c7"/><text x="456" y="98" font-size="11.5" font-weight="700" fill="#0369a1">6. Vòng bi tì</text>
+      <line x1="${360 + sh}" y1="206" x2="${398 + sh}" y2="206" stroke="#334155" stroke-width="3.5"/>
+      <line x1="${398 + sh}" y1="206" x2="${378 - sh}" y2="120" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="389" cy="164" r="4.5" fill="#eab308" stroke="#334155" stroke-width="1.5"/><path d="M393 164 H410 M402 156 L410 164 L402 172" fill="none" stroke="#475569" stroke-width="2"/>
+      <text x="340" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="${S.wornDisc ? '#b91c1c' : '#1e293b'}">${cl.stateText}</text></svg>`;
   }
   if (S.station === 'gearbox') {
     if (gb.mode2) {
@@ -140,18 +151,21 @@ export function renderDrivetrainSvg(S) {
     const mc = Math.round(df.caseRpm), ml = Math.round(df.leftRpm), mr = df.tractionLost ? 2 * mc : 2 * mc - ml;
     const lockNote = df.lock ? '· 🔒 ĐÃ KHÓA VI SAI (nL = nR = n_Vỏ, Hành tinh = 0 v/p)' : '';
     return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Vi sai Hình 22.6 và 24.10">
-      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.6 &amp; Cánh Diều H24.10 — Truyền lực chính (i₀=4,10) &amp; Vi sai</text>
-      <line x1="256" y1="36" x2="256" y2="76" stroke="#15803d" stroke-width="6"/><polygon points="240,76 272,76 266,100 246,100" fill="#22c55e" stroke="#15803d" stroke-width="1.4"/>
-      <text x="230" y="64" text-anchor="end" font-size="11.5" font-weight="700" fill="#15803d">1. Quả dứa (${Math.round(df.propRpm)} v/p)</text>
-      <polygon points="272,62 290,74 290,178 272,190" fill="#f59e0b" stroke="#b45309" stroke-width="1.4"/><text x="278" y="208" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">2. Vành chậu</text>
-      <rect x="290" y="74" width="128" height="104" rx="14" fill="none" stroke="#dc2626" stroke-width="3"/><text x="354" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">7. Vỏ vi sai (${mc} v/p)</text>
-      <line x1="354" y1="74" x2="354" y2="178" stroke="#15803d" stroke-width="3"/>
-      <polygon points="334,82 374,82 365,108 343,108" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/>
-      <polygon points="343,144 365,144 374,170 334,170" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/>
-      <text x="424" y="96" font-size="11.5" font-weight="700" fill="#15803d">3. Hành tinh (${Math.round(df.planetSpinRpm)} v/p)</text>
-      <polygon points="318,104 342,113 342,139 318,148" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.4"/>
-      <polygon points="390,104 366,113 366,139 390,148" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.4"/>
-      <line x1="112" y1="126" x2="318" y2="126" stroke="#3b82f6" stroke-width="5"/><line x1="390" y1="126" x2="564" y2="126" stroke="#3b82f6" stroke-width="5"/>
+      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.6 &amp; Cánh Diều H24.10 — Truyền lực chính (i₀=4,10) &amp; Bộ Vi sai côn</text>
+      <line x1="248" y1="36" x2="248" y2="64" stroke="#15803d" stroke-width="6"/><polygon points="228,64 268,64 259,92 237,92" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+      <text x="220" y="58" text-anchor="end" font-size="11.5" font-weight="700" fill="#15803d">1. BR chủ động (${Math.round(df.propRpm)} v/p)</text>
+      <polygon points="268,64 284,64 284,96 259,92" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+      <polygon points="259,160 284,156 284,188 268,188" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+      <line x1="281" y1="96" x2="281" y2="119" stroke="#d97706" stroke-width="4.5"/><line x1="281" y1="133" x2="281" y2="156" stroke="#d97706" stroke-width="4.5"/>
+      <text x="274" y="208" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">2. BR bị động (Vành chậu)</text>
+      <rect x="284" y="72" width="136" height="108" rx="14" fill="none" stroke="#dc2626" stroke-width="3"/><text x="352" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">7. Vỏ vi sai (${mc} v/p)</text>
+      <line x1="352" y1="72" x2="352" y2="180" stroke="#15803d" stroke-width="3.2"/>
+      <polygon points="326,88 378,88 378,100 365,113 339,113 326,100" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+      <polygon points="326,164 378,164 378,152 365,139 339,139 326,152" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+      <text x="428" y="92" font-size="11.5" font-weight="700" fill="#15803d">3. BR hành tinh (${Math.round(df.planetSpinRpm)} v/p)</text>
+      <polygon points="315,100 326,100 339,113 339,139 326,152 315,152" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.5"/>
+      <polygon points="389,100 378,100 365,113 365,139 378,152 389,152" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.5"/>
+      <line x1="112" y1="126" x2="315" y2="126" stroke="#3b82f6" stroke-width="5"/><line x1="389" y1="126" x2="564" y2="126" stroke="#3b82f6" stroke-width="5"/>
       ${node(18, 98, 96, 54, ml === 0 ? '#fee2e2' : '#dbeafe', ml === 0 ? '#dc2626' : '#2563eb', '8. Bán trục Trái', `${ml} v/p`)}
       ${node(564, 98, 96, 54, df.tractionLost ? '#fee2e2' : '#dbeafe', df.tractionLost ? '#dc2626' : '#2563eb', '5. Bán trục Phải', `${mr} v/p`)}
       <text x="340" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">n_Trái (${ml}) + n_Phải (${mr}) = 2 × n_Vỏ (${2 * mc}) ${lockNote}</text></svg>`;

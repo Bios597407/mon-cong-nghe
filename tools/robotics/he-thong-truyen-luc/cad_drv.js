@@ -36,14 +36,18 @@ export function makeGearX(R, thick, teeth, mat = MAT.steel(), boreR = R * 0.26) 
   m.userData.keepXray = true; return m;
 }
 
-/** Bánh răng côn cánh răng hình thang thuôn hội tụ đỉnh nón thật (non-indexed sắc nét) xoay sẵn theo 6 hướng. */
-export function makeBevelGear(rOut, rTop, thick, teeth, mat = MAT.steel(), dir = '+y', boreR = rOut * 0.24) {
-  const dr = Math.max(0.002, rOut - rTop), L = Math.hypot(dr, thick), nz = thick / L, ny = dr / L;
-  const bR = Math.min(boreR, rTop * 0.86), y0 = -thick * 0.5, y1 = thick * 0.5;
-  const body = new THREE.LatheGeometry([new V2(bR, y0), new V2(rOut, y0), new V2(rTop, y1), new V2(bR, y1), new V2(bR, y0)], 36).toNonIndexed();
+/** Bánh răng côn chuẩn TCVN/ISO: có mặt côn phụ sau lưng (Back cone vát thu về cổ trục), lòng moay-ơ khoét lõm hình chậu & cánh răng thuôn hội tụ đỉnh nón! */
+export function makeBevelGear(rOut, rTop, thick, teeth, mat = MAT.steel(), dir = '+y', boreR = rOut * 0.24, flatBack = false) {
+  const dr = Math.max(0.002, rOut - rTop), y0 = flatBack ? -thick * 0.44 : -thick * 0.22, y1 = thick * 0.58, yBack = flatBack ? y0 : -thick * 0.84;
+  const axSpan = y1 - y0, L = Math.hypot(dr, axSpan), nz = axSpan / L, ny = dr / L;
+  const bR = Math.min(boreR, rTop * 0.80), rHub = flatBack ? rOut : Math.min(rOut * 0.54, Math.max(bR + 0.0040, rOut * 0.42)), rCup = Math.max(bR + 0.002, rTop * 0.84);
+  const body = new THREE.LatheGeometry([
+    new V2(bR, yBack), new V2(rHub, yBack), new V2(rOut, y0), new V2(rTop, y1),
+    new V2(rCup, y0 + thick * 0.04), new V2(bR, y0 + thick * 0.04), new V2(bR, yBack),
+  ], 36).toNonIndexed();
   body.deleteAttribute('uv');
-  const kTap = Math.max(0.52, rTop / rOut), hO = Math.min(0.0095, (Math.PI * 2 * rOut) / (teeth * 2.05)), hI = hO * kTap;
-  const wOB = ((Math.PI * 2 * rOut) / teeth) * 0.30, wOT = wOB * 0.44, wIB = wOB * kTap, wIT = wOT * kTap, sk = 0.0012;
+  const kTap = Math.max(0.50, rTop / rOut), hO = Math.min(0.0092, (Math.PI * 2 * rOut) / (teeth * 2.05)), hI = hO * kTap;
+  const wOB = ((Math.PI * 2 * rOut) / teeth) * 0.30, wOT = wOB * 0.44, wIB = wOB * kTap, wIT = wOT * kTap, sk = 0.0014;
   const P = [
     [-wOB, y0 - ny * sk, rOut - nz * sk], [wOB, y0 - ny * sk, rOut - nz * sk], [wOT, y0 + ny * hO, rOut + nz * hO], [-wOT, y0 + ny * hO, rOut + nz * hO],
     [-wIB, y1 - ny * sk, rTop - nz * sk], [wIB, y1 - ny * sk, rTop - nz * sk], [wIT, y1 + ny * hI, rTop + nz * hI], [-wIT, y1 + ny * hI, rTop + nz * hI],

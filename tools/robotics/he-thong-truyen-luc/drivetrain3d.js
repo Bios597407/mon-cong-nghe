@@ -13,10 +13,10 @@ import {buildDynoStation} from './st6_dyno3d.js';
 const D2R = Math.PI / 180;
 export const STATION_VIEWS = {
   overview: {t: [0, 0.115, 0], az: 16, el: 22, d: 1.24},
-  clutch: {t: [0.01, 0.142, 0.01], az: 11, el: 16, d: 1.22},
+  clutch: {t: [-0.04, 0.136, 0.01], az: 8, el: 15, d: 1.20},
   gearbox: {t: [0, 0.135, 0], az: 10, el: 16, d: 1.18},
   cardan: {t: [0, 0.135, 0], az: 10, el: 16, d: 1.18},
-  differential: {t: [0.0, 0.172, 0.01], az: -22, el: 17, d: 1.24},
+  differential: {t: [0.0, 0.172, 0.01], az: -30, el: 17, d: 1.22},
   dyno_ops: {t: [-0.03, 0.115, 0], az: 15, el: 20, d: 1.32},
 };
 
@@ -122,7 +122,7 @@ export function createDrivetrainScene(canvas) {
   };
   const frame = (S, T, anim, dt = 0.016) => {
     if (goal) {
-      const k = 0.16; for (let i = 0; i < 3; i++) cam.t[i] += (goal.t[i] - cam.t[i]) * k;
+      const k = 0.28; for (let i = 0; i < 3; i++) cam.t[i] += (goal.t[i] - cam.t[i]) * k;
       const da = ((goal.az - cam.az + 540) % 360) - 180; cam.az += da * k; cam.el += (goal.el - cam.el) * k; cam.d += (goal.d - cam.d) * k;
       if (Math.abs(da) < 0.05 && Math.abs(goal.el - cam.el) < 0.05 && Math.abs(goal.d - cam.d) < 0.0005) goal = null;
       need = 2;
