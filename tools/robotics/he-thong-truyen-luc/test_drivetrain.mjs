@@ -51,6 +51,7 @@ for (const dm of ['straight', 'left', 'right', 'slip']) {
   for (const lock of [false, true]) {
     const df = computeDiffState({rpm: 2400, gear: '2', diffMode: dm, diffLock: lock});
     assert.ok(Math.abs((df.leftRpm + df.rightRpm) - 2 * df.caseRpm) < 1e-4, `Sai đẳng thức vi sai tại ${dm}/${lock}`);
+    if (lock) assert.ok(df.leftRpm === df.caseRpm && df.rightRpm === df.caseRpm && df.planetSpinRpm === 0, `Khóa vi sai phải khóa cứng tại ${dm}`);
     if (dm === 'slip' && !lock) assert.ok(df.leftRpm === 0 && df.rightRpm > df.caseRpm * 1.9);
   }
 }

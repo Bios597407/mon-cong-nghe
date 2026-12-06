@@ -56,8 +56,8 @@ export function buildLayoutStation() {
   const tcG2 = makeGearX(0.016, 0.010, 14, MAT.alu(), 0.005); tcG2.position.set(0, -0.010, -0.012);
   tcBox.add(tcShell, tcG1, tcG2); markKeepXray(tcBox); tagCut(tcBox, 'transfer_case_8');
 
-  const ffUnit = new THREE.Group(); ffUnit.position.set(-0.228, yc + 0.008, 0);
-  const ffShell = makeCutHousing(0.088, 0.058, 0.088, 0.0045, MAT.anod('#0284c7'), {top: true});
+  const ffUnit = new THREE.Group(); ffUnit.position.set(-0.238, yc + 0.008, 0.044);
+  const ffShell = makeCutHousing(0.074, 0.056, 0.068, 0.0045, MAT.anod('#0284c7'), {top: true});
   const ffG1 = makeGearX(0.018, 0.012, 14, MAT.gold(), 0.005); ffG1.position.set(-0.012, 0.008, 0);
   const ffG2 = makeGearX(0.022, 0.012, 16, MAT.alu(), 0.005); ffG2.position.set(0.014, -0.006, 0);
   ffUnit.add(ffShell, ffG1, ffG2); markKeepXray(ffUnit); tagCut(ffUnit, 'transaxle_ff');
@@ -103,7 +103,7 @@ export function buildLayoutStation() {
     carGrp.visible = !isM; moto.group.visible = isM;
     if (isM) { moto.spin(aEng, aOut, (T * 0.7 * sp) % 1, cl.engageK > 0.1); streamR.update(0, false); streamF.update(0, false); return; }
     eng.group.visible = !isEv; evPack.visible = isEv;
-    eng.group.position.set(lm === 'rr' ? 0.165 : -0.205, yc + 0.028, 0);
+    eng.group.position.set(lm === 'rr' ? 0.165 : lm === 'ff' ? -0.220 : -0.205, yc + 0.028, lm === 'ff' ? -0.032 : 0);
     eng.group.rotation.y = lm === 'ff' ? Math.PI / 2 : 0; eng.spin(aEng);
     bell.visible = !isEv && lm !== 'ff'; bell.position.set(lm === 'rr' ? 0.088 : -0.125, yc + 0.010, 0); clDisc.rotation.x = aEng;
     gbBox.visible = !isEv && lm !== 'ff'; gbBox.position.set(lm === 'rr' ? 0.032 : -0.062, yc + 0.010, 0);

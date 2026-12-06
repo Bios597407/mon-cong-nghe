@@ -38,17 +38,37 @@ export function renderDrivetrainSvg(S) {
         <path d="M182 123 H202 M342 123 H364 M490 123 H510" fill="none" stroke="#ea580c" stroke-width="2.6" marker-end="url(#arO)"/>
         <text x="340" y="236" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${m ? 'Xe máy tích hợp chung lốc máy, truyền xích ra 1 bánh sau nên lược bỏ số lùi R và bộ vi sai' : 'Mô-tơ điện sinh mô-men tối đa từ 0 v/p nên lược bỏ ly hợp và hộp số nhiều cấp'}</text>${AR}</svg>`;
     }
+    if (lm === 'ff') {
+      return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ bố trí FF Hình 22.5">
+        <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.5 — Bố trí Cầu trước chủ động (FF: Động cơ ngang liền Hộp số 2 trục &amp; Vi sai)</text>
+        <path d="M40 176 L52 114 L156 106 L222 54 H486 L558 106 L638 114 L640 176 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="132" cy="176" r="24" fill="#1e293b"/><circle cx="132" cy="176" r="11" fill="#16a34a"/>
+        <circle cx="548" cy="176" r="24" fill="#1e293b"/><circle cx="548" cy="176" r="11" fill="#cbd5e1"/>
+        ${node(46, 98, 122, 52, '#fee2e2', '#dc2626', 'Động cơ ngang', `${S.rpm} v/p`)}
+        ${node(184, 98, 96, 52, '#fef3c7', '#d97706', '1. Ly hợp', `${Math.round(cl.engageK * 100)}%`)}
+        ${node(296, 98, 146, 52, '#dbeafe', '#2563eb', '2. Hộp số 2 trục', `Số ${gb.gear} (i=${gb.ratio})`)}
+        ${node(458, 98, 172, 52, '#dcfce7', '#16a34a', '4–5. Vi sai Cầu trước', `${vm.speedKmh} km/h`)}
+        <path d="M168 124 H184 M280 124 H296 M442 124 H458" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#arO)"/>
+        <text x="340" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Bỏ trục các-đăng dọc giúp sàn cabin phẳng rộng · Mô-men = ${vm.wheelTorqueNm} N·m</text>
+        <text x="340" y="246" text-anchor="middle" font-size="11.5" fill="#475569">Bánh trước vừa dẫn hướng vừa chủ động (bánh sau chỉ quay bị động)</text>${AR}</svg>`;
+    }
+    const isRR = lm === 'rr';
     return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ hệ thống truyền lực ô tô">
       <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.2 · Cánh Diều H24.1 · Sách cũ H33.1 — Khung gầm &amp; Truyền lực (${lm.toUpperCase()})</text>
       <path d="M40 176 L52 114 L156 106 L222 54 H486 L558 106 L638 114 L640 176 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
       <line x1="60" y1="158" x2="620" y2="158" stroke="#334155" stroke-width="4"/>
       <circle cx="132" cy="176" r="24" fill="#1e293b"/><circle cx="132" cy="176" r="11" fill="#cbd5e1"/>
-      <circle cx="548" cy="176" r="24" fill="#1e293b"/><circle cx="548" cy="176" r="11" fill="#cbd5e1"/>
-      ${node(lm === 'rr' ? 464 : 46, 98, 98, 52, '#fee2e2', '#dc2626', 'Động cơ', `${S.rpm} v/p`)}
-      ${node(lm === 'rr' ? 356 : 158, 98, 92, 52, '#fef3c7', '#d97706', '1. Ly hợp', `${Math.round(cl.engageK * 100)}%`)}
-      ${node(264, 98, 102, 52, '#dbeafe', '#2563eb', lm === 'ff' ? '2. HS 2 trục' : '2. Hộp số', `Số ${gb.gear} (i=${gb.ratio})`)}
-      ${node(lm === 'rr' ? 148 : 380, 98, 108, 52, lm === 'ff' ? '#f1f5f9' : '#e0f2fe', '#0284c7', lm === 'ff' ? 'Gọn cầu T' : '3. Các-đăng', lm === 'ff' ? 'Bỏ trục dọc' : `β=${cd.betaDeg}°`)}
-      ${node(lm === 'ff' ? 46 : 504, 98, 128, 52, '#dcfce7', '#16a34a', '4–5. Vi sai & BT', `${vm.speedKmh} km/h`)}
+      <circle cx="548" cy="176" r="24" fill="#1e293b"/><circle cx="548" cy="176" r="11" fill="#16a34a"/>
+      ${isRR
+        ? node(60, 98, 178, 52, '#f1f5f9', '#64748b', 'Cầu trước bị động', 'Dẫn hướng lái')
+          + node(254, 98, 120, 52, '#dcfce7', '#16a34a', '4–5. Vi sai S', `${vm.speedKmh} km/h`)
+          + node(390, 98, 108, 52, '#dbeafe', '#2563eb', '1–2. LH & HS', `Số ${gb.gear}`)
+          + node(514, 98, 114, 52, '#fee2e2', '#dc2626', 'Động cơ đuôi', `${S.rpm} v/p`)
+        : node(46, 98, 98, 52, '#fee2e2', '#dc2626', 'Động cơ', `${S.rpm} v/p`)
+          + node(158, 98, 92, 52, '#fef3c7', '#d97706', '1. Ly hợp', `${Math.round(cl.engageK * 100)}%`)
+          + node(264, 98, 102, 52, '#dbeafe', '#2563eb', '2. Hộp số', `Số ${gb.gear} (i=${gb.ratio})`)
+          + node(380, 98, 108, 52, '#e0f2fe', '#0284c7', '3. Các-đăng', `β=${cd.betaDeg}°`)
+          + node(504, 98, 128, 52, '#dcfce7', '#16a34a', '4–5. Vi sai & BT', `${vm.speedKmh} km/h`)}
       <text x="340" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Tỉ số tổng iΣ = ${vm.totalRatio} · Mô-men bánh chủ động = ${vm.wheelTorqueNm} N·m</text>
       <text x="340" y="246" text-anchor="middle" font-size="11.5" fill="#475569">Vỏ hộp số/cầu đúc gang – hợp kim nhôm (tạo mẫu thử in 3D SLS CĐ CD H10.6a)</text></svg>`;
   }
@@ -118,21 +138,23 @@ export function renderDrivetrainSvg(S) {
   }
   if (S.station === 'differential') {
     const mc = Math.round(df.caseRpm), ml = Math.round(df.leftRpm), mr = df.tractionLost ? 2 * mc : 2 * mc - ml;
+    const lockNote = df.lock ? '· 🔒 ĐÃ KHÓA VI SAI (nL = nR = n_Vỏ, Hành tinh = 0 v/p)' : '';
     return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Vi sai Hình 22.6 và 24.10">
       <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.6 &amp; Cánh Diều H24.10 — Truyền lực chính (i₀=4,10) &amp; Vi sai</text>
-      <line x1="252" y1="36" x2="252" y2="88" stroke="#334155" stroke-width="6"/><polygon points="236,88 268,88 262,110 242,110" fill="#d97706"/>
-      <text x="206" y="68" text-anchor="end" font-size="11.5" font-weight="700">1. Quả dứa (${Math.round(df.propRpm)} v/p)</text>
-      <polygon points="274,64 290,72 290,180 274,188" fill="#1d4ed8"/><text x="278" y="208" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">2. Vành chậu</text>
-      <rect x="292" y="72" width="124" height="108" rx="18" fill="none" stroke="#b91c1c" stroke-width="3"/><text x="354" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">7. Vỏ vi sai (${mc} v/p)</text>
-      <line x1="354" y1="72" x2="354" y2="180" stroke="#475569" stroke-width="3"/>
-      <polygon points="338,84 370,84 364,106 344,106" fill="#fb923c" stroke="#c2410c" stroke-width="1.6"/>
-      <polygon points="344,146 364,146 370,168 338,168" fill="#fb923c" stroke="#c2410c" stroke-width="1.6"/>
+      <line x1="256" y1="36" x2="256" y2="76" stroke="#334155" stroke-width="6"/><polygon points="240,76 272,76 266,100 246,100" fill="#d97706" stroke="#92400e" stroke-width="1.4"/>
+      <text x="230" y="64" text-anchor="end" font-size="11.5" font-weight="700">1. Quả dứa (${Math.round(df.propRpm)} v/p)</text>
+      <polygon points="272,62 290,74 290,178 272,190" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.4"/><text x="278" y="208" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">2. Vành chậu</text>
+      <rect x="290" y="74" width="128" height="104" rx="14" fill="none" stroke="#b91c1c" stroke-width="3"/><text x="354" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">7. Vỏ vi sai (${mc} v/p)</text>
+      <line x1="354" y1="74" x2="354" y2="178" stroke="#475569" stroke-width="3"/>
+      <polygon points="334,82 374,82 365,108 343,108" fill="#fb923c" stroke="#c2410c" stroke-width="1.6"/>
+      <polygon points="343,144 365,144 374,170 334,170" fill="#fb923c" stroke="#c2410c" stroke-width="1.6"/>
       <text x="424" y="96" font-size="11.5" font-weight="700" fill="#c2410c">3. Hành tinh (${Math.round(df.planetSpinRpm)} v/p)</text>
-      <polygon points="306,108 324,114 324,138 306,144" fill="#16a34a"/><polygon points="402,108 384,114 384,138 402,144" fill="#16a34a"/>
-      <line x1="112" y1="126" x2="306" y2="126" stroke="#16a34a" stroke-width="5"/><line x1="402" y1="126" x2="564" y2="126" stroke="#16a34a" stroke-width="5"/>
+      <polygon points="318,104 342,113 342,139 318,148" fill="#16a34a" stroke="#166534" stroke-width="1.4"/>
+      <polygon points="390,104 366,113 366,139 390,148" fill="#16a34a" stroke="#166534" stroke-width="1.4"/>
+      <line x1="112" y1="126" x2="318" y2="126" stroke="#16a34a" stroke-width="5"/><line x1="390" y1="126" x2="564" y2="126" stroke="#16a34a" stroke-width="5"/>
       ${node(18, 98, 96, 54, ml === 0 ? '#fee2e2' : '#dcfce7', ml === 0 ? '#dc2626' : '#16a34a', '8. Bánh Trái', `${ml} v/p`)}
       ${node(564, 98, 96, 54, df.tractionLost ? '#fee2e2' : '#dcfce7', df.tractionLost ? '#dc2626' : '#16a34a', '5. Bánh Phải', `${mr} v/p`)}
-      <text x="340" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Phương trình bất biến: n_Trái (${ml}) + n_Phải (${mr}) = 2 × n_Vỏ (${2 * mc}) ${df.lock ? '· 🔒 ĐÃ KHÓA TCS!' : ''}</text></svg>`;
+      <text x="340" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">n_Trái (${ml}) + n_Phải (${mr}) = 2 × n_Vỏ (${2 * mc}) ${lockNote}</text></svg>`;
   }
   const bars = [['1', 3.81], ['2', 2.37], ['3', 1.53], ['4', 1.00]];
   return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ cần số Hình 22.7 và Cân bằng lực kéo">

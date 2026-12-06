@@ -65,7 +65,12 @@ export function computeDiffState(S) {
   const mode = S.diffMode || 'straight';
   const lock = !!S.diffLock;
   let leftRpm = caseRpm, rightRpm = caseRpm, planetSpinRpm = 0, tractionLost = false;
-  if (mode === 'left') {
+  if (lock) {
+    // Khóa vi sai cứng: ép hai bán trục quay đồng tốc bằng vỏ vi sai, bánh răng hành tinh đứng im (0 v/p) ở mọi chế độ!
+    leftRpm = caseRpm;
+    rightRpm = caseRpm;
+    planetSpinRpm = 0;
+  } else if (mode === 'left') {
     const k = 0.28;
     leftRpm = caseRpm * (1 - k);
     rightRpm = caseRpm * (1 + k);
@@ -76,16 +81,10 @@ export function computeDiffState(S) {
     rightRpm = caseRpm * (1 - k);
     planetSpinRpm = -caseRpm * k * 1.8;
   } else if (mode === 'slip') {
-    if (lock) {
-      leftRpm = caseRpm;
-      rightRpm = caseRpm;
-      planetSpinRpm = 0;
-    } else {
-      leftRpm = 0;
-      rightRpm = 2 * caseRpm;
-      planetSpinRpm = caseRpm * 1.8;
-      tractionLost = Math.abs(caseRpm) > 0.5;
-    }
+    leftRpm = 0;
+    rightRpm = 2 * caseRpm;
+    planetSpinRpm = caseRpm * 1.8;
+    tractionLost = Math.abs(caseRpm) > 0.5;
   }
   return {i0, propRpm, caseRpm, leftRpm, rightRpm, planetSpinRpm, mode, lock, tractionLost};
 }

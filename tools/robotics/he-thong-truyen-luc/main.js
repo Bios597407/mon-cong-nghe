@@ -59,7 +59,10 @@ function renderTopAndOverlays() {
 function syncAll() { renderTopAndOverlays(); $('pBody').innerHTML = renderDrvPanelHtml(S); $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
 function goStep(idx) {
   S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step);
-  const st = STEPS[S.step]; Object.assign(S, {station: st.station, tab: st.tab, auto: true, inspKey: null, grindWarn: false});
+  const st = STEPS[S.step];
+  Object.assign(S, {station: st.station, tab: st.tab, auto: true, inspKey: null, grindWarn: false});
+  if (st.station !== 'clutch') S.clutchPct = 0;
+  if ((st.station === 'cardan' || st.station === 'differential' || st.station === 'dyno_ops') && (S.gear === 'N' || S.gear === 'R')) S.gear = '2';
   scn.setView(S.station); syncAll();
 }
 

@@ -36,16 +36,22 @@ export function makeGearX(R, thick, teeth, mat = MAT.steel(), boreR = R * 0.26) 
   m.userData.keepXray = true; return m;
 }
 
-/** Bánh răng côn xoay sẵn Geometry theo 6 hướng đầu đỉnh nhỏ ('+x'|'-x'|'+y'|'-y'|'+z'|'-z') để ăn khớp 90° đồng đỉnh chuẩn xác. */
+/** Bánh răng côn xoay sẵn Geometry theo 6 hướng đầu đỉnh nhỏ ('+x'|'-x'|'+y'|'-y'|'+z'|'-z') — đúng góc sinh mặt nón chia. */
 export function makeBevelGear(rOut, rTop, thick, teeth, mat = MAT.steel(), dir = '+y', boreR = rOut * 0.24) {
   const rMid = (rOut + rTop) * 0.5, dr = Math.max(0.0025, rOut - rTop);
-  const cone = new THREE.CylinderGeometry(Math.max(rTop, boreR + 0.001), rOut, thick, 24);
+  const slantLen = Math.hypot(dr, thick), slopeAng = Math.atan2(dr, thick);
+  // Tạo thân hình nón rỗng đúng bán kính lỗ boreR (LatheGeometry) để bán trục đi xuyên qua sạch sẽ
+  const bR = Math.min(boreR, rTop * 0.85);
+  const body = new THREE.LatheGeometry([
+    new V2(bR, -thick * 0.5), new V2(rOut, -thick * 0.5), new V2(rTop, thick * 0.5),
+    new V2(bR, thick * 0.5), new V2(bR, -thick * 0.5),
+  ], 28);
   const toothG = ringOf(teeth, () => {
-    const w = Math.min(0.0044, (Math.PI * 2 * rMid) / (teeth * 2.15));
-    const b = rbox(w, thick * 0.94, dr * 0.72 + 0.0032, 0.0005);
-    b.rotateX(Math.atan2(dr, thick)); b.translate(0, 0, rMid * 0.88); return b;
+    const w = Math.min(0.0046, (Math.PI * 2 * rMid) / (teeth * 2.15));
+    const b = rbox(w, slantLen * 0.94, 0.0042, 0.0005);
+    b.rotateX(slopeAng); b.translate(0, 0, rMid); return b;
   });
-  const merged = merge([cone, toothG]);
+  const merged = merge([body, toothG]);
   if (dir === '-y') merged.rotateZ(Math.PI);
   else if (dir === '+x') merged.rotateZ(-Math.PI / 2);
   else if (dir === '-x') merged.rotateZ(Math.PI / 2);
