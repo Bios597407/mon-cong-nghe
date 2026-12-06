@@ -44,16 +44,17 @@ export function buildDynoStation() {
   const post = new THREE.Mesh(rbox(0.032, 0.185, 0.036, 0.004), MAT.anod('#1e293b')); post.position.set(0.295, Y0 + 0.092, -0.09);
   const ledSafe = new THREE.Mesh(new THREE.SphereGeometry(0.015, 14, 12), new THREE.MeshStandardMaterial({color: '#22c55e', emissive: '#22c55e', emissiveIntensity: 1.5}));
   ledSafe.position.set(0.295, Y0 + 0.195, -0.09); ledSafe.userData.keepXray = true;
-  const pDy = makePipe([[-0.56, yc + 0.02, 0.024], [-0.38, yc + 0.02, 0.024], [-0.085, yc + 0.02, 0.024]], 0.003, MAT.glass('#22c55e'), 16);
+  const pDy = makePipe([[-0.56, yc + 0.026, 0.026], [-0.38, yc + 0.026, 0.026], [-0.085, yc + 0.026, 0.026]], 0.003, MAT.glass('#22c55e'), 16);
   const sDy = makeFlowStream(pDy.curve, 12, 0.0044, '#22c55e');
-  tagCut(post, 'dyno_rollers'); g.add(rampPivot, hydBase, hydRod, post, ledSafe, sDy.mesh);
+  rampPivot.add(sDy.mesh);
+  tagCut(post, 'dyno_rollers'); g.add(rampPivot, hydBase, hydRod, post, ledSafe);
 
   let aEng = 0, aWh = 0;
   function update(S, T, dt = 0.016) {
     const cl = computeClutchState(S), gb = computeGearboxState(S), vm = computeVehicleMetrics(S), sp = S.speed || 0.5, kdt = S.auto ? dt : 0;
     const tiltRad = Math.atan((vm.gradePct || 0) / 100);
     rampPivot.rotation.z = -tiltRad * 0.72;
-    const liftH = Math.max(0.012, Math.sin(tiltRad * 0.72) * 0.46);
+    const liftH = Math.max(0.018, 0.014 + Math.sin(tiltRad * 0.72) * 0.48);
     hydRod.scale.y = liftH / 0.12; hydRod.position.y = Y0 + 0.012 + liftH * 0.5;
     const wEng = ((S.rpm || 2200) / 150) * sp, dir = gb.isReverse ? -1 : 1;
     const wWheel = gb.ratio === 0 ? 0 : ((wEng * cl.engageK) / Math.abs(gb.ratio)) * dir;

@@ -39,14 +39,16 @@ export function buildCardanStation() {
   // 3. Cụm Cầu sau & Hệ thống treo ĐÚNG KHOA HỌC: Bệ đường đẩy đáy 2 lốp bên dưới + Khung xe cố định & 2 Lò xo treo PHÍA TRÊN ống cầu!
   const benchR = new THREE.Mesh(rbox(0.24, 0.016, 0.30, 0.004), MAT.dark()); benchR.position.set(0.245, Y0 + 0.008, 0);
   const roadPlate = new THREE.Mesh(rbox(0.15, 0.014, 0.28, 0.003), MAT.anod('#475569')); roadPlate.position.set(0.245, Y0 + 0.025, 0);
-  // Khung cổng sắt-xi cố định phía trên giữ đầu trên 2 lò xo treo (yFrame = Y0 + 0.238)
-  const yFrame = Y0 + 0.238, postArchL = new THREE.Mesh(rbox(0.018, yFrame - Y0, 0.018, 0.003), MAT.anod('#334155'));
-  postArchL.position.set(0.325, Y0 + (yFrame - Y0) / 2, -0.072);
-  const postArchR = postArchL.clone(); postArchR.position.z = 0.072;
-  const archTop = new THREE.Mesh(rbox(0.165, 0.016, 0.175, 0.003), MAT.dark()); archTop.position.set(0.252, yFrame, 0);
+  // Khung sát-xi 2 dầm dọc chữ C chuẩn gầm ô tô phía trên giữ đầu trên 2 lò xo treo (yFrame = Y0 + 0.236)
+  const yFrame = Y0 + 0.236, railMat = MAT.anod('#334155');
+  const postArchL = new THREE.Mesh(rbox(0.016, yFrame - Y0, 0.016, 0.003), railMat); postArchL.position.set(0.338, Y0 + (yFrame - Y0) / 2, -0.068);
+  const postArchR = postArchL.clone(); postArchR.position.z = 0.068;
+  const railChL = new THREE.Mesh(rbox(0.195, 0.016, 0.020, 0.003), railMat); railChL.position.set(0.250, yFrame, -0.068);
+  const railChR = railChL.clone(); railChR.position.z = 0.068;
+  const crossCh = new THREE.Mesh(rbox(0.022, 0.014, 0.156, 0.003), MAT.dark()); crossCh.position.set(0.245, yFrame, 0);
   const sprL = makeHelix(0.013, 0.0024, 5, 0.10, MAT.gold()); sprL.position.set(0.245, Y0 + 0.140, -0.068);
   const sprR = makeHelix(0.013, 0.0024, 5, 0.10, MAT.gold()); sprR.position.set(0.245, Y0 + 0.140, 0.068);
-  g.add(benchR, roadPlate, postArchL, postArchR, archTop, sprL, sprR);
+  g.add(benchR, roadPlate, postArchL, postArchR, railChL, railChR, crossCh, sprL, sprR);
 
   const rearGrp = new THREE.Group(); rearGrp.position.set(x2, Y0 + 0.125, 0);
   const u2Cross = makeSpiderCross(0.018);

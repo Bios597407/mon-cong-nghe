@@ -41,11 +41,11 @@ export function getStationCallouts(S) {
       station: 'clutch', bannerTitle: `LY HỢP MA SÁT 1 ĐĨA · BÀN ĐẠP ${cl.pct}% · TRUYỀN ${Math.round(cl.engageK * 100)}%`,
       bannerDetail: cl.stateText, bannerTone: S.wornDisc ? 'bad' : cl.pct > 75 ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.180, Y0 + 0.185, 0.02], 'L', '(1) Bánh đà ĐC', `${S.rpm} v/p liên tục`, 'flywheel_1'),
-        L([-0.152, Y0 + 0.128, 0.03], 'L', '(2) Đĩa ma sát', S.wornDisc ? `MÒN TRƯỢT · ${cl.discTempC}°C` : `Trục ra ${cl.outRpm} v/p`, 'clutch_disc_2', S.wornDisc ? 'bad' : cl.engageK > 0.8 ? 'ok' : 'on'),
-        L([-0.125, Y0 + 0.175, 0.02], 'L', '(3–4) Đĩa ép & Lò xo', `Khe hở: ${cl.gapMm} mm`, 'pressure_plate_3', hot ? 'on' : ''),
-        L([-0.022, Y0 + 0.145, 0.02], 'R', '(5, 10) Bi tì & Càng mở', cl.pct > 15 ? 'Đẩy trái tách đĩa' : 'Nhả khe tự do', 'release_bearing_5', cl.pct > 75 ? 'on' : ''),
-        L([0.275, Y0 + 0.115, 0.055], 'R', '(6) Pascal thủy lực', `Đạp ${cl.pct}%`, 'clutch_pedal_6'),
+        L([-0.192, Y0 + 0.222, 0.01], 'L', '(1) Bánh đà & Vỏ (11)', `${S.rpm} v/p · Vỏ bắt bu-lông`, 'flywheel_1'),
+        L([-0.165, Y0 + 0.142, 0.03], 'L', '(2) Đĩa ma sát', S.wornDisc ? `MÒN TRƯỢT · ${cl.discTempC}°C` : `Trục ra ${cl.outRpm} v/p`, 'clutch_disc_2', S.wornDisc ? 'bad' : cl.engageK > 0.8 ? 'ok' : 'on'),
+        L([-0.125, Y0 + 0.196, 0.01], 'L', '(3, 4, 12) Đĩa ép & Đòn mở', `Khe hở: ${cl.gapMm} mm`, 'pressure_plate_3', hot ? 'on' : ''),
+        L([-0.050, Y0 + 0.148, 0.02], 'R', '(5, 10) Bi tì & Càng mở', cl.pct > 15 ? 'Càng liền khối đẩy trái' : 'Nhả khe tự do', 'release_bearing_5', cl.pct > 75 ? 'on' : ''),
+        L([0.215, Y0 + 0.132, 0.03], 'R', '(6) Thủy lực Pascal', `Bình dầu & Piston · ${cl.pct}%`, 'clutch_pedal_6'),
       ],
     };
   }
@@ -94,12 +94,12 @@ export function getStationCallouts(S) {
           : `Đẳng thức động học luôn giữ chuẩn: nL + nR = ${ml + mr} = 2 × ${mc} (v/p).`,
       bannerTone: df.tractionLost ? 'bad' : df.lock ? 'ok' : 'on', inspKey: S.inspKey,
       items: [
-        L([-0.220, Y0 + 0.148, 0.01], 'L', '(8) Bán trục trong (Trái)', `n_Trái = ${ml} v/p`, 'half_shafts_58', ml === 0 ? 'bad' : 'ok'),
-        L([-0.074, Y0 + 0.232, -0.02], 'L', '(2) Vành chậu (Crown)', `36 răng côn · ${mc} v/p`, 'crown_wheel_2', 'on'),
-        L([-0.118, Y0 + 0.110, 0.195], 'L', '(1) Quả dứa & Các-đăng', `Vào: ${Math.round(df.propRpm)} v/p`, 'final_pinion_1', 'ok'),
-        L([0.046, Y0 + 0.194, -0.01], 'R', '(7) Vỏ vi sai (Cage)', `Quay cùng (2) · ${mc} v/p`, 'crown_wheel_2'),
-        L([0.012, Y0 + 0.178, 0.01], 'R', '(3) BR hành tinh nhỏ', Math.abs(df.planetSpinRpm) < 1 ? 'Đứng im cùng vỏ (0 v/p)' : `Tự quay (${Math.round(df.planetSpinRpm)} v/p)`, 'planet_spider_3', Math.abs(df.planetSpinRpm) > 1 ? 'on' : ''),
-        L([0.165, Y0 + 0.148, 0.01], 'R', '(4–5) BR lớn & Bán trục Phải', `n_Phải = ${mr} v/p`, 'half_shafts_58', df.tractionLost ? 'bad' : 'ok'),
+        L([-0.305, Y0 + 0.146, 0.02], 'L', '(8) Bán trục & Bánh Trái', `n_Trái = ${ml} v/p`, 'half_shafts_58', ml === 0 ? 'bad' : 'ok'),
+        L([-0.072, Y0 + 0.236, -0.01], 'L', '(2) Vành chậu (Crown)', `36 răng côn · ${mc} v/p`, 'crown_wheel_2', 'on'),
+        L([-0.116, Y0 + 0.108, 0.192], 'L', '(1) Quả dứa & Các-đăng', `Vào: ${Math.round(df.propRpm)} v/p`, 'final_pinion_1', 'ok'),
+        L([0.048, Y0 + 0.198, -0.01], 'R', '(7) Vỏ vi sai (Cage)', `Cắt bổ 180° · ${mc} v/p`, 'crown_wheel_2'),
+        L([0.012, Y0 + 0.170, 0.01], 'R', '(3) BR hành tinh nhỏ', Math.abs(df.planetSpinRpm) < 1 ? 'Đứng im cùng vỏ (0 v/p)' : `Tự quay (${Math.round(df.planetSpinRpm)} v/p)`, 'planet_spider_3', Math.abs(df.planetSpinRpm) > 1 ? 'on' : ''),
+        L([0.305, Y0 + 0.138, 0.02], 'R', '(4–5) BR lớn & Bánh Phải', `n_Phải = ${mr} v/p`, 'half_shafts_58', df.tractionLost ? 'bad' : 'ok'),
       ],
     };
   }

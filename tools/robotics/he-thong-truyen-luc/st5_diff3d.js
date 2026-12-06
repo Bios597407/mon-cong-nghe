@@ -1,11 +1,12 @@
-// Trạm 5: Bộ Vi sai Bánh răng Côn Mở — Dựng chuẩn 100% theo Sơ đồ Giải phẫu Cơ khí Ô tô & Hình 22.6 KNTT / 24.10 Cánh Diều:
-// Crown wheel vàng 36 răng · Pinion + U-joint 2 nạng chữ U rõ nét + Propeller shaft xanh lá · Rotating cage đỏ cắt bổ 180° chữ L vát côn · 2 Small gear xanh lá · 2 Large gear (lộ rõ cả trái & phải) & Half shafts xanh thép + 6 mũi tên.
+// Trạm 5: Bộ Vi sai Bánh răng Côn Mở KẾT HỢP Bệ thử 2 Bánh xe — Chuẩn 100% Ảnh Giải phẫu Cơ khí Ô tô & Hình 22.6 KNTT / 24.10 Cánh Diều:
+// Giữ trọn lõi giải phẫu 100% (Crown wheel vàng 36 răng · Pinion + U-joint 2 nạng chữ U + Propeller shaft xanh lá · Rotating cage đỏ cam bổ 180° chữ L · 2 Small gear xanh lá · 2 Large gear xanh thép + 6 mũi tên)
+// VÀ kết hợp đầy đủ 2 Bánh xe lốp gai hai đầu bán trục, Bệ thử cơ khí, Gối ổ bi đỡ cầu, Tấm băng trơn sa lầy & Khớp gài khóa vi sai!
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, merge} from '../kit/shapes.js';
 import {tagCut, markKeepXray} from '../kit/cad_cut.js';
 import {computeDiffState} from './kinematics_sim.js';
-import {Y0, latY, cylX, cylZ, makeBevelGear, makePipe} from './cad_drv.js';
+import {Y0, latY, cylX, cylZ, makeBevelGear, makeWheelAssy, makePipe} from './cad_drv.js';
 
 function makeUJointForkZ(sz, phaseZ, flipZ, mat) {
   const b1 = new THREE.CylinderGeometry(sz * 0.50, sz * 0.54, sz * 0.36, 18); b1.rotateX(Math.PI / 2); b1.translate(0, 0, -sz * 0.62);
@@ -31,7 +32,7 @@ function makeCurvedArrow(r, tubeR, arcRad, color, axis = 'x', flipHead = false) 
   grp.add(inner); markKeepXray(grp); return grp;
 }
 
-/** Dựng vỏ tròn xoay bổ dọc 180° (phi0=-π đáy 6h qua -π/2 lưng sau tới phi1=0 đỉnh 12h) kèm 2 mặt cắt phẳng chữ L đỏ cam sắc nét tại z=0. */
+/** Vỏ tròn xoay bổ dọc 180° (phi0=-π đáy 6h qua -π/2 lưng sau tới phi1=0 đỉnh 12h) kèm 2 mặt cắt phẳng chữ L đỏ cam sắc nét tại z=0. */
 function makeHalfCutCageX(profXR, seg, matOuter, matCut) {
   const grp = new THREE.Group(), n = profXR.length, pos = [], phi0 = -Math.PI, phi1 = 0;
   const pt = (x, r, a) => [x, r * Math.cos(a), r * Math.sin(a)];
@@ -46,39 +47,36 @@ function makeHalfCutCageX(profXR, seg, matOuter, matCut) {
   const sGeo = new THREE.BufferGeometry();
   sGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sGeo.computeVertexNormals();
   const shell = new THREE.Mesh(sGeo, matOuter); shell.castShadow = true; shell.receiveShadow = true;
-  const contour = profXR.map(([x, r]) => new THREE.Vector2(x, r));
-  const tris = THREE.ShapeUtils.triangulateShape(contour, []);
+  const tris = THREE.ShapeUtils.triangulateShape(profXR.map(([x, r]) => new THREE.Vector2(x, r)), []);
   for (const ang of [phi0, phi1]) {
     const cPos = [];
-    for (const [a, b, c] of tris) {
-      cPos.push(...pt(profXR[a][0], profXR[a][1], ang), ...pt(profXR[b][0], profXR[b][1], ang), ...pt(profXR[c][0], profXR[c][1], ang));
-    }
+    for (const [a, b, c] of tris) cPos.push(...pt(profXR[a][0], profXR[a][1], ang), ...pt(profXR[b][0], profXR[b][1], ang), ...pt(profXR[c][0], profXR[c][1], ang));
     const cGeo = new THREE.BufferGeometry();
     cGeo.setAttribute('position', new THREE.Float32BufferAttribute(cPos, 3)); cGeo.computeVertexNormals();
-    const cap = new THREE.Mesh(cGeo, matCut); cap.position.z = 0.0005;
-    grp.add(cap);
+    const cap = new THREE.Mesh(cGeo, matCut); cap.position.z = 0.0005; grp.add(cap);
   }
   grp.add(shell); return grp;
 }
 
 export function buildDiffStation() {
-  // Tâm 4 bánh răng vi sai đặt tại xDiff = +0.012, Vành chậu ở xCrown = -0.072 -> LỘ RÕ ĐOẠN TRỤC GIỮA & TRỌN VẸN CẢ 2 LARGE GEAR TRÁI/PHẢI!
-  const g = new THREE.Group(), yc = Y0 + 0.148, xDiff = 0.012, xCrown = -0.072, xPin = -0.088, yPin = yc - 0.024;
+  const g = new THREE.Group(), yc = Y0 + 0.146, xDiff = 0.012, xCrown = -0.072, xPin = -0.088, yPin = yc - 0.024;
 
-  // Giá đỡ mảnh màu xám sáng chạm sàn Y0 (0% che khuất trung tâm bộ vi sai)
-  const railMat = MAT.anod('#e2e8f0'), collarMat = MAT.anod('#94a3b8');
-  const baseBar = new THREE.Mesh(rbox(0.48, 0.007, 0.042, 0.003), railMat); baseBar.position.set(0, Y0 + 0.0035, 0);
-  const pinArm = new THREE.Mesh(rbox(0.022, 0.007, 0.112, 0.003), railMat); pinArm.position.set(xPin, Y0 + 0.0035, 0.055);
-  const pinPost = new THREE.Mesh(rbox(0.009, yPin - Y0 - 0.014, 0.011, 0.002), railMat); pinPost.position.set(xPin, Y0 + (yPin - Y0) * 0.5, 0.102);
-  const pinCollar = cylZ(0.0135, 0.0135, 0.014, 18, collarMat); pinCollar.position.set(xPin, yPin, 0.102);
-  g.add(baseBar, pinArm, pinPost, pinCollar);
-  for (const sx of [-0.225, 0.225]) {
-    const post = new THREE.Mesh(rbox(0.009, yc - Y0 - 0.010, 0.012, 0.002), railMat); post.position.set(sx, Y0 + (yc - Y0) * 0.5, 0);
-    const brg = cylX(0.0155, 0.0155, 0.016, 18, collarMat); brg.position.set(sx, yc, 0);
+  // Bệ thử cơ khí vững chãi + Tấm băng trơn dưới bánh phải (khi sa lầy) + 2 Gối ổ bi đỡ bán trục + Gối đỡ cổ quả dứa (thoáng 100% tầm nhìn trung tâm)
+  const bed = new THREE.Mesh(rbox(0.76, 0.014, 0.34, 0.004), MAT.dark()); bed.position.set(0, Y0 + 0.007, 0);
+  const iceStand = new THREE.Mesh(rbox(0.12, yc - 0.078 - Y0, 0.16, 0.003), MAT.anod('#334155'));
+  iceStand.position.set(0.312, Y0 + 0.014 + (yc - 0.092 - Y0) * 0.5, 0);
+  const iceTop = new THREE.Mesh(rbox(0.13, 0.007, 0.17, 0.002), MAT.glass('#38bdf8')); iceTop.position.set(0.312, yc - 0.079, 0);
+  const icePatch = new THREE.Group(); icePatch.add(iceStand, iceTop); icePatch.visible = false;
+  const pinPost = new THREE.Mesh(rbox(0.022, yPin - Y0 - 0.010, 0.024, 0.003), MAT.anod('#334155')); pinPost.position.set(xPin, Y0 + (yPin - Y0) * 0.5, 0.102);
+  const pinCollar = cylZ(0.016, 0.016, 0.020, 18, MAT.anod('#475569')); pinCollar.position.set(xPin, yPin, 0.102);
+  g.add(bed, icePatch, pinPost, pinCollar);
+  for (const sx of [-0.228, 0.228]) {
+    const post = new THREE.Mesh(rbox(0.024, yc - Y0 - 0.006, 0.036, 0.003), MAT.anod('#334155')); post.position.set(sx, Y0 + (yc - Y0) * 0.5 + 0.002, 0);
+    const brg = cylX(0.0185, 0.0185, 0.028, 20, MAT.anod('#475569')); brg.position.set(sx, yc, 0);
     g.add(post, brg);
   }
 
-  // 1. Cụm Pinion (12 răng côn) + Khớp Các-đăng chữ thập 2 nạng chữ U to rõ + Propeller Shaft — XANH LÁ CHUẨN HÌNH MẪU
+  // 1. Cụm Pinion (12 răng côn) + Khớp Các-đăng chữ thập 2 nạng chữ U to rõ + Propeller Shaft — XANH LÁ CHUẨN 100% HÌNH MẪU
   const matPinDark = MAT.anod('#15803d'), matPinMid = MAT.anod('#16a34a'), matPinLight = MAT.anod('#4ade80');
   const pinionGrp = new THREE.Group(); pinionGrp.position.set(xPin, yPin, 0);
   const pinion1 = makeBevelGear(0.026, 0.015, 0.027, 12, matPinMid, '-z', 0.006); pinion1.position.z = 0.068;
@@ -100,7 +98,7 @@ export function buildDiffStation() {
   propAngleGrp.add(arrProp);
   tagCut(pinionGrp, 'final_pinion_1', null, true); tagCut(propSpinGrp, 'final_pinion_1', null, true);
 
-  // 2. Vỏ vi sai cắt bổ 180° chữ L vát côn (bích trái ốp lưng Crown Wheel tại x=-0.065, vươn dài bao 4 bánh răng tại xDiff=+0.012)
+  // 2. Vỏ vi sai cắt bổ 180° chữ L vát côn đỏ cam + Crown Wheel vàng cam 36 răng côn sắc nét + 2 Small gear xanh lá
   const cageProf = [
     [-0.066, 0.045], [-0.066, 0.076], [-0.054, 0.076], [-0.054, 0.056],
     [0.032, 0.056], [0.082, 0.025], [0.096, 0.025], [0.096, 0.015],
@@ -112,11 +110,10 @@ export function buildDiffStation() {
 
   const carrierGrp = new THREE.Group(); carrierGrp.position.set(0, yc, 0);
   const matCrown = new THREE.MeshStandardMaterial({color: '#f59e0b', roughness: 0.34, metalness: 0.22});
-  const crown2 = makeBevelGear(0.100, 0.054, 0.016, 36, matCrown, '-x', 0.026); crown2.position.x = xCrown;
-  const crownBack = latY([[0.026, 0], [0.100, 0], [0.100, 0.007], [0.026, 0.007], [0.026, 0]], 36, 0, Math.PI * 2, MAT.anod('#d97706'));
+  const crown2 = makeBevelGear(0.098, 0.053, 0.016, 36, matCrown, '-x', 0.025); crown2.position.x = xCrown;
+  const crownBack = latY([[0.025, 0], [0.098, 0], [0.098, 0.007], [0.025, 0.007], [0.025, 0]], 36, 0, Math.PI * 2, MAT.anod('#d97706'));
   crownBack.geometry.rotateZ(-Math.PI / 2); crownBack.position.x = xCrown + 0.006;
 
-  // 2 Bánh răng nhỏ hành tinh (Small gear — 11 răng côn xanh lá + chốt trụ xanh lá đặt đúng tại xDiff = +0.012)
   const pTopGrp = new THREE.Group(); pTopGrp.position.set(xDiff, 0.031, 0);
   const pTop = makeBevelGear(0.027, 0.014, 0.013, 11, matPinMid, '-y', 0.005);
   const pinTop = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.028, 16), matPinLight); pinTop.position.y = 0.016;
@@ -132,36 +129,36 @@ export function buildDiffStation() {
   tagCut(crown2, 'crown_wheel_2', null, true); tagCut(crownBack, 'crown_wheel_2', null, true);
   tagCut(pTopGrp, 'planet_spider_3', null, true); tagCut(pBotGrp, 'planet_spider_3', null, true);
 
-  // 3. Hai Bánh răng bán trục lớn (Large gear 16 răng côn — XANH THÉP lộ rõ cả 2 bên xDiff ± 0.030!) + Bán trục trong/ngoài
+  // 3. Hai Bánh răng lớn (Large gear 16 răng — XANH THÉP lộ rõ cả trái & phải) + Bán trục trong/ngoài + 2 BÁNH XE LỐP GAI ĐẦY ĐẶN Ở HAI ĐẦU!
   const matLargeG = new THREE.MeshStandardMaterial({color: '#60a5fa', roughness: 0.34, metalness: 0.22});
-  const matShaft = MAT.anod('#93c5fd'), matShaftEnd = MAT.anod('#3b82f6');
-  const makeHalfShaft = (sideSign) => {
+  const matShaft = MAT.anod('#93c5fd');
+  const makeHalfShaftWithWheel = (sideSign, xWheel) => {
     const hGrp = new THREE.Group(); hGrp.position.set(0, yc, 0);
     const gx = xDiff + sideSign * 0.030;
     const largeG = makeBevelGear(0.035, 0.019, 0.016, 16, matLargeG, sideSign < 0 ? '+x' : '-x', 0.009);
     largeG.position.x = gx;
     const hub = cylX(0.021, 0.021, 0.009, 22, matLargeG); hub.position.x = gx + sideSign * 0.010;
-    const outerX = sideSign < 0 ? -0.275 : 0.275, innerX = gx + sideSign * 0.012;
-    const shLen = Math.abs(outerX - innerX);
-    const shaft = cylX(0.0125, 0.0125, shLen, 22, matShaft); shaft.position.x = (outerX + innerX) * 0.5;
-    const endCap = cylX(0.010, 0.010, 0.004, 18, matShaftEnd); endCap.position.x = outerX;
-    const keyStripe = new THREE.Mesh(rbox(shLen * 0.82, 0.0030, 0.0030, 0.0008), MAT.anod('#2563eb'));
-    keyStripe.position.set((outerX + innerX) * 0.5, 0.0126, 0);
-    hGrp.add(largeG, hub, shaft, endCap, keyStripe); markKeepXray(hGrp); tagCut(hGrp, 'half_shafts_58'); return hGrp;
+    const innerX = gx + sideSign * 0.012, shLen = Math.abs(xWheel - innerX);
+    const shaft = cylX(0.012, 0.012, shLen, 22, matShaft); shaft.position.x = (xWheel + innerX) * 0.5;
+    const keyStripe = new THREE.Mesh(rbox(shLen * 0.72, 0.0030, 0.0030, 0.0008), MAT.anod('#2563eb'));
+    keyStripe.position.set((xWheel + innerX) * 0.5, 0.0122, 0);
+    const wheel = makeWheelAssy(0.076, 0.044, 'x', -sideSign); wheel.position.x = xWheel;
+    hGrp.add(largeG, hub, shaft, keyStripe, wheel); markKeepXray(hGrp); tagCut(hGrp, 'half_shafts_58'); return hGrp;
   };
-  const leftGrp = makeHalfShaft(-1), rightGrp = makeHalfShaft(1);
-  const lockCollar = cylX(0.026, 0.026, 0.018, 18, MAT.plastic('#16a34a')); lockCollar.position.set(0.104, yc, 0); lockCollar.visible = false;
+  const leftGrp = makeHalfShaftWithWheel(-1, -0.312), rightGrp = makeHalfShaftWithWheel(1, 0.312);
+  const lockCollar = cylX(0.024, 0.024, 0.022, 18, MAT.plastic('#22c55e')); lockCollar.position.set(0.112, yc, 0);
+  tagCut(lockCollar, 'half_shafts_58', null, true);
 
-  // 4. Sáu Mũi tên cong 3D chỉ chiều quay ĐÚNG VỊ TRÍ & MÀU SẮC HÌNH MẪU (Mũi tên vàng dựng trực tiếp phía trước-trái Crown Wheel!)
+  // 4. Sáu Mũi tên cong 3D chỉ chiều quay ĐÚNG VỊ TRÍ & MÀU SẮC HÌNH MẪU
   const matGoldArr = new THREE.MeshStandardMaterial({color: '#eab308', roughness: 0.28, metalness: 0.12});
-  const crvPts = [0.95, 0.68, 0.40, 0.12].map((a) => [-0.114, yc + Math.sin(a) * 0.116, Math.cos(a) * 0.116]);
+  const crvPts = [0.95, 0.68, 0.40, 0.12].map((a) => [-0.112, yc + Math.sin(a) * 0.114, Math.cos(a) * 0.114]);
   const arrCrownTube = makePipe(crvPts, 0.0038, matGoldArr, 20).mesh;
   const arrCrownHead = new THREE.Mesh(new THREE.ConeGeometry(0.0095, 0.022, 14), matGoldArr);
-  arrCrownHead.position.set(-0.114, yc + 0.004, 0.116); arrCrownHead.rotation.x = Math.PI * 0.94;
+  arrCrownHead.position.set(-0.112, yc + 0.004, 0.114); arrCrownHead.rotation.x = Math.PI * 0.94;
   const arrCrown = new THREE.Group(); arrCrown.add(arrCrownTube, arrCrownHead); markKeepXray(arrCrown);
 
-  const arrHalfL = makeCurvedArrow(0.026, 0.0026, Math.PI * 1.28, '#3b82f6', 'x', false); arrHalfL.position.set(-0.284, yc, 0);
-  const arrHalfR = makeCurvedArrow(0.026, 0.0026, Math.PI * 1.35, '#3b82f6', 'x', false); arrHalfR.position.set(0.284, yc, 0);
+  const arrHalfL = makeCurvedArrow(0.024, 0.0024, Math.PI * 1.25, '#3b82f6', 'x', false); arrHalfL.position.set(-0.185, yc, 0);
+  const arrHalfR = makeCurvedArrow(0.024, 0.0024, Math.PI * 1.32, '#3b82f6', 'x', false); arrHalfR.position.set(0.185, yc, 0);
   const arrSmallT = makeCurvedArrow(0.016, 0.0022, Math.PI * 1.38, '#16a34a', 'y', false); arrSmallT.position.set(xDiff, 0.064, 0);
   const arrSmallB = makeCurvedArrow(0.016, 0.0022, Math.PI * 1.38, '#16a34a', 'y', true); arrSmallB.position.set(xDiff, -0.064, 0);
   carrierGrp.add(arrSmallT, arrSmallB);
@@ -171,7 +168,7 @@ export function buildDiffStation() {
   let aPin = 0, aCase = 0, aL = 0, aR = 0, aPlan = 0;
   function update(S, T, dt = 0.016) {
     const df = computeDiffState(S), sp = S.speed || 0.5, kdt = S.auto ? dt : 0;
-    const wCase = (df.caseRpm / 160) * sp, wL = (df.leftRpm / 160) * sp, wR = (df.rightRpm / 160) * sp;
+    const wCase = (df.caseRpm / 150) * sp, wL = (df.leftRpm / 150) * sp, wR = (df.rightRpm / 150) * sp;
     aCase += wCase * kdt; aPin -= wCase * (36 / 12) * kdt;
     aL += wL * kdt; aR += wR * kdt; aPlan += ((wR - wL) * (16 / 11) * 0.5) * kdt;
     pinionGrp.rotation.z = aPin; propSpinGrp.rotation.z = aPin; carrierGrp.rotation.x = aCase;
@@ -180,7 +177,9 @@ export function buildDiffStation() {
     const spinning = Math.abs(df.planetSpinRpm) > 1;
     arrSmallT.visible = spinning; arrSmallB.visible = spinning;
     arrHalfL.visible = Math.abs(df.leftRpm) > 1; arrHalfR.visible = Math.abs(df.rightRpm) > 1;
-    lockCollar.visible = !!df.lock;
+    lockCollar.position.x = df.lock ? 0.096 : 0.122;
+    lockCollar.material.color.set(df.lock ? '#22c55e' : '#64748b');
+    icePatch.visible = df.mode === 'slip';
   }
   return {group: g, update};
 }
