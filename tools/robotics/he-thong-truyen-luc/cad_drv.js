@@ -36,22 +36,25 @@ export function makeGearX(R, thick, teeth, mat = MAT.steel(), boreR = R * 0.26) 
   m.userData.keepXray = true; return m;
 }
 
-/** Bánh răng côn xoay sẵn Geometry theo 6 hướng đầu đỉnh nhỏ ('+x'|'-x'|'+y'|'-y'|'+z'|'-z') — đúng góc sinh mặt nón chia. */
+/** Bánh răng côn cánh răng hình thang thuôn hội tụ đỉnh nón thật (non-indexed sắc nét) xoay sẵn theo 6 hướng. */
 export function makeBevelGear(rOut, rTop, thick, teeth, mat = MAT.steel(), dir = '+y', boreR = rOut * 0.24) {
-  const rMid = (rOut + rTop) * 0.5, dr = Math.max(0.0025, rOut - rTop);
-  const slantLen = Math.hypot(dr, thick), slopeAng = Math.atan2(dr, thick);
-  // Tạo thân hình nón rỗng đúng bán kính lỗ boreR (LatheGeometry) để bán trục đi xuyên qua sạch sẽ
-  const bR = Math.min(boreR, rTop * 0.85);
-  const body = new THREE.LatheGeometry([
-    new V2(bR, -thick * 0.5), new V2(rOut, -thick * 0.5), new V2(rTop, thick * 0.5),
-    new V2(bR, thick * 0.5), new V2(bR, -thick * 0.5),
-  ], 28);
-  const toothG = ringOf(teeth, () => {
-    const w = Math.min(0.0046, (Math.PI * 2 * rMid) / (teeth * 2.15));
-    const b = rbox(w, slantLen * 0.94, 0.0042, 0.0005);
-    b.rotateX(slopeAng); b.translate(0, 0, rMid); return b;
-  });
-  const merged = merge([body, toothG]);
+  const dr = Math.max(0.002, rOut - rTop), L = Math.hypot(dr, thick), nz = thick / L, ny = dr / L;
+  const bR = Math.min(boreR, rTop * 0.86), y0 = -thick * 0.5, y1 = thick * 0.5;
+  const body = new THREE.LatheGeometry([new V2(bR, y0), new V2(rOut, y0), new V2(rTop, y1), new V2(bR, y1), new V2(bR, y0)], 36).toNonIndexed();
+  body.deleteAttribute('uv');
+  const kTap = Math.max(0.52, rTop / rOut), hO = Math.min(0.0095, (Math.PI * 2 * rOut) / (teeth * 2.05)), hI = hO * kTap;
+  const wOB = ((Math.PI * 2 * rOut) / teeth) * 0.30, wOT = wOB * 0.44, wIB = wOB * kTap, wIT = wOT * kTap, sk = 0.0012;
+  const P = [
+    [-wOB, y0 - ny * sk, rOut - nz * sk], [wOB, y0 - ny * sk, rOut - nz * sk], [wOT, y0 + ny * hO, rOut + nz * hO], [-wOT, y0 + ny * hO, rOut + nz * hO],
+    [-wIB, y1 - ny * sk, rTop - nz * sk], [wIB, y1 - ny * sk, rTop - nz * sk], [wIT, y1 + ny * hI, rTop + nz * hI], [-wIT, y1 + ny * hI, rTop + nz * hI],
+  ];
+  const idx = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 3, 2, 6, 3, 6, 7, 0, 3, 7, 0, 7, 4, 1, 5, 6, 1, 6, 2, 0, 4, 5, 0, 5, 1];
+  const pos = new Float32Array(idx.length * 3);
+  idx.forEach((vi, k) => { pos[k * 3] = P[vi][0]; pos[k * 3 + 1] = P[vi][1]; pos[k * 3 + 2] = P[vi][2]; });
+  const oneT = new THREE.BufferGeometry(); oneT.setAttribute('position', new THREE.BufferAttribute(pos, 3)); oneT.computeVertexNormals();
+  const parts = [body];
+  for (let i = 0; i < teeth; i++) { const tg = oneT.clone(); tg.rotateY((i / teeth) * Math.PI * 2); parts.push(tg); }
+  const merged = merge(parts);
   if (dir === '-y') merged.rotateZ(Math.PI);
   else if (dir === '+x') merged.rotateZ(-Math.PI / 2);
   else if (dir === '-x') merged.rotateZ(Math.PI / 2);

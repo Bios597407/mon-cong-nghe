@@ -141,19 +141,19 @@ export function renderDrivetrainSvg(S) {
     const lockNote = df.lock ? '· 🔒 ĐÃ KHÓA VI SAI (nL = nR = n_Vỏ, Hành tinh = 0 v/p)' : '';
     return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Vi sai Hình 22.6 và 24.10">
       <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.6 &amp; Cánh Diều H24.10 — Truyền lực chính (i₀=4,10) &amp; Vi sai</text>
-      <line x1="256" y1="36" x2="256" y2="76" stroke="#334155" stroke-width="6"/><polygon points="240,76 272,76 266,100 246,100" fill="#d97706" stroke="#92400e" stroke-width="1.4"/>
-      <text x="230" y="64" text-anchor="end" font-size="11.5" font-weight="700">1. Quả dứa (${Math.round(df.propRpm)} v/p)</text>
-      <polygon points="272,62 290,74 290,178 272,190" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.4"/><text x="278" y="208" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">2. Vành chậu</text>
-      <rect x="290" y="74" width="128" height="104" rx="14" fill="none" stroke="#b91c1c" stroke-width="3"/><text x="354" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">7. Vỏ vi sai (${mc} v/p)</text>
-      <line x1="354" y1="74" x2="354" y2="178" stroke="#475569" stroke-width="3"/>
-      <polygon points="334,82 374,82 365,108 343,108" fill="#fb923c" stroke="#c2410c" stroke-width="1.6"/>
-      <polygon points="343,144 365,144 374,170 334,170" fill="#fb923c" stroke="#c2410c" stroke-width="1.6"/>
-      <text x="424" y="96" font-size="11.5" font-weight="700" fill="#c2410c">3. Hành tinh (${Math.round(df.planetSpinRpm)} v/p)</text>
-      <polygon points="318,104 342,113 342,139 318,148" fill="#16a34a" stroke="#166534" stroke-width="1.4"/>
-      <polygon points="390,104 366,113 366,139 390,148" fill="#16a34a" stroke="#166534" stroke-width="1.4"/>
-      <line x1="112" y1="126" x2="318" y2="126" stroke="#16a34a" stroke-width="5"/><line x1="390" y1="126" x2="564" y2="126" stroke="#16a34a" stroke-width="5"/>
-      ${node(18, 98, 96, 54, ml === 0 ? '#fee2e2' : '#dcfce7', ml === 0 ? '#dc2626' : '#16a34a', '8. Bánh Trái', `${ml} v/p`)}
-      ${node(564, 98, 96, 54, df.tractionLost ? '#fee2e2' : '#dcfce7', df.tractionLost ? '#dc2626' : '#16a34a', '5. Bánh Phải', `${mr} v/p`)}
+      <line x1="256" y1="36" x2="256" y2="76" stroke="#15803d" stroke-width="6"/><polygon points="240,76 272,76 266,100 246,100" fill="#22c55e" stroke="#15803d" stroke-width="1.4"/>
+      <text x="230" y="64" text-anchor="end" font-size="11.5" font-weight="700" fill="#15803d">1. Quả dứa (${Math.round(df.propRpm)} v/p)</text>
+      <polygon points="272,62 290,74 290,178 272,190" fill="#f59e0b" stroke="#b45309" stroke-width="1.4"/><text x="278" y="208" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">2. Vành chậu</text>
+      <rect x="290" y="74" width="128" height="104" rx="14" fill="none" stroke="#dc2626" stroke-width="3"/><text x="354" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">7. Vỏ vi sai (${mc} v/p)</text>
+      <line x1="354" y1="74" x2="354" y2="178" stroke="#15803d" stroke-width="3"/>
+      <polygon points="334,82 374,82 365,108 343,108" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/>
+      <polygon points="343,144 365,144 374,170 334,170" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/>
+      <text x="424" y="96" font-size="11.5" font-weight="700" fill="#15803d">3. Hành tinh (${Math.round(df.planetSpinRpm)} v/p)</text>
+      <polygon points="318,104 342,113 342,139 318,148" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.4"/>
+      <polygon points="390,104 366,113 366,139 390,148" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.4"/>
+      <line x1="112" y1="126" x2="318" y2="126" stroke="#3b82f6" stroke-width="5"/><line x1="390" y1="126" x2="564" y2="126" stroke="#3b82f6" stroke-width="5"/>
+      ${node(18, 98, 96, 54, ml === 0 ? '#fee2e2' : '#dbeafe', ml === 0 ? '#dc2626' : '#2563eb', '8. Bán trục Trái', `${ml} v/p`)}
+      ${node(564, 98, 96, 54, df.tractionLost ? '#fee2e2' : '#dbeafe', df.tractionLost ? '#dc2626' : '#2563eb', '5. Bán trục Phải', `${mr} v/p`)}
       <text x="340" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">n_Trái (${ml}) + n_Phải (${mr}) = 2 × n_Vỏ (${2 * mc}) ${lockNote}</text></svg>`;
   }
   const bars = [['1', 3.81], ['2', 2.37], ['3', 1.53], ['4', 1.00]];
