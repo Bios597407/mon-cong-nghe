@@ -101,7 +101,10 @@ export function updateLiveDom(S) {
 
 export function renderGuideHtml(S, STEPS) {
   const st = STEPS[S.step], pr = PREDICTIONS[S.station], picked = S.diagPick[S.station];
-  const phs = (STATION_PHASES[S.station] || []).map(([p, lb]) => `<button class="vl-phbtn" data-ph="${p}">${lb}</button>`).join('');
+  const phs = (STATION_PHASES[S.station] || []).map(([lb, patch], idx) => {
+    const act = Object.entries(patch).every(([k, v]) => S[k] === v);
+    return `<button class="vl-phbtn ${act ? 'on' : ''}" data-phidx="${idx}">${lb}</button>`;
+  }).join('');
   return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h3 class="vl-gt">${st.title}</h3><p class="vl-gb">${st.body}</p><div class="vl-phases" style="margin-top:5px">${phs}</div></div>`
     + `<div class="vl-diag"><div class="vl-diag-q">${pr.q}</div><div class="vl-dopts">${pr.opts.map((o, i) => `<button class="vl-dopt ${picked === i ? (i === pr.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${o}</button>`).join('')}</div></div>`
     + `<div class="vl-ctrls">`

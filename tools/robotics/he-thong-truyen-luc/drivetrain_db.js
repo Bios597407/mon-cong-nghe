@@ -9,12 +9,12 @@ export const STATIONS = {
 };
 
 export const STATION_PHASES = {
-  overview: [[0.05, 'FR · Cầu sau'], [0.35, 'FF · Cầu trước'], [0.65, '4WD · 2 Cầu (HO7.1)'], [0.90, 'EV / Xe máy']],
-  clutch: [[0.05, 'Đóng chặt (0%)'], [0.45, 'Rà bán côn (48%)'], [0.88, 'Mở ngắt hoàn toàn (100%)']],
-  gearbox: [[0.10, 'Số 1 (Tải lớn)'], [0.38, 'Số 2–3 (Trung bình)'], [0.68, 'Số 4 (Truyền thẳng)'], [0.92, 'Số R (Đảo chiều)']],
-  cardan: [[0.08, 'Cầu phẳng β=4°'], [0.48, 'Nhún gồ ghề ΔL'], [0.85, 'Góc lớn β=26°']],
-  differential: [[0.12, 'Đi thẳng (nL=nR)'], [0.45, 'Rẽ Trái (nR>nL)'], [0.78, 'Trượt 1 bánh / TCS']],
-  dyno_ops: [[0.10, 'Đề máy ở N'], [0.45, 'Khởi hành Số 1'], [0.82, 'Leo dốc 20%']],
+  overview: [['FR · Cầu sau', {layoutMode: 'fr'}], ['FF · Cầu trước', {layoutMode: 'ff'}], ['4WD · 2 Cầu', {layoutMode: 'awd'}], ['Xe điện EV', {layoutMode: 'ev'}], ['Xe máy H34.4', {layoutMode: 'moto'}]],
+  clutch: [['Đóng chặt (0%)', {clutchPct: 0, wornDisc: false}], ['Rà bán côn (48%)', {clutchPct: 48, wornDisc: false}], ['Cắt hoàn toàn', {clutchPct: 100, wornDisc: false}], ['Mòn đĩa trượt', {clutchPct: 0, wornDisc: true}]],
+  gearbox: [['Số 1', {gear: '1', gbMode: '3shaft'}], ['Số 2', {gear: '2', gbMode: '3shaft'}], ['Số 4 (Thẳng)', {gear: '4', gbMode: '3shaft'}], ['Số R (Lùi)', {gear: 'R', gbMode: '3shaft'}], ['2 trục FF', {gbMode: '2shaft'}]],
+  cardan: [['Phẳng (4°)', {cardanDeg: 4, bumpOn: false, badPhase: false}], ['Nhún gồ ghề', {cardanDeg: 16, bumpOn: true, badPhase: false}], ['Lệch pha 90°', {cardanDeg: 22, bumpOn: true, badPhase: true}]],
+  differential: [['Đi thẳng (nL=nR)', {diffMode: 'straight', diffLock: false}], ['Rẽ Trái (nR>nL)', {diffMode: 'left', diffLock: false}], ['Rẽ Phải (nL>nR)', {diffMode: 'right', diffLock: false}], ['Sa lầy 1 bánh', {diffMode: 'slip', diffLock: false}], ['Khóa Vi sai / TCS', {diffMode: 'slip', diffLock: true}]],
+  dyno_ops: [['Đề máy ở N', {gear: 'N', clutchPct: 100, gradePct: 6}], ['Khởi hành Số 1', {gear: '1', clutchPct: 0, gradePct: 12}], ['Dốc 20% (Số 4)', {gear: '4', clutchPct: 0, gradePct: 20}], ['Về Số 1 leo dốc', {gear: '1', clutchPct: 0, gradePct: 20}]],
 };
 
 export const LAYOUT_MODES = [

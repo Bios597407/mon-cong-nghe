@@ -90,11 +90,11 @@ export function getStationCallouts(S) {
       bannerDetail: df.tractionLost ? '🚨 SA LẦY BÙN TRƠN: Bánh trái đứng im (0 v/p), bánh phải quay trơn gấp đôi! Bấm [🔒 Khóa vi sai / TCS] cứu xe!' : `Đẳng thức động học luôn giữ chuẩn: nL + nR = ${ml + mr} = 2 × ${mc} (v/p).`,
       bannerTone: df.tractionLost ? 'bad' : df.lock ? 'ok' : 'on', inspKey: S.inspKey,
       items: [
-        L([-0.025, Y0 + 0.125, 0.12], 'L', '(1) Quả dứa côn', `Vào: ${Math.round(df.propRpm)} v/p`, 'final_pinion_1'),
-        L([-0.042, Y0 + 0.175, 0.02], 'L', '(2, 7) Vành chậu & Vỏ', `Đổi 90° · ${mc} v/p`, 'crown_wheel_2', 'ok'),
-        L([0.002, Y0 + 0.155, 0.01], 'R', '(3, 6) Hành tinh', Math.abs(df.planetSpinRpm) < 1 ? 'Khóa cứng cùng vỏ' : 'Tự quay trên trục (6)', 'planet_spider_3', Math.abs(df.planetSpinRpm) > 1 ? 'on' : ''),
-        L([-0.245, Y0 + 0.175, 0.02], 'L', '(8) Bán trục Trái', `n_Trái = ${ml} v/p`, 'half_shafts_58', ml === 0 ? 'bad' : 'ok'),
-        L([0.245, Y0 + 0.175, 0.02], 'R', '(5) Bán trục Phải', `n_Phải = ${mr} v/p`, 'half_shafts_58', df.tractionLost ? 'bad' : 'ok'),
+        L([-0.062, Y0 + 0.120, 0.12], 'L', '(1) Quả dứa côn', `Vào: ${Math.round(df.propRpm)} v/p`, 'final_pinion_1'),
+        L([-0.044, Y0 + 0.175, 0.02], 'L', '(2, 7) Vành chậu & Vỏ', `Đổi 90° · ${mc} v/p`, 'crown_wheel_2', 'ok'),
+        L([0.0, Y0 + 0.155, 0.01], 'R', '(3, 6) Hành tinh', Math.abs(df.planetSpinRpm) < 1 ? 'Khóa cứng cùng vỏ' : 'Tự quay trên trục (6)', 'planet_spider_3', Math.abs(df.planetSpinRpm) > 1 ? 'on' : ''),
+        L([-0.250, Y0 + 0.175, 0.02], 'L', '(8) Bán trục Trái', `n_Trái = ${ml} v/p`, 'half_shafts_58', ml === 0 ? 'bad' : 'ok'),
+        L([0.250, Y0 + 0.175, 0.02], 'R', '(5) Bán trục Phải', `n_Phải = ${mr} v/p`, 'half_shafts_58', df.tractionLost ? 'bad' : 'ok'),
       ],
     };
   }

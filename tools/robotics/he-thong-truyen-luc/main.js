@@ -1,5 +1,5 @@
 // Giao diện Split-Studio Chặng 5: Ô tô & Hệ thống Truyền lực (SGK CN11 Chương VII, Bài 21–22 KNTT · Chủ đề 7 CD · Bài 32–34 SC).
-import {GEAR_SPECS, PART_INFO, PREDICTIONS, DRV_QUIZ} from './drivetrain_db.js';
+import {STATION_PHASES, GEAR_SPECS, PART_INFO, PREDICTIONS, DRV_QUIZ} from './drivetrain_db.js';
 import {computeCardanState, computeDiffState, computeVehicleMetrics} from './kinematics_sim.js';
 import {drvAudio} from './drivetrain_audio.js';
 import {createDrivetrainScene} from './drivetrain3d.js';
@@ -51,15 +51,12 @@ function applyLayout() {
   syncSize(); requestAnimationFrame(syncSize);
 }
 function renderInspector() { const box = $('inspCard'), h = renderInspectorHtml(S.inspKey); box.classList.toggle('on', !!h); box.innerHTML = h; scn.dirty(); }
-function updatePhaseHighlights() {
-  document.querySelectorAll('.vl-phbtn').forEach((el, i) => { el.classList.toggle('on', Math.abs(S.prog - +el.dataset.ph) < 0.16); });
-}
 function renderTopAndOverlays() {
   $('vlTabs').innerHTML = renderTopBarHtml(S, STEPS);
   $('tabBar').innerHTML = TABS.map(([k, lb]) => `<button class="vl-tg ${S.tab === k ? 'on' : ''}" data-tab="${k}">${lb}</button>`).join('');
   renderInspector();
 }
-function syncAll() { renderTopAndOverlays(); $('pBody').innerHTML = renderDrvPanelHtml(S); $('guide').innerHTML = renderGuideHtml(S, STEPS); updatePhaseHighlights(); scn.dirty(); }
+function syncAll() { renderTopAndOverlays(); $('pBody').innerHTML = renderDrvPanelHtml(S); $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
 function goStep(idx) {
   S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step);
   const st = STEPS[S.step]; Object.assign(S, {station: st.station, tab: st.tab, auto: true, inspKey: null, grindWarn: false});
@@ -85,7 +82,10 @@ $('vl').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeInsp') { S.inspKey = null; renderInspector(); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
-  if (b.dataset.ph !== undefined) { S.prog = +b.dataset.ph; S.auto = false; drvAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.phidx !== undefined) {
+    const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx];
+    if (it) { Object.assign(S, it[1]); S.auto = true; drvAudio.shiftClick(); syncAll(); } return;
+  }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
   if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('httl:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; drvAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
@@ -168,7 +168,6 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const T = now / 1000;
   if (S.auto) {
     S.prog = (S.prog + dt * 0.16 * (S.speed || 0.5)) % 1;
-    updatePhaseHighlights();
     if ((uiCool += dt) > 0.12) {
       uiCool = 0; const df = computeDiffState(S), cd = computeCardanState(S, T * 5);
       S.hist.push({l: Math.abs(df.leftRpm) * cd.rOut, r: Math.abs(df.rightRpm)});
@@ -176,7 +175,7 @@ function loop(now) {
       updateLiveDom(S);
     }
   }
-  if (scn.frame(S, T, S.auto)) syncCalloutsOverlay(ov, S, scn.toScreen, gl.getBoundingClientRect(), getStationCallouts);
+  if (scn.frame(S, T, S.auto, dt)) syncCalloutsOverlay(ov, S, scn.toScreen, gl.getBoundingClientRect(), getStationCallouts);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

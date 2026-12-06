@@ -42,7 +42,7 @@ export function buildDrivetrainWorld() {
   });
 
   let prevInsp = null;
-  function update(S, T = 0) {
+  function update(S, T = 0, dt = 0.016) {
     st1.group.visible = S.station === 'overview';
     st2.group.visible = S.station === 'clutch';
     st3.group.visible = S.station === 'gearbox';
@@ -50,12 +50,12 @@ export function buildDrivetrainWorld() {
     st5.group.visible = S.station === 'differential';
     st6.group.visible = S.station === 'dyno_ops';
 
-    if (st1.group.visible) st1.update(S, T);
-    if (st2.group.visible) st2.update(S, T);
-    if (st3.group.visible) st3.update(S, T);
-    if (st4.group.visible) st4.update(S, T);
-    if (st5.group.visible) st5.update(S, T);
-    if (st6.group.visible) st6.update(S, T);
+    if (st1.group.visible) st1.update(S, T, dt);
+    if (st2.group.visible) st2.update(S, T, dt);
+    if (st3.group.visible) st3.update(S, T, dt);
+    if (st4.group.visible) st4.update(S, T, dt);
+    if (st5.group.visible) st5.update(S, T, dt);
+    if (st6.group.visible) st6.update(S, T, dt);
 
     if (S.inspKey || prevInsp) {
       const pulse = 0.36 + 0.22 * Math.sin(T * 6);
@@ -120,7 +120,7 @@ export function createDrivetrainScene(canvas) {
     const v = new THREE.Vector3(p[0], p[1], p[2]).project(st.camera), r = canvas.getBoundingClientRect();
     return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height, v.z <= 1];
   };
-  const frame = (S, T, anim) => {
+  const frame = (S, T, anim, dt = 0.016) => {
     if (goal) {
       const k = 0.16; for (let i = 0; i < 3; i++) cam.t[i] += (goal.t[i] - cam.t[i]) * k;
       const da = ((goal.az - cam.az + 540) % 360) - 180; cam.az += da * k; cam.el += (goal.el - cam.el) * k; cam.d += (goal.d - cam.d) * k;
@@ -128,7 +128,7 @@ export function createDrivetrainScene(canvas) {
       need = 2;
     }
     if (!anim && need <= 0) return false;
-    need--; world.update(S, T);
+    need--; world.update(S, T, dt);
     const asp = size.h > 10 ? size.w / size.h : 1.35;
     const fitD = cam.d * (asp < 1.25 ? Math.min(1.52, 1.26 / Math.max(0.7, asp)) : 1);
     st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: fitD, sx: 0, sy: 0}, new THREE.Vector3(0, 0.13, 0));

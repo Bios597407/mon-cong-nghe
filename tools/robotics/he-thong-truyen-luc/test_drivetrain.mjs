@@ -90,14 +90,18 @@ const MODES = [
 const world = buildDrivetrainWorld();
 for (const m of MODES) {
   for (const prog of [0, 0.25, 0.5, 0.75]) {
-    const st = {prog, rpm: 2200, speed: 0.5, loadPct: 60, clutchPct: 0, gear: '2', cardanDeg: 14, gradePct: 12, ...m};
-    world.update(st, 1.2 + prog);
+    const st = {prog, auto: true, rpm: 2200, speed: 0.5, loadPct: 60, clutchPct: 0, gear: '2', cardanDeg: 14, gradePct: 12, ...m};
+    world.update(st, 1.2 + prog, 0.12);
     world.root.updateMatrixWorld(true);
     const box = new THREE.Box3();
     let visCount = 0;
     world.root.traverse((o) => {
       if (!o.isMesh) return;
       for (let p = o; p; p = p.parent) if (!p.visible) return;
+      // Kiểm định chống xoay lắc Euler (cấm vừa đặt rotation.x/z = ±π/2 vừa xoay trục vuông góc trên cùng 1 mesh)
+      const rx = Math.abs(o.rotation.x), rz = Math.abs(o.rotation.z);
+      assert.ok(!(Math.abs(rx - Math.PI / 2) < 0.02 && rz > 0.02), `Lỗi xoay Euler X+Z trên mesh ${o.userData.part}`);
+      assert.ok(!(Math.abs(rz - Math.PI / 2) < 0.02 && rx > 0.02), `Lỗi xoay Euler Z+X trên mesh ${o.userData.part}`);
       visCount++;
       box.expandByObject(o);
     });
