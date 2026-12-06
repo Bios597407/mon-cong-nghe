@@ -80,29 +80,31 @@ export function renderDiagramTab(S) {
       [56, '1. Công nghệ chế tạo phôi (đúc, rèn, dập, hàn,...)', '#fed7aa', true],
       [108, '2. Gia công tạo hình (tiện, phay, mài H11.4,...)', '#bae6fd', true],
       [160, '3. Xử lí và bảo vệ (nhiệt luyện, mạ, sơn, anod,...)', '#bbf7d0', true],
-      [230, '4. Lắp ráp sản phẩm (Lắp lẫn hoàn toàn)', '#e9d5ff', true],
-      [282, '5. Đóng gói sản phẩm', '#fde68a', false],
+      [234, '4. Lắp ráp sản phẩm (Lắp lẫn hoàn toàn)', '#e9d5ff', true],
+      [286, '5. Đóng gói sản phẩm', '#fde68a', false],
     ];
-    return `<svg class="vl-svg" data-flowstg="${stg}" viewBox="0 0 600 315" aria-label="Sơ đồ Quá trình sản xuất cơ khí Hình 11.2">
+    return `<svg class="vl-svg" data-flowstg="${stg}" viewBox="0 0 600 320" aria-label="Sơ đồ Quá trình sản xuất cơ khí Hình 11.2">
       <defs><marker id="fArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#334155"/></marker></defs>
-      <rect width="600" height="315" fill="#fffdf8"/>
+      <rect width="600" height="320" fill="#fffdf8"/>
       <text x="14" y="19" font-size="12.5" font-weight="700">Sơ đồ tổng quát Quá trình Sản xuất Cơ khí (Chuẩn Hình 11.2 SGK tr.54)</text>
       <rect x="260" y="26" width="104" height="20" rx="4" fill="#a3e635" stroke="#3f6212" stroke-width="1.2"/>
       <text x="312" y="40" text-anchor="middle" font-size="10.5" font-weight="700">Vật liệu</text>
       <line x1="312" y1="46" x2="312" y2="55" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
-      <rect x="18" y="64" width="88" height="236" rx="7" fill="${rej ? '#fee2e2' : '#cbe7ee'}" stroke="${rej ? '#dc2626' : '#0284c7'}" stroke-width="1.5"/>
-      <text x="56" y="182" text-anchor="middle" font-size="10.2" font-weight="700" fill="${rej ? '#991b1b' : '#0f172a'}" transform="rotate(-90 56 182)">Phế phẩm và phế liệu</text>
-      <text x="72" y="182" text-anchor="middle" font-size="9.4" fill="#334155" transform="rotate(-90 72 182)">(Không đạt &amp; không sửa được)</text>
-      ${rows.map(([y, lb, col, hasQc], i) => `<rect class="fl-box" data-fi="${i}" x="170" y="${y}" width="284" height="24" rx="5" fill="${col}" stroke="${stg === i ? '#ea580c' : '#334155'}" stroke-width="${stg === i ? 2.6 : 1.2}"/>
-        <text x="312" y="${y + 16}" text-anchor="middle" font-size="10.4" font-weight="700">${lb}</text>
-        ${hasQc ? `<polygon points="312,${y + 26} 348,${y + 35} 312,${y + 44} 276,${y + 35}" fill="#bef264" stroke="#3f6212"/>
-          <text x="312" y="${y + 38}" text-anchor="middle" font-size="8.8" font-weight="700">Kiểm tra</text>
-          <text x="326" y="${y + 52}" font-size="8.6" font-weight="700" fill="#15803d">Đạt</text>
-          <line x1="276" y1="${y + 35}" x2="108" y2="${y + 35}" stroke="${rej && i >= 1 ? '#dc2626' : '#64748b'}" stroke-width="${rej && i >= 1 ? 2.2 : 1.1}" marker-end="url(#fArr)"/>
-          <path d="M348 ${y + 35} H502 V${y + 12} H456" fill="none" stroke="#475569" stroke-width="1.1" marker-end="url(#fArr)"/>
-          <text x="476" y="${y + 46}" text-anchor="middle" font-size="8.6" fill="#475569">Chưa đạt</text>` : ''}`).join('')}
-      <rect x="252" y="207" width="120" height="17" rx="4" fill="#fed7aa" stroke="#9a3412" stroke-width="1.1"/>
-      <text x="312" y="219" text-anchor="middle" font-size="9.8" font-weight="700">Chi tiết máy</text>
+      <rect x="18" y="64" width="88" height="242" rx="7" fill="${rej ? '#fee2e2' : '#cbe7ee'}" stroke="${rej ? '#dc2626' : '#0284c7'}" stroke-width="1.5"/>
+      <text x="56" y="185" text-anchor="middle" font-size="10.2" font-weight="700" fill="${rej ? '#991b1b' : '#0f172a'}" transform="rotate(-90 56 185)">Phế phẩm và phế liệu</text>
+      <text x="72" y="185" text-anchor="middle" font-size="9.4" fill="#334155" transform="rotate(-90 72 185)">(Không đạt &amp; không sửa được)</text>
+      ${rows.map(([y, lb, col, hasQc], i) => `<rect class="fl-box" data-fi="${i}" x="170" y="${y}" width="284" height="22" rx="5" fill="${col}" stroke="${stg === i ? '#ea580c' : '#334155'}" stroke-width="${stg === i ? 2.6 : 1.2}"/>
+        <text x="312" y="${y + 15}" text-anchor="middle" font-size="10.4" font-weight="700">${lb}</text>
+        ${hasQc ? `<polygon points="312,${y + 24} 350,${y + 32} 312,${y + 40} 274,${y + 32}" fill="#bef264" stroke="#3f6212"/>
+          <text x="312" y="${y + 35}" text-anchor="middle" font-size="8.4" font-weight="700">Kiểm tra</text>
+          <line x1="312" y1="${y + 40}" x2="312" y2="${y + 51}" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
+          <text x="320" y="${y + 49}" font-size="8.4" font-weight="700" fill="#15803d">Đạt</text>
+          <line x1="274" y1="${y + 32}" x2="108" y2="${y + 32}" stroke="${rej && i >= 1 ? '#dc2626' : '#64748b'}" stroke-width="${rej && i >= 1 ? 2.2 : 1.1}" marker-end="url(#fArr)"/>
+          <path d="M350 ${y + 32} H502 V${y + 11} H456" fill="none" stroke="#475569" stroke-width="1.1" marker-end="url(#fArr)"/>
+          <text x="476" y="${y + 44}" text-anchor="middle" font-size="8.6" fill="#475569">Chưa đạt</text>` : ''}`).join('')}
+      <rect x="252" y="212" width="120" height="16" rx="4" fill="#fed7aa" stroke="#9a3412" stroke-width="1.1"/>
+      <text x="312" y="223.5" text-anchor="middle" font-size="9.8" font-weight="700">Chi tiết máy</text>
+      <line x1="312" y1="228" x2="312" y2="233" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
     </svg><div class="vl-metrics"><div><small>TỈ LỆ ĐẠT CỔNG LASER QC</small><b class="mono">${vn(m.passRate, 1)}% Đạt (±${vn(S.tolMm, 2)} mm)</b></div>
       <div class="hi"><small>TRẠM LẮP RÁP SỐ 4–5</small><b style="color:${m.interchangeable ? '#15803d' : '#b91c1c'}">${m.interchangeable ? 'Lắp lẫn hoàn toàn tự động!' : 'Xy-lanh khí nén đã gạt loại!'}</b></div></div>`;
   }

@@ -29,8 +29,11 @@ export function renderCurveTab(S, mat) {
     const pts = buildStressCurve(m, S.tempC, 96), d = pts.map(([e, sg], i) => `${i ? 'L' : 'M'}${X(e).toFixed(1)} ${Y(sg).toFixed(1)}`).join('');
     let tip = [0, 0]; for (const pt of pts) if (pt[1] > 0) tip = pt;
     const col = anonLabel ? '#475569' : m.curveColor, lb = anonLabel || m.short;
+    const atRight = X(tip[0]) > x1 - 115;
+    const lx = atRight ? Math.min(x1 - 4, X(tip[0]) - 6) : Math.max(x0 + 4, X(tip[0]) + 6);
+    const ly = Math.max(y1 + 14, Y(tip[1]) + (atRight ? 15 : -5));
     return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${dashed ? 2.3 : 3.3}" ${dashed ? 'stroke-dasharray="7 4" opacity="0.85"' : ''}/>`
-      + `<text x="${Math.min(x1 - 6, X(tip[0]) + 6).toFixed(1)}" y="${Math.max(y1 + 13, Y(tip[1]) - 5).toFixed(1)}" font-size="11.4" font-weight="700" fill="${col}">${esc(lb)}</text>`;
+      + `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${atRight ? 'end' : 'start'}" font-size="11.5" font-weight="700" fill="${col}">${esc(lb)}</text>`;
   };
   const twinOn = !!S.twin && !masked, cmp = BY_ID[S.compareId] || BY_ID.thep_c45;
   const cmpSet = new Set(masked ? [] : S.pinned); if (twinOn) cmpSet.add(cmp.id); cmpSet.delete(mat.id);
@@ -136,9 +139,9 @@ export function renderMicroTab(S, mat) {
     <defs><clipPath id="lens"><circle cx="160" cy="170" r="122"/></clipPath></defs>
     <circle cx="160" cy="170" r="128" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/><g clip-path="url(#lens)"><rect x="30" y="40" width="260" height="260" fill="#fff"/>${inner}</g>
     <line x1="112" y1="268" x2="208" y2="268" stroke="#16181d" stroke-width="2.5"/><text x="160" y="285" text-anchor="middle" font-size="11" font-weight="700">50 μm (500×)</text>
-    <text x="312" y="48" font-size="15" font-weight="800" fill="${masked ? '#334155' : mat.badge}">${esc(dispTitle)}</text>
-    <text x="312" y="69" font-size="11.6" font-weight="600" fill="#475569">${esc(dispSub)}</text>
-    <foreignObject x="312" y="84" width="272" height="236"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 12.6px/1.48 'Be Vietnam Pro',sans-serif;color:#1e293b">
+    <foreignObject x="310" y="28" width="278" height="300"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 12.4px/1.45 'Be Vietnam Pro',sans-serif;color:#1e293b">
+      <div style="font-size:14.5px;font-weight:800;color:${masked ? '#334155' : mat.badge};margin-bottom:3px">${esc(dispTitle)}</div>
+      <div style="font-size:11.6px;font-weight:600;color:#475569;margin-bottom:8px">${esc(dispSub)}</div>
       <p style="margin:0 0 8px"><b>Cấu trúc vi mô:</b> ${esc(masked ? 'Quan sát hình dạng pha tinh thể / mạch phân tử bên kính hiển vi để suy luận nhóm vật liệu.' : mat.microDesc)}</p>
       <p style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#f1f5f9"><b>Cơ chế vật lí lúc thử:</b> ${esc(mechNote)}</p>
       <p style="margin:0;color:#475569"><b>Ứng dụng SGK:</b> ${esc(masked ? '(Mở khóa sau khi phá án thành công ở Tab Giám định)' : mat.uses)}</p></div></foreignObject></svg>`;

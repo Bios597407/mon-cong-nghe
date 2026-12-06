@@ -8,12 +8,12 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl :is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .vl button:active:not(:disabled){transform:scale(.97)}
 .vl-card{background:#fff;border-radius:16px;box-shadow:0 0 0 .5px rgba(15,23,42,.09),0 14px 32px -20px rgba(15,23,42,.38)}
-.vl-tabs{grid-area:tabs;display:flex;align-items:center;gap:clamp(4px,0.42vw,6px);overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.vl-tabs::-webkit-scrollbar{display:none}
+.vl-tabs{grid-area:tabs;display:flex;align-items:center;gap:clamp(4px,0.42vw,6px);row-gap:5px;flex-wrap:wrap}
 .vl-tab{height:clamp(34px,2.35vw,36px);padding:0 clamp(7px,0.75vw,11px) 0 4px;border-radius:999px;border:1px solid #dce1e8;background:#fff;display:inline-flex;align-items:center;gap:clamp(4px,0.45vw,6px);font-weight:600;font-size:clamp(11.5px,0.82vw,13px);color:#16181d;white-space:nowrap;flex:none}
 .vl-tab:hover:not(.on){border-color:#94a3b8;background:#f8fafc}
 .vl-tab b{width:25px;height:25px;border-radius:50%;background:#eef0f3;display:grid;place-items:center;font-size:12px}
 .vl-tab.on{background:#0f172a;border-color:#0f172a;color:#fff;box-shadow:0 6px 14px -8px rgba(15,23,42,.6)}.vl-tab.on b{background:#f97316;color:#fff}.vl-tab.done:not(.on) b{background:#16a34a;color:#fff}
-.vl-tools{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
+.vl-tools{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .vl-seg{display:inline-flex;border:1px solid #d9dde3;border-radius:999px;overflow:hidden;background:#fff}
 .vl-seg button{height:clamp(31px,2.2vw,33px);padding:0 clamp(7px,0.7vw,10px);border:0;background:transparent;font-size:clamp(11.5px,0.78vw,12px);font-weight:600;color:#334155;white-space:nowrap}
 .vl-seg button.on{background:#0f172a;color:#fff}
@@ -103,7 +103,7 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
   .vl-guide{max-height:none;grid-template-columns:minmax(0,1fr);align-content:start;padding:10px 12px}
 }
 @media (max-width:900px){
-  html,body{overflow:auto!important}.vl{position:relative;top:auto;bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 54svh auto auto;grid-template-areas:"tabs" "stage" "paper" "guide";padding:8px 10px 76px}
+  html,body{overflow:auto!important}.vl{position:relative;top:auto;bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 54svh auto auto;grid-template-areas:"tabs" "stage" "paper" "guide";padding:calc(var(--bg-bar,48px) + 8px) 10px calc(84px + env(safe-area-inset-bottom))}
   .vl-guide{grid-template-columns:minmax(0,1fr);max-height:none}
 }
 html[data-chieu] .vl-gb,html[data-chieu] .vl-dopt{font-size:15.5px;color:#000}html[data-chieu] .vl-gt{font-size:21px;color:#000}html[data-chieu] .vl-tab,html[data-chieu] .vl-util,html[data-chieu] .vl-chip,html[data-chieu] .vl-tg{font-size:13.5px;border-color:#475569}html[data-chieu] .vl-metrics b{font-size:14.5px}

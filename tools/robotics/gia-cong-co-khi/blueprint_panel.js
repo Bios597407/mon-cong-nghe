@@ -37,7 +37,7 @@ function renderVectorsTab(S) {
       <text x="540" y="167" font-size="11.5" font-weight="700" fill="#15803d">γ=${TOOL_ANGLES.gamma}°</text>
       <text x="512" y="188" font-size="11.5" font-weight="700" fill="#1e293b">β=${TOOL_ANGLES.beta}°</text>
       <text x="491" y="222" font-size="11.5" font-weight="700" fill="#2563eb">α=${TOOL_ANGLES.alpha}°</text>
-      <text x="400" y="248" font-size="11.5" fill="#334155">Mặt trước thoát phoi · Mặt sau</text>
+      <text x="400" y="248" font-size="11.5" fill="#334155">Trước: thoát phoi · Sau: α</text>
       <text x="400" y="266" font-size="11.5" font-weight="700" fill="#e3562a">Chiều sâu cắt t = ${vn(S.depth, 1)} mm</text>
     </svg><div class="vl-metrics"><div><small>TRẠNG THÁI CẮT</small><b>${esc(cut.summary)}</b></div><div class="hi"><small>CẢNH BÁO DAO</small><b>${cut.overload ? 'QUÁ TẢI LỰC CẮT!' : 'Chế độ cắt an toàn'}</b></div></div>`;
   }

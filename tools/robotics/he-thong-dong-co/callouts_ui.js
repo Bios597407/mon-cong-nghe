@@ -47,14 +47,14 @@ export function syncCalloutsOverlay(ov, S, toScreen, rect) {
   if (tEl.textContent !== data.bannerTitle) tEl.textContent = data.bannerTitle;
   if (dEl.textContent !== data.bannerDetail) dEl.textContent = data.bannerDetail;
 
-  const narrow = rect.width < 540;
+  const narrow = rect.width < 540, canLabels = rect.width >= 380 && rect.height >= 240;
   const barHtml = `<button class="vl-chip ${S.auto ? 'on' : ''}" data-op="play">${S.auto ? '⏸ Dừng' : '▶ Chạy'}</button>`
     + [0.25, 0.5, 1.0].map((v) => `<button class="vl-chip ${Math.abs((S.speed || 0.5) - v) < 0.08 ? 'on' : ''}" data-op="spd" data-val="${v}">×${v}</button>`).join('')
     + `<button class="vl-chip ${S.xrayOn ? 'on' : ''}" data-op="xray">🔪 ${narrow ? 'Xuyên' : 'Nhìn xuyên'}</button>`
-    + `<button class="vl-chip ${S.labelsOn !== false ? 'on' : ''}" data-op="labels">🏷️ ${narrow ? 'Nhãn' : 'Nhãn 3D'}</button>`;
+    + (canLabels ? `<button class="vl-chip ${S.labelsOn !== false ? 'on' : ''}" data-op="labels">🏷️ ${narrow ? 'Nhãn' : 'Nhãn 3D'}</button>` : '');
   if (ov.bar.dataset.k !== barHtml) { ov.bar.dataset.k = barHtml; ov.bar.innerHTML = barHtml; }
 
-  const show = S.labelsOn !== false && rect.width >= 380 && rect.height >= 240;
+  const show = S.labelsOn !== false && canLabels;
   const compact = rect.width < 600;
   ov.stage?.classList?.toggle('compact-call', compact);
   if (!show) { ov.calls.forEach((c) => { c.style.display = 'none'; }); ov.svg.innerHTML = ''; return; }

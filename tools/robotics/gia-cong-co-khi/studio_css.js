@@ -6,11 +6,11 @@ html,body{margin:0;background:#f4f5f7;overflow:hidden}
 .vl *{box-sizing:border-box}.vl button{font-family:inherit;cursor:pointer}
 .vl :is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .vl-card{background:#fff;border-radius:16px;box-shadow:0 0 0 .5px rgba(16,24,40,.08),0 12px 28px -20px rgba(16,24,40,.35)}
-.vl-tabs{grid-area:tabs;display:flex;align-items:center;gap:clamp(4px,0.42vw,6px);overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.vl-tabs::-webkit-scrollbar{display:none}
+.vl-tabs{grid-area:tabs;display:flex;align-items:center;gap:clamp(4px,0.42vw,6px);row-gap:5px;flex-wrap:wrap}
 .vl-tab{height:35px;padding:0 11px 0 5px;border-radius:999px;border:1px solid #e2e5ea;background:#fff;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#16181d;white-space:nowrap;flex:none}
 .vl-tab b{width:25px;height:25px;border-radius:50%;background:#eef0f3;display:grid;place-items:center;font-size:12px}
 .vl-tab.on{background:#16181d;border-color:#16181d;color:#fff}.vl-tab.on b{background:#fff;color:#16181d}.vl-tab.done:not(.on) b{background:#16a34a;color:#fff}
-.vl-tools{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
+.vl-tools{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .vl-seg{display:inline-flex;border:1px solid #d9dde3;border-radius:999px;overflow:hidden;background:#fff}
 .vl-seg button{height:clamp(31px,2.2vw,33px);padding:0 clamp(7px,0.7vw,10px);border:0;background:transparent;font-size:clamp(11.5px,0.78vw,12px);font-weight:600;color:#334155;white-space:nowrap}
 .vl-seg button.on{background:#16181d;color:#fff}
@@ -94,7 +94,7 @@ html,body{margin:0;background:#f4f5f7;overflow:hidden}
   .vl-guide{max-height:none;grid-template-columns:minmax(0,1fr);align-content:start;padding:12px 14px}
 }
 @media (max-width:900px){
-  html,body{overflow:auto!important}.vl{position:relative;top:auto;bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 54svh auto auto;grid-template-areas:"tabs" "stage" "paper" "guide";padding:8px 10px 76px}
+  html,body{overflow:auto!important}.vl{position:relative;top:auto;bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 54svh auto auto;grid-template-areas:"tabs" "stage" "paper" "guide";padding:calc(var(--bg-bar,48px) + 8px) 10px calc(84px + env(safe-area-inset-bottom))}
   .vl-guide{grid-template-columns:minmax(0,1fr);max-height:none}
 }
 html[data-chieu] .vl-gb,html[data-chieu] .vl-dopt,html[data-chieu] .vl-insp-b{font-size:15.5px;color:#000}html[data-chieu] .vl-gt{font-size:21px;color:#000}html[data-chieu] .vl-tab,html[data-chieu] .vl-util,html[data-chieu] .vl-chip,html[data-chieu] .vl-tg{font-size:13.5px;border-color:#475569}html[data-chieu] .vl-metrics b{font-size:14.5px}

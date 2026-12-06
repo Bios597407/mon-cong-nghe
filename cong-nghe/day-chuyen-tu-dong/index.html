@@ -4804,26 +4804,28 @@ void main() {
       <text x="406" y="236" font-size="10.6" fill="#475569">ch\u1EBF t\u1EA1o &amp; l\u1EAFp l\u1EA1i cam th\xE9p m\u1EDBi!</text>
       <text x="406" y="260" font-size="10.6" font-weight="700" fill="#2563eb">\u2728 B\u1EA5m "T\u1EF1 thi\u1EBFt k\u1EBF" ch\u1EC9nh H &amp; \u03A6 ngay!</text>
     </svg><div class="vl-metrics"><div><small>\u0110\u1ED8 N\xC2NG C\u1EA6N T\u1EE8C TH\u1EDCI</small><b id="camLiftVal" class="mono">s = ${Zn(t.liftNow,1)} / ${t.effLiftMm} mm (\u03B8 = ${Math.round(e*360)}\xB0)</b></div>
-      <div class="hi"><small>B\u1EA2N CH\u1EA4T B\xC0I 12</small><b>Bi\xEAn d\u1EA1ng c\u01A1 kh\xED c\u1ED1 \u0111\u1ECBnh \xB7 Linh ho\u1EA1t th\u1EA5p</b></div></div>`}if(i.station==="prod_flow"){let s=!t.interchangeable,r=Math.min(4,Math.floor(e*5));return`<svg class="vl-svg" data-flowstg="${r}" viewBox="0 0 600 315" aria-label="S\u01A1 \u0111\u1ED3 Qu\xE1 tr\xECnh s\u1EA3n xu\u1EA5t c\u01A1 kh\xED H\xECnh 11.2">
+      <div class="hi"><small>B\u1EA2N CH\u1EA4T B\xC0I 12</small><b>Bi\xEAn d\u1EA1ng c\u01A1 kh\xED c\u1ED1 \u0111\u1ECBnh \xB7 Linh ho\u1EA1t th\u1EA5p</b></div></div>`}if(i.station==="prod_flow"){let s=!t.interchangeable,r=Math.min(4,Math.floor(e*5));return`<svg class="vl-svg" data-flowstg="${r}" viewBox="0 0 600 320" aria-label="S\u01A1 \u0111\u1ED3 Qu\xE1 tr\xECnh s\u1EA3n xu\u1EA5t c\u01A1 kh\xED H\xECnh 11.2">
       <defs><marker id="fArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#334155"/></marker></defs>
-      <rect width="600" height="315" fill="#fffdf8"/>
+      <rect width="600" height="320" fill="#fffdf8"/>
       <text x="14" y="19" font-size="12.5" font-weight="700">S\u01A1 \u0111\u1ED3 t\u1ED5ng qu\xE1t Qu\xE1 tr\xECnh S\u1EA3n xu\u1EA5t C\u01A1 kh\xED (Chu\u1EA9n H\xECnh 11.2 SGK tr.54)</text>
       <rect x="260" y="26" width="104" height="20" rx="4" fill="#a3e635" stroke="#3f6212" stroke-width="1.2"/>
       <text x="312" y="40" text-anchor="middle" font-size="10.5" font-weight="700">V\u1EADt li\u1EC7u</text>
       <line x1="312" y1="46" x2="312" y2="55" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
-      <rect x="18" y="64" width="88" height="236" rx="7" fill="${s?"#fee2e2":"#cbe7ee"}" stroke="${s?"#dc2626":"#0284c7"}" stroke-width="1.5"/>
-      <text x="56" y="182" text-anchor="middle" font-size="10.2" font-weight="700" fill="${s?"#991b1b":"#0f172a"}" transform="rotate(-90 56 182)">Ph\u1EBF ph\u1EA9m v\xE0 ph\u1EBF li\u1EC7u</text>
-      <text x="72" y="182" text-anchor="middle" font-size="9.4" fill="#334155" transform="rotate(-90 72 182)">(Kh\xF4ng \u0111\u1EA1t &amp; kh\xF4ng s\u1EEDa \u0111\u01B0\u1EE3c)</text>
-      ${[[56,"1. C\xF4ng ngh\u1EC7 ch\u1EBF t\u1EA1o ph\xF4i (\u0111\xFAc, r\xE8n, d\u1EADp, h\xE0n,...)","#fed7aa",!0],[108,"2. Gia c\xF4ng t\u1EA1o h\xECnh (ti\u1EC7n, phay, m\xE0i H11.4,...)","#bae6fd",!0],[160,"3. X\u1EED l\xED v\xE0 b\u1EA3o v\u1EC7 (nhi\u1EC7t luy\u1EC7n, m\u1EA1, s\u01A1n, anod,...)","#bbf7d0",!0],[230,"4. L\u1EAFp r\xE1p s\u1EA3n ph\u1EA9m (L\u1EAFp l\u1EABn ho\xE0n to\xE0n)","#e9d5ff",!0],[282,"5. \u0110\xF3ng g\xF3i s\u1EA3n ph\u1EA9m","#fde68a",!1]].map(([o,l,c,h],d)=>`<rect class="fl-box" data-fi="${d}" x="170" y="${o}" width="284" height="24" rx="5" fill="${c}" stroke="${r===d?"#ea580c":"#334155"}" stroke-width="${r===d?2.6:1.2}"/>
-        <text x="312" y="${o+16}" text-anchor="middle" font-size="10.4" font-weight="700">${l}</text>
-        ${h?`<polygon points="312,${o+26} 348,${o+35} 312,${o+44} 276,${o+35}" fill="#bef264" stroke="#3f6212"/>
-          <text x="312" y="${o+38}" text-anchor="middle" font-size="8.8" font-weight="700">Ki\u1EC3m tra</text>
-          <text x="326" y="${o+52}" font-size="8.6" font-weight="700" fill="#15803d">\u0110\u1EA1t</text>
-          <line x1="276" y1="${o+35}" x2="108" y2="${o+35}" stroke="${s&&d>=1?"#dc2626":"#64748b"}" stroke-width="${s&&d>=1?2.2:1.1}" marker-end="url(#fArr)"/>
-          <path d="M348 ${o+35} H502 V${o+12} H456" fill="none" stroke="#475569" stroke-width="1.1" marker-end="url(#fArr)"/>
-          <text x="476" y="${o+46}" text-anchor="middle" font-size="8.6" fill="#475569">Ch\u01B0a \u0111\u1EA1t</text>`:""}`).join("")}
-      <rect x="252" y="207" width="120" height="17" rx="4" fill="#fed7aa" stroke="#9a3412" stroke-width="1.1"/>
-      <text x="312" y="219" text-anchor="middle" font-size="9.8" font-weight="700">Chi ti\u1EBFt m\xE1y</text>
+      <rect x="18" y="64" width="88" height="242" rx="7" fill="${s?"#fee2e2":"#cbe7ee"}" stroke="${s?"#dc2626":"#0284c7"}" stroke-width="1.5"/>
+      <text x="56" y="185" text-anchor="middle" font-size="10.2" font-weight="700" fill="${s?"#991b1b":"#0f172a"}" transform="rotate(-90 56 185)">Ph\u1EBF ph\u1EA9m v\xE0 ph\u1EBF li\u1EC7u</text>
+      <text x="72" y="185" text-anchor="middle" font-size="9.4" fill="#334155" transform="rotate(-90 72 185)">(Kh\xF4ng \u0111\u1EA1t &amp; kh\xF4ng s\u1EEDa \u0111\u01B0\u1EE3c)</text>
+      ${[[56,"1. C\xF4ng ngh\u1EC7 ch\u1EBF t\u1EA1o ph\xF4i (\u0111\xFAc, r\xE8n, d\u1EADp, h\xE0n,...)","#fed7aa",!0],[108,"2. Gia c\xF4ng t\u1EA1o h\xECnh (ti\u1EC7n, phay, m\xE0i H11.4,...)","#bae6fd",!0],[160,"3. X\u1EED l\xED v\xE0 b\u1EA3o v\u1EC7 (nhi\u1EC7t luy\u1EC7n, m\u1EA1, s\u01A1n, anod,...)","#bbf7d0",!0],[234,"4. L\u1EAFp r\xE1p s\u1EA3n ph\u1EA9m (L\u1EAFp l\u1EABn ho\xE0n to\xE0n)","#e9d5ff",!0],[286,"5. \u0110\xF3ng g\xF3i s\u1EA3n ph\u1EA9m","#fde68a",!1]].map(([o,l,c,h],d)=>`<rect class="fl-box" data-fi="${d}" x="170" y="${o}" width="284" height="22" rx="5" fill="${c}" stroke="${r===d?"#ea580c":"#334155"}" stroke-width="${r===d?2.6:1.2}"/>
+        <text x="312" y="${o+15}" text-anchor="middle" font-size="10.4" font-weight="700">${l}</text>
+        ${h?`<polygon points="312,${o+24} 350,${o+32} 312,${o+40} 274,${o+32}" fill="#bef264" stroke="#3f6212"/>
+          <text x="312" y="${o+35}" text-anchor="middle" font-size="8.4" font-weight="700">Ki\u1EC3m tra</text>
+          <line x1="312" y1="${o+40}" x2="312" y2="${o+51}" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
+          <text x="320" y="${o+49}" font-size="8.4" font-weight="700" fill="#15803d">\u0110\u1EA1t</text>
+          <line x1="274" y1="${o+32}" x2="108" y2="${o+32}" stroke="${s&&d>=1?"#dc2626":"#64748b"}" stroke-width="${s&&d>=1?2.2:1.1}" marker-end="url(#fArr)"/>
+          <path d="M350 ${o+32} H502 V${o+11} H456" fill="none" stroke="#475569" stroke-width="1.1" marker-end="url(#fArr)"/>
+          <text x="476" y="${o+44}" text-anchor="middle" font-size="8.6" fill="#475569">Ch\u01B0a \u0111\u1EA1t</text>`:""}`).join("")}
+      <rect x="252" y="212" width="120" height="16" rx="4" fill="#fed7aa" stroke="#9a3412" stroke-width="1.1"/>
+      <text x="312" y="223.5" text-anchor="middle" font-size="9.8" font-weight="700">Chi ti\u1EBFt m\xE1y</text>
+      <line x1="312" y1="228" x2="312" y2="233" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
     </svg><div class="vl-metrics"><div><small>T\u1EC8 L\u1EC6 \u0110\u1EA0T C\u1ED4NG LASER QC</small><b class="mono">${Zn(t.passRate,1)}% \u0110\u1EA1t (\xB1${Zn(i.tolMm,2)} mm)</b></div>
       <div class="hi"><small>TR\u1EA0M L\u1EAEP R\xC1P S\u1ED0 4\u20135</small><b style="color:${t.interchangeable?"#15803d":"#b91c1c"}">${t.interchangeable?"L\u1EAFp l\u1EABn ho\xE0n to\xE0n t\u1EF1 \u0111\u1ED9ng!":"Xy-lanh kh\xED n\xE9n \u0111\xE3 g\u1EA1t lo\u1EA1i!"}</b></div></div>`}if(i.station==="cps_40")return`<svg class="vl-svg" viewBox="0 0 600 305" aria-label="S\u01A1 \u0111\u1ED3 CPS v\xE0 IIoT-BigData-AI H\xECnh 13.2 & 13.3">
       <defs><marker id="iArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#0284c7"/></marker></defs>
@@ -4968,12 +4970,12 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl :is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .vl button:active:not(:disabled){transform:scale(.97)}
 .vl-card{background:#fff;border-radius:16px;box-shadow:0 0 0 .5px rgba(15,23,42,.09),0 14px 32px -20px rgba(15,23,42,.38)}
-.vl-tabs{grid-area:tabs;display:flex;align-items:center;gap:clamp(4px,0.42vw,6px);overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.vl-tabs::-webkit-scrollbar{display:none}
+.vl-tabs{grid-area:tabs;display:flex;align-items:center;gap:clamp(4px,0.42vw,6px);row-gap:5px;flex-wrap:wrap}
 .vl-tab{height:clamp(34px,2.35vw,36px);padding:0 clamp(7px,0.75vw,11px) 0 4px;border-radius:999px;border:1px solid #dce1e8;background:#fff;display:inline-flex;align-items:center;gap:clamp(4px,0.45vw,6px);font-weight:600;font-size:clamp(11.5px,0.82vw,13px);color:#16181d;white-space:nowrap;flex:none}
 .vl-tab:hover:not(.on){border-color:#94a3b8;background:#f8fafc}
 .vl-tab b{width:25px;height:25px;border-radius:50%;background:#eef0f3;display:grid;place-items:center;font-size:12px}
 .vl-tab.on{background:#0f172a;border-color:#0f172a;color:#fff;box-shadow:0 6px 14px -8px rgba(15,23,42,.6)}.vl-tab.on b{background:#f97316;color:#fff}.vl-tab.done:not(.on) b{background:#16a34a;color:#fff}
-.vl-tools{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
+.vl-tools{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .vl-seg{display:inline-flex;border:1px solid #d9dde3;border-radius:999px;overflow:hidden;background:#fff}
 .vl-seg button{height:clamp(31px,2.2vw,33px);padding:0 clamp(7px,0.7vw,10px);border:0;background:transparent;font-size:clamp(11.5px,0.78vw,12px);font-weight:600;color:#334155;white-space:nowrap}
 .vl-seg button.on{background:#0f172a;color:#fff}
@@ -5063,7 +5065,7 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
   .vl-guide{max-height:none;grid-template-columns:minmax(0,1fr);align-content:start;padding:10px 12px}
 }
 @media (max-width:900px){
-  html,body{overflow:auto!important}.vl{position:relative;top:auto;bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 54svh auto auto;grid-template-areas:"tabs" "stage" "paper" "guide";padding:8px 10px 76px}
+  html,body{overflow:auto!important}.vl{position:relative;top:auto;bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 54svh auto auto;grid-template-areas:"tabs" "stage" "paper" "guide";padding:calc(var(--bg-bar,48px) + 8px) 10px calc(84px + env(safe-area-inset-bottom))}
   .vl-guide{grid-template-columns:minmax(0,1fr);max-height:none}
 }
 html[data-chieu] .vl-gb,html[data-chieu] .vl-dopt{font-size:15.5px;color:#000}html[data-chieu] .vl-gt{font-size:21px;color:#000}html[data-chieu] .vl-tab,html[data-chieu] .vl-util,html[data-chieu] .vl-chip,html[data-chieu] .vl-tg{font-size:13.5px;border-color:#475569}html[data-chieu] .vl-metrics b{font-size:14.5px}

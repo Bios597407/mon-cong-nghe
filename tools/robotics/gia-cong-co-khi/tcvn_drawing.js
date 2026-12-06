@@ -38,10 +38,10 @@ export function renderBlueprintTab(S) {
 
   const cx = 436, rOut = st.dBig * 0.95, rBoss = st.dSmall * 0.95, rP = 71.25;
   const c38 = Math.cos(0.66), s38 = Math.sin(0.66), c45 = Math.SQRT1_2;
-  return `<svg class="vl-svg" viewBox="0 0 600 330" aria-label="Bản vẽ 2D TCVN Mặt bích Hình 9.2">
+  return `<svg class="vl-svg" viewBox="0 0 600 338" aria-label="Bản vẽ 2D TCVN Mặt bích Hình 9.2">
     <defs><pattern id="tcvnHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#475569" stroke-width="1.15"/></pattern>
       <marker id="arr" viewBox="0 0 8 6" refX="7.2" refY="3" markerWidth="6" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L8 3 L0 6 Z" fill="#16181d"/></marker></defs>
-    <rect width="600" height="330" fill="#fffdf8"/>
+    <rect width="600" height="338" fill="#fffdf8"/>
     <text x="14" y="19" font-size="12.2" font-weight="700" fill="#16181d">Bản vẽ TCVN Mặt bích (Hình 9.2 · Hình cắt một nửa &amp; PPCG1) · Bấm lên nét vẽ để nhảy Bước 1→8!</text>
     <rect x="105.5" y="53" width="90" height="210" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="5 4"/>
     <text x="14" y="42" font-size="10.2" fill="#64748b">Phôi Ø105×45</text>
@@ -90,7 +90,7 @@ export function renderBlueprintTab(S) {
     <line x1="${(cx - rP * c45).toFixed(1)}" y1="${(y0 - rP * c45).toFixed(1)}" x2="${(cx + rP * c45).toFixed(1)}" y2="${(y0 + rP * c45).toFixed(1)}" stroke="#b45309" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
     <path d="M${(cx + rP * c45).toFixed(1)} ${(y0 + rP * c45).toFixed(1)} L522 246 H574" fill="none" stroke="#b45309" stroke-width="1"/><text x="528" y="242" font-size="11.5" font-weight="700" fill="#b45309">Ø75</text>
     <path d="M312 52 H382 L${(cx - 5).toFixed(1)} ${(y0 - rP - 6).toFixed(1)}" fill="none" stroke="#16181d" stroke-width="1" marker-end="url(#arr)"/><text x="314" y="48" font-size="11.5" font-weight="700">4 lỗ Ø9</text>
-    <text x="${cx}" y="308" text-anchor="middle" font-size="11.2" font-weight="600" fill="#475569">PPCG1: cổ Ø50 khuất nét đứt · ${esc(st.name)}</text>
+    <text x="300" y="326" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">PPCG1: cổ Ø50 khuất nét đứt · ${esc(st.name)}</text>
   </svg><div class="vl-metrics"><div><small>NGUYÊN CÔNG (${esc(st.fig)})</small><b>${esc(st.machine)} · ${esc(st.tool)}</b></div>
     <div class="hi" style="border-color:${df.ok ? '#86efac' : '#fca5a5'};background:${df.ok ? '#f0fdf4' : '#fef2f2'}">
       <small>ĐỒNG HỒ SO &amp; THƯỚC CẶP</small><b style="color:${df.ok ? '#15803d' : '#b91c1c'}">${esc(df.dim)} · Đảo ${esc(df.runout)}</b></div></div>`;
