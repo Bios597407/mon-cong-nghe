@@ -64,20 +64,22 @@ export function makeBevelGear(rOut, rTop, thick, teeth, mat = MAT.steel(), dir =
   m.castShadow = true; m.receiveShadow = true; m.userData.keepXray = true; return m;
 }
 
-/** Bánh xe lốp gai đầy đặn + mâm 5 chấu + vạch đánh dấu góc quay ôm sát hông lốp (xoay quanh trục x hoặc z). */
+/** Bánh xe lốp gai đầy đặn (đỉnh gai đúng 1.000*rTire chạm đất chuẩn) + mâm 5 chấu + vạch cam chỉ góc quay. */
 export function makeWheelAssy(rTire = 0.056, width = 0.036, axis = 'z', brakeSide = 0) {
-  const grp = new THREE.Group(), rRim = rTire * 0.58, inner = new THREE.Group();
-  const tire = latY([[rRim, -width / 2], [rTire * 0.96, -width * 0.45], [rTire * 0.96, width * 0.45], [rRim, width / 2], [rRim, -width / 2]], 28, 0, Math.PI * 2, MAT.tire());
-  const treadG = ringOf(16, () => {
-    const b = rbox(0.007, width * 0.86, 0.004, 0.0008); b.translate(0, 0, rTire * 0.96); return b;
-  });
-  const tread = new THREE.Mesh(treadG, MAT.tire());
+  const grp = new THREE.Group(), rRim = rTire * 0.56, rBody = rTire * 0.975, tH = rTire * 0.05, inner = new THREE.Group();
+  const tire = latY([[rRim, -width / 2], [rBody, -width * 0.44], [rBody, width * 0.44], [rRim, width / 2], [rRim, -width / 2]], 32, 0, Math.PI * 2, MAT.tire());
+  const tParts = [];
+  for (let i = 0; i < 24; i++) {
+    const b = rbox(rTire * 0.09, width * 0.86, tH, rTire * 0.010);
+    b.translate(0, 0, rBody); b.rotateY((i / 24) * Math.PI * 2); tParts.push(b);
+  }
+  const tread = new THREE.Mesh(merge(tParts), MAT.tire());
   const rim = makeGear(rRim, width * 0.62, 5, MAT.alu(), rRim * 0.28); rim.geometry.rotateX(Math.PI / 2);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(rRim * 0.36, rRim * 0.36, width * 0.72, 16), MAT.dark());
-  const markL = (rTire - rRim) * 0.78;
-  const stripe = new THREE.Mesh(rbox(0.005, 0.003, markL, 0.0008), MAT.accent());
-  stripe.position.set(0, width * 0.48, rRim + markL * 0.5);
-  const stripeOpp = stripe.clone(); stripeOpp.position.y = -width * 0.48;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(rRim * 0.34, rRim * 0.34, width * 0.72, 18), MAT.dark());
+  const markL = (rBody - rRim) * 0.80;
+  const stripe = new THREE.Mesh(rbox(rTire * 0.08, 0.004, markL, 0.001), MAT.accent());
+  stripe.position.set(0, width * 0.47, rRim + markL * 0.5);
+  const stripeOpp = stripe.clone(); stripeOpp.position.y = -width * 0.47;
   inner.add(tire, tread, rim, cap, stripe, stripeOpp);
   if (brakeSide !== 0) {
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(rRim * 0.84, rRim * 0.84, 0.004, 22), MAT.steel());
