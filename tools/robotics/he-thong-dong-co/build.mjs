@@ -41,7 +41,7 @@ const seq = {
   title: 'Động cơ 2 kì, Diesel & Hệ thống Động cơ',
   crumb: [{t: 'Công nghệ 11 · Cơ khí động lực', href: '#bai-hoc'}],
   prev: {title: 'Động cơ xăng 4 kì', href: 'cong-nghe/dong-co-4-ki/'},
-  next: {title: 'Phương pháp hình chiếu vuông góc', href: 'cong-nghe/hinh-chieu-vuong-goc/', sub: 'Ôn tập bản vẽ kĩ thuật TCVN'},
+  next: {title: 'Ô tô & Hệ thống Truyền lực', href: 'cong-nghe/he-thong-truyen-luc/', sub: 'Sang Chương VII (Bài 21–22): Ly hợp, Hộp số 3 trục, Các-đăng & Vi sai'},
   cover: '',
   subject: 'Công nghệ',
   s: 'cong',
