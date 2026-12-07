@@ -76,16 +76,21 @@ export function getStationCallouts(S) {
     };
   }
   if (S.station === 'hyd_brake') {
-    const hb = computeHydBrakeState(S);
+    const hb = computeHydBrakeState(S), drum = S.hydMode === 'drum_park';
     return {
-      station: 'hyd_brake', bannerTitle: `PHANH THỦY LỰC 2 DÒNG (H25.3) · ĐẠP ${hb.pct}% · KHOANG A=${hb.pABar} | B=${hb.pBBar} BAR`,
+      station: 'hyd_brake', bannerTitle: `PHANH THỦY LỰC 2 DÒNG (H25.3) · ĐẠP ${hb.pct}% · A=${hb.pABar} | B=${hb.pBBar} BAR`,
       bannerDetail: `${hb.status} · Lực kẹp ${hb.clampKN} kN · Nhiệt đĩa ${hb.rotorTempC}°C`,
-      bannerTone: hb.leakA ? 'bad' : hb.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
-      items: [
-        L([-0.26, Y0 + 0.21, 0.02], 'L', '(1) Bàn đạp & Bầu trợ lực', `Hành trình ${hb.pedalDeg}°`, 'tandem_mc_234'),
-        L([-0.09, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh chính kép A+B', hb.leakA ? 'RÒ KHOANG A · B CỨU!' : `P1=${hb.x1Mm} | P2=${hb.x2Mm} mm`, 'tandem_mc_234', hb.leakA ? 'bad' : 'on'),
-        L([0.12, Y0 + 0.18, 0.0], 'R', S.hydMode === 'drum_park' ? '(4) Guốc & Xi lanh bánh' : '(6–8) Caliper & Má phanh', `Lực ép ${hb.clampKN} kN`, S.hydMode === 'drum_park' ? 'drum_wheelcyl_4' : 'disc_caliper_69', 'on'),
-        L([0.20, Y0 + 0.10, 0.02], 'R', S.hydMode === 'drum_park' ? '(5) Trống & Phanh đỗ' : '(9) Đĩa phanh thông gió', S.hydMode === 'drum_park' ? (hb.parkOn ? 'Phanh tay ĐANG KHÓA' : 'Nhả cáp đỗ') : `${hb.rotorTempC}°C`, S.hydMode === 'drum_park' ? 'drum_wheelcyl_4' : 'disc_caliper_69', hb.rotorTempC > 180 ? 'bad' : 'ok'),
+      bannerTone: hb.leakA || hb.rotorTempC > 220 ? 'bad' : hb.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
+      items: drum ? [
+        L([-0.24, Y0 + 0.21, 0.01], 'L', '(1) Bàn đạp & Trợ lực', `Hành trình ${hb.pedalDeg}°`, 'tandem_mc_234'),
+        L([-0.10, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh chính kép', `2 lò xo hồi · B=${hb.pBBar} bar`, 'tandem_mc_234', 'on'),
+        L([0.14, Y0 + 0.19, 0.0], 'R', '(4) Guốc xoay 2 chốt tựa', '2 pít-tông bung má ma sát', 'drum_wheelcyl_4', 'on'),
+        L([0.04, Y0 + 0.08, 0.11], 'R', '(5) Cần & Cáp phanh đỗ', hb.parkOn ? 'ĐANG KHÓA CỨNG!' : 'Đang nhả cáp đỗ', 'drum_wheelcyl_4', hb.parkOn ? 'bad' : 'ok'),
+      ] : [
+        L([-0.24, Y0 + 0.21, 0.01], 'L', '(1) Bàn đạp & Trợ lực', `Hành trình ${hb.pedalDeg}°`, 'tandem_mc_234'),
+        L([-0.10, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh chính A+B', hb.leakA ? 'RÒ A · P2 ÉP KHOANG B!' : '2 lò xo hồi & lỗ bù áp', 'tandem_mc_234', hb.leakA ? 'bad' : 'on'),
+        L([0.17, Y0 + 0.17, -0.06], 'R', 'Dòng B (Đĩa 2 · Xanh)', `Cứu phanh ${hb.pBBar} bar · ${hb.rotorTempC}°C`, 'disc_caliper_69', hb.rotorTempC > 220 ? 'bad' : 'ok'),
+        L([0.06, Y0 + 0.12, 0.08], 'R', 'Dòng A (Đĩa 1 · Cam)', hb.leakA ? 'Mất áp 0b · Đĩa quay!' : `Áp ${hb.pABar} bar · Kẹp chặt`, 'disc_caliper_69', hb.leakA ? 'bad' : 'on'),
       ],
     };
   }
@@ -93,25 +98,25 @@ export function getStationCallouts(S) {
     const ab = computeAirAbsState(S);
     if (S.airMode === 'abs_wet') {
       return {
-        station: 'air_abs', bannerTitle: `SA BÀN PHANH ƯỚT 70 KM/H · CÓ ABS=${ab.stopDistAbs} m vs KHÔNG ABS=${ab.stopDistLock} m`,
-        bannerDetail: `Tắt ABS: Trượt lết λ=100%, văng ngang ${ab.yawLossDeg}° · Bật ABS: Xung 15 Hz giữ λ=18%, lách chướng ngại vật an toàn!`,
+        station: 'air_abs', bannerTitle: `SA BÀN PHANH ƯỚT ${ab.speedKmh} KM/H · CÓ ABS=${ab.stopDistAbs} m vs KHÔNG ABS=${ab.stopDistLock} m`,
+        bannerDetail: `Tắt ABS: Trượt lết λ=100%, văng ${ab.yawLossNoAbs}° · Bật ABS: Xung 15 Hz giữ λ=18%, đánh lái né cọc!`,
         bannerTone: ab.absOn ? 'ok' : 'bad', inspKey: S.inspKey,
         items: [
-          L([-0.12, Y0 + 0.09, -0.09], 'L', 'Xe Đỏ · TẮT ABS', `Khóa bánh · Dừng ${ab.stopDistLock} m`, 'abs_modulator', 'bad'),
-          L([0.04, Y0 + 0.10, 0.09], 'R', 'Xe Xanh · BẬT ABS', `Trượt 18% · Dừng ${ab.stopDistAbs} m`, 'abs_modulator', 'ok'),
-          L([0.16, Y0 + 0.08, 0.01], 'R', 'Cọc chướng ngại vật', 'ABS giữ lái tránh an toàn', 'abs_modulator', 'on'),
+          L([-0.08, Y0 + 0.09, -0.09], 'L', 'Xe Đỏ · TẮT ABS', `Khóa bánh · Văng ${ab.yawLossNoAbs}°`, 'abs_modulator', 'bad'),
+          L([-0.02, Y0 + 0.10, 0.11], 'R', 'Xe Xanh · BẬT ABS', `Đánh lái né · Dừng ${ab.stopDistAbs} m`, 'abs_modulator', 'ok'),
+          L([0.11, Y0 + 0.08, 0.02], 'R', 'Hàng cọc tiêu thử lái', 'ABS giữ lái tránh an toàn', 'abs_modulator', 'on'),
         ],
       };
     }
     return {
-      station: 'air_abs', bannerTitle: `PHANH KHÍ NÉN 12 CT (H25.4) · BÌNH ${ab.tankBar} BAR · BẦU ${ab.chamberBar} BAR · CAM S=${ab.sCamDeg}°`,
-      bannerDetail: 'Khí nén đẩy màng ngăn bầu phanh (7) quay cam ép S-Cam (8) bung hai guốc phanh (9) quanh chốt (12). Phải chỉnh khe định kì!',
+      station: 'air_abs', bannerTitle: `PHANH KHÍ NÉN 12 CT (H25.4) · BÌNH ${ab.tankBar}b · BẦU ${ab.chamberBar}b · CAM S=${ab.sCamDeg}°`,
+      bannerDetail: 'Bầu màng (7) đẩy tay đòn chỉnh khe xoay cam S (8) tì con lăn bung 2 guốc quanh chốt (12).',
       bannerTone: ab.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.22, Y0 + 0.18, 0.02], 'L', '(1–3) Máy nén & Bình khí', `Áp chuẩn ${ab.tankBar} bar`, 'air_comp_tank_13', 'ok'),
-        L([-0.08, Y0 + 0.21, 0.02], 'L', '(4–5) Van PP & Bàn đạp', `Cấp áp ${ab.chamberBar} bar`, 'air_comp_tank_13'),
-        L([0.06, Y0 + 0.22, 0.0], 'R', '(6–7) Bầu phanh màng', `Xoay cam ${ab.sCamDeg}°`, 'brake_chamber_scam_78', 'on'),
-        L([0.22, Y0 + 0.12, 0.0], 'R', '(8–12) Cam S & Guốc phanh', `Bung guốc ${ab.shoeSpreadMm} mm`, 'brake_chamber_scam_78', ab.pct > 50 ? 'on' : 'ok'),
+        L([-0.21, Y0 + 0.22, 0.035], 'L', '(1–3) Máy nén & 2 Bình', `Nối đủ 2 ống · ${ab.tankBar} bar`, 'air_comp_tank_13', 'ok'),
+        L([-0.09, Y0 + 0.15, 0.02], 'L', '(4–5) Van PP & Bàn đạp', `Cấp khí ${ab.chamberBar} bar`, 'air_comp_tank_13'),
+        L([0.07, Y0 + 0.24, -0.04], 'R', '(7) Bầu màng & Tay đòn', `Cánh tay đòn xoay ${ab.sCamDeg}°`, 'brake_chamber_scam_78', 'on'),
+        L([0.17, Y0 + 0.14, 0.01], 'R', '(8–12) Cam S & Guốc xoay', '2 con lăn + 2 chốt quay', 'brake_chamber_scam_78', ab.pct > 50 ? 'on' : 'ok'),
       ],
     };
   }

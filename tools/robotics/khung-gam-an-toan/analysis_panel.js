@@ -44,7 +44,8 @@ function renderStationControlsHtml(S) {
       + `<button class="vl-mini ${S.hydMode !== 'drum_park' ? 'on' : ''}" data-hmode="disc_cut">💿 Phanh Đĩa + Xi lanh kép (H25.3)</button>`
       + `<button class="vl-mini ${S.hydMode === 'drum_park' ? 'on' : ''}" data-hmode="drum_park">⭕ Phanh Tang trống &amp; Phanh đỗ</button>`
       + `<button class="vl-mini ${S.leakCircuitA ? 'bad' : ''}" data-a="toggle_leak">${S.leakCircuitA ? '🚨 Rò Khoang A (Còn B)' : '🧪 Giả lập Rò dầu Khoang A'}</button>`
-      + `<button class="vl-mini ${S.parkOn ? 'on' : ''}" data-a="toggle_park">${S.parkOn ? '🅿️ Phanh đỗ: ĐANG KÉO' : '🅿️ Kéo Phanh đỗ'}</button></div>`;
+      + `<button class="vl-mini ${S.parkOn ? 'on' : ''}" data-a="toggle_park">${S.parkOn ? '🅿️ Phanh đỗ: ĐANG KÉO' : '🅿️ Kéo Phanh đỗ'}</button>`
+      + `<button class="vl-mini ${S.hillFade ? 'bad' : ''}" data-a="toggle_hill">${S.hillFade ? '🔥 Đổ đèo quá nhiệt (H25.7)' : '⛰️ Thử Đổ đèo rà phanh'}</button></div>`;
   }
   if (S.station === 'air_abs') {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">`

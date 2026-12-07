@@ -16,8 +16,8 @@ export const STATION_VIEWS = {
   wheel_tire: {t: [0, 0.16, 0], az: 24, el: 18, d: 1.12},
   suspension: {t: [0, 0.15, 0], az: 16, el: 16, d: 1.24},
   steering: {t: [0, 0.09, 0.02], az: 16, el: 36, d: 1.44},
-  hyd_brake: {t: [-0.02, 0.15, 0.01], az: 12, el: 15, d: 1.24},
-  air_abs: {t: [-0.01, 0.13, 0.01], az: 14, el: 22, d: 1.26},
+  hyd_brake: {t: [-0.02, 0.14, 0.01], az: 16, el: 18, d: 1.50},
+  air_abs: {t: [-0.01, 0.13, 0.01], az: 14, el: 21, d: 1.54},
   elec_safety: {t: [0, 0.12, 0.01], az: 14, el: 20, d: 1.28},
 };
 

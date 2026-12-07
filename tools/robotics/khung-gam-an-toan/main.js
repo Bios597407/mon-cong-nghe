@@ -86,7 +86,7 @@ $('vl').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeInsp') { S.inspKey = null; renderInspector(); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
-  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); S.auto = true; chsAudio.click(); syncAll(); } return; }
+  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); S.auto = true; if (S.station === 'air_abs' && S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('kgat:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; chsAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
@@ -96,12 +96,13 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.smode) { S.suspMode = b.dataset.smode; chsAudio.click(); syncAll(); return; }
   if (b.dataset.stmode) { S.steerMode = b.dataset.stmode; chsAudio.click(); syncAll(); return; }
   if (b.dataset.hmode) { S.hydMode = b.dataset.hmode; chsAudio.click(); syncAll(); return; }
-  if (b.dataset.amode) { S.airMode = b.dataset.amode; if (S.airMode === 'abs_wet') S.prog = 0.05; chsAudio.click(); syncAll(); return; }
+  if (b.dataset.amode) { S.airMode = b.dataset.amode; if (S.airMode === 'abs_wet') S.prog = 0.05; if (S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.emode) { S.elecMode = b.dataset.emode; chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_damper') { S.wornDamper = !S.wornDamper; chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_hps') { S.hpsOff = !S.hpsOff; chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_leak') { S.leakCircuitA = !S.leakCircuitA; if (S.leakCircuitA) chsAudio.alarm(); syncAll(); return; }
   if (b.dataset.a === 'toggle_park') { S.parkOn = !S.parkOn; chsAudio.click(); syncAll(); return; }
+  if (b.dataset.a === 'toggle_hill') { S.hillFade = !S.hillFade; if (S.hillFade) chsAudio.alarm(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_abs') { S.absOn = S.absOn === false; S.prog = 0.05; chsAudio.absPulse(); syncAll(); return; }
   if (b.dataset.a === 'cycle_ign') { const nxt = {OFF: 'START', START: 'ON', ON: 'OFF'}; S.ignState = nxt[S.ignState] || 'START'; if (S.ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_crash') { S.crashTest = !S.crashTest; if (S.crashTest) chsAudio.alarm(); syncAll(); return; }
