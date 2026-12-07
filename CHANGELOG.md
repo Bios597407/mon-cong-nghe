@@ -2,6 +2,24 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-07] — Xây dựng Chặng 6 (`khung-gam-an-toan`) & Đại tu Chuẩn Cơ–Thủy–Khí Ô tô Đợt 1–3 (`v2026-16` → `v2026-21`)
+
+### Added
+- **Chặng 6: Khung gầm, Trang bị điện & Hệ thống An toàn Ô tô (`cong-nghe/khung-gam-an-toan/`, `tools/robotics/khung-gam-an-toan/`, `20703de`):**
+  - Phòng thí nghiệm 3D độc lập số 8 hoàn tất chương trình SGK Công nghệ 11 chính khóa (Bài 23–27 KNTT/Cánh Diều & Bài 30 Sách cũ), cập nhật trang chủ `index.html` (8 học liệu, nhóm Cơ khí động lực = 4) và liên kết `Bài sau →` từ Chặng 5.
+  - Bộ kiểm thử & kiểm toán cơ học 3D chuyên sâu `test_chassis.mjs` + `audit_mech3d.mjs` (kiểm chứng lượng giác hình học 3D thực tế trên `64/64` tổ hợp cảnh, `Box3.min.y === 0,0000 m`, `≥ 22` chi tiết hiển thị, `0` xung đột trục Euler, mọi file `≤ 200` dòng).
+
+### Fixed
+- **Đợt 1 — Thanh trượt ngữ cảnh + Chuẩn hóa Cơ khí 3D Trạm 1 (Bánh xe & Lốp) & Trạm 2 (Hệ thống Treo & Giảm chấn) (`12fb7a7`, `st1_wheel3d.js`, `st2_susp3d.js`, `st2_dep_damper.js`, `analysis_panel.js`):**
+  - Tách riêng thanh trượt điều khiển theo đúng ngữ cảnh từng trạm; dựng mặt cắt lốp chữ U rỗng 7 lớp (`KNTT H23.3`), lòng vành trũng `drop-center`, gờ chỉ báo mòn gai lốp `TWI = 1,6 mm` và sa bàn đảo lốp chữ X 2 chiều `10.000 km` (`H23.8`).
+  - Chuẩn hóa hệ treo Độc lập MacPherson đồng trục lò xo – giảm chấn, treo Phụ thuộc Nhíp lá parabol có quang treo xoay, treo Khí nén có thanh giằng ngang Panhard và cắt bổ Giảm chấn ống kép 2 chiều nén/trả theo vận tốc tức thời.
+- **Đợt 2 — Chuẩn hóa Hệ thống Lái Trợ lực Thủy lực & Hình thang lái Ackermann 90,00° Trạm 3 (`eddbfea`, `st3_steer3d.js`, `st3_rack_hps.js`, `st3_pitman3d.js`, `diagrams_svg.js`):**
+  - Đặt đúng hướng xe (`-Z` đầu xe, `+Z` buồng lái & cầu sau), cột lái 2 khớp các-đăng (`H24.4a`), thanh răng 18 răng ăn khớp bánh răng đồng trục van phân phối và xi-lanh trợ lực ống trụ tròn có đường hồi dầu (`KNTT H24.5`).
+  - Dựng cơ cấu lái trục vít – đòn quay & hình thang lái 11 chi tiết (`Cánh Diều H25.3`) gồm đòn quay ngang `(6)`, hai đòn bên hội tụ `15,6°` về tâm cầu sau, và tính hình học thật các tia vuông góc `90,00°` cắt đúng tâm quay tức thời `O` trên đường tâm cầu sau trên cả 3D lẫn 2D SVG.
+- **Đợt 3 — Sửa triệt để 12 nguyên lý Cơ–Thủy–Khí Trạm 4 & Trạm 5, Đảo hướng Bàn đạp Trạm 4 (Phải → Trái) & Cử động Bàn đạp khí Trạm 5 (`ca9c7e5` → `61162eb` → `18180ec`, `sw.js`: `vtt-cong-nghe-v2026-21`):**
+  - **Trạm 4 (`st4_hydbrake3d.js`, `st4_drum3d.js`, `diagrams_svg_b.js`, `callouts3d.js`):** Đảo toàn bộ bệ phanh thủy lực sang chiều **Phải → Trái** đúng `KNTT H25.3` & `Cánh Diều H25.1` (bàn đạp `(1)` bên phải `+X` đạp sang trái `-X`, hành trình `> 45 mm`, dừng cách vách ngăn `> 18 mm` không xuyên tường, không bị thẻ chú thích che khuất); lò xo bầu trợ lực nén thật; bình dầu 2 ngăn có vách chắn độc lập; phớt pít-tông vượt qua bịt kín lỗ bù trước khi sinh áp; khi rò Khoang A, bàn đạp hẫng `0–35%` rồi chuôi thép pít-tông sơ cấp `(3)` đụng khít `0,0 mm` đuôi pít-tông thứ cấp `(4)` ép Khoang B cứu phanh; kẹp phanh đĩa 2 pít-tông đối xứng ép khít `0,0 mm` & sơ đồ mạch chéo chữ X 4 bánh; trống phanh gang `360°`, xi-lanh bánh xe cắt bổ và đòn bẩy + thanh ngang phanh đỗ cơ khí khóa cứng trống ngay cả khi đạp `0%`.
+  - **Trạm 5 (`st5_air3d.js`, `st5_abs3d.js`, `diagrams_svg_b.js`, `main.js`):** Dựng bàn đạp phanh khí bản lề sàn buồng lái dài `78 mm` nghiêng `+36° → +4°` (hành trình mũi `> 35 mm`) + van phân phối 2 dòng `(4)` cắt bổ mặt trước lộ con trượt cam & lò xo trượt `16 mm`, kéo trực tiếp được trên 3D và **tự động đạp – nhả tuần hoàn (`0% → 94% → 0%`) kèm xả khí cửa đáy ngay khi mở trạm hoặc bấm `▶ Chạy`**; cam chữ S biên dạng cực tiếp xúc lăn khít `< 0,05 mm` với 2 con lăn đầu guốc ép má khít trống `360°`; sa bàn ABS đường ướt có Vạch phanh `0 m`, cả 2 xe cùng đánh lái bánh trước (Xe Đỏ khóa cứng `ω = 0` trượt đâm đổ cọc, Xe Xanh nhấp nhả `15 Hz` giữ `ω(t) ∝ v(t)` dừng quay hẳn khi `v = 0`) và băng ghi thời gian thực riêng cho từng trạm.
+
 ## [2026-12-06] — Chuẩn hóa Thương hiệu THPT Võ Trường Toản, Đại tu Chặng 4 & Chuyển Domain Live
 
 ### Added
