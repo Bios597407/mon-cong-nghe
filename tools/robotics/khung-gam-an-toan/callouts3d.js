@@ -78,45 +78,52 @@ export function getStationCallouts(S) {
   if (S.station === 'hyd_brake') {
     const hb = computeHydBrakeState(S), drum = S.hydMode === 'drum_park';
     return {
-      station: 'hyd_brake', bannerTitle: `PHANH THỦY LỰC 2 DÒNG (H25.3) · ĐẠP ${hb.pct}% · A=${hb.pABar} | B=${hb.pBBar} BAR`,
-      bannerDetail: `${hb.status} · Lực kẹp ${hb.clampKN} kN · Nhiệt đĩa ${hb.rotorTempC}°C`,
-      bannerTone: hb.leakA || hb.rotorTempC > 220 ? 'bad' : hb.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
+      station: 'hyd_brake',
+      bannerTitle: drum
+        ? `PHANH TANG TRỐNG 360° & PHANH ĐỖ (CD H25.1) · ĐẠP ${hb.pct}% · DÒNG B=${hb.pBBar} BAR`
+        : `PHANH THỦY LỰC 2 DÒNG CHÉO (KNTT H25.3) · ĐẠP ${hb.pct}% · A=${hb.pABar} | B=${hb.pBBar} BAR`,
+      bannerDetail: drum
+        ? `${hb.status} · Tổng lực ép guốc ${hb.clampKN} kN`
+        : `${hb.status} · Lực kẹp ${hb.clampKN} kN · Nhiệt đĩa ${hb.rotorTempC}°C`,
+      bannerTone: hb.leakA || hb.rotorTempC > 220 || (drum && hb.parkOn) ? 'bad' : hb.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
       items: drum ? [
-        L([-0.24, Y0 + 0.21, 0.01], 'L', '(1) Bàn đạp & Trợ lực', `Hành trình ${hb.pedalDeg}°`, 'tandem_mc_234'),
-        L([-0.10, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh chính kép', `2 lò xo hồi · B=${hb.pBBar} bar`, 'tandem_mc_234', 'on'),
-        L([0.14, Y0 + 0.19, 0.0], 'R', '(4) Guốc xoay 2 chốt tựa', '2 pít-tông bung má ma sát', 'drum_wheelcyl_4', 'on'),
-        L([0.04, Y0 + 0.08, 0.11], 'R', '(5) Cần & Cáp phanh đỗ', hb.parkOn ? 'ĐANG KHÓA CỨNG!' : 'Đang nhả cáp đỗ', 'drum_wheelcyl_4', hb.parkOn ? 'bad' : 'ok'),
+        L([-0.24, Y0 + 0.21, 0.01], 'L', '(1) Bàn đạp & Trợ lực', `Xoay tiến +${hb.pedalDeg}°`, 'tandem_mc_234'),
+        L([-0.09, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh & Bình 2 ngăn', `${hb.portClosed ? 'Đã bịt lỗ bù' : 'Lỗ bù mở'} · B=${hb.pBBar}b`, 'tandem_mc_234', 'on'),
+        L([0.11, Y0 + 0.19, 0.0], 'R', '(4) Trống 360° & Guốc xoay', hb.pBBar > 10 || hb.parkOn ? 'Má ép sát khít 0,0 mm!' : 'Khe hở nhả 2,8 mm', 'drum_wheelcyl_4', 'on'),
+        L([0.02, Y0 + 0.08, 0.11], 'R', '(5) Đòn bẩy & Cáp phanh đỗ', hb.parkOn ? 'CẦN ÉP ĐẨY KHÓA CỨNG!' : 'Đang nhả cáp đỗ', 'drum_wheelcyl_4', hb.parkOn ? 'bad' : 'ok'),
       ] : [
-        L([-0.24, Y0 + 0.21, 0.01], 'L', '(1) Bàn đạp & Trợ lực', `Hành trình ${hb.pedalDeg}°`, 'tandem_mc_234'),
-        L([-0.10, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh chính A+B', hb.leakA ? 'RÒ A · P2 ÉP KHOANG B!' : '2 lò xo hồi & lỗ bù áp', 'tandem_mc_234', hb.leakA ? 'bad' : 'on'),
-        L([0.17, Y0 + 0.17, -0.06], 'R', 'Dòng B (Đĩa 2 · Xanh)', `Cứu phanh ${hb.pBBar} bar · ${hb.rotorTempC}°C`, 'disc_caliper_69', hb.rotorTempC > 220 ? 'bad' : 'ok'),
-        L([0.06, Y0 + 0.12, 0.08], 'R', 'Dòng A (Đĩa 1 · Cam)', hb.leakA ? 'Mất áp 0b · Đĩa quay!' : `Áp ${hb.pABar} bar · Kẹp chặt`, 'disc_caliper_69', hb.leakA ? 'bad' : 'on'),
+        L([-0.24, Y0 + 0.21, 0.01], 'L', '(1) Bàn đạp & Trợ lực', `Xoay tiến +${hb.pedalDeg}° · Chốt khít`, 'tandem_mc_234'),
+        L([-0.09, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh & Bình 2 ngăn', hb.leakA ? (hb.p1TouchesP2 ? 'CHUÔI P1 ĐỤNG P2 ÉP B!' : 'Hẫng: P1 tiến tìm P2') : (hb.portClosed ? 'Phớt đã bịt kín lỗ bù' : 'Lỗ bù thông bình dầu'), 'tandem_mc_234', hb.leakA ? 'bad' : 'on'),
+        L([0.13, Y0 + 0.17, -0.07], 'R', 'Dòng B (2 pít-tông · TT+SP)', `Áp ${hb.pBBar} bar · ${hb.pBBar >= 85 ? 'Kẹp khít 0 mm' : `${hb.rotorTempC}°C`}`, 'disc_caliper_69', hb.rotorTempC > 220 ? 'bad' : 'ok'),
+        L([0.04, Y0 + 0.12, 0.08], 'R', 'Dòng A (2 pít-tông · TP+ST)', hb.leakA ? 'Mất áp 0b · Má mở!' : `Áp ${hb.pABar} bar · Kẹp đối xứng`, 'disc_caliper_69', hb.leakA ? 'bad' : 'on'),
       ],
     };
   }
   if (S.station === 'air_abs') {
     const ab = computeAirAbsState(S);
     if (S.airMode === 'abs_wet') {
+      const u = Math.max(0, Math.min(1, S.prog ?? 0.60));
       return {
-        station: 'air_abs', bannerTitle: `SA BÀN PHANH ƯỚT ${ab.speedKmh} KM/H · CÓ ABS=${ab.stopDistAbs} m vs KHÔNG ABS=${ab.stopDistLock} m`,
-        bannerDetail: `Tắt ABS: Trượt lết λ=100%, văng ${ab.yawLossNoAbs}° · Bật ABS: Xung 15 Hz giữ λ=18%, đánh lái né cọc!`,
+        station: 'air_abs', bannerTitle: `SA BÀN PHANH ${ab.wet ? 'ƯỚT' : 'KHÔ'} ${ab.speedKmh} KM/H · CÓ ABS=${ab.stopDistAbs} m vs KHÔNG ABS=${ab.stopDistLock} m`,
+        bannerDetail: `Tắt ABS: Khóa cứng bánh ω=0 (dù bẻ lái vẫn đâm cọc, văng ${ab.yawLossNoAbs}°) · Bật ABS: ω(t)∝v(t), dừng quay khi v=0!`,
         bannerTone: ab.absOn ? 'ok' : 'bad', inspKey: S.inspKey,
         items: [
-          L([-0.08, Y0 + 0.09, -0.09], 'L', 'Xe Đỏ · TẮT ABS', `Khóa bánh · Văng ${ab.yawLossNoAbs}°`, 'abs_modulator', 'bad'),
-          L([-0.02, Y0 + 0.10, 0.11], 'R', 'Xe Xanh · BẬT ABS', `Đánh lái né · Dừng ${ab.stopDistAbs} m`, 'abs_modulator', 'ok'),
-          L([0.11, Y0 + 0.08, 0.02], 'R', 'Hàng cọc tiêu thử lái', 'ABS giữ lái tránh an toàn', 'abs_modulator', 'on'),
+          L([-0.19, Y0 + 0.06, 0.0], 'L', 'Vạch bắt đầu phanh (0 m)', u < 0.22 ? '2 xe đang chạy đà' : 'Điểm đạp phanh & bẻ lái', 'abs_modulator', 'on'),
+          L([-0.06, Y0 + 0.09, -0.09], 'L', 'Xe Đỏ · TẮT ABS (ω=0)', `Bẻ lái vẫn trượt văng ${ab.yawLossNoAbs}°`, 'abs_modulator', 'bad'),
+          L([0.02, Y0 + 0.08, 0.05], 'R', 'Cọc tiêu 2 làn thử lái', 'Đỏ đâm ngã · Xanh né gọn', 'abs_modulator', 'on'),
+          L([0.04, Y0 + 0.10, 0.11], 'R', 'Xe Xanh · BẬT ABS 15 Hz', u >= 0.90 ? `Đã dừng hẳn ${ab.stopDistAbs} m (ω=0)` : `Đánh lái né · Dừng ${ab.stopDistAbs} m`, 'abs_modulator', 'ok'),
         ],
       };
     }
     return {
       station: 'air_abs', bannerTitle: `PHANH KHÍ NÉN 12 CT (H25.4) · BÌNH ${ab.tankBar}b · BẦU ${ab.chamberBar}b · CAM S=${ab.sCamDeg}°`,
-      bannerDetail: 'Bầu màng (7) đẩy tay đòn chỉnh khe xoay cam S (8) tì con lăn bung 2 guốc quanh chốt (12).',
+      bannerDetail: ab.pct <= 8 ? 'Nhả phanh: Van phân phối (4) đóng bình chứa & xả khí từ bầu phanh ra cửa đáy van!' : 'Bầu màng (7) đẩy tay đòn xoay Cam S (8) tì khít 2 con lăn ép má sát trống 360° (11).',
       bannerTone: ab.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.21, Y0 + 0.22, 0.035], 'L', '(1–3) Máy nén & 2 Bình', `Nối đủ 2 ống · ${ab.tankBar} bar`, 'air_comp_tank_13', 'ok'),
-        L([-0.09, Y0 + 0.15, 0.02], 'L', '(4–5) Van PP & Bàn đạp', `Cấp khí ${ab.chamberBar} bar`, 'air_comp_tank_13'),
+        L([-0.21, Y0 + 0.22, 0.035], 'L', '(1–3) Máy nén, Chia & 2 Bình', `Điều áp 2 ngả · ${ab.tankBar} bar`, 'air_comp_tank_13', 'ok'),
+        L([-0.09, Y0 + 0.15, 0.02], 'L', '(4–5) Van PP 2 dòng & Xả', ab.pct <= 8 ? 'Đang xả khí cửa đáy!' : `Cấp 2 cầu ${ab.chamberBar} bar`, 'air_comp_tank_13', ab.pct <= 8 ? 'on' : ''),
         L([0.07, Y0 + 0.24, -0.04], 'R', '(7) Bầu màng & Tay đòn', `Cánh tay đòn xoay ${ab.sCamDeg}°`, 'brake_chamber_scam_78', 'on'),
-        L([0.17, Y0 + 0.14, 0.01], 'R', '(8–12) Cam S & Guốc xoay', '2 con lăn + 2 chốt quay', 'brake_chamber_scam_78', ab.pct > 50 ? 'on' : 'ok'),
+        L([0.17, Y0 + 0.14, 0.01], 'R', '(8–12) Cam S tì 2 Con lăn', ab.pct > 85 ? 'Má ép khít trống 360°!' : 'Lăn sát cam S + 2 chốt', 'brake_chamber_scam_78', ab.pct > 50 ? 'on' : 'ok'),
       ],
     };
   }

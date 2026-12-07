@@ -50,8 +50,10 @@ function renderStationControlsHtml(S) {
   if (S.station === 'air_abs') {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
       + `<button class="vl-mini ${S.airMode !== 'abs_wet' ? 'on' : ''}" data-amode="pneumatic_12">💨 Phanh Khí nén S-Cam 12 CT (H25.4)</button>`
-      + `<button class="vl-mini ${S.airMode === 'abs_wet' ? 'on' : ''}" data-amode="abs_wet">🌧️ Sa bàn Phanh ướt: So sánh ABS</button>`
-      + `<button class="vl-mini ${S.absOn !== false ? 'on' : 'bad'}" data-a="toggle_abs">${S.absOn !== false ? '🛡️ ABS: ĐANG BẬT (15 Hz)' : '⛔ ABS: ĐANG TẮT (Bó cứng)'}</button></div>`;
+      + `<button class="vl-mini ${S.airMode === 'abs_wet' ? 'on' : ''}" data-amode="abs_wet">🌧️ Sa bàn Phanh: So sánh ABS</button>`
+      + `<button class="vl-mini ${S.absOn !== false ? 'on' : 'bad'}" data-a="toggle_abs">${S.absOn !== false ? '🛡️ ABS: ĐANG BẬT (15 Hz)' : '⛔ ABS: ĐANG TẮT (Bó cứng)'}</button>`
+      + (S.airMode === 'abs_wet' ? `<button class="vl-mini ${S.wetRoad !== false ? 'bad' : 'on'}" data-a="toggle_wet">${S.wetRoad !== false ? '🌧️ Đường Mưa ướt' : '☀️ Đường Nhựa khô'}</button>` : '')
+      + `</div>`;
   }
   return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
     + `<button class="vl-mini ${S.elecMode !== 'tablo_50m' ? 'on' : ''}" data-emode="starter_light">🔋 Điện – Bendix (H30.1) &amp; Đèn (H26.3)</button>`
@@ -84,7 +86,7 @@ export function renderStationSlidersHtml(S) {
     if (S.airMode === 'abs_wet') {
       const pPct = Math.round(((S.prog ?? 0.5) % 1) * 100);
       return row('Tốc độ thử phanh', 'slSpeed', 40, 100, 5, S.speedKmh, `${S.speedKmh} km/h`)
-        + row('Tiến trình phanh', 'slProg', 5, 100, 1, pPct, `${pPct}%`);
+        + row('Tiến trình sa bàn', 'slProg', 0, 100, 1, pPct, `${pPct}%`);
     }
     const bar = +(S.airTankBar ?? 8.4);
     return row('Bàn đạp phanh khí', 'slBrake', 0, 100, 2, S.brakePct, `${S.brakePct}%`)
@@ -108,10 +110,15 @@ export function renderChsPanelHtml(S) {
       + `<div style="margin-top:auto;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#475569">Xuất phiếu báo cáo thí nghiệm in A4 cho lớp học:</span><button class="vl-btn pri" data-a="print_a4">🖨️ Xuất Phiếu A4</button></div>`;
   }
   if (S.tab === 'telemetry') {
+    const chartTitle = S.station === 'hyd_brake' ? 'Băng ghi Áp suất Khoang A (cam) &amp; Khoang B cứu phanh (xanh) [0–95 bar]'
+      : S.station === 'air_abs' ? (S.airMode === 'abs_wet' ? 'Băng ghi Xung áp suất phanh/ABS 15 Hz (cam) &amp; Vận tốc xe giảm tốc (xanh)' : 'Băng ghi Áp suất Bình chứa (xanh) &amp; Bầu phanh S-Cam (cam)')
+      : S.station === 'steering' ? 'Băng ghi Góc đánh lái Bánh trong δ_in (cam) &amp; Bánh ngoài δ_out (xanh)'
+      : S.station === 'elec_safety' ? 'Băng ghi Điện áp Mạng điện (cam) &amp; Quãng dừng an toàn (xanh)'
+      : 'Băng ghi Dao động Cầu xe (cam) &amp; Đáp ứng Thân xe (xanh) thời gian thực';
     const ptsW = S.hist.map((h, i) => `${24 + i * 14},${92 - Math.max(-36, Math.min(36, h.w))}`).join(' ');
     const ptsB = S.hist.map((h, i) => `${24 + i * 14},${92 - Math.max(-36, Math.min(36, h.b))}`).join(' ');
-    return `<svg class="vl-svg" viewBox="0 0 600 152" aria-label="Băng ghi dao động thân xe và áp suất phanh">
-      <text x="16" y="18" font-size="12" font-weight="700" fill="#0f172a">Băng ghi Dao động Cầu xe (cam) &amp; Đáp ứng Thân xe (xanh) thời gian thực</text>
+    return `<svg class="vl-svg" viewBox="0 0 600 152" aria-label="Băng ghi thông số kỹ thuật thời gian thực theo từng trạm">
+      <text x="16" y="18" font-size="12" font-weight="700" fill="#0f172a">${chartTitle}</text>
       <line x1="24" y1="92" x2="584" y2="92" stroke="#cbd5e1" stroke-dasharray="4 3"/>
       <polyline id="polyWheel" fill="none" stroke="#ea580c" stroke-width="2.6" points="${ptsW}"/>
       <polyline id="polyBody" fill="none" stroke="#16a34a" stroke-width="2.6" points="${ptsB}"/>
@@ -125,7 +132,7 @@ export function renderChsPanelHtml(S) {
 }
 
 export function updateLiveDom(S) {
-  if (S.tab === 'diagram' && S.station === 'suspension') {
+  if (S.tab === 'diagram' && (S.station === 'suspension' || (S.station === 'air_abs' && S.airMode === 'abs_wet'))) {
     const slot = document.getElementById('svgSlot');
     if (slot) slot.innerHTML = renderChassisSvg(S);
   }

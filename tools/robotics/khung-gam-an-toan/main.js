@@ -1,6 +1,6 @@
 // Giao diện Split-Studio Chặng 6: Khung gầm, Trang bị điện & Hệ thống An toàn Ô tô (Hoàn tất 100% SGK Công nghệ 11).
 import {STATION_PHASES, PART_INFO, PREDICTIONS, CHS_QUIZ} from './chassis_db.js';
-import {computeSuspState} from './kinematics_sim.js';
+import {computeSuspState, computeSteerState, computeHydBrakeState, computeAirAbsState, computeElecSafetyState} from './kinematics_sim.js';
 import {chsAudio} from './chassis_audio.js';
 import {createChassisScene} from './chassis3d.js';
 import {getStationCallouts} from './callouts3d.js';
@@ -164,8 +164,25 @@ function loop(now) {
   if (S.auto) {
     S.prog = (S.prog + dt * 0.16 * (S.speed || 0.5)) % 1;
     if ((uiCool += dt) > 0.12) {
-      uiCool = 0; const sp = computeSuspState(S, T);
-      S.hist.push({w: sp.wheelL * 0.6, b: sp.osc * (sp.worn ? 28 : 12)});
+      uiCool = 0;
+      let hw = 0, hbVal = 0;
+      if (S.station === 'hyd_brake') {
+        const hb = computeHydBrakeState(S); hw = (hb.pABar / 95) * 34; hbVal = (hb.pBBar / 95) * 34 - 2;
+      } else if (S.station === 'air_abs') {
+        const ab = computeAirAbsState(S);
+        if (S.airMode === 'abs_wet') {
+          const u = S.prog ?? 0.5, brk = u >= 0.22, tau = brk ? Math.min(1, (u - 0.22) / 0.68) : 0;
+          hw = brk && tau < 1 ? (ab.absOn ? 18 + Math.sin(T * 45) * 14 : 32) : 0;
+          hbVal = (1 - tau) * 34;
+        } else { hw = (ab.chamberBar / 8) * 34; hbVal = (ab.tankBar / 10) * 34; }
+      } else if (S.station === 'steering') {
+        const st = computeSteerState(S); hw = st.degIn; hbVal = st.degOut;
+      } else if (S.station === 'elec_safety') {
+        const es = computeElecSafetyState(S); hw = (es.battV - 10) * 7; hbVal = Math.min(35, (es.totalStopM / 70) * 34);
+      } else {
+        const sp = computeSuspState(S, T); hw = sp.wheelL * 0.6; hbVal = sp.osc * (sp.worn ? 28 : 12);
+      }
+      S.hist.push({w: hw, b: hbVal});
       if (S.hist.length > 40) S.hist.shift();
       updateLiveDom(S);
     }

@@ -1,4 +1,4 @@
-// Trạm 4A CAD 3D: Phanh Thủy lực 2 dòng ĐỘC LẬP Khoang A & Khoang B (KNTT H25.3, CD H25.1) — Vách đỡ, 2 lò xo hồi & lỗ bù áp, 2 cụm Phanh Đĩa độc lập cứu phanh thật!
+// Trạm 4A CAD 3D: Phanh Thủy lực 2 dòng chéo (KNTT H25.2–25.3, CD H25.1) — Đòn bẩy bàn đạp chuẩn chiều, Lỗ thông vách ngăn, Bình dầu 2 ngăn có vách chắn, Phớt bịt lỗ bù, Chuôi P1 đụng cơ khí P2 khi rò A & Kẹp phanh đĩa 2 pít-tông đối xứng ép khít 0,0 mm!
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, slab, hole, merge} from '../kit/shapes.js';
@@ -7,13 +7,15 @@ import {Y0, cylX, cylZ, makeRoadbed, makeCoilSpring, makeLinkRod, orientLink, ma
 import {computeHydBrakeState} from './kinematics_sim.js';
 import {buildDrumBrakeGroup} from './st4_drum3d.js';
 
+const S_MM = 0.0012, X1_0 = -0.150, X2_0 = -0.1014, PORT_A_X = -0.1388, PORT_B_X = -0.0902;
+const HALF_DISC = 0.0072, PAD_W = 0.0046, PAD_CLR = 0.0038;
+
 function cutTubeX(rOut, rIn, len, mat, aStart = Math.PI * 0.45, aLen = Math.PI * 1.15) {
   const g = new THREE.Group(), cMat = MAT.plastic('#b91c1c');
   const prof = [[rIn, -len / 2], [rOut, -len / 2], [rOut, len / 2], [rIn, len / 2], [rIn, -len / 2]].map(([r, y]) => new THREE.Vector2(r, y));
   const lat = new THREE.LatheGeometry(prof, 24, aStart, aLen); lat.rotateZ(-Math.PI / 2);
   const lm = mat.clone(); lm.side = THREE.DoubleSide;
-  const shell = new THREE.Mesh(lat, lm); shell.castShadow = true; shell.userData.keepXray = true;
-  g.add(shell);
+  const shell = new THREE.Mesh(lat, lm); shell.castShadow = true; shell.userData.keepXray = true; g.add(shell);
   const wT = rOut - rIn, rM = (rIn + rOut) * 0.5;
   for (const ang of [aStart, aStart + aLen]) {
     const strip = new THREE.Mesh(rbox(len, wT, 0.0018, 0.0004), cMat);
@@ -22,137 +24,173 @@ function cutTubeX(rOut, rIn, len, mat, aStart = Math.PI * 0.45, aLen = Math.PI *
   return g;
 }
 
-/** Tạo 1 cụm Phanh Đĩa thông gió đầy đủ (trụ đỡ ngỗng trục, đĩa tản nhiệt, vỏ caliper ôm kín 2 pít-tông có cửa cắt, má phanh 8). */
-function makeDiscBrakeAssembly(yTop, cx, cy, cz, calCol) {
+function makeSpoolPiston(col, withNosePin = false) {
+  const g = new THREE.Group(), m = MAT.anod(col);
+  const rear = cylX(0.0154, 0.0154, 0.004, 16, m); rear.position.x = -0.0075;
+  const waist = cylX(0.0095, 0.0095, 0.011, 14, m);
+  const front = cylX(0.0154, 0.0154, 0.004, 16, m); front.position.x = 0.0065;
+  const seal = cylX(0.0159, 0.0159, 0.0020, 16, MAT.dark()); seal.position.x = 0.0085; // Mặt phớt trước tại +0.0095
+  g.add(rear, waist, front, seal);
+  if (withNosePin) {
+    const nose = cylX(0.0038, 0.0038, 0.0080, 12, MAT.steel()); nose.position.x = 0.0135; // Mũi chuôi cơ khí tại +0.0175
+    g.add(nose);
+  }
+  return g;
+}
+
+/** Cụm Phanh Đĩa thông gió đặt góc nhìn CẠNH ĐĨA chuẩn KNTT H25.3 (6–9): thấy rõ trực diện 2 xi lanh đối xứng + cầu dẫn dầu đẩy 2 pít-tông (7) ép 2 má (8) kẹp khít 0,0 mm vào đĩa (9)! */
+function makeEdgeDiscBrakeAssembly(yTop, cx, cy, cz, calCol) {
   const grp = new THREE.Group();
-  // Trụ đứng ngỗng trục bắt cứng xuống bệ + trục moay-ơ đỡ đĩa (0% lơ lửng!)
-  const ped = new THREE.Mesh(rbox(0.030, cy - yTop, 0.026, 0.004), MAT.anod('#334155')); ped.position.set(cx, (yTop + cy) * 0.5, cz - 0.036);
-  const stub = cylZ(0.015, 0.015, 0.056, 16, MAT.steel()); stub.position.set(cx, cy, cz - 0.012);
+  const ped = new THREE.Mesh(rbox(0.024, cy - yTop, 0.026, 0.004), MAT.anod('#334155')); ped.position.set(cx, (yTop + cy) * 0.5, cz - 0.044);
+  const armHub = new THREE.Mesh(rbox(0.018, 0.018, 0.046, 0.003), MAT.anod('#475569')); armHub.position.set(cx, cy, cz - 0.022);
   const rotorGrp = new THREE.Group(); rotorGrp.position.set(cx, cy, cz);
   const rotMat = MAT.steel().clone();
-  const sDisc = new THREE.Shape(); sDisc.absarc(0, 0, 0.064, 0, Math.PI * 2, false); sDisc.holes.push(hole(0, 0, 0.018, 16));
-  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; sDisc.holes.push(hole(Math.cos(a) * 0.028, Math.sin(a) * 0.028, 0.0038, 10)); }
-  const fPlate = new THREE.Mesh(slab(sDisc, 0.005, 0.0005, 22), rotMat); fPlate.position.z = 0.0055;
-  const bPlate = fPlate.clone(); bPlate.position.z = -0.0055;
+  const sDisc = new THREE.Shape(); sDisc.absarc(0, 0, 0.056, 0, Math.PI * 2, false); sDisc.holes.push(hole(0, 0, 0.015, 16));
+  const plateGeo = slab(sDisc, 0.0036, 0.0004, 22); plateGeo.rotateY(Math.PI / 2);
+  const pL = new THREE.Mesh(plateGeo, rotMat); pL.position.x = -(HALF_DISC - 0.0018);
+  const pR = pL.clone(); pR.position.x = (HALF_DISC - 0.0018);
   const vanes = [];
-  for (let i = 0; i < 14; i++) {
-    const v = new THREE.BoxGeometry(0.004, 0.024, 0.008); v.translate(0, 0.048, 0); v.rotateZ((i / 14) * Math.PI * 2); vanes.push(v);
+  for (let i = 0; i < 12; i++) {
+    const v = new THREE.BoxGeometry(0.0068, 0.020, 0.0035); v.translate(0, 0.041, 0); v.rotateX((i / 12) * Math.PI * 2); vanes.push(v);
   }
-  rotorGrp.add(fPlate, bPlate, new THREE.Mesh(merge(vanes), MAT.anod('#475569')), cylZ(0.022, 0.022, 0.022, 16, MAT.dark()));
+  rotorGrp.add(pL, pR, new THREE.Mesh(merge(vanes), MAT.anod('#475569')), cylX(0.018, 0.018, 0.022, 16, MAT.dark()));
 
-  // Kẹp phanh chữ C (6) ôm kín CẢ 2 MẶT (mặt sau nguyên, mặt trước cắt hở thấy rõ pít-tông 7 nằm trong xi lanh!)
-  const calX = cx - 0.046, calY = cy + 0.016;
-  const calArm = new THREE.Mesh(rbox(0.042, 0.014, 0.026, 0.003), MAT.anod('#334155')); calArm.position.set(cx - 0.022, calY, cz - 0.032);
-  const calBack = new THREE.Mesh(rbox(0.044, 0.052, 0.015, 0.004), MAT.plastic(calCol)); calBack.position.set(calX, calY, cz - 0.022);
-  const calBridge = new THREE.Mesh(rbox(0.044, 0.012, 0.056, 0.003), MAT.plastic(calCol)); calBridge.position.set(calX, calY + 0.024, cz);
-  const calFrontCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0155, 0.020, 18, 1, false, Math.PI * 0.25, Math.PI * 1.25), MAT.plastic(calCol));
-  calFrontCyl.geometry.rotateX(Math.PI / 2); calFrontCyl.position.set(calX, calY, cz + 0.022); calFrontCyl.material = calFrontCyl.material.clone(); calFrontCyl.material.side = THREE.DoubleSide;
-  const portFit = cylZ(0.005, 0.005, 0.012, 10, MAT.gold()); portFit.position.set(calX - 0.020, calY + 0.010, cz - 0.022);
-  const padF = new THREE.Mesh(rbox(0.026, 0.032, 0.0055, 0.001), MAT.gold()); padF.position.set(calX + 0.002, calY, cz + 0.0125);
-  const padB = padF.clone(); padB.position.z = cz - 0.0125;
-  const pistF = cylZ(0.0115, 0.0115, 0.014, 16, MAT.alu()); pistF.position.set(calX + 0.002, calY, cz + 0.021);
-  const pistB = pistF.clone(); pistB.position.z = cz - 0.021;
-  grp.add(ped, stub, rotorGrp, calArm, calBack, calBridge, calFrontCyl, portFit, padF, padB, pistF, pistB);
+  // (6) Xi lanh công tác kép đối xứng cắt mở mặt trước + Cầu ống dầu nối thông 2 khoang trái/phải
+  const calY = cy + 0.042;
+  const calMount = new THREE.Mesh(rbox(0.054, 0.012, 0.036, 0.003), MAT.anod('#334155')); calMount.position.set(cx, calY + 0.017, cz - 0.018);
+  const cylL = cutTubeX(0.0145, 0.0112, 0.018, MAT.plastic(calCol), Math.PI * 0.50, Math.PI * 1.15); cylL.position.set(cx - 0.024, calY, cz);
+  const cylR = cutTubeX(0.0145, 0.0112, 0.018, MAT.plastic(calCol), Math.PI * 0.50, Math.PI * 1.15); cylR.position.set(cx + 0.024, calY, cz);
+  const bridge = makePipe([[cx - 0.026, calY + 0.014, cz - 0.004], [cx, calY + 0.025, cz - 0.004], [cx + 0.026, calY + 0.014, cz - 0.004]], 0.0026, MAT.satin(calCol));
+  const padL = new THREE.Mesh(rbox(PAD_W, 0.025, 0.024, 0.001), MAT.gold());
+  const padR = padL.clone();
+  const pistL = cylX(0.0105, 0.0105, 0.011, 16, MAT.alu()), pistR = pistL.clone();
+  const oilMat = new THREE.MeshPhysicalMaterial({color: calCol, transparent: true, opacity: 0.52});
+  const oilL = cylX(0.0102, 0.0102, 1.0, 14, oilMat), oilR = cylX(0.0102, 0.0102, 1.0, 14, oilMat);
+  grp.add(ped, armHub, rotorGrp, calMount, cylL, cylR, bridge.mesh, padL, padR, pistL, pistR, oilL, oilR);
   tagCut(grp, 'disc_caliper_69', null, true);
-  return {grp, rotorGrp, rotMat, padF, padB, pistF, pistB, cz, inlet: [calX - 0.022, calY + 0.010, cz - 0.022]};
+
+  function setClamp(bar, omega) {
+    rotorGrp.rotation.x -= omega * 0.035;
+    const pinch = Math.min(1, bar / 90) * PAD_CLR; // Tại >=90 bar: khe hở má-đĩa = 0,000 mm!
+    const xPadL = cx - HALF_DISC - PAD_CLR + pinch - PAD_W * 0.5;
+    const xPadR = cx + HALF_DISC + PAD_CLR - pinch + PAD_W * 0.5;
+    padL.position.set(xPadL, calY, cz); padR.position.set(xPadR, calY, cz);
+    pistL.position.set(xPadL - PAD_W * 0.5 - 0.0055, calY, cz);
+    pistR.position.set(xPadR + PAD_W * 0.5 + 0.0055, calY, cz);
+    const lenO = Math.max(0.003, 0.006 + pinch);
+    oilL.position.set(cx - 0.032 + lenO * 0.5, calY, cz); oilL.scale.x = lenO;
+    oilR.position.set(cx + 0.032 - lenO * 0.5, calY, cz); oilR.scale.x = lenO;
+    oilMat.opacity = bar > 2 ? 0.55 : 0.14;
+  }
+  return {grp, rotorGrp, rotMat, padL, padR, cx, setClamp, inlet: [cx - 0.026, calY + 0.014, cz - 0.004]};
 }
 
 export function buildHydBrakeStation() {
   const g = new THREE.Group();
-  const hRoad = 0.044, yTop = Y0 + hRoad;
+  const hRoad = 0.044, yTop = Y0 + hRoad, yMC = yTop + 0.128;
   g.add(makeRoadbed(0.88, 0.42, hRoad, true));
 
-  // VÁCH ĐỠ KHOANG MÁY CỨNG (bắt chặt bàn đạp, bầu trợ lực & xi lanh chính kép — 0% bay lơ lửng!)
-  const wall = new THREE.Mesh(rbox(0.014, 0.195, 0.125, 0.003), MAT.anod('#334155')); wall.position.set(-0.220, yTop + 0.098, 0.01);
-  const pedBrk = new THREE.Mesh(rbox(0.034, 0.016, 0.028, 0.003), MAT.anod('#475569')); pedBrk.position.set(-0.238, yTop + 0.175, 0.01);
-  const pedPivot = new THREE.Group(); pedPivot.position.set(-0.248, yTop + 0.175, 0.01);
-  const pedArm = new THREE.Mesh(rbox(0.010, 0.105, 0.014, 0.003), MAT.steel()); pedArm.position.y = -0.050;
-  const pedPad = new THREE.Mesh(rbox(0.024, 0.022, 0.034, 0.004), MAT.dark()); pedPad.position.set(-0.010, -0.102, 0);
-  pedPivot.add(pedArm, pedPad); tagCut(pedPivot, 'tandem_mc_234', 'brake', true);
+  // Vách ngăn khoang máy CÓ LỖ THÔNG THẬT (r = 18 mm tại yMC) cho ty đẩy bàn đạp xuyên qua vào bầu trợ lực!
+  const wSh = new THREE.Shape(); wSh.moveTo(-0.062, 0); wSh.lineTo(0.062, 0); wSh.lineTo(0.062, 0.195); wSh.lineTo(-0.062, 0.195); wSh.closePath();
+  wSh.holes.push(hole(0, yMC - yTop, 0.018, 18));
+  const wGeo = slab(wSh, 0.012, 0.002, 18); wGeo.rotateY(Math.PI / 2);
+  const wall = new THREE.Mesh(wGeo, MAT.anod('#334155')); wall.position.set(-0.214, yTop, 0.01);
 
-  // Bầu trợ lực chân không cắt mở (thấy màng ngăn & lò xo hồi) gắn trực tiếp lên vách đỡ
-  const yMC = yTop + 0.128;
-  const booster = cutTubeX(0.040, 0.036, 0.034, MAT.anod('#334155'), Math.PI * 0.48, Math.PI * 1.10);
-  booster.position.set(-0.195, yMC, 0.01);
-  const bDiaph = cylX(0.034, 0.034, 0.004, 18, MAT.dark()); bDiaph.position.set(-0.197, yMC, 0.01);
-  const bSpring = makeCoilSpring(0.015, 0.0022, 4, MAT.steel()); bSpring.rotation.z = -Math.PI / 2; bSpring.position.set(-0.194, yMC, 0.01); bSpring.scale.y = 0.017;
+  // (1) Bàn đạp phanh đòn bẩy loại 2 (chốt trên đỉnh, chốt chạc clevis gắn trực tiếp trên thân bàn đạp tại y = -0.052)
+  const pedBrk = new THREE.Mesh(rbox(0.034, 0.014, 0.028, 0.003), MAT.anod('#475569')); pedBrk.position.set(-0.232, yTop + 0.180, 0.01);
+  const pedPivot = new THREE.Group(); pedPivot.position.set(-0.244, yTop + 0.180, 0.01);
+  const pedArm = new THREE.Mesh(rbox(0.009, 0.112, 0.013, 0.003), MAT.steel()); pedArm.position.y = -0.056;
+  const pedPad = new THREE.Mesh(rbox(0.022, 0.022, 0.034, 0.004), MAT.dark()); pedPad.position.set(0.006, -0.110, 0);
+  const clevisPin = cylZ(0.0042, 0.0042, 0.020, 12, MAT.gold()); clevisPin.position.set(0, -0.052, 0);
+  pedPivot.add(pedArm, pedPad, clevisPin); tagCut(pedPivot, 'tandem_mc_234', 'brake', true);
 
-  // (2) Xi lanh phanh chính kép cắt mở + Bình chứa 2 ngăn + 2 Cổ lỗ bù áp + 2 Pít-tông (3, 4) + 2 Lò xo hồi thật!
-  const mcBody = cutTubeX(0.021, 0.0165, 0.144, MAT.alu(), Math.PI * 0.50, Math.PI * 1.15); mcBody.position.set(-0.105, yMC, 0.01);
-  const mcCap = cylX(0.021, 0.021, 0.008, 18, MAT.anod('#475569')); mcCap.position.set(-0.031, yMC, 0.01);
-  const resTank = new THREE.Mesh(rbox(0.110, 0.034, 0.030, 0.006), MAT.glass('#fef3c7')); resTank.position.set(-0.105, yMC + 0.044, 0.01);
-  const portA = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.014, 12), MAT.gold()); portA.position.set(-0.124, yMC + 0.024, 0.01);
-  const portB = portA.clone(); portB.position.x = -0.068;
-  const p1 = cylX(0.0155, 0.0155, 0.020, 16, MAT.gold());
-  const p2 = cylX(0.0155, 0.0155, 0.020, 16, MAT.anod('#0284c7'));
-  const spr1 = makeCoilSpring(0.0085, 0.0018, 5, MAT.steel()); spr1.rotation.z = -Math.PI / 2;
-  const spr2 = makeCoilSpring(0.0085, 0.0018, 5, MAT.steel()); spr2.rotation.z = -Math.PI / 2;
-  const oilAMat = new THREE.MeshPhysicalMaterial({color: '#f59e0b', transparent: true, opacity: 0.48, roughness: 0.1});
-  const oilBMat = new THREE.MeshPhysicalMaterial({color: '#16a34a', transparent: true, opacity: 0.48, roughness: 0.1});
-  const oilA = cylX(0.014, 0.014, 1.0, 14, oilAMat), oilB = cylX(0.014, 0.014, 1.0, 14, oilBMat);
-  const pushRod = makeLinkRod(MAT.steel(), 0.0045);
+  // Bầu trợ lực chân không cắt bổ: màng ngăn nén lò xo hồi phía trước thật (0% đâm xuyên lò xo!)
+  const booster = cutTubeX(0.038, 0.034, 0.034, MAT.anod('#334155'), Math.PI * 0.48, Math.PI * 1.10); booster.position.set(-0.188, yMC, 0.01);
+  const bDiaph = cylX(0.033, 0.033, 0.0035, 18, MAT.dark());
+  const bSpring = makeCoilSpring(0.014, 0.0020, 4, MAT.steel()); bSpring.rotation.z = -Math.PI / 2;
+
+  // (2) Xi lanh chính kép + Bình dầu 2 ngăn CÓ VÁCH NGĂN ĐÔI chống cạn + 2 Lỗ bù ngay sát trước phớt + 2 Pít-tông bậc (3, 4)
+  const mcBody = cutTubeX(0.0205, 0.0160, 0.152, MAT.alu(), Math.PI * 0.50, Math.PI * 1.15); mcBody.position.set(-0.092, yMC, 0.01);
+  const mcCap = cylX(0.0205, 0.0205, 0.006, 18, MAT.anod('#475569')); mcCap.position.set(-0.014, yMC, 0.01);
+  const resTank = new THREE.Mesh(rbox(0.098, 0.032, 0.026, 0.005), MAT.glass('#fef9c3')); resTank.position.set(-0.114, yMC + 0.044, 0.01);
+  const resBaffle = new THREE.Mesh(rbox(0.0035, 0.024, 0.022, 0.0005), MAT.anod('#334155')); resBaffle.position.set(-0.114, yMC + 0.041, 0.01);
+  const capA = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.005, 14), MAT.dark()); capA.position.set(-0.138, yMC + 0.062, 0.01);
+  const capB = capA.clone(); capB.position.x = -0.090;
+  const resOilMat = new THREE.MeshPhysicalMaterial({color: '#f59e0b', transparent: true, opacity: 0.65});
+  const resOilA = new THREE.Mesh(rbox(0.043, 0.022, 0.021, 0.002), resOilMat), resOilB = new THREE.Mesh(rbox(0.043, 0.022, 0.021, 0.002), resOilMat);
+  resOilB.position.set(-0.091, yMC + 0.040, 0.01);
+  const portA = new THREE.Mesh(new THREE.CylinderGeometry(0.0024, 0.0024, 0.014, 10), MAT.gold()); portA.position.set(PORT_A_X, yMC + 0.023, 0.01);
+  const portB = portA.clone(); portB.position.x = PORT_B_X;
+  const p1 = makeSpoolPiston('#d97706', true), p2 = makeSpoolPiston('#0284c7', false);
+  const spr1 = makeCoilSpring(0.0080, 0.0016, 5, MAT.steel()); spr1.rotation.z = -Math.PI / 2;
+  const spr2 = makeCoilSpring(0.0080, 0.0016, 5, MAT.steel()); spr2.rotation.z = -Math.PI / 2;
+  const oilAMat = new THREE.MeshPhysicalMaterial({color: '#f59e0b', transparent: true, opacity: 0.48});
+  const oilBMat = new THREE.MeshPhysicalMaterial({color: '#16a34a', transparent: true, opacity: 0.48});
+  const oilA = cylX(0.0142, 0.0142, 1.0, 14, oilAMat), oilB = cylX(0.0142, 0.0142, 1.0, 14, oilBMat);
+  const pushRod = makeLinkRod(MAT.steel(), 0.0042);
   tagCut(mcBody, 'tandem_mc_234', null, true); tagCut(p1, 'tandem_mc_234', null, true); tagCut(p2, 'tandem_mc_234', null, true);
 
-  // CHẾ ĐỘ 1: HAI CỤM PHANH ĐĨA ĐỘC LẬP (Dòng A cam ở trước-trái vs Dòng B xanh ở sau-phải — chứng minh cứu phanh!)
   const discGrp = new THREE.Group();
-  const discA = makeDiscBrakeAssembly(yTop, 0.055, yTop + 0.084, 0.082, '#ea580c');
-  const discB = makeDiscBrakeAssembly(yTop, 0.170, yTop + 0.106, -0.066, '#16a34a');
-  const tubeA = makePipe([[-0.118, yMC - 0.020, 0.01], [-0.060, yTop + 0.068, 0.058], [-0.012, yTop + 0.092, 0.070], discA.inlet], 0.0032, MAT.accent());
-  const tubeB = makePipe([[-0.062, yMC - 0.020, 0.01], [0.020, yTop + 0.058, -0.048], [0.082, yTop + 0.100, -0.080], discB.inlet], 0.0032, MAT.satin('#16a34a'));
-  const flA = makeFlowStream(tubeA.curve, 7, 0.0036, '#ea580c'), flB = makeFlowStream(tubeB.curve, 7, 0.0036, '#16a34a');
-  const leakDrops = Array.from({length: 3}, () => new THREE.Mesh(new THREE.SphereGeometry(0.0065, 10, 8), MAT.plastic('#dc2626')));
+  const discA = makeEdgeDiscBrakeAssembly(yTop, 0.036, yTop + 0.072, 0.076, '#ea580c');
+  const discB = makeEdgeDiscBrakeAssembly(yTop, 0.126, yTop + 0.098, -0.068, '#16a34a');
+  const tubeA = makePipe([[-0.126, yMC - 0.019, 0.01], [-0.068, yTop + 0.066, 0.058], [-0.018, yTop + 0.110, 0.070], discA.inlet], 0.0030, MAT.accent());
+  const tubeB = makePipe([[-0.064, yMC - 0.019, 0.01], [0.010, yTop + 0.058, -0.048], [0.068, yTop + 0.132, -0.072], discB.inlet], 0.0030, MAT.satin('#16a34a'));
+  const flA = makeFlowStream(tubeA.curve, 7, 0.0034, '#ea580c'), flB = makeFlowStream(tubeB.curve, 7, 0.0034, '#16a34a');
+  const leakDrops = Array.from({length: 3}, () => new THREE.Mesh(new THREE.SphereGeometry(0.006, 10, 8), MAT.plastic('#dc2626')));
   discGrp.add(discA.grp, discB.grp, tubeA.mesh, tubeB.mesh, flA.mesh, flB.mesh, ...leakDrops);
 
-  // CHẾ ĐỘ 2: PHANH TANG TRỐNG XOAY CHỐT TỰA + PHANH ĐỖ CÓ CÁP KÉO (st4_drum3d.js)
-  const drumAssy = buildDrumBrakeGroup(yTop, [0.135, yTop + 0.104, 0]);
-  const tubeDrum = makePipe([[-0.062, yMC - 0.020, 0.01], [0.025, yTop + 0.068, -0.028], drumAssy.inletPort], 0.0032, MAT.satin('#16a34a'));
-  const flDrum = makeFlowStream(tubeDrum.curve, 7, 0.0036, '#16a34a');
+  const drumAssy = buildDrumBrakeGroup(yTop, [0.106, yTop + 0.104, 0]);
+  const tubeDrum = makePipe([[-0.064, yMC - 0.019, 0.01], [0.025, yTop + 0.068, -0.026], drumAssy.inletPort], 0.0030, MAT.satin('#16a34a'));
+  const flDrum = makeFlowStream(tubeDrum.curve, 7, 0.0034, '#16a34a');
   drumAssy.group.add(tubeDrum.mesh, flDrum.mesh);
 
-  g.add(wall, pedBrk, pedPivot, booster, bDiaph, bSpring, mcBody, mcCap, resTank, portA, portB, p1, p2, spr1, spr2, oilA, oilB, pushRod, discGrp, drumAssy.group);
+  g.add(wall, pedBrk, pedPivot, booster, bDiaph, bSpring, mcBody, mcCap, resTank, resBaffle, capA, capB, resOilA, resOilB, portA, portB, p1, p2, spr1, spr2, oilA, oilB, pushRod, discGrp, drumAssy.group);
   markKeepXray(g);
-  g.userData = {discA, discB, drumAssy, p1, p2};
+  g.userData = {discA, discB, drumAssy, p1, p2, pedPivot, clevisPin, pushRod, portA, portB, resOilA, resOilB, PAD_CLR, HALF_DISC, PAD_W};
 
+  const _pC = new THREE.Vector3();
   function update(S, T) {
     const hb = computeHydBrakeState(S), drumMode = S.hydMode === 'drum_park';
     discGrp.visible = !drumMode; drumAssy.group.visible = drumMode;
-    pedPivot.rotation.z = -(hb.pedalDeg * Math.PI) / 180;
-    const dx1 = (hb.x1Mm / 1000) * (hb.leakA ? 1.50 : 0.88), dx2 = (hb.x2Mm / 1000) * 0.88;
-    const x1 = -0.154 + dx1, x2 = Math.max(x1 + 0.024, -0.092 + dx2), xEnd = -0.035;
-    p1.position.set(x1, yMC, 0.01); p2.position.set(x2, yMC, 0.01);
-    bDiaph.position.x = -0.197 + dx1 * 0.55;
-    // Hai lò xo hồi & 2 khoang dầu nằm ĐÚNG giữa p1–p2 và p2–đáy xi lanh (0 chồng lấn!)
-    const lenA = Math.max(0.004, (x2 - 0.010) - (x1 + 0.010)), lenB = Math.max(0.004, xEnd - (x2 + 0.010));
-    spr1.position.set(x1 + 0.010, yMC, 0.01); spr1.scale.y = lenA;
-    spr2.position.set(x2 + 0.010, yMC, 0.01); spr2.scale.y = lenB;
-    oilA.position.set(x1 + 0.010 + lenA * 0.5, yMC, 0.01); oilA.scale.x = lenA;
-    oilB.position.set(x2 + 0.010 + lenB * 0.5, yMC, 0.01); oilB.scale.x = lenB;
-    oilAMat.color.set(hb.leakA ? '#94a3b8' : '#f59e0b'); oilAMat.opacity = hb.leakA ? 0.16 : 0.48;
-    orientLink(pushRod, [-0.248 + Math.sin((hb.pedalDeg * Math.PI) / 180) * 0.048, yMC, 0.01], [-0.208 + dx1 * 0.4, yMC, 0.01], 0.0038);
+    // ĐÚNG CHIỀU ĐÒN BẨY: Đạp phanh -> bàn đạp xoay +pedalDeg tiến về phía vách ngăn (+X), chốt clevis nối khít 0,0 mm vào ty đẩy!
+    pedPivot.rotation.z = (hb.pedalDeg * Math.PI) / 180;
+    pedPivot.updateMatrixWorld(true); clevisPin.getWorldPosition(_pC);
+    const dx1 = hb.x1Mm * S_MM, dx2 = hb.x2Mm * S_MM;
+    const bShift = Math.min(0.012, dx1 * 0.42);
+    bDiaph.position.set(-0.197 + bShift, yMC, 0.01);
+    const bSprLen = Math.max(0.005, -0.173 - (bDiaph.position.x + 0.002));
+    bSpring.position.set(bDiaph.position.x + 0.002, yMC, 0.01); bSpring.scale.y = bSprLen;
+    orientLink(pushRod, [_pC.x, _pC.y, 0.01], [-0.199 + bShift, yMC, 0.01], 0.0036);
 
-    const omegaB = (1 - Math.min(0.98, hb.pBBar / 95)) * 3.8;
+    const x1 = X1_0 + dx1, x2 = X2_0 + dx2, xEnd = -0.018;
+    p1.position.set(x1, yMC, 0.01); p2.position.set(x2, yMC, 0.01);
+    const lenA = Math.max(0.003, (x2 - 0.0095) - (x1 + 0.0095)), lenB = Math.max(0.004, xEnd - (x2 + 0.0095));
+    spr1.position.set(x1 + 0.0095, yMC, 0.01); spr1.scale.y = lenA;
+    spr2.position.set(x2 + 0.0095, yMC, 0.01); spr2.scale.y = lenB;
+    oilA.position.set(x1 + 0.0095 + lenA * 0.5, yMC, 0.01); oilA.scale.x = lenA;
+    oilB.position.set(x2 + 0.0095 + lenB * 0.5, yMC, 0.01); oilB.scale.x = lenB;
+    oilAMat.color.set(hb.leakA ? '#94a3b8' : '#f59e0b'); oilAMat.opacity = hb.leakA ? 0.12 : 0.50;
+    // Khi rò Khoang A: Ngăn A trong bình dầu tụt cạn, vách ngăn đôi giữ Ngăn B luôn đầy 100%!
+    const fillA = hb.leakA ? 0.18 : 1.0;
+    resOilA.scale.y = fillA; resOilA.position.set(-0.137, yMC + 0.029 + 0.011 * fillA, 0.01);
+
+    const omegaB = (1 - Math.min(0.99, hb.pBBar / 92)) * 3.8;
     if (!drumMode) {
-      // DÒNG A: Khi rò rỉ (pABar = 0) → Má A mở toang, Đĩa A vẫn quay tự do!
-      const omegaA = (1 - Math.min(0.98, hb.pABar / 95)) * 3.8;
-      discA.rotorGrp.rotation.z -= omegaA * 0.03; discB.rotorGrp.rotation.z -= omegaB * 0.03;
-      const pinchA = (hb.pABar / 95) * 0.0042, pinchB = (hb.pBBar / 95) * 0.0042;
-      discA.padF.position.z = discA.cz + 0.0125 - pinchA; discA.padB.position.z = discA.cz - 0.0125 + pinchA;
-      discA.pistF.position.z = discA.cz + 0.021 - pinchA; discA.pistB.position.z = discA.cz - 0.021 + pinchA;
-      discB.padF.position.z = discB.cz + 0.0125 - pinchB; discB.padB.position.z = discB.cz - 0.0125 + pinchB;
-      discB.pistF.position.z = discB.cz + 0.021 - pinchB; discB.pistB.position.z = discB.cz - 0.021 + pinchB;
+      const omegaA = (1 - Math.min(0.99, hb.pABar / 92)) * 3.8;
+      discA.setClamp(hb.pABar, omegaA); discB.setClamp(hb.pBBar, omegaB);
       const hotB = Math.max(0, (hb.rotorTempC - 110) / 180), hotA = hb.leakA ? 0 : hotB;
       discA.rotMat.emissive.set('#ef4444'); discA.rotMat.emissiveIntensity = Math.min(0.75, hotA * 0.75);
       discB.rotMat.emissive.set('#ef4444'); discB.rotMat.emissiveIntensity = Math.min(0.75, hotB * 0.75);
-      flA.update(T * 1.4, !hb.leakA && hb.pABar > 8, '#ea580c', 1);
-      flB.update(T * 1.4, hb.pBBar > 8, '#16a34a', 1);
+      flA.update(T * 1.4, !hb.leakA && hb.pABar > 5, '#ea580c', 1);
+      flB.update(T * 1.4, hb.pBBar > 5, '#16a34a', 1);
       leakDrops.forEach((d, i) => {
-        d.visible = hb.leakA && hb.pct > 5;
+        d.visible = hb.leakA && hb.pct > 4;
         const u = (T * 1.8 + i * 0.33) % 1;
-        d.position.set(-0.056, yTop + 0.068 - u * 0.060, 0.058);
+        d.position.set(-0.068, yTop + 0.066 - u * 0.058, 0.058);
       });
     } else {
       drumAssy.update(hb, omegaB);
-      flDrum.update(T * 1.4, hb.pBBar > 8, '#16a34a', 1);
+      flDrum.update(T * 1.4, hb.pBBar > 5, '#16a34a', 1);
     }
   }
   return {group: g, update};

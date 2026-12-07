@@ -105,16 +105,39 @@ export function computeSteerState(S) {
 
 export function computeHydBrakeState(S) {
   const pct = clamp(+(S.brakePct ?? 0), 0, 100);
-  const leakA = !!S.leakCircuitA, parkOn = !!S.parkOn;
-  const pedalDeg = +(pct * 0.28).toFixed(1);
-  const x1Mm = +((pct / 100) * 24).toFixed(1);
-  const x2Mm = +((pct / 100) * (leakA ? 18 : 21)).toFixed(1);
-  const pABar = leakA ? 0 : Math.round((pct / 100) * 95);
-  const pBBar = leakA ? Math.round(Math.max(0, (pct - 12) / 88) * 82) : Math.round((pct / 100) * 95);
-  const clampKN = +((pABar * 0.08 + pBBar * 0.08)).toFixed(1);
-  const rotorTempC = Math.round(45 + clampKN * 11 + (S.hillFade ? 190 : 0));
-  const status = leakA ? 'Rò rỉ Khoang A — Khoang B cứu phanh!' : pct > 10 ? `Đang phanh thủy lực (${pct}%)` : 'Nhả phanh · Lỗ bù mở';
-  return {pct, leakA, parkOn, pedalDeg, x1Mm, x2Mm, pABar, pBBar, clampKN, rotorTempC, status};
+  const leakA = !!S.leakCircuitA, parkOn = !!S.parkOn, drumMode = S.hydMode === 'drum_park';
+  const pedalDeg = +(pct * 0.26).toFixed(1);
+  const portClosed = pct >= 6;
+  let x1Mm = 0, x2Mm = 0, pABar = 0, pBBar = 0, p1TouchesP2 = false;
+  if (!leakA) {
+    const uEff = Math.max(0, (pct - 6) / 94);
+    x1Mm = +((pct / 100) * 22).toFixed(2);
+    x2Mm = +((pct / 100) * 20).toFixed(2);
+    pABar = Math.round(uEff * 95);
+    pBBar = Math.round(uEff * 95);
+  } else if (pct < 35) {
+    // Giai đoạn 1 khi rò Khoang A: bàn đạp hẫng, P1 trôi qua khoang A rỗng (0 bar) tiến tới đụng P2
+    x1Mm = +((pct / 35) * 18.0).toFixed(2);
+    x2Mm = 0;
+  } else {
+    // Giai đoạn 2 khi rò Khoang A: chuôi cơ khí P1 ĐỤNG KHÍT đuôi P2 (x1 - x2 === 18,0 mm), đẩy cứng P2 nén Khoang B!
+    p1TouchesP2 = true;
+    const pushB = ((pct - 35) / 65) * 18.0;
+    x1Mm = +(18.0 + pushB).toFixed(2);
+    x2Mm = +pushB.toFixed(2);
+    pBBar = Math.round(Math.max(0, (pct - 40) / 60) * 82);
+  }
+  const clampKN = drumMode
+    ? +(pBBar * 0.09 + (parkOn ? 4.8 : 0)).toFixed(1)
+    : +((pABar * 0.08 + pBBar * 0.08)).toFixed(1);
+  const rotorTempC = Math.round(42 + (drumMode ? pBBar * 0.85 : clampKN * 10.5) + (S.hillFade ? 195 : 0));
+  const status = drumMode
+    ? (parkOn && pct > 8 ? 'Phanh chân + Phanh đỗ khóa cứng trống!'
+      : parkOn ? 'Đang kéo Phanh đỗ cơ khí — Khóa cứng trống!'
+      : pct >= 6 ? `Đang phanh tang trống (${pct}%)` : 'Nhả phanh tang trống · Khe hở 1,2 mm')
+    : (leakA ? (p1TouchesP2 ? 'Rò Khoang A: Chuôi P1 đụng cơ khí P2 nén Khoang B cứu phanh!' : 'Rò Khoang A: Bàn đạp hẫng — P1 đang tiến chạm P2!')
+      : portClosed ? `Đang phanh 2 dòng chéo (${pct}%) · Đã bịt lỗ bù` : 'Nhả phanh · Lỗ bù thông bình dầu 2 ngăn');
+  return {pct, leakA, parkOn, portClosed, p1TouchesP2, pedalDeg, x1Mm, x2Mm, pABar, pBBar, clampKN, rotorTempC, status};
 }
 
 export function computeAirAbsState(S) {
