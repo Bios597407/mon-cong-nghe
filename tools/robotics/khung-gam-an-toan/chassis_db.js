@@ -10,9 +10,10 @@ export const STATIONS = {
 
 export const STATION_PHASES = {
   wheel_tire: [
-    ['Cắt bổ Lốp 7 lớp', {wheelMode: 'cutaway_7', rimType: 'car_alloy', tireBar: 2.3}],
-    ['Vành thép Xe tải', {wheelMode: 'cutaway_7', rimType: 'truck_steel', tireBar: 2.3}],
-    ['Non hơi 25% (1.72 bar)', {wheelMode: 'cutaway_7', tireBar: 1.72}],
+    ['Cắt bổ Lốp 7 lớp', {wheelMode: 'cutaway_7', rimType: 'car_alloy', tireBar: 2.3, treadMm: 7.2}],
+    ['Vành thép Xe tải', {wheelMode: 'cutaway_7', rimType: 'truck_steel', tireBar: 2.3, treadMm: 7.2}],
+    ['Non hơi 25% (1.72 bar)', {wheelMode: 'cutaway_7', tireBar: 1.72, treadMm: 7.2}],
+    ['Mòn chạm TWI (1.6 mm)', {wheelMode: 'cutaway_7', tireBar: 2.3, treadMm: 1.6}],
     ['Đảo lốp chữ X (H23.8)', {wheelMode: 'x_rotate'}],
   ],
   suspension: [

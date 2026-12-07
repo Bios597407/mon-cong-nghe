@@ -9,54 +9,55 @@ export function getStationCallouts(S) {
     const ts = computeTireState(S);
     if (S.wheelMode === 'x_rotate') {
       return {
-        station: 'wheel_tire', bannerTitle: 'ĐẢO LỐP CHỮ X ĐỊNH KÌ 10.000 KM (KNTT H23.8)',
-        bannerDetail: 'Hoán vị chéo Trước Trái ↔ Sau Phải, Trước Phải ↔ Sau Trái giúp 4 lốp mòn đều và an toàn lái.',
+        station: 'wheel_tire', bannerTitle: 'ĐẢO LỐP CHỮ X 2 CHIỀU ĐỊNH KÌ 10.000 KM (KNTT H23.8)',
+        bannerDetail: 'Hoán vị chéo 2 chiều: Trước Trái ↔ Sau Phải & Trước Phải ↔ Sau Trái giúp 4 lốp mòn đều.',
         bannerTone: 'on', inspKey: S.inspKey,
         items: [
-          L([-0.19, Y0 + 0.14, -0.11], 'L', 'Bánh Trước Trái', 'Chuyển chéo → Sau Phải', 'tire_tread_1', 'on'),
-          L([-0.19, Y0 + 0.14, 0.11], 'L', 'Bánh Trước Phải', 'Chuyển chéo → Sau Trái', 'tire_tread_1', 'ok'),
-          L([0.19, Y0 + 0.14, -0.11], 'R', 'Bánh Sau Trái', 'Nhận từ Trước Phải', 'rim_disc_1', 'ok'),
-          L([0.19, Y0 + 0.14, 0.11], 'R', 'Bánh Sau Phải', 'Nhận từ Trước Trái', 'rim_disc_1', 'on'),
+          L([-0.20, Y0 + 0.14, -0.11], 'L', 'Trước Trái (Đầu xe)', 'Hoán vị ↔ Sau Phải', 'tire_tread_1', 'on'),
+          L([-0.20, Y0 + 0.14, 0.11], 'L', 'Trước Phải (Đầu xe)', 'Hoán vị ↔ Sau Trái', 'tire_tread_1', 'ok'),
+          L([0.20, Y0 + 0.14, -0.11], 'R', 'Sau Trái (Đuôi xe)', 'Hoán vị ↔ Trước Phải', 'rim_disc_1', 'ok'),
+          L([0.20, Y0 + 0.14, 0.11], 'R', 'Sau Phải (Đuôi xe)', 'Hoán vị ↔ Trước Trái', 'rim_disc_1', 'on'),
         ],
       };
     }
     return {
-      station: 'wheel_tire', bannerTitle: `LỐP KHÔNG SĂM 7 LỚP (H23.4) · ÁP SUẤT ${ts.bar} BAR · NHIÊN LIỆU +${ts.fuelExtraPct}%`,
-      bannerDetail: `${ts.status} · Giảm tuổi thọ lốp: −${ts.lifeLossPct}% · Vành ${S.rimType === 'truck_steel' ? 'thép hàn (ô tô tải H23.3b)' : 'hợp kim liền đĩa (ô tô con H23.3a)'}`,
-      bannerTone: ts.bar < 1.85 ? 'bad' : 'ok', inspKey: S.inspKey,
+      station: 'wheel_tire', bannerTitle: `LỐP KHÔNG SĂM 7 LỚP (H23.4) · ${ts.bar} BAR · GAI ${ts.treadMm} MM · XĂNG +${ts.fuelExtraPct}%`,
+      bannerDetail: `${ts.status} · Giảm tuổi thọ −${ts.lifeLossPct}% · Vành ${S.rimType === 'truck_steel' ? 'thép lòng sâu tải (H23.3b)' : 'hợp kim liền đĩa con (H23.3a)'}`,
+      bannerTone: ts.bar < 1.85 || ts.wornTwi ? 'bad' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.04, Y0 + 0.295, 0.0], 'L', '(1) Hoa lốp & Vạch TWI', `Bám đường · Lún ${ts.deflectMm} mm`, 'tire_tread_1', ts.bar < 1.85 ? 'bad' : 'on'),
-        L([0.02, Y0 + 0.268, 0.02], 'L', '(2–4) Đai thép & Sợi mành', 'Khung chịu lực chính & Kín khí', 'tire_plies_3'),
-        L([0.05, Y0 + 0.215, 0.035], 'R', '(5–7) Thành & Tanh lốp thép', 'Neo khít gờ vành giữ kín hơi', 'tire_bead_6', 'ok'),
-        L([0.05, Y0 + 0.165, 0.045], 'R', '(1, 3) Vành liền đĩa & Van khí', S.rimType === 'truck_steel' ? 'Vành thép xe tải' : 'Hợp kim đúc ô tô con', 'rim_disc_1'),
+        L([-0.03, Y0 + 0.30, 0.0], 'L', '(1) Hoa lốp & Vạch TWI', ts.wornTwi ? 'MÒN CHẠM TWI 1,6 mm!' : `Gai ${ts.treadMm} mm · Lún ${ts.deflectMm} mm`, 'tire_tread_1', ts.wornTwi || ts.bar < 1.85 ? 'bad' : 'on'),
+        L([0.02, Y0 + 0.275, 0.015], 'L', '(2–4) Đai thép & Sợi mành', 'Đai đỉnh · Sợi mành & Kín khí', 'tire_plies_3'),
+        L([0.06, Y0 + 0.215, 0.032], 'R', '(5–7) Thành & Tanh lốp', 'Ôm khít gờ vành lòng trũng', 'tire_bead_6', 'ok'),
+        L([0.05, Y0 + 0.175, 0.02], 'R', '(1, 3) Vành lòng trũng & Van', S.rimType === 'truck_steel' ? 'Thép tải · Tròn cứng 100%' : 'Hợp kim con · Tròn cứng 100%', 'rim_disc_1'),
       ],
     };
   }
   if (S.station === 'suspension') {
     const sp = computeSuspState(S);
     if (S.suspMode === 'damper_cut') {
+      const dirLbl = sp.strokeDir === 'compress' ? 'PHA NÉN (Ra ống dự trữ)' : sp.strokeDir === 'rebound' ? 'PHA TRẢ (Hút về · Cản mạnh)' : 'ĐIỂM CHẾT';
       return {
-        station: 'suspension', bannerTitle: `GIẢM CHẤN ỐNG KÉP (H23.7b) · ${sp.worn ? 'XÌ DẦU BỒNG BỀNH (ζ=0,06)' : 'TẮT NHANH TỐT (ζ=0,38)'}`,
-        bannerDetail: `Hành trình pít-tông ${sp.damperStrokeMm} mm · Tiết lưu dầu tỏa nhiệt ${sp.heatW} W giữ thân xe êm dịu.`,
-        bannerTone: sp.worn ? 'bad' : 'ok', inspKey: S.inspKey,
+        station: 'suspension', bannerTitle: `GIẢM CHẤN ỐNG KÉP (H23.7b) · ${sp.worn ? 'XÌ DẦU BỒNG BỀNH' : dirLbl}`,
+        bannerDetail: `Hành trình ${sp.damperStrokeMm} mm · Tiết lưu tỏa nhiệt ${sp.heatW} W · Mực dầu dự trữ ${Math.round(sp.reserveFill * 100)}%`,
+        bannerTone: sp.worn ? 'bad' : sp.strokeDir === 'rebound' ? 'on' : 'ok', inspKey: S.inspKey,
         items: [
-          L([0, Y0 + 0.23, 0.02], 'L', 'Ống dự trữ & Lò xo xoắn', 'Tựa vào vỏ ngoài ống kép', 'coil_spring_1'),
-          L([0, Y0 + 0.15, 0.02], 'L', 'Pít-tông & Van tiết lưu', sp.worn ? 'Mất áp dầu tiết lưu!' : 'Dập dao động → Nhiệt', 'twin_damper_2', sp.worn ? 'bad' : 'on'),
-          L([0.02, Y0 + 0.06, 0.02], 'R', 'Van đáy (Foot Valve)', 'Trao đổi dầu giữa 2 ống', 'twin_damper_2', 'ok'),
-          L([0.18, Y0 + 0.13, -0.01], 'R', 'Kim đo tắt dần z(t)', sp.worn ? 'Dao động kéo dài!' : 'Ổn định sau 1,5 chu kì', 'twin_damper_2', sp.worn ? 'bad' : 'ok'),
+          L([-0.036, Y0 + 0.19, 0.01], 'L', 'Ống dự trữ (Dầu + Khí)', `Mực dầu ${Math.round(sp.reserveFill * 100)}% (${sp.strokeDir === 'compress' ? 'dâng' : 'hạ'})`, 'twin_damper_2'),
+          L([0, Y0 + 0.14, 0.02], 'L', 'Pít-tông & Lỗ tiết lưu', sp.worn ? 'Xì dầu mất lực cản!' : (sp.strokeDir === 'compress' ? 'Ép dầu đi lên (Nén)' : 'Cản mạnh dầu xuống (Trả)'), 'twin_damper_2', sp.worn ? 'bad' : 'on'),
+          L([0.02, Y0 + 0.065, 0.02], 'R', 'Van đáy (Foot Valve)', sp.strokeDir === 'compress' ? 'Đẩy dầu sang ống ngoài' : 'Hút dầu về ống trong', 'twin_damper_2', 'ok'),
+          L([0.185, Y0 + 0.15, 0.01], 'R', 'Đồ thị tắt dần z(t)', sp.worn ? 'Dao động kéo dài!' : 'Ổn định nhanh sau 1,5 chu kì', 'twin_damper_2', sp.worn ? 'bad' : 'ok'),
         ],
       };
     }
     const dep = sp.mode === 'dep_leaf' || sp.mode === 'dep_air';
     return {
       station: 'suspension', bannerTitle: `${dep ? 'TREO PHỤ THUỘC CẦU CỨNG' : 'TREO ĐỘC LẬP MACPHERSON'} · GỜ ${sp.bumpMm} mm · NGHIÊNG CẦU ${sp.axleTiltDeg}°`,
-      bannerDetail: dep ? 'Cầu cứng nối liền 2 bánh: 1 bánh leo gờ → cả cầu nghiêng theo (KNTT H23.5b).' : 'Hai bánh dẫn hướng độc lập + Thanh ổn định đỏ (CD H25.2b): bánh phải & thân xe đứng êm!',
-      bannerTone: dep && sp.axleTiltDeg > 3 ? 'on' : 'ok', inspKey: S.inspKey,
+      bannerDetail: dep ? 'Cầu cứng nối 2 bánh: 1 bánh qua gờ → cả cầu nghiêng đúng hình học (KNTT H23.5b).' : 'Lò xo–Giảm chấn đồng trục + Càng chữ A + Thanh ổn định gắn khung phụ: thân xe đứng êm!',
+      bannerTone: dep && sp.axleTiltDeg > 2.5 ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.24, Y0 + 0.15, 0], 'L', 'Bánh Trái qua gờ', `Nhún lên +${sp.wheelL} mm`, 'rim_disc_1', 'on'),
-        L([-0.15, Y0 + 0.18, 0], 'L', dep ? 'Nhíp lá / Bóng khí (H23.7a)' : 'Lò xo & Giảm chấn (1–2)', dep ? (sp.mode === 'dep_air' ? 'Bóng khí nén xe khách' : 'Bó nhíp lá 5 tầng') : 'Đàn hồi + Giảm chấn', dep ? 'leaf_pack_2' : 'coil_spring_1'),
-        L([0.02, Y0 + 0.10, 0.06], 'R', dep ? 'Dầm cầu cứng (1)' : 'Thanh ổn định ngang đỏ (4)', dep ? `Nghiêng cầu ${sp.axleTiltDeg}°` : 'Giữ thăng bằng ngang', dep ? 'leaf_pack_2' : 'sway_bar_4', dep ? 'bad' : 'ok'),
-        L([0.24, Y0 + 0.14, 0], 'R', 'Bánh Phải & Thân xe', `Dao động ${sp.wheelR} mm`, 'sway_bar_4', 'ok'),
+        L([-0.245, Y0 + 0.14, 0], 'L', 'Bánh Trái qua gờ cos', `Nâng +${sp.wheelL} mm (0 xuyên gờ)`, 'rim_disc_1', 'on'),
+        L([-0.175, Y0 + 0.18, 0], 'L', dep ? (sp.mode === 'dep_air' ? 'Bóng khí & Giằng dọc' : 'Nhíp lá & Cùm lắc (H23.7a)') : 'Trụ MacPherson đồng trục', dep ? 'Nối khít dầm khung & cầu' : 'Lò xo ôm ngoài giảm chấn', dep ? 'leaf_pack_2' : 'coil_spring_1'),
+        L([0.0, Y0 + 0.12, 0.05], 'R', dep ? (sp.mode === 'dep_air' ? 'Thanh Panhard & Cầu cứng' : 'Dầm cầu cứng (1)') : 'Thanh ổn định đỏ (4)', dep ? `Nghiêng cầu ${sp.axleTiltDeg}°` : 'Neo gối cao su khung phụ', dep ? 'leaf_pack_2' : 'sway_bar_4', dep ? 'bad' : 'ok'),
+        L([0.245, Y0 + 0.13, 0], 'R', 'Bánh Phải & Thân xe', `Nghiêng thân ${sp.bodyRollDeg}°`, 'sway_bar_4', 'ok'),
       ],
     };
   }

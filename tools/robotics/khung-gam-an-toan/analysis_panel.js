@@ -1,4 +1,4 @@
-// Bảng Điều khiển Split-Studio Chặng 6: Nút tương tác từng trạm, Băng ghi Phanh–Dao động & 8 câu Kỹ sư.
+// Bảng Điều khiển Split-Studio Chặng 6: Thanh trượt riêng đúng ngữ cảnh từng trạm, Băng ghi & 8 câu Kỹ sư.
 import {STATION_PHASES, PART_INFO, PREDICTIONS, CHS_QUIZ} from './chassis_db.js';
 import {computeTireState, computeSuspState, computeSteerState, computeHydBrakeState, computeAirAbsState, computeElecSafetyState} from './kinematics_sim.js';
 import {renderChassisSvg} from './diagrams_svg_b.js';
@@ -30,7 +30,7 @@ function renderStationControlsHtml(S) {
   }
   if (S.station === 'suspension') {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
-      + [['indep', '🚗 Độc lập + Thanh Ổn định'], ['dep_leaf', '🚛 Phụ thuộc Nhíp lá'], ['dep_air', '🚌 Phụ thuộc Khí nén'], ['damper_cut', '🔪 Cắt bổ Giảm chấn Ống kép']].map(([k, lb]) => `<button class="vl-mini ${S.suspMode === k ? 'on' : ''}" data-smode="${k}">${lb}</button>`).join('')
+      + [['indep', '🚗 Độc lập MacPherson'], ['dep_leaf', '🚛 Phụ thuộc Nhíp lá'], ['dep_air', '🚌 Phụ thuộc Khí nén'], ['damper_cut', '🔪 Cắt bổ Giảm chấn Ống kép']].map(([k, lb]) => `<button class="vl-mini ${S.suspMode === k ? 'on' : ''}" data-smode="${k}">${lb}</button>`).join('')
       + `<button class="vl-mini ${S.wornDamper ? 'bad' : ''}" data-a="toggle_damper">${S.wornDamper ? '🚨 Giảm chấn ĐANG XÌ DẦU' : '🧪 Thử Giảm chấn Hỏng'}</button></div>`;
   }
   if (S.station === 'steering') {
@@ -60,6 +60,40 @@ function renderStationControlsHtml(S) {
     + `<button class="vl-mini ${S.wetRoad ? 'bad' : ''}" data-a="toggle_wet">${S.wetRoad ? '🌧️ Đường Mưa ướt' : '☀️ Đường Khô'}</button></div>`;
 }
 
+export function renderStationSlidersHtml(S) {
+  const row = (label, id, min, max, step, val, txt, bad = false) =>
+    `<div class="vl-slrow"><span>${label}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b class="mono" style="${bad ? 'color:#dc2626' : ''}">${txt}</b></div>`;
+  if (S.station === 'wheel_tire') {
+    const tMm = +(S.treadMm ?? 7.2);
+    return row('Áp suất lốp', 'slTire', 1.4, 3.0, 0.05, S.tireBar, `${(+S.tireBar).toFixed(2)} b`, S.tireBar < 1.85)
+      + row('Độ sâu gai (TWI)', 'slTread', 1.0, 8.0, 0.2, tMm, `${tMm.toFixed(1)} mm`, tMm <= 1.65);
+  }
+  if (S.station === 'suspension') {
+    const pPct = Math.round(((S.prog ?? 0.25) % 1) * 100);
+    return row('Chiều cao gờ / Hành trình', 'slBump', 10, 55, 1, S.bumpMm, `${S.bumpMm} mm`)
+      + row('Vị trí chu kì (Kéo tay)', 'slProg', 0, 100, 1, pPct, `${pPct}%`);
+  }
+  if (S.station === 'steering') {
+    return row('Góc quay vành lái', 'slSteer', -35, 35, 1, S.steerDeg, `${S.steerDeg > 0 ? '+' : ''}${S.steerDeg}°`);
+  }
+  if (S.station === 'hyd_brake') {
+    return row('Đạp bàn đạp phanh', 'slBrake', 0, 100, 2, S.brakePct, `${S.brakePct}%`, S.leakCircuitA);
+  }
+  if (S.station === 'air_abs') {
+    if (S.airMode === 'abs_wet') {
+      const pPct = Math.round(((S.prog ?? 0.5) % 1) * 100);
+      return row('Tốc độ thử phanh', 'slSpeed', 40, 100, 5, S.speedKmh, `${S.speedKmh} km/h`)
+        + row('Tiến trình phanh', 'slProg', 5, 100, 1, pPct, `${pPct}%`);
+    }
+    const bar = +(S.airTankBar ?? 8.4);
+    return row('Bàn đạp phanh khí', 'slBrake', 0, 100, 2, S.brakePct, `${S.brakePct}%`)
+      + row('Áp suất bình khí', 'slAirBar', 5.0, 10.0, 0.2, bar, `${bar.toFixed(1)} b`);
+  }
+  const rSec = +(S.reactSec ?? 1.0);
+  return row('Tốc độ xe (H25.1)', 'slSpeed', 30, 110, 5, S.speedKmh, `${S.speedKmh} km/h`, S.speedKmh >= 80)
+    + row('Thời gian phản xạ', 'slReact', 0.5, 1.5, 0.1, rSec, `${rSec.toFixed(1)} s`);
+}
+
 export function renderChsPanelHtml(S) {
   const ts = computeTireState(S), sp = computeSuspState(S), st = computeSteerState(S);
   const hb = computeHydBrakeState(S), ab = computeAirAbsState(S), es = computeElecSafetyState(S);
@@ -81,15 +115,19 @@ export function renderChsPanelHtml(S) {
       <polyline id="polyWheel" fill="none" stroke="#ea580c" stroke-width="2.6" points="${ptsW}"/>
       <polyline id="polyBody" fill="none" stroke="#16a34a" stroke-width="2.6" points="${ptsB}"/>
     </svg>${renderStationControlsHtml(S)}`
-      + `<div class="vl-metrics"><div class="hi"><small>LỐP &amp; TREO (${ts.bar} BAR)</small><b id="lvTireSusp" class="mono">Nhiên liệu +${ts.fuelExtraPct}% · Nghiêng ${sp.axleTiltDeg}°</b></div>`
+      + `<div class="vl-metrics"><div class="hi"><small>LỐP &amp; TREO (${ts.bar} BAR · GAI ${ts.treadMm} mm)</small><b id="lvTireSusp" class="mono">Nhiên liệu +${ts.fuelExtraPct}% · Nghiêng ${sp.axleTiltDeg}°</b></div>`
       + `<div><small>LÁI ACKERMANN</small><b id="lvSteer" class="mono">δ_in=${st.degIn}° · δ_out=${st.degOut}° (${st.handForceN} N)</b></div>`
       + `<div><small>PHANH THỦY LỰC &amp; KHÍ NÉN</small><b id="lvBrake" class="mono">A/B=${hb.pABar}/${hb.pBBar}b · ABS=${ab.stopDistAbs}m</b></div>`
       + `<div><small>ĐIỆN &amp; AN TOÀN 50 M</small><b id="lvSafe" class="mono">${es.battV}V (${es.ign}) · Dừng ${es.totalStopM} m</b></div></div>`;
   }
-  return `${renderChassisSvg(S)}${renderStationControlsHtml(S)}`;
+  return `<div id="svgSlot">${renderChassisSvg(S)}</div>${renderStationControlsHtml(S)}`;
 }
 
 export function updateLiveDom(S) {
+  if (S.tab === 'diagram' && S.station === 'suspension') {
+    const slot = document.getElementById('svgSlot');
+    if (slot) slot.innerHTML = renderChassisSvg(S);
+  }
   const pW = document.getElementById('polyWheel'), pB = document.getElementById('polyBody');
   if (pW && pB) {
     pW.setAttribute('points', S.hist.map((h, i) => `${24 + i * 14},${92 - Math.max(-36, Math.min(36, h.w))}`).join(' '));
@@ -114,9 +152,6 @@ export function renderGuideHtml(S, STEPS) {
   }).join('');
   return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h3 class="vl-gt">${st.title}</h3><p class="vl-gb">${st.body}</p><div class="vl-phases" style="margin-top:5px">${phs}</div></div>`
     + `<div class="vl-diag"><div class="vl-diag-q">${pr.q}</div><div class="vl-dopts">${pr.opts.map((o, i) => `<button class="vl-dopt ${picked === i ? (i === pr.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${o}</button>`).join('')}</div></div>`
-    + `<div class="vl-ctrls">`
-    + `<div class="vl-slrow"><span>Áp suất lốp</span><input type="range" id="slTire" min="1.4" max="3.0" step="0.05" value="${S.tireBar}"><b class="mono">${(+S.tireBar).toFixed(2)} b</b></div>`
-    + `<div class="vl-slrow"><span>Góc đánh lái</span><input type="range" id="slSteer" min="-35" max="35" step="1" value="${S.steerDeg}"><b class="mono">${S.steerDeg}°</b></div>`
-    + `<div class="vl-slrow"><span>Phanh / Tốc độ</span><input type="range" id="slBrake" min="0" max="100" step="2" value="${S.brakePct}"><b class="mono">${S.brakePct}% · ${S.speedKmh}</b></div>`
+    + `<div class="vl-ctrls">${renderStationSlidersHtml(S)}`
     + `<div class="vl-acts"><button class="vl-btn" id="prevBtn" ${S.step === 0 ? 'disabled' : ''}>← Trước</button><button class="vl-btn pri" id="runBtn">${S.auto ? '⏸ Dừng' : '▶ Chạy'}</button><button class="vl-btn" id="nextBtn" ${S.step === STEPS.length - 1 ? 'disabled' : ''}>Tiếp →</button></div></div>`;
 }

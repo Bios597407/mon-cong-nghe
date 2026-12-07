@@ -84,7 +84,7 @@ export function buildChassisWorld() {
     });
     return found ? [(box.min.x + box.max.x) / 2, box.max.y + 0.012, (box.min.z + box.max.z) / 2] : null;
   }
-  return {root, update, partAnchor};
+  return {root, update, partAnchor, stations: {st1, st2A, st2B, st3, st4, st5, st6}};
 }
 
 export function createChassisScene(canvas) {

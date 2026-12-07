@@ -1,40 +1,79 @@
-// Bộ Giải phương trình Vật lý & Động học Ô tô Chặng 6 (Bám sát 5 SGK PDF & Chuẩn cơ học Ackermann / Pascal / μ(λ)).
+// Bộ Giải phương trình Vật lý & Động học Ô tô Chặng 6 (Bám sát 5 SGK PDF & Chuẩn cơ học thực tế).
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function computeTireState(S) {
-  const bar = clamp(+(S.tireBar ?? 2.3), 1.3, 3.1);
+  const bar = clamp(+(S.tireBar ?? 2.3), 1.4, 3.0);
+  const treadMm = clamp(+(S.treadMm ?? 7.2), 1.0, 8.0);
   const diffPct = +(((bar - 2.3) / 2.3) * 100).toFixed(1);
   const underRatio = Math.max(0, (2.3 - bar) / 2.3);
   const fuelExtraPct = +(underRatio * 20).toFixed(1); // 25% non hơi -> +5.0% nhiên liệu (KNTT tr.121)
   const lifeLossPct = Math.round(underRatio * 100);   // 25% non hơi -> -25% tuổi thọ (KNTT tr.121)
-  const deflectMm = +(7 + (2.5 - bar) * 14).toFixed(1);
+  const deflectMm = +(7 + Math.max(0, 2.5 - bar) * 14).toFixed(1);
   const contactLenMm = Math.round(135 + Math.max(0, 2.3 - bar) * 75);
-  const wornTwi = !!S.wornTwi;
-  const status = bar < 1.85 ? 'Non hơi nguy hiểm' : bar > 2.65 ? 'Quá căng mòn giữa' : 'Đạt chuẩn 2.3 bar';
-  return {bar: +bar.toFixed(2), diffPct, fuelExtraPct, lifeLossPct, deflectMm, contactLenMm, wornTwi, status};
+  const wornTwi = treadMm <= 1.65;
+  const status = wornTwi ? 'Mòn chạm TWI 1,6 mm — Phải thay lốp!'
+    : bar < 1.85 ? 'Non hơi nguy hiểm' : bar > 2.65 ? 'Quá căng mòn giữa' : 'Đạt chuẩn 2,3 bar';
+  return {bar: +bar.toFixed(2), treadMm: +treadMm.toFixed(1), diffPct, fuelExtraPct, lifeLossPct, deflectMm, contactLenMm, wornTwi, status};
+}
+
+/** Chiều cao nâng tâm bánh tròn bán kính R khi lăn tiếp xúc chuẩn qua mô đất hàm cos (0% cắt xuyên). */
+export function bumpSurfaceY(z, zBump, hBump, halfL) {
+  const d = Math.abs(z - zBump);
+  return d >= halfL ? 0 : hBump * 0.5 * (1 + Math.cos((Math.PI * d) / halfL));
+}
+export function tireLiftOverBump(zBump, hBump, halfL = 0.072, R = 0.068) {
+  if (hBump <= 0 || Math.abs(zBump) >= halfL + R) return 0;
+  let lift = 0;
+  for (let i = -16; i <= 16; i++) {
+    const s = (i / 16) * R;
+    const h = bumpSurfaceY(s, zBump, hBump, halfL);
+    if (h > 0) {
+      const cy = h + Math.sqrt(Math.max(0, R * R - s * s)) - R;
+      if (cy > lift) lift = cy;
+    }
+  }
+  return lift;
 }
 
 export function computeSuspState(S, T = 0) {
   const mode = S.suspMode || 'indep';
-  const bumpMm = clamp(+(S.bumpMm ?? 38), 0, 55);
+  const bumpMm = clamp(+(S.bumpMm ?? 38), 10, 55);
   const worn = !!S.wornDamper;
-  const phase = ((S.prog ?? 0.25) * Math.PI * 2);
-  const hit = Math.max(0, Math.sin(phase)); // bánh trái leo qua mô đất nửa chu kì
-  const u = Math.max(0, ((S.prog ?? 0.25) * 4) % 4);
+  const prog = ((S.prog ?? 0.25) % 1 + 1) % 1;
+  // Mô đất chạy dưới bánh trái: tại prog = 0.25 mô đất nằm đúng tâm bánh (zBump = 0)
+  const zBump = (prog - 0.25) * 0.56;
+  const hBumpM = bumpMm / 1000;
+  const liftM = tireLiftOverBump(zBump, hBumpM, 0.072, 0.068);
+  const after = prog >= 0.25 ? (prog - 0.25) * 4.2 : (prog + 0.75) * 4.2;
   const zeta = worn ? 0.06 : 0.38;
-  const osc = Math.exp(-zeta * u * 3.1) * Math.cos(u * Math.PI * 2.2);
-  const wheelL = bumpMm * hit + (worn ? bumpMm * 0.28 * osc : bumpMm * 0.06 * osc);
+  const osc = Math.exp(-zeta * after * 2.8) * Math.cos(after * Math.PI * 2.4);
+  const wheelLM = liftM;
   const isDep = mode === 'dep_leaf' || mode === 'dep_air';
-  const wheelR = isDep ? wheelL * 0.14 : wheelL * 0.015;
-  const trackMm = 480;
-  const axleTiltDeg = isDep ? +(Math.atan2(wheelL - wheelR, trackMm) * R2D * 1.65).toFixed(1) : 0.0;
-  const bodyRollDeg = isDep ? +(axleTiltDeg * 0.72).toFixed(1) : +(wheelL * 0.014).toFixed(1);
-  const damperStrokeMm = +((mode === 'damper_cut' ? Math.sin(phase * 2) * bumpMm : (wheelL - bodyRollDeg * 2))).toFixed(1);
-  const damperVelMs = +(Math.abs(Math.cos(phase * 2)) * (bumpMm / 40) * (worn ? 1.45 : 0.72)).toFixed(2);
-  const heatW = Math.round((worn ? 18 : 115) * damperVelMs);
-  return {mode, bumpMm, worn, hit, wheelL: +wheelL.toFixed(1), wheelR: +wheelR.toFixed(1), axleTiltDeg, bodyRollDeg, damperStrokeMm, damperVelMs, heatW, osc: +osc.toFixed(3)};
+  const wheelRM = 0; // Bánh phải chạy trên phần đường phẳng — không tự nâng giả
+  const trackM = 0.49; // Khoảng cách tâm 2 bánh 3D = 2 * 0.245 m (khớp 100% hình học 3D)
+  const tiltRad = isDep ? Math.atan2(wheelLM - wheelRM, trackM) : 0;
+  const axleTiltDeg = +(tiltRad * R2D).toFixed(1);
+  const bodyRollDeg = isDep ? +(axleTiltDeg * 0.68).toFixed(1) : +(wheelLM * 18).toFixed(1);
+
+  // Giảm chấn ống kép: dịch chuyển & VẬN TỐC chuẩn vật lý (velSign < 0: Nén, > 0: Trả)
+  const dPhase = prog * Math.PI * 2;
+  const damperStrokeMm = +((mode === 'damper_cut' ? -Math.sin(dPhase) * bumpMm : (wheelLM * 1000))).toFixed(1);
+  const velSign = mode === 'damper_cut' ? -Math.cos(dPhase) : Math.cos(dPhase);
+  const strokeDir = velSign < -0.06 ? 'compress' : velSign > 0.06 ? 'rebound' : 'dead';
+  const damperVelMs = +(Math.abs(velSign) * (bumpMm / 40) * (worn ? 1.45 : 0.72)).toFixed(2);
+  const rebMult = strokeDir === 'rebound' ? 1.8 : 1.0; // Hành trình trả cản mạnh hơn hành trình nén
+  const heatW = Math.round((worn ? 16 : 95) * damperVelMs * rebMult);
+  // Mức dầu ống dự trữ ngoài: dâng lên khi cần pít-tông đi xuống (Nén), hạ khi rút lên (Trả)
+  const reserveFill = worn ? 0.22 : clamp(0.56 - (damperStrokeMm / 55) * 0.22, 0.30, 0.82);
+  return {
+    mode, bumpMm, worn, prog, zBump, hBumpM,
+    wheelLM, wheelRM, wheelL: +(wheelLM * 1000).toFixed(1), wheelR: 0,
+    tiltRad, axleTiltDeg, bodyRollDeg,
+    damperStrokeMm, damperVelMs, velSign: +velSign.toFixed(3), strokeDir, reserveFill: +reserveFill.toFixed(3),
+    heatW, osc: +osc.toFixed(3),
+  };
 }
 
 /** Động học 4 khâu Hình thang lái Ackermann: cot(δ_out) - cot(δ_in) = B / L */
@@ -58,7 +97,7 @@ export function computeSteerState(S) {
   const pRightBar = raw > 1 && !hpsOff ? +(12 + assistBar).toFixed(1) : 4.0;
   const handForceN = Math.round((8 + absIn * 0.55) * (hpsOff ? 4.4 : 1));
   return {
-    raw, kBL: +kBL.toFixed(4), degIn: +degIn.toFixed(2), degOut: +degOut.toFixed(2),
+    raw, L, B, kBL: +kBL.toFixed(4), degIn: +degIn.toFixed(2), degOut: +degOut.toFixed(2),
     leftDeg: +leftDeg.toFixed(2), rightDeg: +rightDeg.toFixed(2), turnRadiusM,
     rackShiftMm, pLeftBar, pRightBar, handForceN, hpsOff,
   };
@@ -82,19 +121,21 @@ export function computeAirAbsState(S) {
   const pct = clamp(+(S.brakePct ?? 0), 0, 100);
   const absOn = S.absOn !== false;
   const wet = S.wetRoad !== false;
-  const tankBar = 8.4;
-  const chamberBar = +((pct / 100) * 6.8).toFixed(1);
+  const tankBar = clamp(+(S.airTankBar ?? 8.4), 5.0, 10.0);
+  const chamberBar = +((pct / 100) * Math.min(7.8, tankBar * 0.82)).toFixed(1);
   const sCamDeg = +((pct / 100) * 34).toFixed(1);
   const shoeSpreadMm = +((pct / 100) * 4.2).toFixed(2);
-  const v = 70 / 3.6; // thử chuẩn 70 km/h
+  const speedKmh = clamp(+(S.speedKmh ?? 70), 40, 100);
+  const v = speedKmh / 3.6;
   const muNoAbs = wet ? 0.34 : 0.62;
   const muAbs = wet ? 0.54 : 0.78;
   const stopDistLock = +((v * v) / (2 * muNoAbs * 9.81)).toFixed(1);
   const stopDistAbs = +((v * v) / (2 * muAbs * 9.81)).toFixed(1);
   const pulseHz = absOn && pct > 25 ? 15 : 0;
   const slipPct = pct < 15 ? 2 : (absOn ? 18 : 100);
-  const yawLossDeg = !absOn && pct > 35 && wet ? 28 : 0;
-  return {pct, absOn, wet, tankBar, chamberBar, sCamDeg, shoeSpreadMm, stopDistLock, stopDistAbs, pulseHz, slipPct, yawLossDeg};
+  const yawLossNoAbs = wet ? 28 : 10;
+  const yawLossDeg = !absOn && pct > 35 ? yawLossNoAbs : 0;
+  return {pct, absOn, wet, tankBar: +tankBar.toFixed(1), chamberBar, sCamDeg, shoeSpreadMm, speedKmh, stopDistLock, stopDistAbs, pulseHz, slipPct, yawLossNoAbs, yawLossDeg};
 }
 
 export function computeElecSafetyState(S) {
@@ -102,17 +143,18 @@ export function computeElecSafetyState(S) {
   const battV = ign === 'START' ? 10.6 : ign === 'ON' ? 14.2 : 12.4;
   const bendixEngaged = ign === 'START';
   const altCharging = ign === 'ON';
-  const speedKmh = clamp(+(S.speedKmh ?? 60), 20, 110);
+  const speedKmh = clamp(+(S.speedKmh ?? 60), 30, 110);
+  const reactSec = clamp(+(S.reactSec ?? 1.0), 0.5, 1.5);
   const wet = !!S.wetRoad;
   const vMs = speedKmh / 3.6;
-  const reactM = +(vMs * 1.0).toFixed(1); // thời gian phản xạ 1.0 s
+  const reactM = +(vMs * reactSec).toFixed(1);
   const mu = wet ? 0.42 : 0.75;
   const brakeM = +((vMs * vMs) / (2 * mu * 9.81)).toFixed(1);
   const totalStopM = +(reactM + brakeM).toFixed(1);
   const gapRemainM = +(50 - totalStopM).toFixed(1);
   const safe50m = totalStopM <= 48;
   return {
-    ign, battV, bendixEngaged, altCharging, speedKmh, wet,
+    ign, battV, bendixEngaged, altCharging, speedKmh, reactSec: +reactSec.toFixed(1), wet,
     reactM, brakeM, totalStopM, gapRemainM, safe50m,
     seatbeltOn: S.seatbeltOn !== false, crashTest: !!S.crashTest,
     lightsOn: S.lightsOn !== false, hazardOn: !!S.hazardOn,

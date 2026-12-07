@@ -158,11 +158,12 @@ export function makeFlowStream(curve, count = 10, r = 0.0038, color = '#ef4444')
     inst.instanceMatrix.needsUpdate = true;
   };
   zeroAll();
-  const update = (phase, active = true, colHex = null, scale = 1) => {
+  const update = (phase, active = true, colHex = null, scale = 1, rev = false) => {
     inst.visible = !!active; if (!active) { zeroAll(); return; }
     if (colHex) mat.color.set(colHex);
     for (let i = 0; i < count; i++) {
       const u = ((phase + i / count) % 1 + 1) % 1, p = curve.getPointAt(u), t = curve.getTangentAt(u);
+      if (rev) t.negate();
       p.y = Math.max(Y0 + 0.008, p.y); dummy.position.copy(p); tgt.copy(p).add(t);
       dummy.up.copy(UP); dummy.lookAt(tgt); dummy.scale.setScalar(scale); dummy.updateMatrix();
       inst.setMatrixAt(i, dummy.matrix);

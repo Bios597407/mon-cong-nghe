@@ -31,12 +31,12 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
 
 const S = {
   step: 0, station: 'wheel_tire', prog: 0.25, auto: true, speed: 0.5,
-  wheelMode: 'cutaway_7', rimType: 'car_alloy', tireBar: 2.3, wornTwi: false,
+  wheelMode: 'cutaway_7', rimType: 'car_alloy', tireBar: 2.3, treadMm: 7.2, wornTwi: false,
   suspMode: 'indep', bumpMm: 38, wornDamper: false,
   steerMode: 'rack_hps', steerDeg: -24, hpsOff: false,
   hydMode: 'disc_cut', brakePct: 65, leakCircuitA: false, parkOn: false, hillFade: false,
-  airMode: 'pneumatic_12', absOn: true, wetRoad: true,
-  elecMode: 'starter_light', ignState: 'START', lightsOn: true, hazardOn: true, seatbeltOn: true, crashTest: false, speedKmh: 60,
+  airMode: 'pneumatic_12', airTankBar: 8.4, absOn: true, wetRoad: true,
+  elecMode: 'starter_light', ignState: 'START', lightsOn: true, hazardOn: true, seatbeltOn: true, crashTest: false, speedKmh: 60, reactSec: 1.0,
   inspKey: null, hist: Array.from({length: 14}, () => ({w: 0, b: 0})), faultIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {},
   pan3d: false, soundOn: true, xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('kgat:layout') || 'both'; } catch { return 'both'; } })(),
@@ -119,8 +119,14 @@ $('vl').addEventListener('click', (e) => {
 $('vl').addEventListener('input', (e) => {
   const v = +e.target.value, id = e.target.id;
   if (id === 'slTire') S.tireBar = v;
-  if (id === 'slSteer') S.steerDeg = v;
-  if (id === 'slBrake') { S.brakePct = v; S.speedKmh = Math.round(25 + v * 0.8); }
+  else if (id === 'slTread') S.treadMm = v;
+  else if (id === 'slBump') S.bumpMm = v;
+  else if (id === 'slProg') { S.prog = v / 100; S.auto = false; }
+  else if (id === 'slSteer') S.steerDeg = v;
+  else if (id === 'slBrake') S.brakePct = v;
+  else if (id === 'slAirBar') S.airTankBar = v;
+  else if (id === 'slSpeed') S.speedKmh = v;
+  else if (id === 'slReact') S.reactSec = v;
   syncAll();
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
