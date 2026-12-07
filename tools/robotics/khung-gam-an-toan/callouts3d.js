@@ -87,15 +87,15 @@ export function getStationCallouts(S) {
         : `${hb.status} · Lực kẹp ${hb.clampKN} kN · Nhiệt đĩa ${hb.rotorTempC}°C`,
       bannerTone: hb.leakA || hb.rotorTempC > 220 || (drum && hb.parkOn) ? 'bad' : hb.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
       items: drum ? [
-        L([-0.24, Y0 + 0.21, 0.01], 'L', '(1) Bàn đạp & Trợ lực', `Xoay tiến +${hb.pedalDeg}°`, 'tandem_mc_234'),
-        L([-0.09, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh & Bình 2 ngăn', `${hb.portClosed ? 'Đã bịt lỗ bù' : 'Lỗ bù mở'} · B=${hb.pBBar}b`, 'tandem_mc_234', 'on'),
-        L([0.11, Y0 + 0.19, 0.0], 'R', '(4) Trống 360° & Guốc xoay', hb.pBBar > 10 || hb.parkOn ? 'Má ép sát khít 0,0 mm!' : 'Khe hở nhả 2,8 mm', 'drum_wheelcyl_4', 'on'),
-        L([0.02, Y0 + 0.08, 0.11], 'R', '(5) Đòn bẩy & Cáp phanh đỗ', hb.parkOn ? 'CẦN ÉP ĐẨY KHÓA CỨNG!' : 'Đang nhả cáp đỗ', 'drum_wheelcyl_4', hb.parkOn ? 'bad' : 'ok'),
+        L([-0.16, Y0 + 0.19, 0.0], 'L', '(4) Trống 360° & Guốc xoay', hb.pBBar > 10 || hb.parkOn ? 'Má ép sát khít 0,0 mm!' : 'Khe hở nhả 2,8 mm', 'drum_wheelcyl_4', 'on'),
+        L([-0.02, Y0 + 0.08, 0.11], 'L', '(5) Đòn bẩy & Cáp phanh đỗ', hb.parkOn ? 'CẦN ÉP ĐẨY KHÓA CỨNG!' : 'Đang nhả cáp đỗ', 'drum_wheelcyl_4', hb.parkOn ? 'bad' : 'ok'),
+        L([0.19, Y0 + 0.16, 0.01], 'R', '(1) Bàn đạp (Phải → Trái)', `Đạp trái ${hb.pedalDeg}° · Chốt khít`, 'tandem_mc_234'),
+        L([0.02, Y0 + 0.19, 0.01], 'R', '(2–4) Xi lanh & Bình 2 ngăn', `${hb.portClosed ? 'Đã bịt lỗ bù' : 'Lỗ bù mở'} · B=${hb.pBBar}b`, 'tandem_mc_234', 'on'),
       ] : [
-        L([-0.24, Y0 + 0.21, 0.01], 'L', '(1) Bàn đạp & Trợ lực', `Xoay tiến +${hb.pedalDeg}° · Chốt khít`, 'tandem_mc_234'),
-        L([-0.09, Y0 + 0.18, 0.01], 'L', '(2–4) Xi lanh & Bình 2 ngăn', hb.leakA ? (hb.p1TouchesP2 ? 'CHUÔI P1 ĐỤNG P2 ÉP B!' : 'Hẫng: P1 tiến tìm P2') : (hb.portClosed ? 'Phớt đã bịt kín lỗ bù' : 'Lỗ bù thông bình dầu'), 'tandem_mc_234', hb.leakA ? 'bad' : 'on'),
-        L([0.13, Y0 + 0.17, -0.07], 'R', 'Dòng B (2 pít-tông · TT+SP)', `Áp ${hb.pBBar} bar · ${hb.pBBar >= 85 ? 'Kẹp khít 0 mm' : `${hb.rotorTempC}°C`}`, 'disc_caliper_69', hb.rotorTempC > 220 ? 'bad' : 'ok'),
-        L([0.04, Y0 + 0.12, 0.08], 'R', 'Dòng A (2 pít-tông · TP+ST)', hb.leakA ? 'Mất áp 0b · Má mở!' : `Áp ${hb.pABar} bar · Kẹp đối xứng`, 'disc_caliper_69', hb.leakA ? 'bad' : 'on'),
+        L([-0.19, Y0 + 0.17, -0.07], 'L', 'Dòng B (2 pít-tông · TT+SP)', `Áp ${hb.pBBar} bar · ${hb.pBBar >= 85 ? 'Kẹp khít 0 mm' : `${hb.rotorTempC}°C`}`, 'disc_caliper_69', hb.rotorTempC > 220 ? 'bad' : 'ok'),
+        L([-0.11, Y0 + 0.12, 0.08], 'L', 'Dòng A (2 pít-tông · TP+ST)', hb.leakA ? 'Mất áp 0b · Má mở!' : `Áp ${hb.pABar} bar · Kẹp đối xứng`, 'disc_caliper_69', hb.leakA ? 'bad' : 'on'),
+        L([0.19, Y0 + 0.16, 0.01], 'R', '(1) Bàn đạp (Phải → Trái)', `Đạp trái ${hb.pedalDeg}° · Chốt khít`, 'tandem_mc_234'),
+        L([0.02, Y0 + 0.19, 0.01], 'R', '(2–4) Xi lanh & Bình 2 ngăn', hb.leakA ? (hb.p1TouchesP2 ? 'CHUÔI P1 ĐỤNG P2 ÉP B!' : 'Hẫng: P1 tiến tìm P2') : (hb.portClosed ? 'Phớt đã bịt kín lỗ bù' : 'Lỗ bù thông bình dầu'), 'tandem_mc_234', hb.leakA ? 'bad' : 'on'),
       ],
     };
   }
@@ -121,7 +121,7 @@ export function getStationCallouts(S) {
       bannerTone: ab.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
         L([-0.21, Y0 + 0.22, 0.035], 'L', '(1–3) Máy nén, Chia & 2 Bình', `Điều áp 2 ngả · ${ab.tankBar} bar`, 'air_comp_tank_13', 'ok'),
-        L([-0.09, Y0 + 0.15, 0.02], 'L', '(4–5) Van PP 2 dòng & Xả', ab.pct <= 8 ? 'Đang xả khí cửa đáy!' : `Cấp 2 cầu ${ab.chamberBar} bar`, 'air_comp_tank_13', ab.pct <= 8 ? 'on' : ''),
+        L([-0.09, Y0 + 0.15, 0.02], 'L', '(4–5) Bàn đạp & Van cắt bổ', ab.pct <= 8 ? 'Nhả 36° · Xả khí cửa đáy!' : `Đạp ${ab.pct}% · Cấp ${ab.chamberBar}b`, 'air_comp_tank_13', 'on'),
         L([0.07, Y0 + 0.24, -0.04], 'R', '(7) Bầu màng & Tay đòn', `Cánh tay đòn xoay ${ab.sCamDeg}°`, 'brake_chamber_scam_78', 'on'),
         L([0.17, Y0 + 0.14, 0.01], 'R', '(8–12) Cam S tì 2 Con lăn', ab.pct > 85 ? 'Má ép khít trống 360°!' : 'Lăn sát cam S + 2 chốt', 'brake_chamber_scam_78', ab.pct > 50 ? 'on' : 'ok'),
       ],

@@ -63,7 +63,8 @@ function syncAll() { renderTopAndOverlays(); $('pBody').innerHTML = renderChsPan
 function goStep(idx) {
   S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step);
   const st = STEPS[S.step];
-  Object.assign(S, {station: st.station, tab: st.tab, auto: true, inspKey: null});
+  Object.assign(S, {station: st.station, tab: st.tab, auto: true, prog: 0.02, inspKey: null});
+  if (st.station === 'hyd_brake' || (st.station === 'air_abs' && S.airMode === 'pneumatic_12')) S.brakePct = 4;
   scn.setView(S.station); syncAll();
 }
 
@@ -86,7 +87,7 @@ $('vl').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeInsp') { S.inspKey = null; renderInspector(); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
-  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); S.auto = true; if (S.station === 'air_abs' && S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); } return; }
+  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); S.auto = it[1].brakePct === undefined || S.airMode === 'abs_wet'; if (S.station === 'air_abs' && S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('kgat:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; chsAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
@@ -124,7 +125,7 @@ $('vl').addEventListener('input', (e) => {
   else if (id === 'slBump') S.bumpMm = v;
   else if (id === 'slProg') { S.prog = v / 100; S.auto = false; }
   else if (id === 'slSteer') S.steerDeg = v;
-  else if (id === 'slBrake') S.brakePct = v;
+  else if (id === 'slBrake') { S.brakePct = v; S.auto = false; }
   else if (id === 'slAirBar') S.airTankBar = v;
   else if (id === 'slSpeed') S.speedKmh = v;
   else if (id === 'slReact') S.reactSec = v;
@@ -136,7 +137,11 @@ gl.addEventListener('pointerdown', (e) => { gl.setPointerCapture(e.pointerId); c
 gl.addEventListener('pointermove', (e) => {
   if (!drag) { const h = scn.pick(e.clientX, e.clientY); gl.classList.toggle('grip', !!(h && h.dragRole)); return; }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (drag.role === 'brake') { S.brakePct = Math.max(0, Math.min(100, Math.round(S.brakePct + dx * 0.6))); syncAll(); }
+  if (drag.role === 'brake') {
+    const sgn = S.station === 'hyd_brake' ? -1 : 1;
+    S.brakePct = Math.max(0, Math.min(100, Math.round(S.brakePct + (dx * sgn + dy) * 0.5)));
+    S.auto = false; syncAll();
+  }
   else if (drag.pan) scn.pan(dx, dy); else scn.orbit(dx, dy);
   drag.x = e.clientX; drag.y = e.clientY;
 });
@@ -158,34 +163,30 @@ if (window.BGShell) {
 }
 
 applyLayout(); syncAll();
-let lastT = performance.now(), uiCool = 0;
+let lastT = performance.now(), uiCool = 0, hissed = false;
+function sampleTelemetry(T) {
+  if (S.station === 'hyd_brake') { const h = computeHydBrakeState(S); return {w: (h.pABar / 95) * 34, b: (h.pBBar / 95) * 34 - 2}; }
+  if (S.station === 'air_abs') {
+    const ab = computeAirAbsState(S);
+    if (S.airMode !== 'abs_wet') return {w: (ab.chamberBar / 8) * 34, b: (ab.tankBar / 10) * 34};
+    const u = S.prog ?? 0.5, brk = u >= 0.22, tau = brk ? Math.min(1, (u - 0.22) / 0.68) : 0;
+    return {w: brk && tau < 1 ? (ab.absOn ? 18 + Math.sin(T * 45) * 14 : 32) : 0, b: (1 - tau) * 34};
+  }
+  if (S.station === 'steering') { const st = computeSteerState(S); return {w: st.degIn, b: st.degOut}; }
+  if (S.station === 'elec_safety') { const es = computeElecSafetyState(S); return {w: (es.battV - 10) * 7, b: Math.min(35, (es.totalStopM / 70) * 34)}; }
+  const sp = computeSuspState(S, T); return {w: sp.wheelL * 0.6, b: sp.osc * (sp.worn ? 28 : 12)};
+}
 function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const T = now / 1000;
   if (S.auto) {
-    S.prog = (S.prog + dt * 0.16 * (S.speed || 0.5)) % 1;
-    if ((uiCool += dt) > 0.12) {
-      uiCool = 0;
-      let hw = 0, hbVal = 0;
-      if (S.station === 'hyd_brake') {
-        const hb = computeHydBrakeState(S); hw = (hb.pABar / 95) * 34; hbVal = (hb.pBBar / 95) * 34 - 2;
-      } else if (S.station === 'air_abs') {
-        const ab = computeAirAbsState(S);
-        if (S.airMode === 'abs_wet') {
-          const u = S.prog ?? 0.5, brk = u >= 0.22, tau = brk ? Math.min(1, (u - 0.22) / 0.68) : 0;
-          hw = brk && tau < 1 ? (ab.absOn ? 18 + Math.sin(T * 45) * 14 : 32) : 0;
-          hbVal = (1 - tau) * 34;
-        } else { hw = (ab.chamberBar / 8) * 34; hbVal = (ab.tankBar / 10) * 34; }
-      } else if (S.station === 'steering') {
-        const st = computeSteerState(S); hw = st.degIn; hbVal = st.degOut;
-      } else if (S.station === 'elec_safety') {
-        const es = computeElecSafetyState(S); hw = (es.battV - 10) * 7; hbVal = Math.min(35, (es.totalStopM / 70) * 34);
-      } else {
-        const sp = computeSuspState(S, T); hw = sp.wheelL * 0.6; hbVal = sp.osc * (sp.worn ? 28 : 12);
-      }
-      S.hist.push({w: hw, b: hbVal});
-      if (S.hist.length > 40) S.hist.shift();
-      updateLiveDom(S);
+    S.prog = (S.prog + dt * 0.22 * (S.speed || 0.5)) % 1;
+    if (S.station === 'hyd_brake' || (S.station === 'air_abs' && S.airMode === 'pneumatic_12')) {
+      const p = S.prog, cyc = p < 0.42 ? (p / 0.42) : p < 0.52 ? 1 : p < 0.90 ? (1 - (p - 0.52) / 0.38) : 0;
+      S.brakePct = Math.round(cyc * 94);
+      if (S.station === 'air_abs' && p >= 0.52 && p < 0.65 && !hissed) { hissed = true; chsAudio.airHiss(); }
+      if (p < 0.48) hissed = false;
     }
+    if ((uiCool += dt) > 0.12) { uiCool = 0; S.hist.push(sampleTelemetry(T)); if (S.hist.length > 40) S.hist.shift(); updateLiveDom(S); }
   }
   if (scn.frame(S, T, S.auto)) syncCalloutsOverlay(ov, S, scn.toScreen, gl.getBoundingClientRect(), getStationCallouts);
   requestAnimationFrame(loop);

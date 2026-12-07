@@ -80,7 +80,7 @@ export function renderStationSlidersHtml(S) {
     return row('Góc quay vành lái', 'slSteer', -35, 35, 1, S.steerDeg, `${S.steerDeg > 0 ? '+' : ''}${S.steerDeg}°`);
   }
   if (S.station === 'hyd_brake') {
-    return row('Đạp bàn đạp phanh', 'slBrake', 0, 100, 2, S.brakePct, `${S.brakePct}%`, S.leakCircuitA);
+    return row('Đạp bàn đạp phanh', 'slBrake', 0, 100, 1, S.brakePct, `${S.brakePct}%`, S.leakCircuitA);
   }
   if (S.station === 'air_abs') {
     if (S.airMode === 'abs_wet') {
@@ -89,7 +89,7 @@ export function renderStationSlidersHtml(S) {
         + row('Tiến trình sa bàn', 'slProg', 0, 100, 1, pPct, `${pPct}%`);
     }
     const bar = +(S.airTankBar ?? 8.4);
-    return row('Bàn đạp phanh khí', 'slBrake', 0, 100, 2, S.brakePct, `${S.brakePct}%`)
+    return row('Bàn đạp phanh khí', 'slBrake', 0, 100, 1, S.brakePct, `${S.brakePct}%`)
       + row('Áp suất bình khí', 'slAirBar', 5.0, 10.0, 0.2, bar, `${bar.toFixed(1)} b`);
   }
   const rSec = +(S.reactSec ?? 1.0);
@@ -132,9 +132,14 @@ export function renderChsPanelHtml(S) {
 }
 
 export function updateLiveDom(S) {
-  if (S.tab === 'diagram' && (S.station === 'suspension' || (S.station === 'air_abs' && S.airMode === 'abs_wet'))) {
+  if (S.tab === 'diagram' && (S.station === 'suspension' || S.station === 'hyd_brake' || S.station === 'air_abs')) {
     const slot = document.getElementById('svgSlot');
     if (slot) slot.innerHTML = renderChassisSvg(S);
+  }
+  const slB = document.getElementById('slBrake');
+  if (slB && document.activeElement !== slB) {
+    slB.value = String(S.brakePct);
+    if (slB.nextElementSibling) slB.nextElementSibling.textContent = `${S.brakePct}%`;
   }
   const pW = document.getElementById('polyWheel'), pB = document.getElementById('polyBody');
   if (pW && pB) {

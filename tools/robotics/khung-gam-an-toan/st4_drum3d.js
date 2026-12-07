@@ -86,17 +86,18 @@ export function buildDrumBrakeGroup(yTop, rC) {
 
   const drum360 = makeFull360BrakeDrum(); drum360.position.set(rC[0], rC[1], 0);
 
-  // (5) Cần phanh tay có ĐUÔI ĐÒN DƯỚI CHỐT BẢN LỀ kéo lõi cáp thép thật luồn vào vỏ cáp Bowden!
-  const hbBase = new THREE.Mesh(rbox(0.052, 0.020, 0.024, 0.004), MAT.anod('#334155')); hbBase.position.set(-0.010, yTop + 0.010, 0.112);
-  const hbPivot = new THREE.Group(); hbPivot.position.set(-0.022, yTop + 0.024, 0.112);
+  // (5) Cần phanh tay đặt bên phải cụm trống (hướng về khoang lái +X), kéo lõi cáp thép sang trái vào đòn bẩy trong trống!
+  const hbX = rC[0] + 0.145;
+  const hbBase = new THREE.Mesh(rbox(0.052, 0.020, 0.024, 0.004), MAT.anod('#334155')); hbBase.position.set(hbX, yTop + 0.010, 0.112);
+  const hbPivot = new THREE.Group(); hbPivot.position.set(hbX - 0.012, yTop + 0.024, 0.112);
   const hbArm = new THREE.Mesh(rbox(0.090, 0.010, 0.011, 0.003), MAT.accent()); hbArm.position.x = 0.042;
   const hbGrip = new THREE.Mesh(rbox(0.032, 0.015, 0.015, 0.004), MAT.dark()); hbGrip.position.x = 0.082;
   const hbLowerTang = new THREE.Mesh(rbox(0.008, 0.020, 0.010, 0.002), MAT.steel()); hbLowerTang.position.y = -0.009;
   const hbCableJoint = new THREE.Object3D(); hbCableJoint.position.set(0, -0.016, 0);
   hbPivot.add(hbArm, hbGrip, hbLowerTang, hbCableJoint);
   const cableCore = makeLinkRod(MAT.steel(), 0.0024);
-  const sheathEntry = [0.022, yTop + 0.014, 0.112];
-  const cableSheath = makePipe([sheathEntry, [0.092, yTop + 0.022, 0.078], [rC[0] + 0.028, rC[1] - 0.024, -0.026]], 0.0032, MAT.dark());
+  const sheathEntry = [hbX - 0.042, yTop + 0.014, 0.112];
+  const cableSheath = makePipe([sheathEntry, [rC[0] + 0.058, yTop + 0.022, 0.072], [rC[0] + 0.026, rC[1] - 0.024, -0.026]], 0.0032, MAT.dark());
   tagCut(hbPivot, 'drum_wheelcyl_4', null, true);
 
   grp.add(stand, axleStub, backing, wcShell, wcOil, wcPistL, wcPistR, pinL, pinR, drumLocal, drum360, hbBase, hbPivot, cableCore, cableSheath.mesh);

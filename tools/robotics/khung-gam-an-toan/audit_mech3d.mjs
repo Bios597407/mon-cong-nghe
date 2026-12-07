@@ -61,27 +61,28 @@ export function runMechanical3DAudit(world) {
     assert.ok(Math.abs(fL.dot(vL)) < 1e-4 && Math.abs(fR.dot(vR)) < 1e-4, 'Trạm 3: Tia Ackermann không vuông góc 90°!');
   }
 
-  // 5) TRẠM 4A: Đòn bẩy bàn đạp tiến +X & chốt ty khít 0 mm; Phớt đóng lỗ bù; Rò A: Ngăn A cạn/Ngăn B đầy, Chuôi P1 đụng khít P2 0,0 mm & Kẹp đĩa 2 pít-tông ép khít 0,0 mm!
+  // 5) TRẠM 4A (HƯỚNG PHẢI → TRÁI CHUẨN KNTT H25.3): Bàn đạp bên phải (+X) đạp sang trái (-X), dừng trước vách ngăn 0% xuyên vách; Phớt đóng lỗ bù; Rò A: Chuôi P1 đụng khít P2 0,0 mm!
   const s4 = world.stations.st4.group.userData;
   world.update({station: 'hyd_brake', hydMode: 'disc_cut', brakePct: 0, leakCircuitA: false}, 1.0); world.root.updateMatrixWorld(true);
-  const clev0 = new THREE.Vector3(); s4.clevisPin.getWorldPosition(clev0);
-  assert.ok(s4.p1.position.x + 0.0095 < s4.portA.position.x && s4.p2.position.x + 0.0095 < s4.portB.position.x, 'Trạm 4A: Nhả phanh nhưng lỗ bù chưa mở!');
+  const clev0 = new THREE.Vector3(), pad0 = new THREE.Vector3();
+  s4.clevisPin.getWorldPosition(clev0); s4.pedPad.getWorldPosition(pad0);
+  assert.ok(pad0.x > 0.19 && s4.discA.cx < -0.05, 'Trạm 4A: Bàn đạp chưa đặt bên phải hướng sang trái!');
+  assert.ok(s4.p1.position.x - 0.0095 > s4.portA.position.x && s4.p2.position.x - 0.0095 > s4.portB.position.x, 'Trạm 4A: Nhả phanh nhưng lỗ bù chưa mở!');
   world.update({station: 'hyd_brake', hydMode: 'disc_cut', brakePct: 95, leakCircuitA: false}, 1.0); world.root.updateMatrixWorld(true);
-  const clev95 = new THREE.Vector3(), rodStart = new THREE.Vector3();
-  s4.clevisPin.getWorldPosition(clev95); s4.pushRod.userData.b1.getWorldPosition(rodStart);
-  assert.ok(clev95.x > clev0.x + 0.015, 'Trạm 4A: Đạp phanh nhưng bàn đạp không xoay tiến về phía vách ngăn (+X)!');
+  const clev95 = new THREE.Vector3(), pad95 = new THREE.Vector3(), rodStart = new THREE.Vector3();
+  s4.clevisPin.getWorldPosition(clev95); s4.pedPad.getWorldPosition(pad95); s4.pushRod.userData.b1.getWorldPosition(rodStart);
+  assert.ok(pad0.x - pad95.x > 0.045 && clev0.x - clev95.x > 0.015, 'Trạm 4A: Đạp phanh nhưng bàn đạp không dịch sang trái (-X)!');
+  assert.ok(pad95.x > s4.WALL_X + 0.018, `Trạm 4A: Bàn đạp đâm xuyên qua vách ngăn (${pad95.x} vs ${s4.WALL_X})!`);
   assert.ok(clev95.distanceTo(rodStart) < 0.0005, `Trạm 4A: Ty đẩy tuột khỏi chốt bàn đạp (${clev95.distanceTo(rodStart)} m)!`);
-  assert.ok(s4.p1.position.x + 0.0095 > s4.portA.position.x && s4.p2.position.x + 0.0095 > s4.portB.position.x, 'Trạm 4A: Đạp phanh nhưng phớt chưa vượt qua lỗ bù!');
-  // Kiểm tra 2 má phanh đối xứng kẹp khít 0,0 mm vào 2 mặt đĩa khi phanh đầy áp:
+  assert.ok(s4.p1.position.x - 0.0095 < s4.portA.position.x && s4.p2.position.x - 0.0095 < s4.portB.position.x, 'Trạm 4A: Đạp phanh nhưng phớt chưa vượt qua lỗ bù!');
   const gapBL = (s4.discB.cx - s4.HALF_DISC) - (s4.discB.padL.position.x + s4.PAD_W * 0.5);
   const gapBR = (s4.discB.padR.position.x - s4.PAD_W * 0.5) - (s4.discB.cx + s4.HALF_DISC);
   assert.ok(Math.abs(gapBL) < 1e-4 && Math.abs(gapBR) < 1e-4, `Trạm 4A: Má phanh đĩa không ép khít mặt đĩa (${gapBL}, ${gapBR})!`);
 
-  // Khi rò Khoang A: ở 20% P1 đang đi tìm P2 (chưa chạm, P2 đứng yên); ở 85% Chuôi P1 ĐỤNG KHÍT ĐUÔI P2 (sai số < 0,1 mm), Ngăn A cạn/Ngăn B đầy, Đĩa A mở/Đĩa B kẹp!
   world.update({station: 'hyd_brake', hydMode: 'disc_cut', brakePct: 20, leakCircuitA: true}, 1.0);
-  assert.ok((s4.p2.position.x - 0.0095) - (s4.p1.position.x + 0.0175) > 0.005, 'Trạm 4A: Rò A mới 20% nhưng P1 đã chạm P2!');
+  assert.ok((s4.p1.position.x - 0.0175) - (s4.p2.position.x + 0.0095) > 0.005, 'Trạm 4A: Rò A mới 20% nhưng P1 đã chạm P2!');
   world.update({station: 'hyd_brake', hydMode: 'disc_cut', brakePct: 90, leakCircuitA: true}, 1.0);
-  const mechGap = Math.abs((s4.p2.position.x - 0.0095) - (s4.p1.position.x + 0.0175));
+  const mechGap = Math.abs((s4.p1.position.x - 0.0175) - (s4.p2.position.x + 0.0095));
   assert.ok(mechGap < 1e-4, `Trạm 4A: Rò Khoang A nhưng chuôi P1 không chạm cơ khí vào P2 (hở ${mechGap} m)!`);
   assert.ok(s4.resOilA.scale.y < 0.25 && s4.resOilB.scale.y === 1.0, 'Trạm 4A: Bình dầu thiếu vách ngăn giữ dầu Ngăn B khi Ngăn A rò!');
   const gapALeak = (s4.discA.cx - s4.HALF_DISC) - (s4.discA.padL.position.x + s4.PAD_W * 0.5);
@@ -101,12 +102,16 @@ export function runMechanical3DAudit(world) {
   const rPadContact = Math.hypot(padMidW.x - d4.rC[0], padMidW.y - d4.rC[1]);
   assert.ok(Math.abs(rPadContact - d4.R_DRUM_IN) < 0.0003, `Trạm 4B: Má phanh không ép khít mặt trong trống (${rPadContact} vs ${d4.R_DRUM_IN})!`);
 
-  // 7) TRẠM 5A: Cam chữ S tiếp xúc lăn KHÍT (< 0,3 mm) với cả 2 con lăn ở mọi góc 0..100% & ép má phanh chạm khít trống 360°!
+  // 7) TRẠM 5A: Bàn đạp phanh khí nén hạ sâu >= 35 mm đẩy con trượt van cắt bổ đi xuống >= 14 mm, Cam S tiếp xúc lăn KHÍT (< 0,3 mm) với cả 2 con lăn ở mọi góc 0..100%!
   const {pne, abs} = world.stations.st5.group.userData;
   const wRolL = new THREE.Vector3(), wRolR = new THREE.Vector3(), wPinS = new THREE.Vector3(), wCam = new THREE.Vector3(...pne.cCam);
+  const toe0 = new THREE.Vector3(), toe95 = new THREE.Vector3();
+  let spoolY0 = 0, spoolY95 = 0;
   for (const bp of [0, 45, 95]) {
     const st5 = {station: 'air_abs', airMode: 'pneumatic_12', brakePct: bp};
     world.update(st5, 1.0); world.root.updateMatrixWorld(true);
+    if (bp === 0) { pne.pedalToe.getWorldPosition(toe0); spoolY0 = pne.valveSpool.position.y; }
+    if (bp === 95) { pne.pedalToe.getWorldPosition(toe95); spoolY95 = pne.valveSpool.position.y; }
     const scRad = (computeAirAbsState(st5).sCamDeg * Math.PI) / 180;
     const targetDist = pne.sCamRadius(scRad) + pne.R_ROL;
     pne.shoePivotL.userData.roller.getWorldPosition(wRolL);
@@ -114,6 +119,7 @@ export function runMechanical3DAudit(world) {
     const dL = Math.hypot(wRolL.x - wCam.x, wRolL.y - wCam.y), dR = Math.hypot(wRolR.x - wCam.x, wRolR.y - wCam.y);
     assert.ok(Math.abs(dL - targetDist) < 0.0004 && Math.abs(dR - targetDist) < 0.0004, `Trạm 5A: Con lăn rời khỏi biên dạng Cam S ở ${bp}% (${dL}, ${dR} vs ${targetDist})!`);
   }
+  assert.ok(toe0.y - toe95.y >= 0.035 && spoolY0 - spoolY95 >= 0.014, `Trạm 5A: Bàn đạp phanh khí hoặc con trượt van cử động quá nhỏ (${toe0.y - toe95.y} m, ${spoolY0 - spoolY95} m)!`);
   pne.slackPin.getWorldPosition(wPinS);
   assert.ok(Math.hypot(wPinS.x - wCam.x, wPinS.y - wCam.y) >= 0.035 && pne.sCamAssy.rotation.z < -0.4, 'Trạm 5A: Tay đòn S-Cam sai mô-men!');
 

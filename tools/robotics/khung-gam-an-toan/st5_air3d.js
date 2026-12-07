@@ -11,35 +11,24 @@ const R_DRUM_IN = 0.0780, R_DRUM_OUT = 0.0855, R_PAD_REST = 0.0752, PIV_MAX = 0.
 export function sCamRadius(theta) {
   const u = ((theta % Math.PI) + Math.PI) % Math.PI;
   if (u <= 0.72) return 0.01450 + (0.00530 / SC_MAX) * u;
-  if (u <= 1.28) {
-    const t = (u - 0.72) / 0.56;
-    return 0.02093 + 0.0012 * Math.sin(t * Math.PI) - 0.00943 * (t * t * (3 - 2 * t));
-  }
-  const t = (u - 1.28) / (Math.PI - 1.28);
-  return 0.01150 - 0.0022 * Math.sin(t * Math.PI) + 0.00300 * (t * t * (3 - 2 * t));
+  if (u <= 1.28) { const t = (u - 0.72) / 0.56; return 0.02093 + 0.0012 * Math.sin(t * Math.PI) - 0.00943 * (t * t * (3 - 2 * t)); }
+  const t = (u - 1.28) / (Math.PI - 1.28); return 0.01150 - 0.0022 * Math.sin(t * Math.PI) + 0.00300 * (t * t * (3 - 2 * t));
 }
-
 function makeTrueSCamMesh() {
   const sh = new THREE.Shape(), N = 96;
   for (let i = 0; i <= N; i++) {
     const a = (i / N) * Math.PI * 2, r = sCamRadius(a);
-    const x = Math.cos(a) * r, y = Math.sin(a) * r;
-    if (i === 0) sh.moveTo(x, y); else sh.lineTo(x, y);
+    if (i === 0) sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); else sh.lineTo(Math.cos(a) * r, Math.sin(a) * r);
   }
-  sh.closePath();
-  return new THREE.Mesh(slab(sh, 0.020, 0.0008, 24), MAT.gold());
+  sh.closePath(); return new THREE.Mesh(slab(sh, 0.020, 0.0008, 24), MAT.gold());
 }
-
 function cutCylX(rOut, rIn, len, mat) {
   const g = new THREE.Group(), cMat = MAT.plastic('#b91c1c'), a0 = Math.PI * 0.45, aLen = Math.PI * 1.15;
   const prof = [[rIn, -len / 2], [rOut, -len / 2], [rOut, len / 2], [rIn, len / 2], [rIn, -len / 2]].map(([r, y]) => new THREE.Vector2(r, y));
   const lat = new THREE.LatheGeometry(prof, 22, a0, aLen); lat.rotateZ(-Math.PI / 2);
   const lm = mat.clone(); lm.side = THREE.DoubleSide; g.add(new THREE.Mesh(lat, lm));
   const wT = rOut - rIn, rM = (rIn + rOut) * 0.5;
-  for (const ang of [a0, a0 + aLen]) {
-    const s = new THREE.Mesh(rbox(len, wT, 0.0018, 0.0004), cMat);
-    s.position.set(0, Math.sin(ang) * rM, Math.cos(ang) * rM); g.add(s);
-  }
+  for (const ang of [a0, a0 + aLen]) { const s = new THREE.Mesh(rbox(len, wT, 0.0018, 0.0004), cMat); s.position.set(0, Math.sin(ang) * rM, Math.cos(ang) * rM); g.add(s); }
   return g;
 }
 
@@ -96,15 +85,26 @@ export function buildPneumatic12Group(yTop) {
   const tank1 = cylX(0.021, 0.021, 0.104, 18, MAT.anod('#0284c7')); tank1.position.set(-0.212, yTop + 0.032, 0.042);
   const tank2 = tank1.clone(); tank2.position.set(-0.212, yTop + 0.086, 0.042);
 
-  // (4) Van phân phối 2 dòng + Ty ấn bàn đạp + Cửa xả khí quyển ở đáy van + (5) Bàn đạp phanh
-  const treadle = new THREE.Mesh(rbox(0.038, 0.034, 0.032, 0.004), MAT.gold()); treadle.position.set(-0.088, yTop + 0.130, 0.024);
-  const valvePlunger = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.018, 12), MAT.steel()); valvePlunger.position.set(-0.085, yTop + 0.150, 0.024);
-  const exhaustPort = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.006, 0.010, 12), MAT.dark()); exhaustPort.position.set(-0.088, yTop + 0.109, 0.026);
-  const exhPuffs = Array.from({length: 3}, () => new THREE.Mesh(new THREE.SphereGeometry(0.0055, 10, 8), new THREE.MeshPhysicalMaterial({color: '#bae6fd', transparent: true, opacity: 0.65})));
-  const pedalPivot = new THREE.Group(); pedalPivot.position.set(-0.104, yTop + 0.158, 0.024);
-  const pedalPlate = new THREE.Mesh(rbox(0.044, 0.007, 0.028, 0.002), MAT.dark()); pedalPlate.position.set(0.020, 0.004, 0);
-  pedalPivot.add(pedalPlate);
-  tagCut(comp, 'air_comp_tank_13', null, true); tagCut(tank1, 'air_comp_tank_13', null, true); tagCut(tank2, 'air_comp_tank_13', null, true); tagCut(treadle, 'air_comp_tank_13', null, true);
+  // (4) Van phân phối 2 dòng CẮT BỔ MẶT TRƯỚC (thấy rõ con trượt & lò xo đi xuống 16 mm) + (5) BÀN ĐẠP SÀN XE TẢI KÍCH THƯỚC LỚN (dài 78 mm, mở cao 36° → ép xuống +4°, hành trình mũi 40 mm!)
+  const vY = yTop + 0.122, vZ = 0.024;
+  const treadleBack = new THREE.Mesh(rbox(0.044, 0.046, 0.012, 0.003), MAT.anod('#334155')); treadleBack.position.set(-0.088, vY, vZ - 0.010);
+  const treadleSideL = new THREE.Mesh(rbox(0.006, 0.046, 0.026, 0.001), MAT.gold()); treadleSideL.position.set(-0.107, vY, vZ);
+  const treadleSideR = treadleSideL.clone(); treadleSideR.position.x = -0.069;
+  const valveSpool = new THREE.Mesh(rbox(0.028, 0.012, 0.018, 0.002), MAT.accent()); valveSpool.position.set(-0.088, vY + 0.008, vZ);
+  const valveSpring = makeCoilSpring(0.0075, 0.0015, 4, MAT.steel()); valveSpring.position.set(-0.088, vY - 0.018, vZ);
+  const floorDeck = new THREE.Mesh(rbox(0.076, 0.007, 0.042, 0.002), MAT.anod('#475569')); floorDeck.position.set(-0.096, vY + 0.026, vZ);
+  const exhaustPort = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.006, 0.010, 12), MAT.dark()); exhaustPort.position.set(-0.088, vY - 0.027, vZ + 0.002);
+  const exhPuffs = Array.from({length: 3}, () => new THREE.Mesh(new THREE.SphereGeometry(0.0058, 10, 8), new THREE.MeshPhysicalMaterial({color: '#bae6fd', transparent: true, opacity: 0.68})));
+
+  const pedalPivot = new THREE.Group(); pedalPivot.position.set(-0.126, vY + 0.031, vZ);
+  const pedalPlate = new THREE.Mesh(rbox(0.078, 0.0075, 0.032, 0.002), MAT.dark()); pedalPlate.position.set(0.039, 0.004, 0);
+  const pedalTrim = new THREE.Mesh(rbox(0.074, 0.003, 0.026, 0.001), MAT.accent()); pedalTrim.position.set(0.039, 0.0082, 0);
+  const pedalToe = new THREE.Object3D(); pedalToe.position.set(0.076, 0.008, 0);
+  const pedalMidPin = new THREE.Object3D(); pedalMidPin.position.set(0.038, 0.001, 0);
+  pedalPivot.add(pedalPlate, pedalTrim, pedalToe, pedalMidPin);
+  const valvePlunger = makeLinkRod(MAT.alu(), 0.0042);
+  tagCut(comp, 'air_comp_tank_13', null, true); tagCut(tank1, 'air_comp_tank_13', null, true); tagCut(tank2, 'air_comp_tank_13', null, true);
+  tagCut(treadleBack, 'air_comp_tank_13', null, true); tagCut(pedalPivot, 'air_comp_tank_13', 'brake', true);
 
   // (2) Hệ thống ống dẫn chuẩn H25.4: Máy nén → Bộ điều áp chia 2 bình → Van phân phối 2 ngăn → Nhánh bầu phanh chính (7) + nhánh cầu phụ
   const pCompReg = makePipe([[-0.212, yTop + 0.140, 0.035], [-0.274, yTop + 0.126, 0.042], [-0.274, yTop + 0.073, 0.042]], 0.0030, MAT.satin('#64748b'));
@@ -148,16 +148,22 @@ export function buildPneumatic12Group(yTop) {
   drumLocal.add(shoePivotL, shoePivotR, retSpring);
   const tDrum360 = makeFull360TruckDrum(); tDrum360.position.set(cDrum[0], cDrum[1], cDrum[2]);
 
-  grp.add(comp, compHead, compPulley, regSplitter, tank1, tank2, treadle, valvePlunger, exhaustPort, pedalPivot,
+  grp.add(comp, compHead, compPulley, regSplitter, tank1, tank2, treadleBack, treadleSideL, treadleSideR, valveSpool, valveSpring, floorDeck, valvePlunger, exhaustPort, pedalPivot,
     chBody, chBackCap, chAirVol, diaphragm, chSpring, pushRod, sCamAssy, camBearing, backDisk, pinL, pinR, drumLocal, tDrum360);
   markKeepXray(grp);
-  grp.userData = {sCamAssy, slackPin, pushRod, shoePivotL, shoePivotR, pinL, pinR, R_ARM, cCam, cDrum, R_ROL, R_DRUM_IN, R_PAD_REST, PIV_MAX, sCamRadius};
+  grp.userData = {sCamAssy, slackPin, pushRod, shoePivotL, shoePivotR, pinL, pinR, pedalPivot, pedalToe, valveSpool, R_ARM, cCam, cDrum, R_ROL, R_DRUM_IN, R_PAD_REST, PIV_MAX, sCamRadius};
 
+  const _pMid = new THREE.Vector3();
   function update(ab, T) {
     const k = ab.pct / 100, scRad = (ab.sCamDeg * Math.PI) / 180;
     compPulley.rotation.z = T * 5.0;
-    pedalPivot.rotation.z = -k * 0.34;
-    valvePlunger.position.y = yTop + 0.150 - k * 0.006;
+    // Bàn đạp phanh khí nén mở góc cao +36° (0.63 rad) khi nhả và ép gập xuống +4° (0.07 rad) khi đạp -> mũi bàn đạp hạ sâu 40,4 mm, đẩy con trượt van đi xuống 16 mm!
+    pedalPivot.rotation.z = 0.63 - k * 0.56;
+    pedalPivot.updateMatrixWorld(true); pedalMidPin.getWorldPosition(_pMid);
+    const ySpool = vY + 0.011 - k * 0.016;
+    valveSpool.position.y = ySpool;
+    valveSpring.scale.y = Math.max(0.006, (ySpool - 0.006) - (vY - 0.018));
+    orientLink(valvePlunger, [_pMid.x, _pMid.y, vZ], [-0.088, ySpool + 0.006, vZ], 0.0034);
 
     sCamAssy.rotation.z = -scRad;
     const xPin = cCam[0] + R_ARM * Math.sin(scRad), yPin = cCam[1] + R_ARM * Math.cos(scRad);
@@ -182,7 +188,7 @@ export function buildPneumatic12Group(yTop) {
     exhPuffs.forEach((p, i) => {
       p.visible = k <= 0.08;
       const u = (T * 1.6 + i * 0.33) % 1;
-      p.position.set(-0.088 + (i - 1) * 0.004 * u, yTop + 0.104 - u * 0.042, 0.028 + u * 0.010);
+      p.position.set(-0.088 + (i - 1) * 0.004 * u, vY - 0.032 - u * 0.040, 0.028 + u * 0.010);
       p.scale.setScalar(0.6 + u * 0.9);
     });
   }
