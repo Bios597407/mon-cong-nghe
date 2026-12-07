@@ -41,7 +41,7 @@ const seq = {
   title: 'Ô tô & Hệ thống Truyền lực',
   crumb: [{t: 'Công nghệ 11 · Cơ khí động lực', href: '#bai-hoc'}],
   prev: {title: 'Động cơ 2 kì, Diesel & Hệ thống Động cơ', href: 'cong-nghe/he-thong-dong-co/'},
-  next: {title: 'Phương pháp hình chiếu vuông góc', href: 'cong-nghe/hinh-chieu-vuong-goc/', sub: 'Ôn tập bản vẽ kĩ thuật TCVN'},
+  next: {title: 'Khung gầm, Trang bị điện & An toàn Ô tô', href: 'cong-nghe/khung-gam-an-toan/', sub: 'Chương VII · Bài 23–27 (Hoàn tất CN 11)'},
   cover: '',
   subject: 'Công nghệ',
   s: 'cong',
