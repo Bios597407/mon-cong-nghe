@@ -126,7 +126,28 @@ for (const pr of [0.10, 0.25, 0.50, 0.75]) {
   topEye.getWorldPosition(pE); topClevis.getWorldPosition(pC);
   assert.ok(pE.distanceTo(pC) < 0.001, `Tai trên giảm chấn hở khỏi giá thử: ${pE.distanceTo(pC)} m`);
 }
-console.log('  ✓ Kiểm toán cơ học 3D Đợt 1: Vành tròn 100%, MacPherson đồng trục 0,00°, 0% xuyên mô đất, 0 mm hở giá thử');
+
+// 4d. Kiểm định Trạm 3: Đúng chiều rẽ, thanh răng dịch đúng dấu, Hình thang hội tụ & Tia Ackermann vuông góc 90,00° cắt Tâm O!
+const st3Data = world.stations.st3.group.userData;
+const {knL, knR, kpX, zFront, zRear, rackHps} = st3Data;
+// Kiểm tra hình thang hội tụ khi đi thẳng (đáy sau nhỏ hơn đáy trước B_sim)
+world.update({station: 'steering', steerMode: 'pitman_11', steerDeg: 0}, 1.0); world.root.updateMatrixWorld(true);
+const tL0 = new THREE.Vector3(...knL.userData.tipLocal).applyMatrix4(knL.matrixWorld);
+const tR0 = new THREE.Vector3(...knR.userData.tipLocal).applyMatrix4(knR.matrixWorld);
+assert.ok((tR0.x - tL0.x) < kpX * 2 - 0.025, `Hình thang lái chưa hội tụ: đáy sau=${tR0.x - tL0.x} vs B=${kpX * 2}`);
+for (const deg of [-32, -20, 20, 32]) {
+  world.update({station: 'steering', steerMode: 'rack_hps', steerDeg: deg}, 1.0); world.root.updateMatrixWorld(true);
+  const fL = new THREE.Vector3(0, 0, -1).transformDirection(knL.matrixWorld);
+  const fR = new THREE.Vector3(0, 0, -1).transformDirection(knR.matrixWorld);
+  assert.ok(deg < 0 ? (fL.x < -0.1 && fR.x < -0.1) : (fL.x > 0.1 && fR.x > 0.1), `Ngược chiều đánh lái tại ${deg}°`);
+  assert.ok(deg < 0 ? rackHps.group.userData.rackAssy.position.x > 0.005 : rackHps.group.userData.rackAssy.position.x < -0.005, 'Thanh răng dịch sai chiều');
+  const [oX, , oZ] = st3Data.lastO;
+  assert.ok(Math.abs(oZ - zRear) < 1e-6, 'Tâm O không nằm trên đường tâm cầu sau');
+  const vL = new THREE.Vector3(oX - (-kpX), 0, oZ - zFront).normalize();
+  const vR = new THREE.Vector3(oX - kpX, 0, oZ - zFront).normalize();
+  assert.ok(Math.abs(fL.dot(vL)) < 1e-4 && Math.abs(fR.dot(vR)) < 1e-4, `Tia Ackermann không vuông góc 90° tại ${deg}°`);
+}
+console.log('  ✓ Kiểm toán cơ học 3D Đợt 1–2: Vành tròn, MacPherson đồng trục, Giảm chấn 0 hở, Ackermann vuông 90,00°');
 
 // 4d. Toàn bộ 16×4 cảnh 3D (min.y === 0, >= 22 Mesh, 0 lỗi Euler)
 for (const m of MODES) {

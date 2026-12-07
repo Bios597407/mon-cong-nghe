@@ -64,14 +64,14 @@ export function getStationCallouts(S) {
   if (S.station === 'steering') {
     const st = computeSteerState(S), pit = S.steerMode === 'pitman_11';
     return {
-      station: 'steering', bannerTitle: `${pit ? 'ĐÒN QUAY ĐỨNG & HÌNH THANG 11 CT (CD H25.3)' : 'TRỢ LỰC LÁI THỦY LỰC (KNTT H24.5)'} · δ_trong=${st.degIn}° · δ_ngoài=${st.degOut}°`,
-      bannerDetail: `Đúng Ackermann (cot δ_ngoài − cot δ_trong = ${st.kBL}): R_quay = ${st.turnRadiusM} m · Lực vành lái = ${st.handForceN} N`,
+      station: 'steering', bannerTitle: `${pit ? 'HÌNH THANG LÁI 11 CT (CD H25.3)' : 'TRỢ LỰC LÁI THỦY LỰC (KNTT H24.5)'} · δ_in=${st.degIn}° · δ_out=${st.degOut}°`,
+      bannerDetail: `Đúng Ackermann (B/L=${st.kBL}, tia vuông 90° cắt Tâm O): R=${st.turnRadiusM} m · Lực lái=${st.handForceN} N`,
       bannerTone: st.hpsOff ? 'bad' : Math.abs(st.raw) > 2 ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.04, Y0 + 0.22, 0.14], 'L', '(1–2) Vành & Trục lái', `Góc quay ${st.raw}° · Lực ${st.handForceN} N`, 'rack_pinion_67'),
-        L([-0.04, Y0 + 0.11, 0.02], 'L', pit ? '(3–4) Hộp lái & Đòn đứng' : '(3, 5) Van & Pít-tông trợ lực', pit ? 'Truyền qua đòn kéo dọc (5)' : `Khoang T:${st.pLeftBar} | P:${st.pRightBar} bar`, pit ? 'ackermann_trap_89' : 'hps_valve_piston_35', 'on'),
-        L([-0.24, Y0 + 0.14, 0.02], 'R', 'Bánh dẫn hướng Trái', `Góc lái ${st.leftDeg}°`, 'ackermann_trap_89', 'ok'),
-        L([0.24, Y0 + 0.14, 0.02], 'R', 'Bánh dẫn hướng Phải (O)', `Góc ${st.rightDeg}° · Tâm O chung`, 'ackermann_trap_89', 'ok'),
+        L([-0.125, Y0 + 0.11, -0.205], 'L', 'Bánh dẫn hướng Trái', `Góc lái ${st.leftDeg}° (tia 90°)`, 'ackermann_trap_89', 'ok'),
+        L([-0.062, Y0 + 0.19, 0.10], 'L', '(1–2) Vành & Trục lái', `Vành ${st.raw}° · Lực ${st.handForceN} N`, 'rack_pinion_67'),
+        L([0.042, Y0 + 0.10, -0.149], 'R', pit ? '(4–9) Hình thang lái 11 CT' : '(3–7) Van, Răng & Xi lanh', pit ? 'Đòn (6) & Đòn bên (8) hội tụ' : `Khoang T:${st.pLeftBar} | P:${st.pRightBar} b`, pit ? 'ackermann_trap_89' : 'hps_valve_piston_35', 'on'),
+        L([0.125, Y0 + 0.11, -0.205], 'R', 'Bánh dẫn hướng Phải', `Góc ${st.rightDeg}° · Cắt Tâm O`, 'ackermann_trap_89', 'ok'),
       ],
     };
   }

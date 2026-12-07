@@ -105,35 +105,76 @@ export function renderSvgPartA(S) {
       <text x="340" y="244" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">3 bộ phận (H23.6): 1. Đàn hồi (lò xo/nhíp/khí nén) · 2. Giảm chấn · 3. Liên kết &amp; Ổn định</text></svg>`;
   }
   const st = computeSteerState(S), pit = S.steerMode === 'pitman_11';
+  // Hình học đồng dạng chuẩn B/L = 1,48/2,65 cho sơ đồ mặt bằng Ackermann 2D (góc tia vuông góc 90,00° với 2 bánh!)
+  const yF = 70, Lsvg = 114, yR = yF + Lsvg, Bsvg = Lsvg * st.kBL; // yR = 184, Bsvg = 63.67 px
+  const xC = st.raw < -2 ? 430 : st.raw > 2 ? 250 : 340; // Dịch xe lệch phải/trái để hiện trọn giao điểm Tâm O trong khung 680 px!
+  const xL = xC - Bsvg * 0.5, xR = xC + Bsvg * 0.5;
+  const hasTurn = Math.abs(st.raw) > 1.5;
+  const sgn = st.raw < 0 ? -1 : 1;
+  const xO = hasTurn ? xC + sgn * (Bsvg * 0.5 + Lsvg / Math.tan((st.degIn * Math.PI) / 180)) : xC;
+  const clipRay = (x0, y0) => {
+    if (!hasTurn) return [x0, y0];
+    if (xO >= 22 && xO <= 658) return [xO, yR];
+    const tx = ((xO < 22 ? 22 : 658) - x0) / (xO - x0);
+    return [x0 + (xO - x0) * tx, y0 + (yR - y0) * tx];
+  };
+  const [rxL, ryL] = clipRay(xL, yF), [rxR, ryR] = clipRay(xR, yF);
+  const showO = hasTurn && xO >= 22 && xO <= 658;
+  const raysSvg = hasTurn ? `<line x1="${xL.toFixed(1)}" y1="${yF}" x2="${rxL.toFixed(1)}" y2="${ryL.toFixed(1)}" stroke="#16a34a" stroke-dasharray="5 3" stroke-width="1.8"/>
+    <line x1="${xR.toFixed(1)}" y1="${yF}" x2="${rxR.toFixed(1)}" y2="${ryR.toFixed(1)}" stroke="#16a34a" stroke-dasharray="5 3" stroke-width="1.8"/>
+    <line x1="${xL.toFixed(1)}" y1="${yR}" x2="${Math.max(22, Math.min(658, xO)).toFixed(1)}" y2="${yR}" stroke="#16a34a" stroke-dasharray="3 3" stroke-width="1.4"/>
+    ${showO ? `<circle cx="${xO.toFixed(1)}" cy="${yR}" r="5.5" fill="#eab308" stroke="#166534" stroke-width="2"/><text x="${xO.toFixed(1)}" y="${yR + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Tâm O (90°)</text>` : ''}` : '';
+
   if (pit) {
-    return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Hình thang lái 11 chi tiết Hình 25.3">
-      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">CD Hình 25.3 — Đòn quay đứng &amp; Hình thang lái Ackermann 11 CT (δ_in=${st.degIn}° &gt; δ_out=${st.degOut}°)</text>
-      <rect x="92" y="54" width="26" height="58" rx="6" transform="rotate(${st.leftDeg.toFixed(1)} 105 83)" fill="#1e293b"/>
-      <rect x="562" y="54" width="26" height="58" rx="6" transform="rotate(${st.rightDeg.toFixed(1)} 575 83)" fill="#1e293b"/>
-      <line x1="120" y1="83" x2="560" y2="83" stroke="#64748b" stroke-width="7"/>
-      <line x1="120" y1="83" x2="165" y2="132" stroke="#ea580c" stroke-width="5"/>
-      <line x1="560" y1="83" x2="515" y2="132" stroke="#ea580c" stroke-width="5"/>
-      <line x1="165" y1="132" x2="515" y2="132" stroke="#0284c7" stroke-width="5"/>
-      <rect x="268" y="42" width="44" height="30" rx="5" fill="#334155"/><line x1="290" y1="72" x2="165" y2="132" stroke="#d97706" stroke-width="4"/>
-      <line x1="105" y1="83" x2="${st.raw < 0 ? 22 : 658}" y2="210" stroke="#16a34a" stroke-dasharray="5 3" stroke-width="1.8"/>
-      <line x1="575" y1="83" x2="${st.raw < 0 ? 22 : 658}" y2="210" stroke="#16a34a" stroke-dasharray="5 3" stroke-width="1.8"/>
-      <text x="340" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">3. Cơ cấu lái · 4–5. Đòn đứng &amp; kéo dọc · 8–10. Đòn bên, đòn ngang &amp; dầm cầu</text>
-      <rect x="170" y="170" width="340" height="22" rx="4" fill="rgba(255,255,255,0.94)"/>
-      <text x="340" y="185" text-anchor="middle" font-size="11.5" font-weight="600" fill="#166534">cot δ_ngoài − cot δ_trong = B/L (${st.kBL}) · Bán kính quay: ${st.turnRadiusM} m</text>
-      <text x="340" y="236" text-anchor="middle" font-size="11.5" fill="#475569">Hai đường tâm trục bánh trước cắt nhau tại Tâm quay tức thời O trên đường tâm cầu sau</text></svg>`;
+    // Hình thang lái hội tụ chuẩn 11 chi tiết CD H25.3 + sơ đồ mặt bằng Ackermann 90° bên cạnh
+    const aL = st.leftDeg * Math.PI / 180, aR = st.rightDeg * Math.PI / 180, tAng = 0.27;
+    const pLx = xL + Math.sin(tAng - aL) * 26, pLy = yF + Math.cos(tAng - aL) * 26;
+    const pRx = xR - Math.sin(tAng + aR) * 26, pRy = yF + Math.cos(tAng + aR) * 26;
+    const bx = st.raw < -2 ? 32 : 430;
+    return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Hình thang lái 11 chi tiết CD Hình 25.3">
+      <text x="340" y="19" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">CD H25.3 — Đòn quay đứng &amp; Hình thang Ackermann 11 CT (δ_in=${st.degIn}° &gt; δ_out=${st.degOut}°)</text>
+      <line x1="${xL.toFixed(1)}" y1="${yR}" x2="${xR.toFixed(1)}" y2="${yR}" stroke="#94a3b8" stroke-width="4"/>
+      <rect x="${(xL - 7).toFixed(1)}" y="${yR - 16}" width="14" height="32" rx="3" fill="#475569"/><rect x="${(xR - 7).toFixed(1)}" y="${yR - 16}" width="14" height="32" rx="3" fill="#475569"/>
+      <line x1="${xL.toFixed(1)}" y1="${yF}" x2="${xR.toFixed(1)}" y2="${yF}" stroke="#64748b" stroke-width="5"/>
+      <line x1="${xL.toFixed(1)}" y1="${yF}" x2="${pLx.toFixed(1)}" y2="${pLy.toFixed(1)}" stroke="#ea580c" stroke-width="3.5"/>
+      <line x1="${xR.toFixed(1)}" y1="${yF}" x2="${pRx.toFixed(1)}" y2="${pRy.toFixed(1)}" stroke="#ea580c" stroke-width="3.5"/>
+      <line x1="${pLx.toFixed(1)}" y1="${pLy.toFixed(1)}" x2="${pRx.toFixed(1)}" y2="${pRy.toFixed(1)}" stroke="#0284c7" stroke-width="3.5"/>
+      <rect x="${(xL + 10).toFixed(1)}" y="${yF + 40}" width="18" height="22" rx="3" fill="#1e293b"/>
+      <line x1="${(xL + 19).toFixed(1)}" y1="${yF + 40}" x2="${(xL + 16).toFixed(1)}" y2="${yF}" stroke="#d97706" stroke-width="3"/>
+      <circle cx="${(xL + 19).toFixed(1)}" cy="${yF + 82}" r="12" fill="none" stroke="#1e293b" stroke-width="3"/>
+      <line x1="${(xL + 19).toFixed(1)}" y1="${yF + 62}" x2="${(xL + 19).toFixed(1)}" y2="${yF + 70}" stroke="#475569" stroke-width="3"/>
+      <rect x="${(xL - 8).toFixed(1)}" y="${yF - 18}" width="16" height="36" rx="4" transform="rotate(${st.leftDeg.toFixed(1)} ${xL.toFixed(1)} ${yF})" fill="#1e293b"/>
+      <rect x="${(xR - 8).toFixed(1)}" y="${yF - 18}" width="16" height="36" rx="4" transform="rotate(${st.rightDeg.toFixed(1)} ${xR.toFixed(1)} ${yF})" fill="#1e293b"/>
+      ${raysSvg}
+      <rect x="${bx}" y="38" width="232" height="104" rx="8" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1"/>
+      <text x="${bx + 10}" y="58" font-size="11.5" font-weight="700" fill="#0f172a">1–2. Vành &amp; Trục lái · 3. Hộp lái</text>
+      <text x="${bx + 10}" y="78" font-size="11.5" font-weight="700" fill="#c2410c">4–6. Đòn đứng, kéo dọc, ngang</text>
+      <text x="${bx + 10}" y="98" font-size="11.5" font-weight="700" fill="#0369a1">7–10. Chốt, đòn bên (hội tụ), cầu</text>
+      <text x="${bx + 10}" y="122" font-size="11.5" font-weight="700" fill="#166534">B/L = ${st.kBL} · R = ${st.turnRadiusM} m</text>
+      <text x="340" y="244" text-anchor="middle" font-size="11.5" fill="#475569">Hai đường vuông góc trục bánh trước cắt chính xác tại Tâm quay tức thời O trên cầu sau</text></svg>`;
   }
-  return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ hệ thống lái Hình 24.5">
-    <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H24.5 — Trợ lực lái Thủy lực (Bơm 1 · Van 3 · Pít-tông 5 · Thanh răng 7)</text>
-    <rect x="86" y="64" width="26" height="58" rx="6" transform="rotate(${st.leftDeg.toFixed(1)} 99 93)" fill="#1e293b"/>
-    <rect x="568" y="64" width="26" height="58" rx="6" transform="rotate(${st.rightDeg.toFixed(1)} 581 93)" fill="#1e293b"/>
-    <rect x="210" y="76" width="260" height="30" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-    <rect x="214" y="79" width="110" height="24" fill="${st.raw < -1 && !st.hpsOff ? '#ef4444' : '#93c5fd'}"/>
-    <rect x="356" y="79" width="110" height="24" fill="${st.raw > 1 && !st.hpsOff ? '#ef4444' : '#93c5fd'}"/>
-    <rect x="${332 + st.rackShiftMm * 0.4}" y="77" width="16" height="28" fill="#eab308"/>
-    <line x1="114" y1="93" x2="210" y2="91" stroke="#334155" stroke-width="4"/><line x1="470" y1="91" x2="566" y2="93" stroke="#334155" stroke-width="4"/>
-    <line x1="99" y1="93" x2="${st.raw < 0 ? 18 : 662}" y2="215" stroke="#16a34a" stroke-dasharray="5 3" stroke-width="1.6"/>
-    <line x1="581" y1="93" x2="${st.raw < 0 ? 18 : 662}" y2="215" stroke="#16a34a" stroke-dasharray="5 3" stroke-width="1.6"/>
-    <text x="340" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">δ_Trái = ${st.leftDeg}° | δ_Phải = ${st.rightDeg}° · Đảm bảo cot δ_ngoài − cot δ_trong = B/L (${st.kBL})</text>
-    <text x="340" y="176" text-anchor="middle" font-size="11.5" font-weight="600" fill="#c2410c">Áp suất khoang trợ lực: Trái ${st.pLeftBar} bar | Phải ${st.pRightBar} bar · Lực tay lái: ${st.handForceN} N</text>
-    <text x="340" y="236" text-anchor="middle" font-size="11.5" fill="#166534">Hai đường tâm trục bánh trước cắt nhau tại Tâm quay tức thời O trên đường tâm cầu sau</text></svg>`;
+  const shiftPx = st.rackShiftMm * 0.22;
+  const isL = st.raw < -1 && !st.hpsOff, isR = st.raw > 1 && !st.hpsOff;
+  const infoX = st.raw < -2 ? 22 : 458;
+  return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ trợ lực lái thủy lực KNTT Hình 24.5 và tâm Ackermann">
+    <text x="340" y="19" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H24.5 — Trợ lực Thủy lực (Bơm 1 · Van 3 · Pít-tông 5 · Răng 6–7) &amp; Tâm O</text>
+    <line x1="${xL.toFixed(1)}" y1="${yR}" x2="${xR.toFixed(1)}" y2="${yR}" stroke="#94a3b8" stroke-width="4"/>
+    <rect x="${(xL - 7).toFixed(1)}" y="${yR - 16}" width="14" height="32" rx="3" fill="#475569"/><rect x="${(xR - 7).toFixed(1)}" y="${yR - 16}" width="14" height="32" rx="3" fill="#475569"/>
+    <rect x="${(xC - 56).toFixed(1)}" y="${yF + 14}" width="112" height="18" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+    <rect x="${(xC + 2).toFixed(1)}" y="${yF + 16}" width="${Math.max(4, 24 + shiftPx).toFixed(1)}" height="14" fill="${isL ? '#ef4444' : '#93c5fd'}"/>
+    <rect x="${(xC + 30 + shiftPx).toFixed(1)}" y="${yF + 16}" width="${Math.max(4, 24 - shiftPx).toFixed(1)}" height="14" fill="${isR ? '#ef4444' : '#93c5fd'}"/>
+    <rect x="${(xC + 24 + shiftPx).toFixed(1)}" y="${yF + 15}" width="7" height="16" fill="#eab308"/>
+    <circle cx="${(xC - 26).toFixed(1)}" cy="${yF + 23}" r="7" fill="#d97706" stroke="#78350f"/>
+    <rect x="${(xC - 34).toFixed(1)}" y="${yF + 34}" width="16" height="18" rx="3" fill="#0284c7"/>
+    <circle cx="${(xC - 26).toFixed(1)}" cy="${yF + 74}" r="12" fill="none" stroke="#1e293b" stroke-width="3"/>
+    <line x1="${(xC - 26).toFixed(1)}" y1="${yF + 52}" x2="${(xC - 26).toFixed(1)}" y2="${yF + 62}" stroke="#475569" stroke-width="3"/>
+    <rect x="${(xL - 8).toFixed(1)}" y="${yF - 18}" width="16" height="36" rx="4" transform="rotate(${st.leftDeg.toFixed(1)} ${xL.toFixed(1)} ${yF})" fill="#1e293b"/>
+    <rect x="${(xR - 8).toFixed(1)}" y="${yF - 18}" width="16" height="36" rx="4" transform="rotate(${st.rightDeg.toFixed(1)} ${xR.toFixed(1)} ${yF})" fill="#1e293b"/>
+    ${raysSvg}
+    <rect x="${infoX}" y="38" width="200" height="96" rx="8" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1"/>
+    <text x="${infoX + 10}" y="58" font-size="11.5" font-weight="700" fill="#0f172a">δ_Trái=${st.leftDeg}° · δ_Phải=${st.rightDeg}°</text>
+    <text x="${infoX + 10}" y="78" font-size="11.5" font-weight="700" fill="#c2410c">Áp T:${st.pLeftBar}b · P:${st.pRightBar}b</text>
+    <text x="${infoX + 10}" y="98" font-size="11.5" font-weight="700" fill="#0369a1">Thanh răng: ${st.rackShiftMm > 0 ? '+' : ''}${st.rackShiftMm} mm</text>
+    <text x="${infoX + 10}" y="118" font-size="11.5" font-weight="700" fill="#166534">Lực lái: ${st.handForceN} N · R=${st.turnRadiusM} m</text>
+    <text x="340" y="244" text-anchor="middle" font-size="11.5" fill="#166534">${st.raw < -1 ? 'Rẽ trái → dầu đẩy pít-tông &amp; thanh răng sang PHẢI → 2 bánh xoay TRÁI cắt Tâm O (90°)' : st.raw > 1 ? 'Rẽ phải → dầu đẩy pít-tông &amp; thanh răng sang TRÁI → 2 bánh xoay PHẢI cắt Tâm O (90°)' : 'Đi thẳng → van phân phối cân bằng, dầu tuần hoàn hồi về bơm · Hai bánh song song 0°'}</text></svg>`;
 }

@@ -15,7 +15,7 @@ const D2R = Math.PI / 180;
 export const STATION_VIEWS = {
   wheel_tire: {t: [0, 0.16, 0], az: 24, el: 18, d: 1.12},
   suspension: {t: [0, 0.15, 0], az: 16, el: 16, d: 1.24},
-  steering: {t: [0, 0.12, 0.01], az: 14, el: 28, d: 1.26},
+  steering: {t: [0, 0.09, 0.02], az: 16, el: 36, d: 1.44},
   hyd_brake: {t: [-0.02, 0.15, 0.01], az: 12, el: 15, d: 1.24},
   air_abs: {t: [-0.01, 0.13, 0.01], az: 14, el: 22, d: 1.26},
   elec_safety: {t: [0, 0.12, 0.01], az: 14, el: 20, d: 1.28},
@@ -23,7 +23,7 @@ export const STATION_VIEWS = {
 
 export function buildChassisWorld() {
   const root = new THREE.Group();
-  const pad = new THREE.Mesh(rbox(0.98, 0.026, 0.48, 0.006), MAT.shell('#e9ecef'));
+  const pad = new THREE.Mesh(rbox(0.98, 0.026, 0.62, 0.006), MAT.shell('#e9ecef'));
   pad.position.set(0, 0.013, 0); pad.castShadow = true; pad.receiveShadow = true;
   pad.userData.part = 'be_san'; pad.userData.keepXray = true;
   root.add(pad);
