@@ -110,8 +110,10 @@ test('6 câu hỏi Kỹ sư, runSelfCheck(), giới hạn nghiêm ngặt ≤ 200
   const self = runSelfCheck();
   assert.equal(self.pass, self.total);
   for (const f of fs.readdirSync(HERE).filter((x) => /\.(js|mjs)$/.test(x))) {
-    const lines = fs.readFileSync(path.join(HERE, f), 'utf8').split(/\r?\n/).length;
+    const src = fs.readFileSync(path.join(HERE, f), 'utf8'), lines = src.split(/\r?\n/).length;
     assert.ok(lines <= 200, `${f} vượt 200 dòng (${lines})`);
+    const small = [...src.matchAll(/font-size[:="']+\s*([0-9.]+)/g)].filter((m) => parseFloat(m[1]) < 11.5);
+    assert.equal(small.length, 0, `${f} có font-size < 11.5px`);
   }
   assert.ok(fs.existsSync(OUT_HTML));
   const html = fs.readFileSync(OUT_HTML, 'utf8');

@@ -34,7 +34,7 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
 
 const S = {
   step: 0, matId: 'gang_xam', compareId: 'thep_c45', grpFilter: 'all', pickSlot: 'A', zoomSoft: false,
-  twin: true, mystery: false, mCase: createMysteryCase(0), station: 'tensile', prog: 0, auto: false, tempC: 25,
+  twin: true, mystery: false, mCase: createMysteryCase(0), station: 'tensile', prog: 0, auto: false, speed: 1, tempC: 25,
   tab: 'curve', pinned: ['thep_c45'], inspKey: null, incIdx: 0, diagPick: {}, chalIdx: 0, chalPick: null, pan3d: false, soundOn: true, xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('vl:layout') || 'both'; } catch { return 'both'; } })(),
   lowSpec: (() => { try { return localStorage.getItem('vl:low') === '1'; } catch { return false; } })(),
@@ -98,7 +98,8 @@ $('vl').addEventListener('click', (e) => {
   if (b.id === 'twinBtn') { S.twin = !S.twin; if (S.twin) S.mystery = false; else S.pickSlot = 'A'; lab.setView(S.twin ? 'twin' : 'hero'); syncAll(); return; }
   if (b.id === 'mysBtn') { S.mystery = !S.mystery; if (S.mystery) { S.twin = false; S.tab = 'forensic'; S.prog = 0; S.inspKey = null; toast('🕵️ Giám định Mù: Toàn bộ tên mẫu đã khóa kín — hãy đo 4 manh mối!'); } syncAll(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; audio.enabled = S.soundOn; renderTopAndOverlays(); return; }
-  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('vl:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
+  if (b.dataset.a === 'cycle_spd') { S.speed = S.speed === 1 ? 0.5 : S.speed === 0.5 ? 0.25 : 1; renderGuide(); return; }
+  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('vl:layout', S.layout); } catch {} applyLayout(); syncAll(); return; }
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('vl:low', S.lowSpec ? '1' : '0'); } catch {} lab.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
   if (b.dataset.mat) { selectMaterial(b.dataset.mat, e.shiftKey); return; }
@@ -168,7 +169,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const T = now / 1000;
   const mA = BY_ID[activeMatId()], mB = S.twin && !S.mystery ? BY_ID[S.compareId] : null;
   if (S.auto) {
-    S.prog = Math.min(1, S.prog + dt * 0.22);
+    S.prog = Math.min(1, S.prog + dt * 0.22 * (S.speed || 1));
     if (S.prog >= 1) { S.auto = false; renderPaper(); renderGuide(); }
     else {
       const sl = $('slProg'); if (sl) { sl.value = Math.round(S.prog * 100); sl.nextElementSibling.textContent = `${sl.value}%`; }

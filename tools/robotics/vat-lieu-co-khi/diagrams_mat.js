@@ -22,9 +22,9 @@ export function renderCurveTab(S, mat) {
   const X = (e) => x0 + (e / 0.24) * (x1 - x0), Y = (sg) => y0 - (Math.min(sg, maxS) / maxS) * (y0 - y1);
   const gridY = [0, 0.25, 0.5, 0.75, 1].map((t) => {
     const val = Math.round(t * maxS), y = y0 - t * (y0 - y1);
-    return `<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="${t ? '3 3' : ''}"/><text x="${x0 - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11.2" fill="#64748b">${val}</text>`;
+    return `<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="${t ? '3 3' : ''}"/><text x="${x0 - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#64748b">${val}</text>`;
   }).join('');
-  const gridX = [0, 6, 12, 18, 24].map((p) => `<line x1="${X(p / 100).toFixed(1)}" y1="${y1}" x2="${X(p / 100).toFixed(1)}" y2="${y0}" stroke="#eef2f6"/><text x="${X(p / 100).toFixed(1)}" y="${y0 + 16}" text-anchor="middle" font-size="11.2" fill="#64748b">${mat.isRubber && !masked ? Math.round((p / 24) * 750) : p}%</text>`).join('');
+  const gridX = [0, 6, 12, 18, 24].map((p) => `<line x1="${X(p / 100).toFixed(1)}" y1="${y1}" x2="${X(p / 100).toFixed(1)}" y2="${y0}" stroke="#eef2f6"/><text x="${X(p / 100).toFixed(1)}" y="${y0 + 16}" text-anchor="middle" font-size="11.5" fill="#64748b">${mat.isRubber && !masked ? Math.round((p / 24) * 750) : p}%</text>`).join('');
   const drawPath = (m, dashed, anonLabel = '') => {
     const pts = buildStressCurve(m, S.tempC, 96), d = pts.map(([e, sg], i) => `${i ? 'L' : 'M'}${X(e).toFixed(1)} ${Y(sg).toFixed(1)}`).join('');
     let tip = [0, 0]; for (const pt of pts) if (pt[1] > 0) tip = pt;
@@ -50,7 +50,7 @@ export function renderCurveTab(S, mat) {
     <svg class="vl-svg" data-maxs="${maxS}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fffdf8"/><rect x="${x0}" y="${y1}" width="${x1 - x0}" height="${y0 - y1}" fill="#f8fafc"/>
       ${gridY}${gridX}<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#1e293b" stroke-width="1.7"/><line x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}" stroke="#1e293b" stroke-width="1.7"/>
       <text x="${x0}" y="23" font-size="12.5" font-weight="700" fill="#16181d">Đồ thị Kéo Ứng suất σ (MPa = N/mm²) – Biến dạng ε (%)</text>
-      <text x="${x1}" y="${y0 + 34}" text-anchor="end" font-size="11.2" font-weight="600" fill="#475569">${mat.isRubber && !masked ? 'Độ giãn dài thực tế Cao su (0% → 750%)' : 'Biến dạng máy kéo ε (0% → 24%)'}</text>
+      <text x="${x1}" y="${y0 + 34}" text-anchor="end" font-size="11.5" font-weight="600" fill="#475569">${mat.isRubber && !masked ? 'Độ giãn dài thực tế Cao su (0% → 750%)' : 'Biến dạng máy kéo ε (0% → 24%)'}</text>
       ${pinnedSvg}${drawPath(mat, false, masked ? `Mẫu Bí Ẩn #${(S.mCase?.idx || 0) + 1}` : '')}
       ${twinOn ? `<circle id="dotCurveB" cx="${X(tsB.eps).toFixed(1)}" cy="${Y(tsB.broken ? 0 : tsB.sigma).toFixed(1)}" r="5.5" fill="#fff" stroke="${cmp.curveColor}" stroke-width="3"/>` : ''}
       <circle id="dotCurveA" cx="${X(tsA.eps).toFixed(1)}" cy="${Y(tsA.broken ? 0 : tsA.sigma).toFixed(1)}" r="6" fill="${tsA.broken ? '#dc2626' : '#ea580c'}" stroke="#fff" stroke-width="2"/>
@@ -68,21 +68,21 @@ export function renderTreeTab(S) {
     ['2. PHI KIM LOẠI (H5.2)', '#dcfce7', '#15803d', ['nhua_nhiet_deo', 'nhua_nhiet_ran', 'cao_su']],
     ['3. VẬT LIỆU MỚI (Bài 6)', '#f3e8ff', '#7e22ce', ['nano_cnt', 'composite', 'fgm', 'nitinol']],
   ];
-  return `<svg class="vl-svg" viewBox="0 0 600 325" aria-label="Sơ đồ cây phân loại Vật liệu cơ khí Hình 3.2, 4.2, 5.2">
-    <rect width="600" height="325" fill="#fffdf8"/>
-    <rect x="174" y="10" width="252" height="28" rx="8" fill="#0f172a"/><text x="300" y="29" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">VẬT LIỆU CƠ KHÍ (Hình 3.2 tr.19)</text>
-    <path d="M300 38 V50 M104 50 H496 M104 50 V60 M300 50 V60 M496 50 V60" stroke="#334155" stroke-width="1.8" fill="none"/>
+  return `<svg class="vl-svg" viewBox="0 0 660 336" aria-label="Sơ đồ cây phân loại Vật liệu cơ khí Hình 3.2, 4.2, 5.2">
+    <rect width="660" height="336" fill="#fffdf8"/>
+    <rect x="200" y="10" width="260" height="28" rx="8" fill="#0f172a"/><text x="330" y="29" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">VẬT LIỆU CƠ KHÍ (Hình 3.2 tr.19)</text>
+    <path d="M330 38 V50 M114 50 H546 M114 50 V60 M330 50 V60 M546 50 V60" stroke="#334155" stroke-width="1.8" fill="none"/>
     ${cols.map(([title, bg, bd, ids], ci) => {
-      const cx = 104 + ci * 196;
-      return `<rect x="${cx - 88}" y="60" width="176" height="26" rx="6" fill="${bg}" stroke="${bd}" stroke-width="1.5"/>
-        <text x="${cx}" y="77" text-anchor="middle" font-size="10.8" font-weight="800" fill="${bd}">${title}</text>
+      const cx = 114 + ci * 216;
+      return `<rect x="${cx - 100}" y="60" width="200" height="26" rx="6" fill="${bg}" stroke="${bd}" stroke-width="1.5"/>
+        <text x="${cx}" y="77" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bd}">${title}</text>
         ${ids.map((id, ri) => {
-          const m = BY_ID[id], y = 96 + ri * 43, onA = !masked && S.matId === id, onB = !masked && S.twin && S.compareId === id;
+          const m = BY_ID[id], y = 96 + ri * 45, onA = !masked && S.matId === id, onB = !masked && S.twin && S.compareId === id;
           return `<g class="vl-tnode" data-mat="${id}" style="cursor:pointer">
-            <rect x="${cx - 86}" y="${y}" width="172" height="36" rx="7" fill="${onA ? '#fff7ed' : onB ? '#eff6ff' : '#fff'}" stroke="${onA ? '#ea580c' : onB ? '#2563eb' : '#cbd5e1'}" stroke-width="${onA || onB ? 2.4 : 1.2}"/>
-            <circle cx="${cx - 72}" cy="${y + 18}" r="5" fill="${m.badge}"/>
-            <text x="${cx - 61}" y="${y + 15}" font-size="10.8" font-weight="700" fill="#0f172a">${esc(m.short)}${onA ? ' [Mẫu A]' : onB ? ' [Mẫu B]' : ''}</text>
-            <text x="${cx - 61}" y="${y + 29}" font-size="9.2" fill="#475569">${esc(m.hardness)} · ρ=${vn(m.rho, 2)}</text>
+            <rect x="${cx - 98}" y="${y}" width="196" height="38" rx="7" fill="${onA ? '#fff7ed' : onB ? '#eff6ff' : '#fff'}" stroke="${onA ? '#ea580c' : onB ? '#2563eb' : '#cbd5e1'}" stroke-width="${onA || onB ? 2.4 : 1.2}"/>
+            <circle cx="${cx - 84}" cy="${y + 19}" r="5" fill="${m.badge}"/>
+            <text x="${cx - 72}" y="${y + 16}" font-size="11.5" font-weight="700" fill="#0f172a">${esc(m.short)}${onA ? ' [A]' : onB ? ' [B]' : ''}</text>
+            <text x="${cx - 72}" y="${y + 31}" font-size="11.5" fill="#475569">${esc(m.hardness.split(' (')[0])} · ρ=${vn(m.rho, 2)}</text>
           </g>`;
         }).join('')}`;
     }).join('')}
@@ -101,7 +101,7 @@ export function renderMicroTab(S, mat) {
     inner = [[105, 115], [165, 105], [220, 125], [120, 175], [185, 170], [235, 190], [140, 235], [205, 235]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="${28 * sx}" ry="${24 * sy}" fill="${i % 2 ? '#e2e8f0' : '#cbd5e1'}" stroke="#475569" stroke-width="1.6"/>`).join('');
     mechNote = 'Hạt tinh thể Ferrite – Pearlite trượt dẻo kéo dài đồng bộ → vừa bền vừa dai.';
   } else if (mat.microType === 'austenite_alloy') {
-    inner = `<rect x="44" y="64" width="240" height="18" rx="6" fill="#0d9488"/><text x="164" y="77" text-anchor="middle" font-size="10.8" font-weight="700" fill="#fff">Màng thụ động bảo vệ bề mặt</text>`
+    inner = `<rect x="44" y="64" width="240" height="20" rx="6" fill="#0d9488"/><text x="164" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Màng thụ động bảo vệ bề mặt</text>`
       + [[105, 138], [170, 138], [230, 138], [135, 198], [200, 198]].map(([x, y]) => `<polygon points="${x},${y - 24} ${x + 22},${y - 11} ${x + 22},${y + 11} ${x},${y + 24} ${x - 22},${y + 11} ${x - 22},${y - 11}" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>`).join('');
     mechNote = 'Màng oxit thụ động kín khít ngăn acid và muối ăn mòn lõi kim loại.';
   } else if (mat.microType === 'cu_alloy' || mat.microType === 'al_alloy') {
@@ -138,7 +138,7 @@ export function renderMicroTab(S, mat) {
   return `<svg class="vl-svg" viewBox="0 0 600 340"><rect width="600" height="340" fill="#fffdf8"/>
     <defs><clipPath id="lens"><circle cx="160" cy="170" r="122"/></clipPath></defs>
     <circle cx="160" cy="170" r="128" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/><g clip-path="url(#lens)"><rect x="30" y="40" width="260" height="260" fill="#fff"/>${inner}</g>
-    <line x1="112" y1="268" x2="208" y2="268" stroke="#16181d" stroke-width="2.5"/><text x="160" y="285" text-anchor="middle" font-size="11" font-weight="700">50 μm (500×)</text>
+    <line x1="112" y1="268" x2="208" y2="268" stroke="#16181d" stroke-width="2.5"/><text x="160" y="285" text-anchor="middle" font-size="11.5" font-weight="700">50 μm (500×)</text>
     <foreignObject x="310" y="28" width="278" height="300"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 12.4px/1.45 'Be Vietnam Pro',sans-serif;color:#1e293b">
       <div style="font-size:14.5px;font-weight:800;color:${masked ? '#334155' : mat.badge};margin-bottom:3px">${esc(dispTitle)}</div>
       <div style="font-size:11.6px;font-weight:600;color:#475569;margin-bottom:8px">${esc(dispSub)}</div>

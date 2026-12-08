@@ -84,7 +84,8 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.ph !== undefined) { S.prog = +b.dataset.ph; S.auto = false; autoAudio.servoMove(2); syncAll(); return; }
   if (b.id === 'cmpBtn') { S.compareMode = !S.compareMode; if (S.compareMode) { S.station = 'cam'; S.tab = 'diagram'; } fac.setView(S.compareMode ? 'compare' : 'hero'); syncAll(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; autoAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
-  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('at:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
+  if (b.dataset.a === 'cycle_spd') { S.speed = S.speed === 1 ? 0.5 : S.speed === 0.5 ? 0.25 : 1; syncAll(); return; }
+  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('at:layout', S.layout); } catch {} applyLayout(); syncAll(); return; }
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('at:low', S.lowSpec ? '1' : '0'); } catch {} fac.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
   if (b.dataset.st) { S.station = b.dataset.st; S.compareMode = false; S.inspKey = null; fac.setView(S.station === 'cam' ? 'close' : 'hero'); syncAll(); return; }

@@ -2,6 +2,23 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-08] — Hoàn tất Trọn bộ 5 Sách PDF (9 Phòng Lab 3D): Nâng cấp Động cơ 4 kì, Chuẩn hóa Cỡ chữ ≥ 11,5px Chặng 1–3 & Xây mới Phòng Lab số 9 Chuyên đề CN11 (`v2026-28`)
+
+### Added
+- **Phòng Lab số 9 — Chuyên đề Học tập Công nghệ 11 (`cong-nghe/chuyen-de-co-khi/`, `tools/robotics/chuyen-de-co-khi/`, `sw.js`: `vtt-cong-nghe-v2026-28`):**
+  - Hoàn tất 100% nội dung kỹ thuật và bài dự án của cả **2 cuốn Sách Chuyên đề học tập Công nghệ 11 (`Kết nối tri thức` & `Cánh Diều`)** trong 3 Trạm · **7 Không gian Cơ khí 3D tương tác**:
+  - **Chuyên đề 1 (`st1_project3d.js`):** **`1A` Tay gắp thủy lực Pascal (`KNTT Bài 4 Hình 4.1–4.4`)** với 3 xi-lanh bơm chủ động có màu nối ống chất lỏng tới xi-lanh kẹp `(4)`, xi-lanh nâng `(5)` và xi-lanh thanh truyền tay quay–con trượt `(6, 8)` quay cột `(1)` chuyển vật gắp sang bệ đích, bảo toàn tuyệt đối thể tích $A_1 s_1 = A_2 s_2$ ⇄ **`1B` Dụng cụ lấy dung dịch sát khuẩn đạp chân không chạm tay (`Cánh Diều Bài 4 Hình 4.2–4.3`)** với chân đế chữ thập `(1)`, lò xo hồi vị `(2)`, bàn đạp `(3)` (so sánh trực tiếp `H4.2b` & đòn bẩy `H4.2a`), trụ `850 mm` `(5)`, thanh dẫn `(6)`, giá giữ lọ `(7)` & cần ép `(8)` phun sương sát khuẩn ở cao độ `900 mm`.
+  - **Chuyên đề 2 (`st2_cnc3d.js`):** **`2A` Trung tâm Phay CNC 3 trục & Ụ thay dao tự động ATC (`KNTT Bài 5–7 Hình 5.7, 6.1–6.8`)** chạy nội suy trực tiếp 8 dòng lệnh G-code (`G00, G01, G02, M06, M08`) có vết chạy dao CAM phát sáng và sơ đồ vòng điều khiển phản hồi kín `Hình 6.2` bấm nhảy từng dòng lệnh ⇄ **`2B` Máy Tiện CNC Băng nghiêng & Đầu tích dao xoay Revolve 360° (`Cánh Diều Bài 6–8 Hình 7.1–7.6`)** đủ 6 bộ phận chuẩn `Hình 7.1`.
+  - **Chuyên đề 3 (`st3_print3d.js`):** Đối sánh trực quan 3 công nghệ In 3D bồi đắp từng lớp (`1..16` lớp): **`3A` Đùn sợi nóng chảy FDM (`Cánh Diều H10.3 · KNTT H8.13, H9.6a`)** có cuộn nhựa PLA, đầu đùn nhiệt `210°C`, bàn in Z & kết cấu đỡ ⇄ **`3B` Quang hoá bể nhựa lỏng SLA (`Cánh Diều H10.1 · KNTT H9.3a`)** quét tia Laser UV tím trên mặt thoáng nhựa lỏng ⇄ **`3C` Thiêu kết bột bằng Laser SLS (`Cánh Diều H10.5 · KNTT H9.8b`)** với pít-tông buồng cấp bột đi lên, trục rải bột `(6)` cán ngang, pít-tông chi tiết hạ xuống và tia Laser công suất cao thiêu kết bột kim loại không cần kết cấu đỡ.
+  - Cập nhật trang chủ `index.html` lên **9 Phòng Lab 3D** (thêm bộ lọc `CN 11 · Chuyên đề 1`), liên kết `Bài sau →` từ Chặng 6 sang Lab số 9, và bổ sung `audit_mech_cd.mjs` + `test_chuyende.mjs`.
+
+### Changed & Fixed
+- **Đợt 1 — Đại tu Chuẩn Cơ học & Kiến trúc Động cơ xăng 4 kì (`tools/robotics/dong-co/`, `cong-nghe/dong-co-4-ki/`):**
+  - Tách toàn bộ mô-đun gọn sạch `≤ 200` dòng (`engine.js`, `engine_sys3d.js`, `lecture_data.js`, `main.js`, `audit_mech_engine.mjs`, `test_engine.mjs`), bổ sung chân đế chạm khít mặt sàn `Box3.min.y === 0,0000 m`.
+  - Chuẩn hóa hình học Cam – Cò mổ – Đuôi xupap tiếp xúc `0,00 mm` trên toàn chu trình `0–720°`; dựng thêm **bôi trơn vung té dầu các-te** (thìa múc dầu đầu to thanh truyền + 22 hạt dầu vung té động), **hệ bánh răng mô-tơ đề ăn khớp bánh răng trục khuỷu** và bộ hòa khí cắt bổ có buồng phao.
+- **Đợt 2 — Chuẩn hóa Cỡ chữ SVG `≥ 11,5px` & Điều khiển Tua chậm Chặng 1, Chặng 2, Chặng 3 & `index.html`:**
+  - Nâng cấp toàn bộ `79` vị trí chữ SVG `< 11,5px` lên `≥ 11,5px` kèm nới rộng khung `viewBox` (`0-svgout`), thay thẻ `<b>` trong `<svg>` bằng `<tspan font-weight="700">`, bổ sung nút tua chậm `⏱ ×1 / ×0.5 / ×0.25`, và khóa kiểm tra tự động `0` font `< 11,5px` trong toàn bộ `9/9` bộ test toàn kho.
+
 ## [2026-12-08] — Đại tu Khoa học Chặng 5 (`he-thong-truyen-luc`): Đồng bộ Tỉ số truyền & Vòng chia 3A/3B, Đồng tốc Cardan, Cần số Sàn ⇄ Tự động `H22.7a/b` & Thanh trượt Ngữ cảnh 6 Trạm (`v2026-25`)
 
 ### Changed & Fixed

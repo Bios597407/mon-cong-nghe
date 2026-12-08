@@ -18,19 +18,16 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <section class="vl-stage vl-card" id="vlStage" aria-label="Xưởng cơ khí 3D">
     <canvas id="gl" role="img" tabindex="0" aria-label="Xưởng gia công cơ khí 3D: Tiện, Phay, Khoan, Đúc cát, Hàn và Mặt bích 8 bước. Kéo để xoay hoặc di chuyển dao, bấm chi tiết máy để soi thông số."></canvas>
     <div class="vl-insp" id="partCard" role="dialog" aria-label="Thông tin chi tiết máy"></div>
-    <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (-)">−</button>
-      <button class="vl-zb" data-z="fit" title="Góc chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>
+    <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (-)">−</button><button class="vl-zb" data-z="fit" title="Góc chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>
     <div class="vl-toast" id="toast" role="status"></div>
   </section>
   <section class="vl-paper vl-card" aria-label="Bản vẽ & Thông số"><div class="vl-ph"><h3>Hồ sơ Công nghệ · TCVN</h3><div id="tabBar" style="display:flex;gap:4px;flex-wrap:wrap"></div></div><div class="vl-pbody" id="pBody"></div></section>
   <section class="vl-guide vl-card" id="guide"></section>
 </div>
-<div class="vl-modal" id="helpModal"><div class="vl-mcard"><h3>Phím tắt &amp; Mẹo giảng dạy Xưởng Cơ Khí</h3>
-  <p style="font-size:14px;line-height:1.6;color:#334155">• <b>Bấm vào chi tiết máy 3D</b> để hiện tên &amp; chức năng chuẩn SGK.<br>• <b>Kéo trực tiếp</b> bàn xe dao / bàn phay / mũi khoan / mỏ hàn trên 3D.<br>• <b>Bấm nét vẽ 2D TCVN</b> bên phải để nhảy thẳng tới Bước Mặt bích.<br>• <b>1 – 6</b>: đổi 6 chặng &nbsp;|&nbsp; <b>Space</b>: chạy/dừng &nbsp;|&nbsp; <b>C</b>: Đối sánh &nbsp;|&nbsp; <b>Esc</b>: góc chuẩn.</p>
-  <button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>`;
+<div class="vl-modal" id="helpModal"><div class="vl-mcard"><h3>Phím tắt &amp; Mẹo giảng dạy Xưởng Cơ Khí</h3><p style="font-size:14px;line-height:1.6;color:#334155">• <b>Bấm vào chi tiết máy 3D</b> để hiện tên &amp; chức năng chuẩn SGK.<br>• <b>Kéo trực tiếp</b> bàn xe dao / bàn phay / mũi khoan / mỏ hàn trên 3D.<br>• <b>Bấm nét vẽ 2D TCVN</b> bên phải để nhảy thẳng tới Bước Mặt bích.<br>• <b>1 – 6</b>: đổi 6 chặng &nbsp;|&nbsp; <b>Space</b>: chạy/dừng &nbsp;|&nbsp; <b>C</b>: Đối sánh &nbsp;|&nbsp; <b>Esc</b>: góc chuẩn.</p><button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>`;
 
 const S = {
-  step: 0, station: 'turning', compareMode: true, defectId: 'none', prog: 0.35, auto: false,
+  step: 0, station: 'turning', compareMode: true, defectId: 'none', prog: 0.35, auto: false, speed: 1,
   rpm: 800, sd: 0.8, sng: 0.0, depth: 2.0, amp: 145, weldIdx: 0, fStep: 8, qIdx: 0, qPick: null,
   tab: 'vectors', diagPick: {}, pan3d: false, soundOn: true, selPart: '', xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('gc:layout') || 'both'; } catch { return 'both'; } })(),
@@ -72,15 +69,16 @@ const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
 function renderPaper() { $('pBody').innerHTML = renderShopPanelHtml(S); }
 function renderGuide() {
   const st = STEPS[S.step], pred = PREDICTIONS[S.station], pick = S.diagPick[S.station];
-  $('guide').innerHTML = `
-    <div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h2 class="vl-gt">${st.title}</h2><p class="vl-gb">${st.body}</p></div>
+  const sub3d = S.layout === '3d' && S.station === 'casting' ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px"><button class="vl-mini ${!S.forgeMode ? 'on' : ''}" data-fmode="">🔥 Đúc cát</button><button class="vl-mini ${S.forgeMode === 'free' ? 'on' : ''}" data-fmode="free">⚒️ Rèn tự do</button><button class="vl-mini ${S.forgeMode === 'die' ? 'on' : ''}" data-fmode="die">🗜️ Rèn khuôn</button></div>` : '';
+  $('guide').innerHTML = `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h2 class="vl-gt">${st.title}</h2><p class="vl-gb">${st.body}</p>${sub3d}</div>
     <div class="vl-diag"><div class="vl-diag-q">${pred.prompt}</div>
       <div class="vl-dopts">${pred.options.map((op, i) => `<button class="vl-dopt ${pick === i ? (i === pred.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${['A', 'B', 'C'][i]}. ${op}</button>`).join('')}</div>
       ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
     <div class="vl-ctrls">
       <label class="vl-slrow">Hành trình <input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b>${Math.round(S.prog * 100)}%</b></label>
       ${renderStationSliders(S)}
-      <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy máy 3D'}</button>
+      <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy 3D'}</button>
+        <button class="vl-btn" data-a="cycle_spd" title="Đổi tốc độ tua chậm">⏱ ×${S.speed || 1}</button>
         <button class="vl-btn" id="prevBtn" ${S.step === 0 ? 'disabled' : ''}>‹</button><button class="vl-btn" id="nextBtn" ${S.step === STEPS.length - 1 ? 'disabled' : ''}>Tiếp ›</button></div></div>`;
 }
 function syncAll() { renderTopAndOverlays(); renderPaper(); renderGuide(); shop.dirty(); }
@@ -100,7 +98,8 @@ $('vl').addEventListener('click', (e) => {
   if (b.id === 'cmpBtn') { S.compareMode = !S.compareMode; if (S.compareMode) S.station = 'turning'; setInspect(''); shop.setView(S.compareMode ? 'compare' : 'hero'); syncAll(); return; }
   if (b.id === 'defBtn') { S.station = 'flange'; S.compareMode = false; S.tab = 'defect'; S.defectId = S.defectId === 'none' ? 'unclamp_early' : 'none'; shop.setView('close'); if (S.defectId !== 'none') shopAudio.alarm(); syncAll(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; shopAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
-  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('gc:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
+  if (b.dataset.a === 'cycle_spd') { S.speed = S.speed === 1 ? 0.5 : S.speed === 0.5 ? 0.25 : 1; renderGuide(); return; }
+  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('gc:layout', S.layout); } catch {} applyLayout(); syncAll(); return; }
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('gc:low', S.lowSpec ? '1' : '0'); } catch {} shop.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
   if (b.dataset.st) { S.station = b.dataset.st; S.compareMode = false; S.prog = 0.25; S.auto = false; setInspect(''); shop.setView('close'); syncAll(); return; }
@@ -113,10 +112,7 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; renderPaper(); return; }
   if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : PROC_QUIZ.length - 1)) % PROC_QUIZ.length; S.qPick = null; renderPaper(); return; }
   if (b.dataset.a === 'print_a4') { openPrintShopSheet(); return; }
-  if (b.dataset.z) {
-    if (b.dataset.z === 'in') shop.zoom(0.84); else if (b.dataset.z === 'out') shop.zoom(1.18);
-    else if (b.dataset.z === 'fit') shop.setView(S.compareMode ? 'compare' : 'hero'); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return;
-  }
+  if (b.dataset.z) { const z = b.dataset.z; if (z === 'in') shop.zoom(0.84); else if (z === 'out') shop.zoom(1.18); else if (z === 'fit') shop.setView(S.compareMode ? 'compare' : 'hero'); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return; }
   if (b.dataset.dp !== undefined) {
     const i = +b.dataset.dp, p = PREDICTIONS[S.station]; S.diagPick[S.station] = i;
     Object.assign(S, p.setup, {prog: 0, auto: true});
@@ -183,7 +179,7 @@ let lastT = performance.now(), sndCool = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const T = now / 1000;
   if (S.auto) {
-    S.prog = Math.min(1, S.prog + dt * 0.22); if (S.prog >= 1) { S.auto = false; renderGuide(); }
+    S.prog = Math.min(1, S.prog + dt * 0.22 * (S.speed || 1)); if (S.prog >= 1) { S.auto = false; renderGuide(); }
     const sl = $('slProg'); if (sl) { sl.value = Math.round(S.prog * 100); sl.nextElementSibling.textContent = `${sl.value}%`; }
     if ((sndCool += dt) > 0.28) { sndCool = 0; if (S.station === 'welding') shopAudio.weldArc(); else shopAudio.cutTick(S.rpm, computeCutting(S).overload); }
     renderPaper();

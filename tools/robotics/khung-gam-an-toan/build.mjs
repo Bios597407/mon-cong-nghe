@@ -41,7 +41,7 @@ const seq = {
   title: 'Khung gầm, Trang bị điện & An toàn Ô tô',
   crumb: [{t: 'Công nghệ 11 · Cơ khí động lực', href: '#bai-hoc'}],
   prev: {title: 'Ô tô & Hệ thống Truyền lực', href: 'cong-nghe/he-thong-truyen-luc/'},
-  next: {title: 'Phương pháp hình chiếu vuông góc', href: 'cong-nghe/hinh-chieu-vuong-goc/', sub: 'Ôn tập bản vẽ kĩ thuật TCVN'},
+  next: {title: 'Chuyên đề CN11: Thủy lực, CAD/CAM–CNC & In 3D', href: 'cong-nghe/chuyen-de-co-khi/', sub: 'Hoàn tất trọn bộ Chuyên đề học tập 11'},
   cover: '',
   subject: 'Công nghệ',
   s: 'cong',

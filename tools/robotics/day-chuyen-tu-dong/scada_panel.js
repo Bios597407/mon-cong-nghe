@@ -9,25 +9,25 @@ function calcScopePoints(hist, m) {
   const arr = hist && hist.length > 2 ? hist : Array.from({length: 36}, (_, i) => ({v: m.vibMmS + Math.sin(i * 0.5) * 0.18, t: m.tempC + Math.cos(i * 0.3) * 1.2}));
   const N = arr.length, vPts = [], tPts = [];
   arr.forEach((pt, i) => {
-    const x = 44 + (i / Math.max(1, N - 1)) * 516;
-    vPts.push(`${x.toFixed(1)},${Math.max(22, Math.min(122, 122 - (pt.v / 9.5) * 96)).toFixed(1)}`);
-    tPts.push(`${x.toFixed(1)},${Math.max(22, Math.min(122, 122 - ((pt.t - 25) / 85) * 96)).toFixed(1)}`);
+    const x = 44 + (i / Math.max(1, N - 1)) * 556;
+    vPts.push(`${x.toFixed(1)},${Math.max(24, Math.min(126, 126 - (pt.v / 9.5) * 96)).toFixed(1)}`);
+    tPts.push(`${x.toFixed(1)},${Math.max(24, Math.min(126, 126 - ((pt.t - 25) / 85) * 96)).toFixed(1)}`);
   });
   return {vStr: vPts.join(' '), tStr: tPts.join(' ')};
 }
 
 function renderLiveOscilloscope(S, m) {
   const {vStr, tStr} = calcScopePoints(S.hist, m);
-  return `<svg class="vl-scope" viewBox="0 0 576 142" aria-label="Màn hình sóng cảm biến IIoT thời gian thực">
-    <rect width="576" height="142" rx="10" fill="#0f172a"/>
-    <line x1="44" y1="48" x2="560" y2="48" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
-    <text x="48" y="42" font-size="9.8" font-weight="700" fill="#fca5a5">NGƯỠNG AI BẢO TRÌ DỰ BÁO (Rung &gt; 5,5 mm/s · Nhiệt &gt; 72°C)</text>
-    <line x1="44" y1="86" x2="560" y2="86" stroke="#1e293b" stroke-width="1"/><line x1="44" y1="122" x2="560" y2="122" stroke="#334155" stroke-width="1.2"/>
+  return `<svg class="vl-scope" viewBox="0 0 620 148" aria-label="Màn hình sóng cảm biến IIoT thời gian thực">
+    <rect width="620" height="148" rx="10" fill="#0f172a"/>
+    <line x1="44" y1="52" x2="600" y2="52" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="48" y="45" font-size="11.5" font-weight="700" fill="#fca5a5">NGƯỠNG AI BẢO TRÌ DỰ BÁO (Rung &gt; 5,5 mm/s · Nhiệt &gt; 72°C)</text>
+    <line x1="44" y1="90" x2="600" y2="90" stroke="#1e293b" stroke-width="1"/><line x1="44" y1="126" x2="600" y2="126" stroke="#334155" stroke-width="1.2"/>
     <polyline id="scadaTmpLine" points="${tStr}" fill="none" stroke="#f59e0b" stroke-width="2"/>
     <polyline id="scadaVibLine" points="${vStr}" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
-    <text id="scadaVibTxt" x="48" y="18" font-size="10.2" font-weight="700" fill="#22d3ee">● Độ rung IIoT: ${vn(m.vibMmS, 2)} mm/s</text>
-    <text id="scadaTmpTxt" x="235" y="18" font-size="10.2" font-weight="700" fill="#fbbf24">● Nhiệt trục chính: ${m.tempC} °C</text>
-    <text id="scadaRiskTxt" x="425" y="18" font-size="10.2" font-weight="700" fill="${m.aiRisk > 65 ? '#f87171' : '#4ade80'}">AI Risk: ${m.aiRisk}%</text>
+    <text id="scadaVibTxt" x="20" y="20" font-size="11.5" font-weight="700" fill="#22d3ee">● Độ rung IIoT: ${vn(m.vibMmS, 2)} mm/s</text>
+    <text id="scadaTmpTxt" x="242" y="20" font-size="11.5" font-weight="700" fill="#fbbf24">● Nhiệt trục chính: ${m.tempC} °C</text>
+    <text id="scadaRiskTxt" x="478" y="20" font-size="11.5" font-weight="700" fill="${m.aiRisk > 65 ? '#f87171' : '#4ade80'}">AI Risk: ${m.aiRisk}%</text>
   </svg>`;
 }
 
@@ -166,6 +166,7 @@ export function renderGuideHtml(S, steps) {
       <label class="vl-slrow">Chu kì <input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b class="mono">${Math.round(S.prog * 100)}%</b></label>
       ${renderStationControls(S)}
       <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy tự động'}</button>
+        <button class="vl-btn" data-a="cycle_spd" title="Đổi tốc độ tua chậm">⏱ ×${+(S.speed || 1).toFixed(2)}</button>
         <button class="vl-btn" id="prevBtn" ${S.step === 0 ? 'disabled' : ''}>‹</button><button class="vl-btn" id="nextBtn" ${S.step === steps.length - 1 ? 'disabled' : ''}>Tiếp ›</button></div></div>`;
 }
 

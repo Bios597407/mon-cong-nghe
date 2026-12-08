@@ -114,8 +114,9 @@ export function renderGuideHtml(S, steps) {
       <div class="vl-phases">${phs.map(([pv, lb]) => `<button class="vl-phbtn" data-ph="${pv}">${lb}</button>`).join('')}</div>
       <label class="vl-slrow">Mức tải <input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b class="mono">${Math.round(S.prog * 100)}%</b></label>
       <label class="vl-slrow">Nhiệt độ <input type="range" id="slTemp" min="20" max="${20 + maxT}" value="${Math.min(20 + maxT, Math.round(S.tempC))}"><b class="mono">${Math.round(S.tempC)}°C</b></label>
-      <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy thử 3D'}</button>
-        <button class="vl-btn ${isPinned ? 'on' : ''}" id="pinBtn">📌 ${isPinned ? 'Bỏ ghim' : 'Ghim σ–ε'}</button>
+      <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy 3D'}</button>
+        <button class="vl-btn" data-a="cycle_spd" title="Đổi tốc độ tua chậm">⏱ ×${S.speed || 1}</button>
+        <button class="vl-btn ${isPinned ? 'on' : ''}" id="pinBtn">📌 ${isPinned ? 'Bỏ' : 'Ghim'}</button>
         <button class="vl-btn" id="prevBtn" ${S.step === 0 ? 'disabled' : ''}>‹</button><button class="vl-btn" id="nextBtn" ${S.step === steps.length - 1 ? 'disabled' : ''}>Tiếp ›</button></div></div>`;
 }
 
