@@ -50,8 +50,8 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl-metrics .hi b{color:#ea580c}
 .vl-mini{height:29px;padding:0 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:11.5px;font-weight:600;color:#1e293b}
 .vl-mini.on{background:#0f172a;color:#fff;border-color:#0f172a}.vl-mini.bad{background:#fef2f2;border-color:#ef4444;color:#b91c1c}
-.vl-modebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border-radius:12px;background:#e2e8f0;border:1px solid #cbd5e1}
-.vl-modebar button{height:32px;padding:0 8px;border:0;border-radius:9px;background:transparent;font-size:11.5px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vl-modebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:#e2e8f0;border:1px solid #cbd5e1}
+.vl-modebar button{height:31px;padding:0 6px;border:0;border-radius:8px;background:transparent;font-size:11.5px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vl-modebar button:hover:not(.on){background:rgba(255,255,255,.65);color:#0f172a}
 .vl-modebar button.on{background:#0f172a;color:#fff;box-shadow:0 4px 10px -4px rgba(15,23,42,.55)}
 .vl-svg [data-tablo]:hover rect:first-child{stroke:#2563eb;stroke-width:2.4}

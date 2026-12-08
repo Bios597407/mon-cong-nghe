@@ -36,8 +36,8 @@ const S = {
   steerMode: 'rack_hps', steerDeg: -24, hpsOff: false,
   hydMode: 'disc_cut', brakePct: 65, leakCircuitA: false, parkOn: false, hillFade: false,
   airMode: 'pneumatic_12', airTankBar: 8.4, absOn: true, wetRoad: true,
-  elecMode: 'bendix_supply', ignState: 'START', lightBeam: 'low', lightsOn: true, fogOn: false, hazardOn: true, brakeLightOn: false,
-  seatbeltOn: true, crashTest: false, roadScene: 'headon_50m', lowGearOn: true, tabloPick: 1, speedKmh: 60, reactSec: 1.0,
+  elecMode: 'bendix_supply', ignState: 'START', engRpm: 1800, battNominalV: 12.6, lightBeam: 'low', lightsOn: true, nightPct: 80, lightCam: 'ext_lights', fogOn: false, hazardOn: true, brakeLightOn: false,
+  seatbeltOn: true, crashTest: false, impactKmh: 50, crashMs: 56, roadScene: 'headon_50m', lowGearOn: true, slopeDeg: 10, tabloPick: 1, speedKmh: 60, reactSec: 1.0,
   inspKey: null, hist: Array.from({length: 14}, () => ({w: 0, b: 0})), faultIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {},
   pan3d: false, soundOn: true, xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('kgat:layout') || 'both'; } catch { return 'both'; } })(),
@@ -92,7 +92,7 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
   if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); if (it[1].elecMode) scn.setView(it[1].elecMode); S.auto = it[1].brakePct === undefined || S.airMode === 'abs_wet'; if (S.station === 'air_abs' && S.airMode === 'pneumatic_12') chsAudio.airHiss(); else if (it[1].ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderChsPanelHtml(S); return; }
-  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('kgat:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
+  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('kgat:layout', S.layout); } catch {} applyLayout(); syncAll(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; chsAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('kgat:low', S.lowSpec ? '1' : '0'); } catch {} scn.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
@@ -101,8 +101,9 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.stmode) { S.steerMode = b.dataset.stmode; chsAudio.click(); syncAll(); return; }
   if (b.dataset.hmode) { S.hydMode = b.dataset.hmode; chsAudio.click(); syncAll(); return; }
   if (b.dataset.amode) { S.airMode = b.dataset.amode; if (S.airMode === 'abs_wet') S.prog = 0.05; if (S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); return; }
-  if (b.dataset.emode) { S.elecMode = b.dataset.emode; if (S.elecMode === 'safety_50m') S.prog = 0.05; scn.setView(S.elecMode); chsAudio.click(); syncAll(); return; }
-  if (b.dataset.ign) { S.ignState = b.dataset.ign; if (S.ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); return; }
+  if (b.dataset.emode) { S.elecMode = b.dataset.emode; if (S.elecMode === 'safety_50m' || (S.elecMode === 'cockpit_srs' && S.crashTest)) S.prog = 0.05; scn.setView(S.elecMode === 'ext_lights' ? (S.lightCam || 'ext_lights') : S.elecMode); chsAudio.click(); syncAll(); return; }
+  if (b.dataset.lcam) { S.lightCam = b.dataset.lcam; scn.setView(S.lightCam); chsAudio.click(); syncAll(); return; }
+  if (b.dataset.ign) { S.ignState = b.dataset.ign; if (S.ignState === 'AUTO_CRANK') { S.prog = 0.02; S.auto = true; chsAudio.starter(); } else if (S.ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.beam) { S.lightBeam = b.dataset.beam; S.lightsOn = S.lightBeam !== 'off'; if (S.lightBeam === 'low') S.tabloPick = 1; chsAudio.click(); syncAll(); return; }
   if (b.dataset.rscene) { S.roadScene = b.dataset.rscene; S.prog = 0.05; S.auto = true; chsAudio.click(); syncAll(); return; }
   const TOG = {toggle_damper: 'wornDamper', toggle_hps: 'hpsOff', toggle_park: 'parkOn', toggle_fog: 'fogOn', toggle_hazard: 'hazardOn', toggle_wet: 'wetRoad'};
@@ -113,7 +114,7 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.a === 'toggle_bklamp') { S.brakeLightOn = !S.brakeLightOn; if (S.brakeLightOn) S.tabloPick = 0; chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_belt') { S.seatbeltOn = !S.seatbeltOn; if (!S.seatbeltOn) { S.tabloPick = 6; chsAudio.alarm(); } else chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_lowgear') { S.lowGearOn = !S.lowGearOn; if (!S.lowGearOn) chsAudio.alarm(); else chsAudio.click(); syncAll(); return; }
-  if (b.dataset.a === 'toggle_crash') { S.crashTest = !S.crashTest; if (S.crashTest) chsAudio.alarm(); syncAll(); return; }
+  if (b.dataset.a === 'toggle_crash' || b.dataset.a === 'replay_srs') { S.crashTest = b.dataset.a === 'replay_srs' ? true : !S.crashTest; if (S.crashTest) { S.prog = 0.02; S.crashMs = 4; S.auto = true; chsAudio.alarm(); } syncAll(); return; }
   if (b.dataset.a === 'random_fault') { triggerFault(); return; }
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : CHS_QUIZ.length - 1)) % CHS_QUIZ.length; S.qPick = null; $('pBody').innerHTML = renderChsPanelHtml(S); return; }
@@ -126,10 +127,11 @@ $('vl').addEventListener('click', (e) => {
 
 $('vl').addEventListener('input', (e) => {
   const v = +e.target.value, id = e.target.id;
-  const SL = {slTire: 'tireBar', slTread: 'treadMm', slBump: 'bumpMm', slSteer: 'steerDeg', slAirBar: 'airTankBar', slSpeed: 'speedKmh', slReact: 'reactSec'};
+  const SL = {slTire: 'tireBar', slTread: 'treadMm', slBump: 'bumpMm', slSteer: 'steerDeg', slAirBar: 'airTankBar', slSpeed: 'speedKmh', slReact: 'reactSec', slEngRpm: 'engRpm', slBattNom: 'battNominalV', slNight: 'nightPct', slImpact: 'impactKmh', slSlope: 'slopeDeg'};
   if (SL[id]) S[SL[id]] = v;
   else if (id === 'slProg') { S.prog = v / 100; S.auto = false; }
   else if (id === 'slBrake') { S.brakePct = v; S.auto = false; }
+  else if (id === 'slCrashMs') { S.crashMs = v; S.crashTest = true; S.auto = false; }
   syncAll();
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
@@ -181,6 +183,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const T = now / 1000;
   if (S.auto) {
     S.prog = (S.prog + dt * 0.22 * (S.speed || 0.5)) % 1;
+    if (S.station === 'elec_safety' && S.elecMode === 'cockpit_srs' && S.crashTest) S.crashMs = Math.round(S.prog * 120);
     if (S.station === 'hyd_brake' || (S.station === 'air_abs' && S.airMode === 'pneumatic_12')) {
       const p = S.prog, cyc = p < 0.42 ? (p / 0.42) : p < 0.52 ? 1 : p < 0.90 ? (1 - (p - 0.52) / 0.38) : 0;
       S.brakePct = Math.round(cyc * 94);

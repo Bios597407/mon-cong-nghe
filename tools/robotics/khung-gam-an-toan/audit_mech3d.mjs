@@ -136,39 +136,48 @@ export function runMechanical3DAudit(world) {
   const blueStop2 = abs.carAbs.whs[0].userData.spin.rotation.z;
   assert.ok(Math.abs(blueStop2 - blueStop1) < 1e-6, 'Trạm 5B: Xe Xanh đã dừng hẳn (v=0) nhưng bánh xe vẫn tự quay tại chỗ!');
 
-  // 9) TRẠM 6A (CD H26.2 & SC H30.1): Puly đai máy phát nằm đầu trước (-X) ĐỐI DIỆN Bánh đà đầu sau (+X); Cần gạt Bendix xoay quanh CHỐT GIỮA đẩy ngược chiều lõi hút!
-  const {s6A, s6B, s6C} = world.stations.st6.group.userData;
+  // 9) TRẠM 6A (CD H26.2 & SC H30.1): Puly đai đầu trước (-X) ĐỐI DIỆN Bánh đà (+X); Cần gạt Bendix xoay quanh CHỐT GIỮA & Chu trình tự trả OFF→START→ON!
+  const {s6A, s6B, s6C, s6D} = world.stations.st6.group.userData;
   const b6 = s6A.group.userData;
-  assert.ok(b6.xBelt < -0.10 && b6.xFly > 0.10 && Math.abs(b6.crankPulley.position.x - b6.xBelt) < 1e-5, 'Trạm 6A: Puly đai không nằm đối diện Bánh đà!');
-  world.update({station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'ON'}, 1.0); world.root.updateMatrixWorld(true);
+  assert.ok(b6.xBelt < -0.10 && b6.xFly > 0.10 && Math.abs(b6.crankPulley.position.x - b6.xBelt) < 1e-5, 'Trạm 6A: Puly đai không đối diện Bánh đà!');
+  world.update({station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'AUTO_CRANK', prog: 0.75}, 1.0); world.root.updateMatrixWorld(true);
   const coreOn = b6.solCore.position.x, pinOn = b6.bendixAssy.position.x;
   const fTopOn = new THREE.Vector3(), fBotOn = new THREE.Vector3();
   b6.forkTopPin.getWorldPosition(fTopOn); b6.forkBotPin.getWorldPosition(fBotOn);
-  world.update({station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'START'}, 1.0); world.root.updateMatrixWorld(true);
+  world.update({station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'AUTO_CRANK', prog: 0.32}, 1.0); world.root.updateMatrixWorld(true);
   const fTopSt = new THREE.Vector3(), fBotSt = new THREE.Vector3();
   b6.forkTopPin.getWorldPosition(fTopSt); b6.forkBotPin.getWorldPosition(fBotSt);
   assert.ok(b6.solCore.position.x < coreOn - 0.02 && b6.bendixAssy.position.x > pinOn + 0.04, 'Trạm 6A: Lõi hút trái nhưng Bendix không trượt phải!');
   assert.ok(fTopSt.x < fTopOn.x - 0.015 && fBotSt.x > fBotOn.x + 0.015, 'Trạm 6A: Cần gạt (5) không xoay ngược chiều quanh chốt giữa!');
   assert.ok(Math.abs(b6.bendixAssy.position.x - b6.xFly) < 0.006 && (b6.xFly - pinOn) > 0.04, 'Trạm 6A: Khớp Bendix không ăn khớp/tách chuẩn Bánh đà!');
 
-  // 10) TRẠM 6B (CD H26.3 & KNTT H25.6): Chùm sáng Cốt chúc xuống & ngắn hơn Pha; Thử va chạm không thắt đai gập thân > 3 lần có thắt đai + bung SRS!
-  const c6 = s6B.group.userData;
-  world.update({station: 'elec_safety', elecMode: 'cabin_lights', lightBeam: 'low', seatbeltOn: true, crashTest: true}, 1.0);
-  const lowLen = c6.cones[0].scale.x, lowTilt = c6.cones[0].rotation.z, rotBelt = c6.torsoPivot.rotation.z;
-  assert.ok(c6.airbag.visible && lowTilt > 0.12, 'Trạm 6B: Đèn Cốt chưa chúc xuống hoặc Túi khí chưa bung!');
-  world.update({station: 'elec_safety', elecMode: 'cabin_lights', lightBeam: 'high', seatbeltOn: false, crashTest: true}, 1.0);
-  assert.ok(c6.cones[0].scale.x > lowLen + 0.05 && c6.cones[0].rotation.z < 0.05, 'Trạm 6B: Đèn Pha không chiếu xa thẳng hơn Đèn Cốt!');
-  assert.ok(c6.torsoPivot.rotation.z > rotBelt * 3.2, 'Trạm 6B: Bỏ thắt đai nhưng quán tính lao người không khác biệt rõ!');
+  // 10) TRẠM 6B (CD H26.3): Đèn Cốt chúc xuống vạch 35 m & ngắn hơn Đèn Pha 100 m; Đường đêm đổi độ tối thực!
+  const l6 = s6B.group.userData;
+  world.update({station: 'elec_safety', elecMode: 'ext_lights', lightBeam: 'low', nightPct: 10}, 1.0);
+  const lowLen = l6.cones[0].scale.x, lowTilt = l6.cones[0].rotation.z, lumDay = l6.asphaltMat.color.r;
+  world.update({station: 'elec_safety', elecMode: 'ext_lights', lightBeam: 'high', nightPct: 95}, 1.0);
+  assert.ok(lowTilt > 0.14 && l6.cones[0].scale.x > lowLen + 0.12 && l6.cones[0].rotation.z < 0.04, 'Trạm 6B: Chùm Pha/Cốt sai góc hoặc tầm chiếu!');
+  assert.ok(l6.asphaltMat.color.r < lumDay * 0.4, 'Trạm 6B: Mặt đường không tối đi khi kéo sang ban đêm!');
 
-  // 11) TRẠM 6C (KNTT H25.1 & H25.7): 2 xe quay đầu ĐỐI ĐẦU nhau & chuyển động thực; Đổ đèo về số thấp mát đĩa phanh so với rà phanh nung đỏ!
-  const r6 = s6C.group.userData;
-  assert.ok(r6.truckCab.position.x < r6.truckBox.position.x - 0.05, 'Trạm 6C: Cabin xe tải không quay đầu sang trái (-X) đối đầu xe con!');
+  // 11) TRẠM 6C (KNTT H25.6): Buồng lái cận cảnh Đai 3 điểm bản dẹt & Túi khí SRS bung theo chuỗi 0–120 ms!
+  const c6 = s6C.group.userData;
+  world.update({station: 'elec_safety', elecMode: 'cockpit_srs', seatbeltOn: true, crashTest: true, impactKmh: 50, crashMs: 6}, 1.0);
+  assert.equal(c6.airbag.visible, false, 'Trạm 6C: Mới 6 ms cảm biến chưa kích nổ nhưng túi khí đã bung!');
+  world.update({station: 'elec_safety', elecMode: 'cockpit_srs', seatbeltOn: true, crashTest: true, impactKmh: 50, crashMs: 54}, 1.0);
+  const rotBelt = c6.torsoPivot.rotation.z;
+  assert.ok(c6.airbag.visible && rotBelt > 0.08 && rotBelt < 0.22, 'Trạm 6C: Có thắt đai ở 54 ms nhưng túi khí chưa đỡ chuẩn!');
+  world.update({station: 'elec_safety', elecMode: 'cockpit_srs', seatbeltOn: false, crashTest: true, impactKmh: 50, crashMs: 54}, 1.0);
+  assert.ok(c6.torsoPivot.rotation.z > rotBelt * 3.8, 'Trạm 6C: Bỏ thắt đai nhưng quán tính lao người không khác biệt rõ!');
+
+  // 12) TRẠM 6D (KNTT H25.1 & H25.7): 2 xe chạy ĐỐI ĐẦU 2 làn & Địa hình sườn đèo lăng trụ đặc chạm sàn!
+  const r6 = s6D.group.userData;
+  assert.ok(r6.truckCab.position.x < r6.truckBox.position.x - 0.05, 'Trạm 6D: Cabin xe tải không quay đầu sang trái (-X) đối đầu xe con!');
   world.update({station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'headon_50m', speedKmh: 60, prog: 0.05}, 1.0);
   const sedX0 = r6.sedan.position.x, trkX0 = r6.truck.position.x;
   world.update({station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'headon_50m', speedKmh: 60, prog: 0.75}, 1.5);
-  assert.ok(r6.sedan.position.x > sedX0 + 0.10 && r6.truck.position.x < trkX0 - 0.10, 'Trạm 6C: Hai xe đối đầu 50m đứng bất động!');
-  world.update({station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'downhill_gear', lowGearOn: true, prog: 0.5}, 1.0);
+  assert.ok(r6.sedan.position.x > sedX0 + 0.10 && r6.truck.position.x < trkX0 - 0.10, 'Trạm 6D: Hai xe đối đầu 50m đứng bất động!');
+  world.update({station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'downhill_gear', lowGearOn: true, slopeDeg: 12, prog: 0.5}, 1.0);
   assert.equal(r6.rotorMat.emissiveIntensity, 0);
-  world.update({station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'downhill_gear', lowGearOn: false, prog: 0.5}, 1.0);
-  assert.ok(r6.rotorMat.emissiveIntensity > 0.8, 'Trạm 6C: Rà phanh đổ đèo nhưng đĩa phanh không nung đỏ cảnh báo!');
+  world.update({station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'downhill_gear', lowGearOn: false, slopeDeg: 12, prog: 0.5}, 1.0);
+  assert.ok(r6.rotorMat.emissiveIntensity > 0.8, 'Trạm 6D: Rà phanh đổ đèo nhưng đĩa phanh không nung đỏ cảnh báo!');
 }

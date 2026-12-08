@@ -2,6 +2,16 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-08] — Nâng cấp Khoa học 4 Mô-đun Trạm 6 (`6A–6D`), Đồng hồ Tablo 9 Biểu tượng Vector & Thanh trượt Ngữ cảnh (`v2026-23`)
+
+### Changed & Fixed
+- **Tách Trạm 6 thành 4 Mô-đun Thí nghiệm Chuyên biệt Tỉ lệ 1:1 (`st6_bendix3d.js`, `st6_lights3d.js`, `st6_cockpit_srs3d.js`, `st6_safety50m3d.js`, `st6_tablo_svg.js`, `analysis_panel.js`, `curriculum.js`, `sw.js`: `vtt-cong-nghe-v2026-23`):**
+  - **`6A · Điện & Đề Bendix` (`Cánh Diều H26.2` + `Sách cũ H30.1`):** Dựng đầy đủ khối thân động cơ 4 xi-lanh & nắp quy-lát phía sau các-te cắt bổ; đi toàn bộ dây điện theo máng cáp dưới sàn không vắt chéo che mặt máy; bổ sung **Chu trình Đề nổ tự trả (`OFF → giữ START gài Bendix nổ máy → lò xo khóa tự trả về ON 14,2V tách Bendix`)** kèm thanh trượt **`Tua máy (800–3.600 v/p)`** & **`Điện áp Ắc quy nghỉ (9,6–12,8 V)`**.
+  - **`6B · Đèn Ô tô & Đồng hồ Tablo 9 Biểu tượng Vector` (`Cánh Diều H26.3`, `H26.4–26.5`):** Đặt xe Sedan khí động học trên mặt đường đêm dài (`40 cm` đường mở phía trước mũi xe + thanh trượt **`Độ tối đường Ngày → Đêm`**) phân biệt trực quan vệt cắt sáng **Đèn Cốt (`35 m` chúc xuống)** với **Đèn Pha (`100 m` rọi thẳng)** + nút chuyển góc máy `Toàn xe / Đầu xe (1–3) / Đuôi xe (4–6)`; vẽ mới **9 biểu tượng đồ họa Vector chuẩn `Hình 26.4`** trên bảng đồng hồ Tablo bấm chẩn đoán trực tiếp.
+  - **`6C · Buồng lái Cận cảnh 2,4x: Đai 3 điểm & Túi khí SRS` (`KNTT H25.6`, `CD H27.1–27.3`):** Tách riêng và phóng lớn gấp 2,4 lần buồng lái cắt mở với **dây đai 3 điểm bản dẹt** ôm qua xương đòn – lồng ngực và xương chậu vào khóa đỏ, cùng mô phỏng bung – xẹp giảm chấn của **túi khí SRS theo mili-giây (`0–120 ms`)** có thanh trượt **`Tốc độ va chạm (20–70 km/h)`** & **`Tua chậm va chạm (0–120 ms)`**.
+  - **`6D · Sa bàn 2 làn Đối đầu 50 m & Đèo núi Lăng trụ Đặc` (`KNTT H25.1`, `H25.7`):** Đường 2 làn ngược chiều có mốc `0–50 m`; thay mặt dốc kê lơ lửng cũ bằng **khối địa hình sườn đèo lăng trụ đặc chạm khít sàn 100%**, có biển cảnh báo dốc tam giác vàng, hộ lan tôn sóng và thanh trượt **`Độ dốc đèo (6°–14°)`**.
+  - **Đồng bộ UX/UI toàn diện:** Lời dẫn **`THAO TÁC NGAY`** tự động đổi theo từng mô-đun `6A–6D`; hiển thị thanh chọn `6A–6D` và công tắc điều khiển ngay cả khi bật chế độ **`3D` toàn màn hình**; vượt qua `12/12` phép kiểm toán cơ học 3D (`88/88` cảnh 3D), `8/8` bộ test toàn kho và `11/11` ảnh chụp Chrome `0-clip`, `0-overlap`.
+
 ## [2026-12-08] — Hoàn tất Đợt 4/4 Chặng 6: Thiết kế lại Khoa học 3 Không gian Trạm 6 & Bảng Tablo 9 Đèn Tương tác (`v2026-22`)
 
 ### Changed & Fixed

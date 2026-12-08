@@ -18,7 +18,6 @@ export function computeTireState(S) {
   return {bar: +bar.toFixed(2), treadMm: +treadMm.toFixed(1), diffPct, fuelExtraPct, lifeLossPct, deflectMm, contactLenMm, wornTwi, status};
 }
 
-/** Chiều cao nâng tâm bánh tròn bán kính R khi lăn tiếp xúc chuẩn qua mô đất hàm cos (0% cắt xuyên). */
 export function bumpSurfaceY(z, zBump, hBump, halfL) {
   const d = Math.abs(z - zBump);
   return d >= halfL ? 0 : hBump * 0.5 * (1 + Math.cos((Math.PI * d) / halfL));
@@ -27,12 +26,8 @@ export function tireLiftOverBump(zBump, hBump, halfL = 0.072, R = 0.068) {
   if (hBump <= 0 || Math.abs(zBump) >= halfL + R) return 0;
   let lift = 0;
   for (let i = -16; i <= 16; i++) {
-    const s = (i / 16) * R;
-    const h = bumpSurfaceY(s, zBump, hBump, halfL);
-    if (h > 0) {
-      const cy = h + Math.sqrt(Math.max(0, R * R - s * s)) - R;
-      if (cy > lift) lift = cy;
-    }
+    const s = (i / 16) * R, h = bumpSurfaceY(s, zBump, hBump, halfL);
+    if (h > 0) { const cy = h + Math.sqrt(Math.max(0, R * R - s * s)) - R; if (cy > lift) lift = cy; }
   }
   return lift;
 }
@@ -41,19 +36,12 @@ export function computeSuspState(S, T = 0) {
   const mode = S.suspMode || 'indep';
   const bumpMm = clamp(+(S.bumpMm ?? 38), 10, 55);
   const worn = !!S.wornDamper;
-  const prog = ((S.prog ?? 0.25) % 1 + 1) % 1;
-  // Mô đất chạy dưới bánh trái: tại prog = 0.25 mô đất nằm đúng tâm bánh (zBump = 0)
-  const zBump = (prog - 0.25) * 0.56;
-  const hBumpM = bumpMm / 1000;
+  const prog = ((S.prog ?? 0.25) % 1 + 1) % 1, zBump = (prog - 0.25) * 0.56, hBumpM = bumpMm / 1000;
   const liftM = tireLiftOverBump(zBump, hBumpM, 0.072, 0.068);
   const after = prog >= 0.25 ? (prog - 0.25) * 4.2 : (prog + 0.75) * 4.2;
-  const zeta = worn ? 0.06 : 0.38;
-  const osc = Math.exp(-zeta * after * 2.8) * Math.cos(after * Math.PI * 2.4);
-  const wheelLM = liftM;
-  const isDep = mode === 'dep_leaf' || mode === 'dep_air';
-  const wheelRM = 0; // Bánh phải chạy trên phần đường phẳng — không tự nâng giả
-  const trackM = 0.49; // Khoảng cách tâm 2 bánh 3D = 2 * 0.245 m (khớp 100% hình học 3D)
-  const tiltRad = isDep ? Math.atan2(wheelLM - wheelRM, trackM) : 0;
+  const osc = Math.exp(-(worn ? 0.06 : 0.38) * after * 2.8) * Math.cos(after * Math.PI * 2.4);
+  const wheelLM = liftM, wheelRM = 0, isDep = mode === 'dep_leaf' || mode === 'dep_air';
+  const tiltRad = isDep ? Math.atan2(wheelLM - wheelRM, 0.49) : 0;
   const axleTiltDeg = +(tiltRad * R2D).toFixed(1);
   const bodyRollDeg = isDep ? +(axleTiltDeg * 0.68).toFixed(1) : +(wheelLM * 18).toFixed(1);
 
@@ -162,33 +150,44 @@ export function computeAirAbsState(S) {
 }
 
 export function computeElecSafetyState(S) {
-  const mode = S.elecMode === 'cabin_lights' || S.elecMode === 'safety_50m' ? S.elecMode
-    : (S.elecMode === 'tablo_50m' ? 'safety_50m' : 'bendix_supply');
-  const ign = S.ignState || 'START';
+  const rawM = S.elecMode;
+  const mode = rawM === 'ext_lights' || rawM === 'cockpit_srs' || rawM === 'safety_50m' ? rawM
+    : rawM === 'cabin_lights' ? 'ext_lights' : rawM === 'tablo_50m' ? 'safety_50m' : 'bendix_supply';
+  const p = ((S.prog ?? 0.3) % 1 + 1) % 1;
+  const autoCrank = S.ignState === 'AUTO_CRANK';
+  const ign = autoCrank ? (p < 0.14 ? 'OFF' : p < 0.54 ? 'START' : 'ON') : (S.ignState || 'START');
+  const engRpm = clamp(+(S.engRpm ?? 1800), 800, 3600);
+  const battNom = clamp(+(S.battNominalV ?? 12.6), 9.6, 12.8);
+  const weakBatt = battNom < 10.6;
   const bendixEngaged = ign === 'START', altCharging = ign === 'ON';
-  const battV = bendixEngaged ? 10.6 : altCharging ? 14.2 : 12.4;
-  const ampA = bendixEngaged ? -145 : altCharging ? 28 : 0;
-  const beam = S.lightBeam || (S.lightsOn === false ? 'off' : 'low'); // 'off' | 'low' (cốt) | 'high' (pha)
+  const battV = bendixEngaged ? +(battNom - (weakBatt ? 2.2 : 1.8)).toFixed(1)
+    : altCharging ? +(Math.min(14.4, 13.5 + ((engRpm - 800) / 2800) * 0.9)).toFixed(1) : +battNom.toFixed(1);
+  const ampA = bendixEngaged ? (weakBatt ? -82 : -145) : altCharging ? Math.round(14 + ((engRpm - 800) / 2800) * 26) : 0;
+  const rpmNow = bendixEngaged ? (weakBatt ? 130 : 260) : altCharging ? engRpm : 0;
+  const beam = S.lightBeam || (S.lightsOn === false ? 'off' : 'low');
   const lightsOn = beam !== 'off', fogOn = !!S.fogOn, hazardOn = !!S.hazardOn, brakeLightOn = !!S.brakeLightOn;
+  const nightPct = clamp(+(S.nightPct ?? 80), 0, 100);
+  const beamRangeM = beam === 'high' ? 100 : beam === 'low' ? 35 : (fogOn ? 18 : 0);
   const seatbeltOn = S.seatbeltOn !== false, crashTest = !!S.crashTest;
+  const impactKmh = clamp(+(S.impactKmh ?? 50), 20, 70);
+  const crashMs = clamp(+(S.crashMs ?? 56), 0, 120);
+  const srsTriggered = crashTest && impactKmh >= 28;
+  const srsDeploy = !srsTriggered || crashMs < 14 ? 0 : crashMs < 42 ? (crashMs - 14) / 28 : crashMs < 76 ? 1 : 1 - ((crashMs - 76) / 44) * 0.28;
+  const tF = !crashTest || crashMs < 8 ? 0 : crashMs < 62 ? Math.sin(((crashMs - 8) / 54) * Math.PI * 0.5) : 1 - ((crashMs - 62) / 58) * 0.24;
+  const torsoRad = crashTest ? +((seatbeltOn ? 0.14 : 0.62) * Math.min(1.24, impactKmh / 50) * tF).toFixed(3) : -0.08;
   const roadScene = S.roadScene === 'downhill_gear' ? 'downhill_gear' : 'headon_50m';
-  const lowGearOn = S.lowGearOn !== false;
-  const downhillSpeedKmh = lowGearOn ? 36 : 78;
-  const downhillBrakeC = lowGearOn ? 84 : 395;
-  const speedKmh = clamp(+(S.speedKmh ?? 60), 30, 110);
-  const reactSec = clamp(+(S.reactSec ?? 1.0), 0.5, 1.5);
-  const wet = !!S.wetRoad, vMs = speedKmh / 3.6;
-  const reactM = +(vMs * reactSec).toFixed(1);
-  const mu = wet ? 0.42 : 0.75;
-  const brakeM = +((vMs * vMs) / (2 * mu * 9.81)).toFixed(1);
-  const totalStopM = +(reactM + brakeM).toFixed(1);
-  // Hai xe đi ngược chiều cách 50 m (KNTT H25.1): mỗi xe cần dừng trong phần đường của mình & đánh lái về bên phải!
-  const gapRemainM = +(50 - totalStopM).toFixed(1);
-  const safe50m = totalStopM <= 48;
+  const lowGearOn = S.lowGearOn !== false, slopeDeg = clamp(+(S.slopeDeg ?? 10), 6, 14);
+  const downhillSpeedKmh = lowGearOn ? Math.round(28 + slopeDeg * 0.8) : Math.round(54 + slopeDeg * 2.4);
+  const downhillBrakeC = lowGearOn ? Math.round(68 + slopeDeg * 1.6) : Math.round(255 + slopeDeg * 14);
+  const speedKmh = clamp(+(S.speedKmh ?? 60), 30, 110), reactSec = clamp(+(S.reactSec ?? 1.0), 0.5, 1.5);
+  const wet = !!S.wetRoad, vMs = speedKmh / 3.6, reactM = +(vMs * reactSec).toFixed(1);
+  const brakeM = +((vMs * vMs) / (2 * (wet ? 0.42 : 0.75) * 9.81)).toFixed(1);
+  const totalStopM = +(reactM + brakeM).toFixed(1), gapRemainM = +(50 - totalStopM).toFixed(1), safe50m = totalStopM <= 48;
   return {
-    mode, ign, battV, ampA, bendixEngaged, altCharging,
-    beam, lightsOn, fogOn, hazardOn, brakeLightOn, seatbeltOn, crashTest,
-    roadScene, lowGearOn, downhillSpeedKmh, downhillBrakeC,
+    mode, autoCrank, ign, engRpm, battNom, weakBatt, battV, ampA, rpmNow, bendixEngaged, altCharging,
+    beam, lightsOn, fogOn, hazardOn, brakeLightOn, nightPct, beamRangeM,
+    seatbeltOn, crashTest, impactKmh, crashMs, srsTriggered, srsDeploy: +srsDeploy.toFixed(3), torsoRad,
+    roadScene, lowGearOn, slopeDeg, downhillSpeedKmh, downhillBrakeC,
     speedKmh, reactSec: +reactSec.toFixed(1), wet, reactM, brakeM, totalStopM, gapRemainM, safe50m,
   };
 }

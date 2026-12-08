@@ -18,10 +18,13 @@ export const STATION_VIEWS = {
   steering: {t: [0, 0.09, 0.02], az: 16, el: 36, d: 1.44},
   hyd_brake: {t: [0.01, 0.14, 0.01], az: 18, el: 18, d: 1.58},
   air_abs: {t: [-0.01, 0.13, 0.01], az: 14, el: 21, d: 1.54},
-  elec_safety: {t: [-0.02, 0.14, 0.01], az: 15, el: 19, d: 1.32},
-  bendix_supply: {t: [-0.02, 0.14, 0.01], az: 15, el: 19, d: 1.32},
-  cabin_lights: {t: [0.02, 0.13, 0.01], az: 18, el: 19, d: 1.46},
-  safety_50m: {t: [0, 0.11, 0.01], az: 10, el: 24, d: 1.54},
+  elec_safety: {t: [-0.02, 0.14, 0.02], az: -12, el: 20, d: 1.26},
+  bendix_supply: {t: [-0.02, 0.14, 0.02], az: -12, el: 20, d: 1.26},
+  ext_lights: {t: [-0.03, 0.10, 0.0], az: 16, el: 21, d: 1.44},
+  ext_lights_front: {t: [0.0, 0.09, 0.0], az: -54, el: 17, d: 1.04},
+  ext_lights_rear: {t: [0.22, 0.09, 0.0], az: 60, el: 18, d: 0.96},
+  cockpit_srs: {t: [0.01, 0.17, 0.02], az: 12, el: 16, d: 1.06},
+  safety_50m: {t: [0, 0.11, 0.01], az: 8, el: 23, d: 1.48},
 };
 
 export function buildChassisWorld() {

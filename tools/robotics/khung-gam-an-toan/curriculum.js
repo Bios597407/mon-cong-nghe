@@ -23,11 +23,22 @@ export const STEPS = [
     doNow: 'Đạp bàn đạp phanh khí nén quay cam S-Cam (H25.4), sau đó mở [Sa bàn Ướt: Bật vs Tắt ABS] kiểm nghiệm đánh lái tránh cọc tiêu!',
     body: 'Xe tải lớn dùng khí nén (8–10 bar) đẩy màng ngăn quay cam S ép guốc phanh (cần chỉnh khe định kì). ABS nhấp nhả giữ độ trượt ~18% chống văng trượt.',
     ask: {q: 'Khi phanh gấp trên đường mưa trơn, bật ABS có tác dụng quyết định nào?', opts: ['Làm bánh quay ngược lại', 'Chống bó cứng bánh để người lái vẫn giữ được hướng lái tránh vật cản & giảm văng xe', 'Tắt động cơ tự động'], ans: 1}},
-  {station: 'elec_safety', tab: 'diagram', title: 'Bài 26–27 · Điện Ô tô, Tablo & An toàn Giao thông',
-    doNow: 'Bấm đề [START Bendix H30.1], thử [85 km/h Mưa & Bung Túi khí SRS], rồi sang tab [Kỹ sư & Phiếu A4] hoàn thành 8 câu chuẩn SGK!',
-    body: 'Ắc quy cấp điện lúc đề; máy phát nạp lại khi nổ máy. Luôn thắt đai an toàn, kiểm tra đèn Tablo (Đỏ/Vàng/Xanh), về số thấp khi xuống đèo dốc (H25.7).',
+  {station: 'elec_safety', tab: 'diagram', title: 'Bài 26–27 · Điện Ô tô, Tablo 9 đèn, Túi khí & An toàn 50 m',
+    doNow: 'Trải nghiệm 4 mô-đun [6A Điện & Đề Bendix], [6B Đèn Cốt/Pha & Tablo 9 đèn], [6C Buồng lái Đai & Túi khí], [6D Đối đầu 50 m & Đổ đèo]!',
+    body: 'Ắc quy cấp điện lúc đề; khóa tự trả về ON để máy phát nạp 14,2 V. Đèn cốt chúc gần 35 m; thắt đai 3 điểm cùng túi khí SRS; giữ cự li 50 m và về số thấp khi đổ đèo dài.',
     ask: {q: 'Khi thấy đèn cảnh báo màu ĐỎ sáng trên bảng Tablo (H26.4), người lái cần làm gì?', opts: ['Tiếp tục chạy nhanh thêm', 'Dừng xe ở nơi an toàn và kiểm tra ngay vì đang có sự cố nghiêm trọng', 'Tắt đèn pha là hết'], ans: 1}},
 ];
+
+export function getContextDoNow(S, st) {
+  if (S.station !== 'elec_safety') return st.doNow;
+  const es = computeElecSafetyState(S);
+  if (es.mode === 'bendix_supply') return '6A: Bấm [▶ Đề nổ tự trả] xem khóa vặn START gài Bendix nổ máy rồi tự trả về ON nạp 14,2V; kéo [Tua máy] & [Điện áp bình]!';
+  if (es.mode === 'ext_lights') return '6B: Đổi [Đèn Cốt 35m] với [Đèn Pha 100m], kéo [Độ tối Đêm] và BẤM TRỰC TIẾP 9 biểu tượng trên Bảng Tablo để chẩn đoán!';
+  if (es.mode === 'cockpit_srs') return '6C: So sánh [Đai 3 điểm: ĐÃ THẮT] với [BỎ ĐAI] khi va chạm, kéo [Tua chậm 0–120 ms] soi khoảnh khắc túi khí SRS đỡ đầu!';
+  return es.roadScene === 'downhill_gear'
+    ? '6D (Đổ đèo H25.7): So sánh [Số thấp Phanh động cơ 84°C] với [Rà phanh Số cao 395°C bốc khói] và kéo [Độ dốc đèo 6°–14°]!'
+    : '6D (Đối đầu 50m H25.1): Kéo [Tốc độ xe] lên 85 km/h và bật [Đường Mưa trơn] kiểm chứng quãng dừng vượt mốc 50 m!';
+}
 
 export function openPrintChassisSheet(S) {
   const ts = computeTireState(S), sp = computeSuspState(S), st = computeSteerState(S);
@@ -47,7 +58,7 @@ export function openPrintChassisSheet(S) {
   <tr><td>Hệ thống Treo &amp; Giảm chấn</td><td>Chế độ: <b>${sp.mode}</b> · Gờ: ${sp.bumpMm} mm</td><td>Nghiêng cầu: ${sp.axleTiltDeg}° · Tỏa nhiệt: ${sp.heatW} W</td></tr>
   <tr><td>Hệ thống Lái Ackermann</td><td>δ_trong: <b>${st.degIn}°</b> · δ_ngoài: <b>${st.degOut}°</b></td><td>R_quay: ${st.turnRadiusM} m · Lực lái: ${st.handForceN} N</td></tr>
   <tr><td>Phanh Thủy lực &amp; Khí nén / ABS</td><td>Khoang A/B: ${hb.pABar}/${hb.pBBar} bar · S-Cam: ${ab.sCamDeg}°</td><td>Đường ướt: Có ABS ${ab.stopDistAbs} m vs Không ${ab.stopDistLock} m</td></tr>
-  <tr><td>Điện, Tablo &amp; Mốc 50 m (H25.1)</td><td>Khóa ${es.ign}: <b>${es.battV} V</b> · Vận tốc ${es.speedKmh} km/h</td><td>Quãng dừng tổng: <b>${es.totalStopM} m</b> (${es.safe50m ? 'An toàn' : 'Nguy hiểm!'})</td></tr></table>
+  <tr><td>Điện, Đèn, SRS &amp; An toàn 50 m</td><td>Khóa ${es.ign}: <b>${es.battV} V</b> (${es.rpmNow} v/p) · Đèn: ${es.beam.toUpperCase()} (${es.beamRangeM} m)</td><td>Đai: ${es.seatbeltOn ? 'Đã thắt' : 'Bỏ đai'} · Dừng 50m: <b>${es.totalStopM} m</b> (${es.safe50m ? 'An toàn' : 'Nguy hiểm!'})</td></tr></table>
   <h3>Câu hỏi Chẩn đoán &amp; Vận dụng Thực tiễn (5 PDF SGK)</h3>
   ${CHS_QUIZ.slice(0, 4).map((x) => `<div class="q"><b>${x.q}</b><br>Trả lời: ........................................................................................................................</div>`).join('')}
   </body></html>`);

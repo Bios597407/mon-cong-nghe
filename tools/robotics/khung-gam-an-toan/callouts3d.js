@@ -8,17 +8,14 @@ export function getStationCallouts(S) {
   if (S.station === 'wheel_tire') {
     const ts = computeTireState(S);
     if (S.wheelMode === 'x_rotate') {
-      return {
-        station: 'wheel_tire', bannerTitle: 'ĐẢO LỐP CHỮ X 2 CHIỀU ĐỊNH KÌ 10.000 KM (KNTT H23.8)',
-        bannerDetail: 'Hoán vị chéo 2 chiều: Trước Trái ↔ Sau Phải & Trước Phải ↔ Sau Trái giúp 4 lốp mòn đều.',
-        bannerTone: 'on', inspKey: S.inspKey,
+      return {station: 'wheel_tire', bannerTitle: 'ĐẢO LỐP CHỮ X 2 CHIỀU ĐỊNH KÌ 10.000 KM (KNTT H23.8)',
+        bannerDetail: 'Hoán vị chéo 2 chiều: Trước Trái ↔ Sau Phải & Trước Phải ↔ Sau Trái giúp 4 lốp mòn đều.', bannerTone: 'on', inspKey: S.inspKey,
         items: [
           L([-0.20, Y0 + 0.14, -0.11], 'L', 'Trước Trái (Đầu xe)', 'Hoán vị ↔ Sau Phải', 'tire_tread_1', 'on'),
           L([-0.20, Y0 + 0.14, 0.11], 'L', 'Trước Phải (Đầu xe)', 'Hoán vị ↔ Sau Trái', 'tire_tread_1', 'ok'),
           L([0.20, Y0 + 0.14, -0.11], 'R', 'Sau Trái (Đuôi xe)', 'Hoán vị ↔ Trước Phải', 'rim_disc_1', 'ok'),
           L([0.20, Y0 + 0.14, 0.11], 'R', 'Sau Phải (Đuôi xe)', 'Hoán vị ↔ Trước Trái', 'rim_disc_1', 'on'),
-        ],
-      };
+        ]};
     }
     return {
       station: 'wheel_tire', bannerTitle: `LỐP KHÔNG SĂM 7 LỚP (H23.4) · ${ts.bar} BAR · GAI ${ts.treadMm} MM · XĂNG +${ts.fuelExtraPct}%`,
@@ -77,14 +74,10 @@ export function getStationCallouts(S) {
   }
   if (S.station === 'hyd_brake') {
     const hb = computeHydBrakeState(S), drum = S.hydMode === 'drum_park';
-    return {
-      station: 'hyd_brake',
-      bannerTitle: drum
-        ? `PHANH TANG TRỐNG 360° & PHANH ĐỖ (CD H25.1) · ĐẠP ${hb.pct}% · DÒNG B=${hb.pBBar} BAR`
+    return {station: 'hyd_brake',
+      bannerTitle: drum ? `PHANH TANG TRỐNG 360° & PHANH ĐỖ (CD H25.1) · ĐẠP ${hb.pct}% · DÒNG B=${hb.pBBar} BAR`
         : `PHANH THỦY LỰC 2 DÒNG CHÉO (KNTT H25.3) · ĐẠP ${hb.pct}% · A=${hb.pABar} | B=${hb.pBBar} BAR`,
-      bannerDetail: drum
-        ? `${hb.status} · Tổng lực ép guốc ${hb.clampKN} kN`
-        : `${hb.status} · Lực kẹp ${hb.clampKN} kN · Nhiệt đĩa ${hb.rotorTempC}°C`,
+      bannerDetail: drum ? `${hb.status} · Tổng lực ép guốc ${hb.clampKN} kN` : `${hb.status} · Lực kẹp ${hb.clampKN} kN · Nhiệt đĩa ${hb.rotorTempC}°C`,
       bannerTone: hb.leakA || hb.rotorTempC > 220 || (drum && hb.parkOn) ? 'bad' : hb.pct > 25 ? 'on' : 'ok', inspKey: S.inspKey,
       items: drum ? [
         L([-0.16, Y0 + 0.19, 0.0], 'L', '(4) Trống 360° & Guốc xoay', hb.pBBar > 10 || hb.parkOn ? 'Má ép sát khít 0,0 mm!' : 'Khe hở nhả 2,8 mm', 'drum_wheelcyl_4', 'on'),
@@ -128,63 +121,79 @@ export function getStationCallouts(S) {
     };
   }
   const es = computeElecSafetyState(S);
-  if (es.mode === 'cabin_lights') {
-    const beamTxt = es.beam === 'high' ? 'CHIẾU XA (PHA)' : es.beam === 'low' ? 'CHIẾU GẦN (CỐT)' : 'TẮT ĐÈN';
+  if (es.mode === 'ext_lights') {
+    const beamTxt = es.beam === 'high' ? 'CHIẾU XA PHA (~100 M)' : es.beam === 'low' ? 'CHIẾU GẦN CỐT (~35 M)' : 'TẮT ĐÈN';
     return {
-      station: 'elec_safety', bannerTitle: `6B · HỆ THỐNG ĐÈN (H26.3), TABLO 9 ĐÈN (H26.4) & TÚI KHÍ SRS (H25.6) · ${beamTxt}`,
-      bannerDetail: es.crashTest
-        ? (es.seatbeltOn ? '✅ Đai 3 điểm giữ chặt thân người + Túi khí SRS bung đỡ đầu êm ái!' : '🚨 CHƯA THẮT ĐAI: Thân người lao đập mạnh vào vô-lăng rất nguy hiểm!')
-        : 'Chùm đèn Cốt chúc xuống không chói xe đối diện; bấm trực tiếp 9 đèn trên Bảng Tablo bên phải để chẩn đoán!',
-      bannerTone: !es.seatbeltOn || es.crashTest ? 'bad' : 'ok', inspKey: S.inspKey,
+      station: 'elec_safety', bannerTitle: `6B · HỆ THỐNG CHIẾU SÁNG & TÍN HIỆU (CD H26.3) · ${beamTxt} · ĐÊM ${es.nightPct}%`,
+      bannerDetail: es.beam === 'high'
+        ? '⚠️ Đèn Pha chiếu xa thẳng ~100 m: chỉ dùng ngoài đô thị không có xe ngược chiều để tránh gây lóa mắt!'
+        : '✅ Đèn Cốt chúc xuống vạch 35 m không chói xe đối diện; bấm trực tiếp 9 biểu tượng Tablo bên phải để chẩn đoán!',
+      bannerTone: es.beam === 'high' ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.24, Y0 + 0.12, 0.06], 'L', '(1–3) Đèn Pha/Cốt trước', `${beamTxt}${es.fogOn ? ' · Sương' : ''}`, 'ext_lights_263', es.beam === 'high' ? 'on' : 'ok'),
-        L([-0.04, Y0 + 0.16, 0.03], 'L', 'Bảng Tablo & Gương (H27.1)', '3 cấp: Đỏ · Vàng · Xanh', 'tablo_cluster_264', 'on'),
-        L([0.04, Y0 + 0.17, 0.04], 'R', 'Đai 3 điểm & Túi khí (H25.6)', es.seatbeltOn ? (es.crashTest ? 'Đai khóa + Bung SRS!' : 'Đã thắt đai 3 điểm') : 'CHƯA THẮT ĐAI!', 'srs_airbag_belt_256', es.seatbeltOn ? 'ok' : 'bad'),
-        L([0.27, Y0 + 0.12, 0.02], 'R', '(4–6) Hậu, Phanh & Biển số', es.brakeLightOn || es.crashTest ? 'Đèn phanh ĐỎ RỰC!' : 'Đèn hậu & soi biển số', 'ext_lights_263', es.brakeLightOn ? 'bad' : 'ok'),
+        L([-0.21, Y0 + 0.06, 0.06], 'L', 'Vạch cắt sáng Cốt 35 m', es.beam === 'low' ? 'Cốt chúc gọn · 0 chói mắt' : (es.beam === 'high' ? 'Pha chiếu vượt tới 100 m!' : 'Bật Cốt/Pha để đo tầm'), 'ext_lights_263', es.beam === 'high' ? 'on' : 'ok'),
+        L([0.0, Y0 + 0.11, 0.08], 'L', '(1–3) Pha/Cốt, Sương & Rẽ', `${es.beam === 'high' ? 'Pha ~100 m' : es.beam === 'low' ? 'Cốt ~35 m' : 'Tắt'}${es.fogOn ? ' · Sương mù' : ''}`, 'ext_lights_263', 'on'),
+        L([0.20, Y0 + 0.17, 0.04], 'R', 'Gương báo rẽ & Hazard (3)', es.hazardOn ? '4 góc đang chớp cảnh báo' : 'Đang tắt đèn sự cố', 'tablo_cluster_264', es.hazardOn ? 'on' : 'ok'),
+        L([0.38, Y0 + 0.12, 0.04], 'R', '(4–6) Hậu, Phanh & Biển số', es.brakeLightOn ? 'Đèn phanh ĐỎ RỰC!' : 'Đèn hậu & đèn biển số trắng', 'ext_lights_263', es.brakeLightOn ? 'bad' : 'ok'),
+      ],
+    };
+  }
+  if (es.mode === 'cockpit_srs') {
+    const deg = Math.max(0, Math.round((es.torsoRad * 180) / Math.PI));
+    return {
+      station: 'elec_safety',
+      bannerTitle: `6C · BUỒNG LÁI CẬN CẢNH: ĐAI 3 ĐIỂM & TÚI KHÍ SRS (KNTT H25.6) · ${es.impactKmh} KM/H · t=${es.crashMs} MS`,
+      bannerDetail: !es.crashTest
+        ? 'Tư thế chuẩn (KNTT tr.136): Ghế lùi vừa đủ xa túi khí, lưng thẳng, dây đai bản dẹt vắt qua xương đòn & xương chậu.'
+        : (es.seatbeltOn ? `✅ Đai 3 điểm khóa giữ thân (nghiêng ${deg}°) + Túi khí SRS phồng ${Math.round(es.srsDeploy * 100)}% đỡ êm đầu mặt!`
+          : `🚨 CHƯA THẮT ĐAI: Thân người lao gập ${deg}° đập mạnh vào vô-lăng & túi khí đang nổ!`),
+      bannerTone: !es.seatbeltOn || (es.crashTest && !es.seatbeltOn) ? 'bad' : es.crashTest ? 'on' : 'ok', inspKey: S.inspKey,
+      items: [
+        L([-0.14, Y0 + 0.22, 0.02], 'L', 'Đồng hồ Tablo & Gương', !es.seatbeltOn ? 'Đèn ĐỎ nhắc thắt đai!' : 'Theo dõi 3 cấp màu', 'tablo_cluster_264', !es.seatbeltOn ? 'bad' : 'ok'),
+        L([-0.04, Y0 + 0.22, 0.02], 'L', 'Vô-lăng & Túi khí SRS', es.srsDeploy > 0.02 ? `Đang bung ${Math.round(es.srsDeploy * 100)}% (@${es.crashMs}ms)` : 'Nằm chờ trong tâm vô-lăng', 'srs_airbag_belt_256', es.srsDeploy > 0.02 ? 'on' : 'ok'),
+        L([0.08, Y0 + 0.21, 0.04], 'R', 'Dây đai 3 điểm bản dẹt', es.seatbeltOn ? `Giữ ngực & chậu (gập ${deg}°)` : `BỎ ĐAI · Lao gập ${deg}°!`, 'srs_airbag_belt_256', es.seatbeltOn ? 'ok' : 'bad'),
+        L([0.17, Y0 + 0.26, 0.06], 'R', 'Ghế thẳng lưng & Tựa đầu', 'Chống chấn thương đốt cổ', 'srs_airbag_belt_256', 'ok'),
       ],
     };
   }
   if (es.mode === 'safety_50m') {
     if (es.roadScene === 'downhill_gear') {
-      return {
-        station: 'elec_safety',
-        bannerTitle: `6C · ĐỔ ĐÈO DỐC DÀI 10° (KNTT H25.7) · ${es.lowGearOn ? 'SỐ THẤP (PHANH ĐỘNG CƠ)' : 'RÀ PHANH LIÊN TỤC (QUÁ NHIỆT!)'}`,
-        bannerDetail: es.lowGearOn
-          ? `✅ Về số thấp (Số 2/L): Động cơ ghìm xe ${es.downhillSpeedKmh} km/h · Đĩa phanh mát ${es.downhillBrakeC}°C an toàn!`
-          : `🚨 Rà phanh liên tục ở số cao: Xe lao ${es.downhillSpeedKmh} km/h · Đĩa phanh đỏ rực ${es.downhillBrakeC}°C gây sôi dầu mất phanh!`,
+      return {station: 'elec_safety',
+        bannerTitle: `6D · ĐÈO NÚI DỐC DÀI ${es.slopeDeg}° (KNTT H25.7) · ${es.lowGearOn ? 'SỐ THẤP (PHANH ĐỘNG CƠ)' : 'RÀ PHANH SỐ CAO (SÔI DẦU!)'}`,
+        bannerDetail: es.lowGearOn ? `✅ Về số thấp (Số 2/L): Động cơ ghìm xe ${es.downhillSpeedKmh} km/h · Đĩa phanh mát ${es.downhillBrakeC}°C an toàn!`
+          : `🚨 Rà phanh liên tục ở số cao: Xe lao ${es.downhillSpeedKmh} km/h · Đĩa đỏ rực ${es.downhillBrakeC}°C gây cháy má mất phanh!`,
         bannerTone: es.lowGearOn ? 'ok' : 'bad', inspKey: S.inspKey,
         items: [
-          L([-0.18, Y0 + 0.16, 0.0], 'L', 'Đỉnh dốc đèo dài 10°', 'Cấm tắt máy & thả số N!', 'srs_airbag_belt_256', 'on'),
+          L([-0.26, Y0 + 0.19, -0.06], 'L', `Đỉnh đèo ${es.slopeDeg}° & Biển báo`, 'Cấm tắt máy & thả trôi số N!', 'srs_airbag_belt_256', 'on'),
           L([0.0, Y0 + 0.13, 0.04], 'R', es.lowGearOn ? 'Về số thấp (Phanh động cơ)' : 'Rà phanh liên tục (Sai!)', `Tốc độ ${es.downhillSpeedKmh} km/h · Đĩa ${es.downhillBrakeC}°C`, 'srs_airbag_belt_256', es.lowGearOn ? 'ok' : 'bad'),
-          L([0.18, Y0 + 0.07, 0.10], 'R', '4 Đĩa phanh & Hộ lan đèo', es.lowGearOn ? 'Đĩa mát 84°C · An toàn' : 'Đỏ rực 395°C · Bốc khói!', 'srs_airbag_belt_256', es.lowGearOn ? 'ok' : 'bad'),
+          L([0.20, Y0 + 0.07, 0.11], 'R', 'Sườn đèo đặc & Hộ lan', es.lowGearOn ? 'Đĩa mát · Qua đèo an toàn' : 'Đĩa bốc khói · Sôi dầu!', 'srs_airbag_belt_256', es.lowGearOn ? 'ok' : 'bad'),
         ],
       };
     }
     return {
-      station: 'elec_safety', bannerTitle: `6C · HAI XE ĐỐI ĐẦU CÁCH 50 M (KNTT H25.1) · ${es.speedKmh} KM/H (${es.wet ? 'MƯA ƯỚT' : 'KHÔ'}) → DỪNG ${es.totalStopM} M`,
+      station: 'elec_safety', bannerTitle: `6D · ĐƯỜNG 2 LÀN ĐỐI ĐẦU CÁCH 50 M (KNTT H25.1) · ${es.speedKmh} KM/H (${es.wet ? 'MƯA ƯỚT' : 'KHÔ'}) → DỪNG ${es.totalStopM} M`,
       bannerDetail: es.safe50m
-        ? `✅ Kịp giảm tốc & đánh lái về làn phải (dư ${es.gapRemainM} m) · Phản xạ ${es.reactM} m + Phanh ${es.brakeM} m`
-        : `🚨 NGUY CƠ VA CHẠM! Quãng dừng ${es.totalStopM} m vượt mốc 50 m — Phải giảm tốc khi đường trơn!`,
+        ? `✅ Kịp giảm tốc & đi sát phần đường bên phải (dư ${es.gapRemainM} m) · Phản xạ ${es.reactM} m + Phanh ${es.brakeM} m`
+        : `🚨 NGUY CƠ VA CHẠM! Quãng dừng ${es.totalStopM} m vượt mốc 50 m — Phải giảm tốc khi đường mưa trơn!`,
       bannerTone: es.safe50m ? 'ok' : 'bad', inspKey: S.inspKey,
       items: [
-        L([-0.18, Y0 + 0.10, 0.04], 'L', `Xe con xanh (${es.speedKmh} km/h →)`, `S_px=${es.reactM}m + S_ph=${es.brakeM}m`, 'srs_airbag_belt_256', es.safe50m ? 'ok' : 'bad'),
-        L([-0.04, Y0 + 0.05, 0.13], 'L', 'Thước đo Quãng dừng', `Tổng dừng ${es.totalStopM} m / 50 m`, 'srs_airbag_belt_256', 'on'),
-        L([0.16, Y0 + 0.12, -0.04], 'R', 'Xe tải ngược chiều (← 50 m)', es.safe50m ? 'Nhường làn phải an toàn' : 'VƯỢT MỐC AN TOÀN!', 'srs_airbag_belt_256', es.safe50m ? 'ok' : 'bad'),
+        L([-0.16, Y0 + 0.10, 0.06], 'L', `Xe con làn phải (${es.speedKmh} km/h →)`, `S_px=${es.reactM}m + S_ph=${es.brakeM}m`, 'srs_airbag_belt_256', es.safe50m ? 'ok' : 'bad'),
+        L([-0.04, Y0 + 0.05, 0.14], 'L', 'Thước đo 0–50 m', `Tổng dừng ${es.totalStopM} m / 50 m`, 'srs_airbag_belt_256', 'on'),
+        L([0.16, Y0 + 0.12, -0.06], 'R', 'Xe tải ngược chiều (← 50 m)', es.safe50m ? 'Giữ đúng làn phải an toàn' : 'VƯỢT MỐC AN TOÀN 50 M!', 'srs_airbag_belt_256', es.safe50m ? 'ok' : 'bad'),
       ],
     };
   }
   return {
-    station: 'elec_safety', bannerTitle: `6A · CUNG CẤP ĐIỆN (H26.2) & ĐỀ BENDIX 9 CT (H30.1) · KHÓA ${es.ign} (${es.battV}V | ${es.ampA > 0 ? '+' : ''}${es.ampA}A)`,
+    station: 'elec_safety', bannerTitle: `6A · CUNG CẤP ĐIỆN (H26.2) & ĐỀ BENDIX 9 CT (H30.1) · KHÓA ${es.ign} (${es.battV}V | ${es.ampA > 0 ? '+' : ''}${es.ampA}A | ${es.rpmNow} V/P)`,
     bannerDetail: es.bendixEngaged
       ? 'ĐỀ MÁY: Lõi từ (3) hút sang trái → Cần gạt (5) xoay quanh chốt giữa đẩy Bendix (6) sang phải ăn khớp Bánh đà (8)!'
-      : es.altCharging ? 'MÁY ĐÃ NỔ: Bendix rút tách tự do; Đai đầu trước trục khuỷu kéo Máy phát (2) nạp lại Ắc quy 14,2V!'
-      : 'KHÓA OFF: Ngắt mạch điện; Lò xo (2) giữ khớp Bendix (6) tách rời hoàn toàn khỏi Bánh đà (8).',
-    bannerTone: es.bendixEngaged ? 'on' : 'ok', inspKey: S.inspKey,
+      : es.altCharging ? `MÁY ĐÃ NỔ (${es.engRpm} v/p): Khóa trả về ON, Bendix tách tự do; Đai đầu trước kéo Máy phát nạp ổn áp ${es.battV}V!`
+      : `KHÓA OFF (${es.battV}V): Ngắt mạch điện; Lò xo (2) giữ khớp Bendix (6) tách rời hoàn toàn khỏi Bánh đà (8).`,
+    bannerTone: es.weakBatt ? 'bad' : es.bendixEngaged ? 'on' : 'ok', inspKey: S.inspKey,
     items: [
-      L([-0.26, Y0 + 0.11, 0.10], 'L', '(1,3,4) Ắc quy & Khóa điện', `${es.battV}V · Khóa ${es.ign}`, 'alt_battery_12', 'ok'),
-      L([-0.13, Y0 + 0.22, 0.06], 'L', '(2) Máy phát & Đai trước', es.altCharging ? 'Đang phát nạp +28A' : 'Đai đối diện bánh đà', 'alt_battery_12', es.altCharging ? 'ok' : ''),
-      L([0.04, Y0 + 0.24, -0.03], 'R', '(2–5) Rơ-le & Chốt gạt giữa', es.bendixEngaged ? 'Lõi hút trái → Chân đẩy phải' : 'Lò xo (2) đẩy nhả về', 'starter_bendix_56', es.bendixEngaged ? 'on' : ''),
-      L([0.14, Y0 + 0.16, -0.03], 'R', '(6–9) Bendix & Bánh đà (8)', es.bendixEngaged ? 'ĐANG GÀI QUAY BÁNH ĐÀ!' : 'Tách hở vành răng >22 mm', 'starter_bendix_56', es.bendixEngaged ? 'on' : 'ok'),
+      L([-0.24, Y0 + 0.11, 0.12], 'L', '(1,3,4) Ắc quy, Ổn áp & Khóa', `${es.battV}V · Khóa ${es.ign}`, 'alt_battery_12', es.weakBatt ? 'bad' : 'ok'),
+      L([-0.14, Y0 + 0.21, 0.06], 'L', '(2) Máy phát & Đai trước', es.altCharging ? `Nạp +${es.ampA}A @${es.engRpm}v/p` : 'Puly đai đầu trước khuỷu', 'alt_battery_12', es.altCharging ? 'ok' : ''),
+      L([0.04, Y0 + 0.24, -0.02], 'R', '(2–5) Rơ-le & Chốt gạt giữa', es.bendixEngaged ? 'Lõi hút trái → Chân đẩy phải' : 'Lò xo (2) đẩy nhả về', 'starter_bendix_56', es.bendixEngaged ? 'on' : ''),
+      L([0.15, Y0 + 0.16, -0.02], 'R', '(6–9) Bendix & Bánh đà (8)', es.bendixEngaged ? 'ĐANG GÀI QUAY BÁNH ĐÀ!' : 'Tách hở vành răng >24 mm', 'starter_bendix_56', es.bendixEngaged ? 'on' : 'ok'),
     ],
   };
 }

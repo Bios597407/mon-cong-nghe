@@ -30,7 +30,11 @@ assert.ok(renderStationSlidersHtml({station: 'wheel_tire', tireBar: 2.3, treadMm
 assert.ok(!renderStationSlidersHtml({station: 'wheel_tire', tireBar: 2.3, treadMm: 7.2}).includes('slBrake'));
 assert.ok(renderStationSlidersHtml({station: 'suspension', bumpMm: 38, prog: 0.25}).includes('slBump'));
 assert.ok(renderStationSlidersHtml({station: 'hyd_brake', brakePct: 60}).includes('slBrake') && !renderStationSlidersHtml({station: 'hyd_brake', brakePct: 60}).includes('slSpeed'));
-assert.ok(renderStationSlidersHtml({station: 'elec_safety', speedKmh: 60, reactSec: 1.0}).includes('slReact') && !renderStationSlidersHtml({station: 'elec_safety', speedKmh: 60, reactSec: 1.0}).includes('slBrake'));
+assert.ok(renderStationSlidersHtml({station: 'elec_safety', elecMode: 'bendix_supply'}).includes('slEngRpm') && renderStationSlidersHtml({station: 'elec_safety', elecMode: 'bendix_supply'}).includes('slBattNom'));
+assert.ok(renderStationSlidersHtml({station: 'elec_safety', elecMode: 'ext_lights'}).includes('slNight'));
+assert.ok(renderStationSlidersHtml({station: 'elec_safety', elecMode: 'cockpit_srs'}).includes('slImpact') && renderStationSlidersHtml({station: 'elec_safety', elecMode: 'cockpit_srs'}).includes('slCrashMs'));
+assert.ok(renderStationSlidersHtml({station: 'elec_safety', elecMode: 'safety_50m', speedKmh: 60, reactSec: 1.0}).includes('slReact'));
+assert.ok(renderStationSlidersHtml({station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'downhill_gear'}).includes('slSlope'));
 console.log('  ✓ Đủ 6 trạm, 22+ Thẻ Kỹ thuật, 8 câu Kỹ sư & Thanh trượt tách riêng đúng từng trạm');
 
 // 2. Vật lý & Động học (Lốp + TWI, Treo đúng lượng giác, Giảm chấn theo vận tốc, Ackermann, Xi lanh kép, ABS & Bendix/50m)
@@ -70,11 +74,13 @@ const MODES = [
   {station: 'air_abs', airMode: 'pneumatic_12', brakePct: 85},
   {station: 'air_abs', airMode: 'abs_wet', absOn: true, wetRoad: true, brakePct: 92},
   {station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'START'},
-  {station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'ON'},
-  {station: 'elec_safety', elecMode: 'cabin_lights', lightBeam: 'low', hazardOn: true, seatbeltOn: true, crashTest: false, tabloPick: 1},
-  {station: 'elec_safety', elecMode: 'cabin_lights', lightBeam: 'high', fogOn: true, seatbeltOn: false, crashTest: true, tabloPick: 6},
+  {station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'AUTO_CRANK'},
+  {station: 'elec_safety', elecMode: 'ext_lights', lightBeam: 'low', nightPct: 80, hazardOn: true, tabloPick: 1},
+  {station: 'elec_safety', elecMode: 'ext_lights', lightBeam: 'high', fogOn: true, nightPct: 95, tabloPick: 8},
+  {station: 'elec_safety', elecMode: 'cockpit_srs', seatbeltOn: true, crashTest: true, impactKmh: 50, crashMs: 54},
+  {station: 'elec_safety', elecMode: 'cockpit_srs', seatbeltOn: false, crashTest: true, impactKmh: 60, crashMs: 56},
   {station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'headon_50m', speedKmh: 85, wetRoad: true},
-  {station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'downhill_gear', lowGearOn: false},
+  {station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'downhill_gear', lowGearOn: false, slopeDeg: 12},
 ];
 for (const m of MODES) {
   const svg = renderChassisSvg({prog: 0.25, tireBar: 2.3, treadMm: 7.2, bumpMm: 38, steerDeg: -24, brakePct: 75, speedKmh: 60, ignState: 'START', ...m});
