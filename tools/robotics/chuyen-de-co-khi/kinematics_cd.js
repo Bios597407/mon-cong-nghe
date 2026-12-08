@@ -1,20 +1,23 @@
-// Mô hình Vật lý & Động học Phòng Lab số 9: Thủy lực Pascal & Đòn bẩy (CĐ1), Nội suy G-code CNC (CĐ2), Cắt lớp In 3D FDM/SLA/SLS (CĐ3).
-import {GCODE_MILL} from './chuyende_db.js';
+// Mô hình Toán học – Vật lý – Động học Phòng Lab số 9 (Chuyên đề CN11): Thủy lực Pascal & Slider-Crank cứng, Đòn bẩy H4.2a/b, G-code Phay 3 trục & Tiện X–Z, Slicer FDM/SLA/SLS.
+import {GCODE_MILL, GCODE_LATHE} from './chuyende_db.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sstep = (a, b, x) => { const t = clamp((x - a) / Math.max(1e-6, b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-// 1. Chuyên đề 1: Tay gắp thủy lực Pascal (KNTT H4.4) & Dụng cụ lấy dung dịch sát khuẩn đạp chân (Cánh Diều H4.3).
+export const HYD_GEOM = {colX: 0.010, colZ: 0, crankR: 0.036, sliderZ: 0.048, link8Len: 0.068, pinY: 0.082};
+export const pedalWaveFromProg = (p) => (p < 0.48 ? sstep(0.06, 0.42, p) : 1 - sstep(0.54, 0.90, p));
+
+// 1. Chuyên đề 1: 1A Tay gắp thủy lực Pascal (KNTT Bài 4 H4.1–4.4) & 1B Dụng cụ sát khuẩn đạp chân (Cánh Diều Bài 4 H4.1–4.3).
 export function computeProjectState(S) {
   const mode = S.projMode || 'hyd_arm', p = clamp(S.prog ?? 0.4, 0, 1);
-  // Định luật Pascal: D1 = 14 mm cố định, D2 = D1 * cylRatio => A2/A1 = cylRatio^2, s2 = s1 / (A2/A1) => A1*s1 === A2*s2!
+  // Định luật Pascal: D1 = 14 mm cố định, D2 = D1 * ratioD => A2/A1 = ratioD^2; s1 = s2 * gain => A1 * s1 === A2 * s2 tuyệt đối!
   const ratioD = clamp(S.cylRatio ?? 1.4, 1.0, 2.0);
   const D1 = 14, D2 = +(D1 * ratioD).toFixed(1);
   const A1 = Math.PI * (D1 / 2) ** 2, A2 = Math.PI * (D2 / 2) ** 2, gain = A2 / A1;
   const F1 = clamp(S.handForceN ?? 18, 8, 45), F2 = F1 * gain;
   const pKpa = (F1 / (A1 * 1e-6)) / 1000;
 
-  // Chu trình 5 pha gắp lon nhôm: [0..0.2] Hạ tay -> [0.2..0.36] Khép ngàm -> [0.36..0.54] Nâng tay -> [0.54..0.76] Xoay cột 56° -> [0.76..0.94] Hạ & Mở thả lon
+  // Chu trình 5 pha gắp lon nhôm: Hạ đón -> Khép thanh răng bánh răng -> Nâng -> Tay quay con trượt xoay 54° -> Hạ & Nhả lon
   const liftU = p < 0.20 ? 1 - sstep(0.02, 0.18, p) * 0.85
     : p < 0.36 ? 0.15
       : p < 0.54 ? 0.15 + sstep(0.36, 0.52, p) * 0.80
@@ -24,96 +27,149 @@ export function computeProjectState(S) {
   const rotU = p < 0.52 ? 0 : p < 0.76 ? sstep(0.52, 0.74, p) : 1;
   const holdCan = p >= 0.31 && p <= 0.87, placedCan = p > 0.87;
 
-  // Hành trình s2 (mm) của 3 xi-lanh chấp hành (4: kẹp, 5: nâng, 6: xoay) và hành trình s1 = s2 * gain của 3 bơm chủ động
-  const s2LiftMm = liftU * 26, s1LiftMm = s2LiftMm * gain;
-  const s2GripMm = gripU * 18, s1GripMm = s2GripMm * gain;
-  const s2RotMm = rotU * 24, s1RotMm = s2RotMm * gain;
-  const armPitch = -0.34 + liftU * 0.66; // rad
-  const colYaw = -0.48 + rotU * 0.98;    // rad (~56°)
-  const jawOpenMm = 38 - gripU * 22;     // kẹp lon Ø32 mm ở 16 mm bán kính
-  const phaseName = p < 0.20 ? '1. Hạ cánh tay đón vật' : p < 0.36 ? '2. Khép ngàm kẹp chặt (H4.2)' : p < 0.54 ? '3. Nâng vật lên cao' : p < 0.76 ? '4. Thanh truyền (8) xoay cột (1)' : '5. Hạ & Mở ngàm đặt vật';
+  // Hành trình s2 <= 19 mm => ngay cả ở gain = 4.00× (D2/D1 = 2.0), s1 <= 76 mm nằm trọn trong lòng ống tiêm chủ động 96 mm!
+  const s2LiftMm = liftU * 19, s1LiftMm = s2LiftMm * gain;
+  const s2GripMm = gripU * 14, s1GripMm = s2GripMm * gain;
+  const s2RotMm = rotU * 18, s1RotMm = s2RotMm * gain;
+  const armPitch = -0.33 + liftU * 0.65;
+  const colYaw = -0.46 + rotU * 0.94; // ~54°
 
-  // Chế độ 1B: Dụng cụ sát khuẩn đạp chân (Cánh Diều H4.2a đòn bẩy vs H4.2b trực tiếp)
+  // Giải chính xác phương trình lượng giác Tay quay – Con trượt (H4.3): |C(colYaw) - S(sliderX)| === L8 = 0.068000 m!
+  const crankX = HYD_GEOM.colX + HYD_GEOM.crankR * Math.sin(colYaw);
+  const crankZ = HYD_GEOM.crankR * Math.cos(colYaw);
+  const dz = crankZ - HYD_GEOM.sliderZ;
+  const sliderX = crankX - Math.sqrt(Math.max(1e-6, HYD_GEOM.link8Len ** 2 - dz * dz));
+
+  // Cơ cấu Thanh răng – Bánh răng đối xứng (H4.2): bước dịch thanh răng rackShiftM -> góc lăn bánh răng không trượt dPhi = dx / Rp
+  const rackShiftM = gripU * 0.012, pinionR = 0.013;
+  const jawAngle = 0.44 - (rackShiftM / pinionR) * 0.48;
+  const jawOpenMm = 34 + Math.max(0, (0.85 - gripU) * 26);
+  const phaseName = p < 0.20 ? '1. Hạ cánh tay đón vật' : p < 0.36 ? '2. Thanh răng – bánh răng khép ngàm (H4.2)' : p < 0.54 ? '3. Xi-lanh (5) nâng vật lên cao' : p < 0.76 ? '4. Tay quay – con trượt (6,8) xoay cột (1)' : '5. Hạ & Mở ngàm đặt vật đích';
+
+  // Chế độ 1B: Dụng cụ sát khuẩn đạp chân — thống nhất 1 nguồn dữ liệu duy nhất từ pedalPct (khi auto, main.js cập nhật pedalPct đồng bộ 1:1!)
   const leverMode = S.pedalLink === 'lever';
-  const pedIn = S.auto ? (p < 0.45 ? sstep(0.08, 0.40, p) : 1 - sstep(0.55, 0.88, p)) : clamp((S.pedalPct ?? 75) / 100, 0, 1);
+  const pctVal = S.pedalPct !== undefined ? S.pedalPct : Math.round(pedalWaveFromProg(p) * 100);
+  const pedIn = clamp(pctVal / 100, 0, 1);
   const pedalDropMm = pedIn * 36;
-  const leverage = leverMode ? 1.45 : 1.0;
-  const rodDropMm = leverMode ? pedalDropMm / leverage : pedalDropMm; // trực tiếp H4.2b: bàn đạp, thanh dẫn & cần ép đi xuống cùng hành trình!
+  const leverage = leverMode ? 1.46 : 1.0; // H4.2a tỉ số tay đòn l1/l2 = 82/56 = 1.464
+  const rodDropMm = leverMode ? pedalDropMm / leverage : pedalDropMm; // ở H4.2a thanh sau đi LÊN rodDropMm và mũi đòn bẩy trên ép XUỐNG rodDropMm
   const springForceN = 14 + pedalDropMm * 0.85;
   const footForceN = springForceN / leverage;
-  const sprayOn = rodDropMm >= 18;
+  const sprayOn = rodDropMm >= 16.5;
 
   return {
     mode, ratioD, D1, D2, A1, A2, gain, F1, F2, pKpa,
     liftU, gripU, rotU, holdCan, placedCan,
     s1LiftMm, s2LiftMm, s1GripMm, s2GripMm, s1RotMm, s2RotMm,
     volMasterMm3: A1 * s1LiftMm, volSlaveMm3: A2 * s2LiftMm,
-    armPitch, colYaw, jawOpenMm, phaseName,
-    leverMode, pedIn, pedalDropMm, rodDropMm, leverage, springForceN, footForceN, sprayOn,
+    armPitch, colYaw, crankX, crankZ, sliderX, rackShiftM, pinionR, jawAngle, jawOpenMm, phaseName,
+    leverMode, pedIn, pedalPct: Math.round(pedIn * 100), pedalDropMm, rodDropMm, leverage, springForceN, footForceN, sprayOn,
   };
 }
 
-// 2. Chuyên đề 2: Nội suy đường chạy dao G-code CAM/CNC (G00, G01, G02) & Chế độ cắt Phay/Tiện CNC.
+// 2. Chuyên đề 2: Nội suy riêng biệt Phay CNC 3 trục (X–Y–Z) và Tiện CNC 2 trục (X–Z, G95, bóc phôi trục bậc 40 lát).
 export function computeCncState(S) {
   const mode = S.cncMode || 'mill_3axis', p = clamp(S.prog ?? 0.45, 0, 1);
   const nRpm = clamp(S.spindleRpm ?? 2400, 600, 6000);
   const feedRate = clamp(S.feedMmMin ?? 360, 80, 900);
-  const toolD = mode === 'mill_3axis' ? 12 : 40; // Ø12 mm dao phay hoặc Ø40 mm phôi tiện
-  const vcMmin = (Math.PI * toolD * nRpm) / 1000;
 
-  const segs = GCODE_MILL.length - 1;
-  const fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u = fIdx - idx;
-  const a = GCODE_MILL[idx], b = GCODE_MILL[idx + 1];
-  let xMm = a.x + (b.x - a.x) * u, yMm = a.y + (b.y - a.y) * u, zMm = a.z + (b.z - a.z) * u;
-  if (b.arc) {
-    // Cung tròn G02 từ (30, 20) sang (-30, 20) qua đỉnh vòm +Y
-    const ang = (1 - u) * 0 + u * Math.PI;
-    xMm = Math.cos(ang) * 30;
-    yMm = 20 + Math.sin(ang) * 12;
+  if (mode !== 'lathe_revolve') {
+    const segs = GCODE_MILL.length - 1, fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u = fIdx - idx;
+    const a = GCODE_MILL[idx], b = GCODE_MILL[idx + 1];
+    let xMm = a.x + (b.x - a.x) * u, yMm = a.y + (b.y - a.y) * u, zMm = a.z + (b.z - a.z) * u;
+    if (b.arc) {
+      const ang = u * Math.PI;
+      xMm = Math.cos(ang) * 30;
+      yMm = 18 + Math.sin(ang) * 13;
+    }
+    const activeIdx = u > 0.10 ? idx + 1 : idx, blk = GCODE_MILL[activeIdx];
+    const toolD = blk.tool === 2 ? 6 : 12;
+    const vcMmin = (Math.PI * toolD * nRpm) / 1000;
+    const cutting = zMm <= -0.5 && !blk.rapid;
+    const coolantOn = S.coolantOn !== false && activeIdx >= 2 && activeIdx <= 6;
+    // Tiến độ bóc phôi phay rãnh (0..1 dọc theo 3 đoạn cắt N50, N60, N70 tương ứng fIdx từ 3.0 -> 6.0)
+    const cutFrac = clamp((fIdx - 3) / 3, 0, 1);
+    const mrrCm3Min = cutting ? (toolD * 6 * feedRate) / 1000 : 0;
+    // Góc tay thay dao đôi ATC xoay 180° mượt trong lệnh N20 (fIdx từ 0.3 -> 1.3)
+    const atcSwing = fIdx > 0.25 && fIdx < 1.35 ? Math.sin(clamp((fIdx - 0.25) / 1.1, 0, 1) * Math.PI) : 0;
+    return {
+      mode, progList: GCODE_MILL, nRpm, feedRate, toolD, vcMmin, activeIdx, blk,
+      xMm, yMm, zMm, cutting, coolantOn, cutFrac, mrrCm3Min, atcSwing,
+      latheZmm: 0, latheXdiaMm: 48, latheRmm: 24, turretSlot: 1, feedPerRev: 0.2, sliceRadiiMm: [],
+    };
   }
-  const activeIdx = u > 0.12 ? idx + 1 : idx;
-  const blk = GCODE_MILL[activeIdx];
-  const cutting = zMm < 0 && !blk.rapid;
-  const coolantOn = S.coolantOn !== false && activeIdx >= 2 && activeIdx <= 6;
-  const mrrCm3Min = cutting ? (12 * 6 * feedRate) / 1000 : 0;
-  // Tiện CNC (H7.1–7.6): bàn dao Z chạy từ +55 mm về -35 mm, bàn dao ngang X ăn bậc Ø44 -> Ø32 -> Ø24
-  const latheZmm = 48 - p * 86;
-  const latheXmm = p < 0.18 ? 26 : p < 0.55 ? 20 : 16;
-  const turretSlot = p < 0.55 ? 1 : p < 0.85 ? 3 : 5;
 
+  // CHẾ ĐỘ 2B: MÁY TIỆN CNC 2 TRỤC X–Z (0% trục Y!)
+  const segs = GCODE_LATHE.length - 1, fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u = fIdx - idx;
+  const a = GCODE_LATHE[idx], b = GCODE_LATHE[idx + 1];
+  const latheXdiaMm = a.xDia + (b.xDia - a.xDia) * u;
+  const latheZmm = a.z + (b.z - a.z) * u;
+  const latheRmm = latheXdiaMm * 0.5;
+  const activeIdx = u > 0.10 ? idx + 1 : idx, blk = GCODE_LATHE[activeIdx];
+  const turretSlot = blk.slot;
+  const vcMmin = (Math.PI * Math.max(16, latheXdiaMm) * nRpm) / 1000;
+  const cutting = !blk.rapid && latheZmm <= 0.5 && latheXdiaMm < 47.5;
+  const coolantOn = S.coolantOn !== false && activeIdx >= 1 && activeIdx <= 7;
+  const feedPerRev = blk.fRev || +(feedRate / nRpm).toFixed(2);
+  // Tính bán kính thực tế (mm) của 40 lát phôi tròn xoay dọc Z ∈ [-72..0 mm] sau các lượt dao tiện đi qua!
+  const zPass1 = fIdx <= 2 ? 2 : fIdx < 3 ? 2 + (-68 - 2) * (fIdx - 2) : -68;
+  const zPass2 = fIdx <= 5 ? 2 : fIdx < 6 ? 1 + (-34 - 1) * (fIdx - 5) : -34;
+  const grooveR = fIdx <= 6 ? 12 : 12 - 2 * clamp(fIdx - 6, 0, 1);
+  const sliceRadiiMm = Array.from({length: 40}, (_, i) => {
+    const zSlice = -72 + (i + 0.5) * (72 / 40); // từ -71.1 mm (gần mâm cặp) đến -0.9 mm (mặt đầu phải Z=0)
+    let r = 24; // phôi thô Ø48 mm (R = 24 mm)
+    if (zSlice >= zPass1) r = Math.min(r, 18); // lượt thô T0101 tiện xuống Ø36 mm (R = 18 mm)
+    if (zSlice >= zPass2) r = Math.min(r, 12); // lượt tinh T0303 tiện bậc xuống Ø24 mm (R = 12 mm)
+    if (Math.abs(zSlice - (-34)) < 2.1 && fIdx > 6.02) r = Math.min(r, grooveR); // T0505 chích rãnh Ø20 mm
+    return r;
+  });
+  const mrrCm3Min = cutting ? (Math.PI * latheXdiaMm * 2.5 * feedPerRev * nRpm) / 10000 : 0;
   return {
-    mode, nRpm, feedRate, toolD, vcMmin, activeIdx, blk,
-    xMm, yMm, zMm, cutting, coolantOn, mrrCm3Min,
-    latheZmm, latheXmm, turretSlot,
+    mode, progList: GCODE_LATHE, nRpm, feedRate, toolD: +latheXdiaMm.toFixed(1), vcMmin, activeIdx, blk,
+    xMm: latheXdiaMm, yMm: null, zMm: latheZmm, cutting, coolantOn, cutFrac: clamp(fIdx / segs, 0, 1), mrrCm3Min, atcSwing: 0,
+    latheZmm, latheXdiaMm, latheRmm, turretSlot, feedPerRev, sliceRadiiMm,
   };
 }
 
-// 3. Chuyên đề 3: Cắt lớp Bồi đắp 3D (Slicing) cho FDM (H10.3), SLA (H10.1) & SLS (H10.5).
+// 3. Chuyên đề 3: Cắt lớp Slicer In 3D (Brim + Wall + Infill %) cho FDM (H10.3), SLA (H10.1 dao gạt + Galvo) & SLS (H10.5 trục rải + Galvo).
 export function computePrint3dState(S) {
   const mode = S.printMode || 'fdm', p = clamp(S.prog ?? 0.6, 0, 1);
   const layerHmm = clamp(S.layerHmm ?? 0.20, 0.05, 0.40);
+  const infillPct = clamp(S.infillPct ?? 40, 20, 100);
   const totalLayers = 16;
-  const exact = clamp(p * totalLayers, 0.25, totalLayers);
+  const exact = clamp(p * totalLayers, 0.15, totalLayers);
   const curLayer = Math.min(totalLayers, Math.max(1, Math.ceil(exact)));
   const layerU = exact >= totalLayers ? 1 : exact - Math.floor(exact);
-  const builtHmm = curLayer * (48 / totalLayers); // mô hình cao quy chuẩn 48 mm
+  const builtHmm = curLayer * (48 / totalLayers);
 
   const nozzleTempC = mode === 'fdm' ? clamp(S.nozzleTempC ?? 210, 180, 250) : mode === 'sls' ? 175 : 28;
+  const bedTempC = mode === 'fdm' ? 55 : mode === 'sls' ? 165 : 28;
   const speedMmS = clamp(S.printSpeed ?? 55, 20, 120);
-  const estMin = Math.round(((4200 / layerHmm) / speedMmS) / 60 * (mode === 'sla' ? 0.82 : mode === 'sls' ? 1.15 : 1));
-  const massG = +(18.5 * (exact / totalLayers) * (mode === 'sls' ? 2.4 : 1)).toFixed(1);
+  const infillFactor = 0.55 + (infillPct / 100) * 0.65;
+  const estMin = Math.round(((4200 * infillFactor / layerHmm) / speedMmS) / 60 * (mode === 'sla' ? 0.82 : mode === 'sls' ? 1.15 : 1));
+  const massG = +(18.5 * infillFactor * (exact / totalLayers) * (mode === 'sls' ? 2.4 : 1)).toFixed(1);
 
-  // Tọa độ đầu in / gương quét chạy dọc vành bánh răng trong từng lớp
-  const theta = layerU * Math.PI * 2;
-  const rad = 0.036 * (0.72 + 0.28 * Math.cos(6 * theta) * 0.25);
-  const headX = Math.cos(theta) * rad, headZ = Math.sin(theta) * rad;
-  // Trong SLS (H10.5): 25% đầu mỗi lớp trục rải bột (6) lăn ngang từ trái sang phải, 75% sau tia laser (10) quét thiêu kết!
-  const recoating = mode === 'sls' && layerU < 0.26 && exact < totalLayers;
-  const recoaterU = recoating ? layerU / 0.26 : 0;
+  // Cả SLA (dao gạt số 4) và SLS (trục rải bột số 6) đều có Pha 1 (24% đầu mỗi lớp) phủ vật liệu mới, khi đó Laser NGẮT!
+  const recoating = (mode === 'sla' || mode === 'sls') && layerU < 0.24 && exact < totalLayers;
+  const recoaterU = recoating ? layerU / 0.24 : 0;
+  const depU = mode === 'fdm' ? layerU : recoating ? 0 : clamp((layerU - 0.24) / 0.76, 0, 1);
+
+  // Quỹ đạo trong mỗi lớp: 72% đầu chạy đường viền thành ngoài (Outer Wall), 28% sau chạy đường zig-zag điền đầy lõi (Infill)!
+  const rPart = curLayer <= 4 ? 0.040 : curLayer <= 11 ? 0.027 : 0.036;
+  let headX = 0, headZ = 0, scanningWall = true;
+  if (depU <= 0.72) {
+    const th = (depU / 0.72) * Math.PI * 2;
+    const r = rPart * (0.92 + 0.08 * Math.cos(10 * th));
+    headX = Math.cos(th) * r; headZ = Math.sin(th) * r;
+  } else {
+    scanningWall = false;
+    const iu = (depU - 0.72) / 0.28, zig = Math.sin(iu * Math.PI * 6);
+    headX = zig * rPart * 0.58; headZ = (-0.5 + iu) * rPart * 1.10;
+  }
 
   return {
-    mode, layerHmm, totalLayers, curLayer, layerU, exact, builtHmm,
-    nozzleTempC, speedMmS, estMin, massG, headX, headZ, theta,
-    recoating, recoaterU, needSupport: mode !== 'sls',
+    mode, layerHmm, infillPct, totalLayers, curLayer, layerU, depU, exact, builtHmm,
+    nozzleTempC, bedTempC, speedMmS, estMin, massG, headX, headZ, rPart, scanningWall,
+    recoating, recoaterU, laserOn: !recoating && depU > 0.01, needSupport: mode !== 'sls',
   };
 }

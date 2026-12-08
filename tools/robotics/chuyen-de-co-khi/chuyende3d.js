@@ -1,24 +1,29 @@
-// Điều phối Sân khấu Studio 3D Phòng Lab số 9: Chuyên đề học tập Công nghệ 11 (CĐ1 Thủy lực/Đòn bẩy · CĐ2 CNC · CĐ3 In 3D).
+// Điều phối Sân khấu Studio 3D Phòng Lab số 9: 7 Không gian Cơ khí Độc lập Chuẩn Kỹ thuật (1A/1B · 2A/2B · 3A/3B/3C).
 import * as THREE from 'three';
 import {createStage, MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
 import {applyXray} from '../kit/cad_cut.js';
-import {buildProjectStation} from './st1_project3d.js';
-import {buildCncStation} from './st2_cnc3d.js';
-import {buildPrint3dStation} from './st3_print3d.js';
+import {computeProjectState, computeCncState, computePrint3dState} from './kinematics_cd.js';
+import {buildHydArm1A} from './st1a_hyd_arm3d.js';
+import {buildSanitizer1B} from './st1b_sanitizer3d.js';
+import {buildCncMill2A} from './st2a_cnc_mill3d.js';
+import {buildCncLathe2B} from './st2b_cnc_lathe3d.js';
+import {buildFdmPrinter3A} from './st3a_fdm3d.js';
+import {buildSlaPrinter3B} from './st3b_sla3d.js';
+import {buildSlsPrinter3C} from './st3c_sls3d.js';
 
 const D2R = Math.PI / 180;
 export const STATION_VIEWS = {
   cd1_project: {t: [-0.01, 0.14, 0.01], az: 18, el: 22, d: 1.24},
   hyd_arm: {t: [-0.01, 0.14, 0.01], az: 18, el: 22, d: 1.24},
-  sanitizer_pedal: {t: [0, 0.21, 0], az: 24, el: 16, d: 1.20},
-  cd2_cnc: {t: [0.01, 0.18, 0.02], az: 16, el: 20, d: 1.22},
-  mill_3axis: {t: [0.01, 0.18, 0.02], az: 16, el: 20, d: 1.22},
-  lathe_revolve: {t: [-0.01, 0.16, 0.01], az: 18, el: 19, d: 1.24},
-  cd3_print3d: {t: [0, 0.20, 0], az: 18, el: 18, d: 1.24},
-  fdm: {t: [0, 0.20, 0], az: 18, el: 18, d: 1.24},
-  sla: {t: [0, 0.18, 0], az: 16, el: 18, d: 1.06},
-  sls: {t: [0, 0.18, 0], az: 14, el: 19, d: 1.14},
+  sanitizer_pedal: {t: [-0.01, 0.22, 0], az: 24, el: 16, d: 1.36},
+  cd2_cnc: {t: [-0.01, 0.18, 0.02], az: 16, el: 21, d: 1.22},
+  mill_3axis: {t: [-0.01, 0.18, 0.02], az: 16, el: 21, d: 1.22},
+  lathe_revolve: {t: [-0.01, 0.17, 0.01], az: 18, el: 20, d: 1.24},
+  cd3_print3d: {t: [0, 0.22, 0], az: 18, el: 18, d: 1.36},
+  fdm: {t: [0, 0.22, 0], az: 18, el: 18, d: 1.36},
+  sla: {t: [0, 0.19, 0], az: 16, el: 18, d: 1.20},
+  sls: {t: [0, 0.19, 0], az: 15, el: 19, d: 1.32},
 };
 
 export function buildChuyenDeWorld() {
@@ -28,10 +33,10 @@ export function buildChuyenDeWorld() {
   pad.userData.part = 'be_san'; pad.userData.keepXray = true;
   root.add(pad);
 
-  const st1 = buildProjectStation();
-  const st2 = buildCncStation();
-  const st3 = buildPrint3dStation();
-  root.add(st1.group, st2.group, st3.group);
+  const m1a = buildHydArm1A(), m1b = buildSanitizer1B();
+  const m2a = buildCncMill2A(), m2b = buildCncLathe2B();
+  const m3a = buildFdmPrinter3A(), m3b = buildSlaPrinter3B(), m3c = buildSlsPrinter3C();
+  root.add(m1a.group, m1b.group, m2a.group, m2b.group, m3a.group, m3b.group, m3c.group);
 
   root.traverse((x) => {
     if (x.isMesh && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.45) {
@@ -41,12 +46,23 @@ export function buildChuyenDeWorld() {
 
   let prevInsp = null;
   function update(S, T = 0) {
-    st1.group.visible = S.station === 'cd1_project';
-    st2.group.visible = S.station === 'cd2_cnc';
-    st3.group.visible = S.station === 'cd3_print3d';
-    if (st1.group.visible) st1.update(S, T);
-    if (st2.group.visible) st2.update(S, T);
-    if (st3.group.visible) st3.update(S, T);
+    const isS1 = S.station === 'cd1_project', isS2 = S.station === 'cd2_cnc', isS3 = S.station === 'cd3_print3d';
+    const pm = S.projMode || 'hyd_arm', cm = S.cncMode || 'mill_3axis', prm = S.printMode || 'fdm';
+    m1a.group.visible = isS1 && pm !== 'sanitizer_pedal';
+    m1b.group.visible = isS1 && pm === 'sanitizer_pedal';
+    m2a.group.visible = isS2 && cm !== 'lathe_revolve';
+    m2b.group.visible = isS2 && cm === 'lathe_revolve';
+    m3a.group.visible = isS3 && prm === 'fdm';
+    m3b.group.visible = isS3 && prm === 'sla';
+    m3c.group.visible = isS3 && prm === 'sls';
+
+    if (m1a.group.visible) m1a.update(computeProjectState(S), T);
+    if (m1b.group.visible) m1b.update(computeProjectState(S), T);
+    if (m2a.group.visible) m2a.update(computeCncState(S), T);
+    if (m2b.group.visible) m2b.update(computeCncState(S), T);
+    if (m3a.group.visible) m3a.update(computePrint3dState(S), T);
+    if (m3b.group.visible) m3b.update(computePrint3dState(S), T);
+    if (m3c.group.visible) m3c.update(computePrint3dState(S), T);
 
     if (S.inspKey || prevInsp) {
       const pulse = 0.36 + 0.22 * Math.sin(T * 6);
@@ -70,7 +86,7 @@ export function buildChuyenDeWorld() {
     });
     return found ? [(box.min.x + box.max.x) / 2, box.max.y + 0.012, (box.min.z + box.max.z) / 2] : null;
   }
-  return {root, update, partAnchor, stations: {st1, st2, st3}};
+  return {root, update, partAnchor, machines: {m1a, m1b, m2a, m2b, m3a, m3b, m3c}};
 }
 
 export function createChuyenDeScene(canvas) {
@@ -86,7 +102,7 @@ export function createChuyenDeScene(canvas) {
     goal = null; const a = cam.az * D2R, e = cam.el * D2R, s = cam.d * 0.0012;
     const rt = [Math.cos(a), 0, -Math.sin(a)], up = [-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)];
     for (let i = 0; i < 3; i++) cam.t[i] += (-rt[i] * dx + up[i] * dy) * s;
-    cam.t[1] = Math.max(0.03, Math.min(0.42, cam.t[1])); dirty();
+    cam.t[1] = Math.max(0.03, Math.min(0.45, cam.t[1])); dirty();
   };
   const setXray = (on) => { applyXray(world.root, on, (o) => o.userData.part === 'be_san'); dirty(); };
   const resize = (w, h) => { if ((w === size.w && h === size.h) || w < 10 || h < 10) return; size = {w, h}; st.resize(w, h, lowSpec ? 1 : Math.min(2, devicePixelRatio || 1)); dirty(); };

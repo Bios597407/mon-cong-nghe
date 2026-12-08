@@ -7,87 +7,128 @@ export const STATIONS = {
 
 export const STATION_PHASES = {
   cd1_project: [
-    ['Hạ & Mở ngàm', {projMode: 'hyd_arm', prog: 0.14}],
-    ['Khép gắp & Nâng', {projMode: 'hyd_arm', prog: 0.44}],
-    ['Quay cột 56° & Thả', {projMode: 'hyd_arm', prog: 0.82}],
-    ['Bàn đạp Sát khuẩn', {projMode: 'sanitizer_pedal', pedalPct: 88}],
+    ['Hạ & Mở ngàm', {projMode: 'hyd_arm', prog: 0.12}],
+    ['Khép bánh răng gắp', {projMode: 'hyd_arm', prog: 0.42}],
+    ['Tay quay xoay 54°', {projMode: 'hyd_arm', prog: 0.80}],
+    ['Sát khuẩn H4.2a/b', {projMode: 'sanitizer_pedal', pedalPct: 88}],
   ],
   cd2_cnc: [
-    ['N10–20 Định vị G00', {cncMode: 'mill_3axis', prog: 0.08}],
-    ['N30–50 Phay biên dạng', {cncMode: 'mill_3axis', prog: 0.48}],
-    ['N60–70 Phay cung G02', {cncMode: 'mill_3axis', prog: 0.78}],
-    ['Tiện CNC Revolve', {cncMode: 'lathe_revolve', prog: 0.52}],
+    ['N10–20 Thay dao ATC', {cncMode: 'mill_3axis', prog: 0.14}],
+    ['N40–60 Phay bậc rãnh', {cncMode: 'mill_3axis', prog: 0.52}],
+    ['N70 Phay cung G02', {cncMode: 'mill_3axis', prog: 0.80}],
+    ['Tiện trục bậc X–Z', {cncMode: 'lathe_revolve', prog: 0.64}],
   ],
   cd3_print3d: [
-    ['3A · Đùn sợi FDM', {printMode: 'fdm', prog: 0.62}],
-    ['3B · Quang hoá SLA', {printMode: 'sla', prog: 0.65}],
-    ['3C · Thiêu kết bột SLS', {printMode: 'sls', prog: 0.68}],
-    ['Hoàn tất 100% lớp', {prog: 0.96}],
+    ['3A · Đùn sợi FDM', {printMode: 'fdm', prog: 0.58}],
+    ['3B · Quang hoá SLA', {printMode: 'sla', prog: 0.62}],
+    ['3C · Thiêu kết SLS', {printMode: 'sls', prog: 0.66}],
+    ['Hoàn tất 16/16 lớp', {prog: 0.98}],
   ],
 };
 
-// 8 dòng chương trình G-code chuẩn CAM -> CNC (xMm, yMm, zMm trong miền phôi [-45..45, -35..35, 0..-12]).
+// Chương trình PHAY CNC 3 TRỤC X–Y–Z (KNTT Bài 5–7: Gốc phôi W G54, Thay dao đôi ATC M06, Phay rãnh biên dạng Thanh liên kết).
 export const GCODE_MILL = [
-  {n: 'N10', cmd: 'G21 G90 G54', desc: 'Hệ mét (mm), tọa độ tuyệt đối, gốc phôi G54', x: -42, y: -30, z: 18, rapid: true, tool: 1},
-  {n: 'N20', cmd: 'T01 M06 S2400 M03', desc: 'Thay dao phay ngón Ø12 (ATC), quay trục chính', x: -34, y: -24, z: 10, rapid: true, tool: 1},
-  {n: 'N30', cmd: 'G00 X-30 Y-20 Z2 M08', desc: 'Chạy nhanh tới góc phôi, bật vòi tưới nguội', x: -30, y: -20, z: 2, rapid: true, tool: 1},
-  {n: 'N40', cmd: 'G01 Z-6 F180', desc: 'Ăn dao thẳng xuống chiều sâu cắt t = 6 mm', x: -30, y: -20, z: -6, rapid: false, tool: 1},
-  {n: 'N50', cmd: 'G01 X30 Y-20 F360', desc: 'Phay rãnh thẳng dọc trục X (lượng chạy dao F)', x: 30, y: -20, z: -6, rapid: false, tool: 1},
-  {n: 'N60', cmd: 'G01 X30 Y20 F360', desc: 'Phay biên dạng ngang dọc trục Y', x: 30, y: 20, z: -6, rapid: false, tool: 1},
-  {n: 'N70', cmd: 'G02 X-30 Y20 R34 F320', desc: 'Nội suy cung tròn thuận chiều kim đồng hồ G02', x: -30, y: 20, z: -6, rapid: false, arc: true, tool: 1},
-  {n: 'N80', cmd: 'G00 Z22 M09 M30', desc: 'Rút dao an toàn, tắt dung dịch nguội, kết thúc', x: -30, y: -20, z: 22, rapid: true, tool: 2},
+  {n: 'N10', cmd: 'G21 G90 G54', desc: 'Hệ mét (mm), tọa độ tuyệt đối, gọi gốc phôi W (G54)', x: -40, y: -26, z: 20, rapid: true, tool: 1},
+  {n: 'N20', cmd: 'T01 M06 S2800 M03', desc: 'Tay gắp đôi ATC nạp dao phay ngón Ø12, quay trục chính', x: -34, y: -22, z: 12, rapid: true, tool: 1, atc: true},
+  {n: 'N30', cmd: 'G00 X-30 Y-18 Z3 M08', desc: 'Chạy nhanh tới điểm vào phôi trên Ê-tô, bật tưới nguội', x: -30, y: -18, z: 3, rapid: true, tool: 1},
+  {n: 'N40', cmd: 'G01 Z-6 F180', desc: 'Ăn dao thẳng đứng xuống chiều sâu cắt t = 6 mm', x: -30, y: -18, z: -6, rapid: false, tool: 1},
+  {n: 'N50', cmd: 'G01 X30 Y-18 F360', desc: 'Phay rãnh bậc thẳng dọc trục X (bóc lớp kim loại 6 mm)', x: 30, y: -18, z: -6, rapid: false, tool: 1},
+  {n: 'N60', cmd: 'G01 X30 Y18 F360', desc: 'Phay biên dạng ngang dọc trục Y trên bàn vít me bi', x: 30, y: 18, z: -6, rapid: false, tool: 1},
+  {n: 'N70', cmd: 'G02 X-30 Y18 R33 F320', desc: 'Nội suy cung tròn thuận G02 khép kín rãnh vòm', x: -30, y: 18, z: -6, rapid: false, arc: true, tool: 1},
+  {n: 'N80', cmd: 'G00 Z22 M09 T02 M30', desc: 'Rút dao an toàn, tắt M08, chuẩn bị dao T02, kết thúc', x: -30, y: -18, z: 22, rapid: true, tool: 2},
+];
+
+// Chương trình TIỆN CNC 2 TRỤC X–Z RIÊNG BIỆT (Cánh Diều Bài 5 H5.3 & Bài 7–8: TUYỆT ĐỐI KHÔNG CÓ TRỤC Y, X là đường kính Ø mm, Z dọc trục, G95 mm/vòng).
+export const GCODE_LATHE = [
+  {n: 'N10', cmd: 'G21 G90 G54 G95', desc: 'Hệ mét, gốc phôi W tại tâm mặt đầu phải (Z=0), chạy dao mm/vòng', xDia: 54, z: 14, rapid: true, slot: 1, fRev: 0},
+  {n: 'N20', cmd: 'T0101 S2200 M03 M08', desc: 'Đầu Revolve gọi Dao tiện ngoài #1 (bù dao 01), bật tưới nguội', xDia: 50, z: 6, rapid: true, slot: 1, fRev: 0},
+  {n: 'N30', cmd: 'G00 X36 Z2', desc: 'Định vị nhanh hướng kính xuống đường kính bậc 1 (Ø36 mm)', xDia: 36, z: 2, rapid: true, slot: 1, fRev: 0},
+  {n: 'N40', cmd: 'G01 X36 Z-68 F0.24', desc: 'Tiện trụ ngoài dọc trục Z từ 0 tới -68 mm (bóc phôi Ø48 → Ø36)', xDia: 36, z: -68, rapid: false, slot: 1, fRev: 0.24, pass: 1},
+  {n: 'N50', cmd: 'G00 X46 Z4', desc: 'Rút dao hướng kính X46 và lùi nhanh về mặt đầu Z4 để đổi dao', xDia: 46, z: 4, rapid: true, slot: 3, fRev: 0},
+  {n: 'N60', cmd: 'T0303 G00 X24 Z1', desc: 'Đầu Revolve xoay đổi Dao tiện tinh #3, định vị bậc 2 (Ø24 mm)', xDia: 24, z: 1, rapid: true, slot: 3, fRev: 0},
+  {n: 'N70', cmd: 'G01 X24 Z-34 F0.15', desc: 'Tiện tinh trục bậc 2 dọc Z tới -34 mm (bóc Ø36 → Ø24 mm)', xDia: 24, z: -34, rapid: false, slot: 3, fRev: 0.15, pass: 2},
+  {n: 'N80', cmd: 'T0505 G01 X20 Z-34 M30', desc: 'Dao cắt rãnh #5 tiện rãnh thoát dao Ø20 tại Z-34, kết thúc M30', xDia: 20, z: -34, rapid: false, slot: 5, fRev: 0.08, pass: 3},
 ];
 
 export const PART_INFO = {
-  bom_chu_dong: {ref: 'KNTT Bài 4 · H4.1', title: ' Cụm 3 Xi-lanh chủ động (Tạo áp suất Pascal)', desc: 'Khi ấn pít-tông diện tích A₁ đi đoạn s₁, áp suất p = F₁/A₁ truyền nguyên vẹn qua ống chất lỏng tới xi-lanh chấp hành.'},
-  cot_xoay_1: {ref: 'KNTT Bài 4 · H4.3–4.4 (1,6,8)', title: 'Cột xoay (1) & Xi-lanh tay quay–con trượt (6, 8)', desc: 'Pít-tông xi-lanh thủy lực (6) đẩy thanh truyền (8) làm quay cột (1) để chuyển vật gắp sang vị trí đích trong bán kính 20 cm.'},
-  canh_tay_2: {ref: 'KNTT Bài 4 · H4.4 (2, 5)', title: 'Cánh tay chính (2) & Xi-lanh nâng hạ (5)', desc: 'Chất lỏng bơm vào xi-lanh (5) đẩy cơ cấu chấp hành (7) nâng/hạ cánh tay (2); nếu D₂ > D₁ thì lực nâng F₂ được khuếch đại gấp (D₂/D₁)² lần.'},
-  ngam_gap_3: {ref: 'KNTT Bài 4 · H4.2 & H4.4 (3, 4)', title: 'Ngàm gắp đối xứng (3) & Xi-lanh kẹp (4)', desc: 'Pít-tông xi-lanh (4) đẩy thanh răng/khâu nối làm 2 ngàm (3) xoay ngược chiều nhau kẹp chặt lon nhôm không trượt.'},
-  ban_dap_lo_xo: {ref: 'Cánh Diều Bài 4 · H4.3 (1, 2, 3)', title: 'Chân đế 400×400 (1), Lò xo hồi vị (2) & Bàn đạp (3)', desc: 'Người dùng nhấn chân lên bàn đạp (3) không cần chạm tay vào vòi lọ; khi nhả chân, lò xo nén (2) tự đẩy toàn bộ cơ cấu trở về vị trí ban đầu.'},
-  tru_thanh_dan: {ref: 'Cánh Diều Bài 4 · H4.3 (4, 5, 6)', title: 'Trụ đỡ 850 mm (5), Đai giữ (4) & Thanh dẫn (6)', desc: 'Thanh dẫn thép 10×10×800 mm (6) trượt thẳng đứng trong các đai giữ (4) dọc trụ (5), truyền chuyển động từ bàn đạp lên cần ép.'},
-  can_ep_lo_8: {ref: 'Cánh Diều Bài 4 · H4.1 & H4.3 (7, 8)', title: 'Giá giữ lọ sát khuẩn (7) & Cần ép 160×20×3 (8)', desc: 'Cần ép (8) bắt vít chặt đầu trên thanh dẫn (6), đè thẳng xuống vòi bơm lọ sát khuẩn ở độ cao ~900 mm, chống lây nhiễm chéo nơi công cộng.'},
-  ban_may_vit_me: {ref: 'KNTT Bài 6 · H6.2 & H6.5b', title: 'Bàn máy X–Y & Vít me đai ốc bi phản hồi kín', desc: 'Hệ dẫn động Servo quay vít me bi dịch chuyển bàn máy độ chính xác tới phần nghìn mm và gửi xung cảm biến phản hồi về Bộ điều khiển.'},
-  truc_chinh_dao: {ref: 'KNTT Bài 5–6 · H5.7 & H6.8b', title: 'Đầu trục chính Z, Dao phay & Vòi tưới làm mát', desc: 'Trục chính quay tốc độ cao thực hiện chương trình CAM–CNC tạo bề mặt 3D phức tạp; vòi tưới dung dịch làm mát giảm nhiệt và mòn dao.'},
-  atc_u_dao: {ref: 'KNTT Bài 6 · H6.6b & H6.7', title: 'Ụ chứa dao & Cơ cấu thay dao tự động (ATC)', desc: 'Ổ đĩa tích 8–24 dao phay/khoan/taro; khi gặp lệnh M06, tay gắp đôi tự động hoán đổi dao trên trục chính trong vài giây.'},
-  bang_dieu_khien: {ref: 'KNTT H6.3–6.4 · CD H6.7', title: 'Bảng điều khiển CNC & Cổng đầu vào (USB/Ethernet)', desc: 'Bộ não máy tính thu nhỏ đọc tệp mã G-code từ USB/mạng LAN, giải mã nội suy đường chạy dao và hiển thị tọa độ X–Y–Z thời gian thực.'},
-  mam_cap_tien: {ref: 'Cánh Diều Bài 7 · H7.1 & H7.3 (2, 3)', title: 'Ụ trước (2) & Mâm cặp 3 chấu thủy lực (3)', desc: 'Kẹp chặt phôi tròn xoay bằng áp lực thủy lực/khí nén và quay tốc độ vô cấp tạo chuyển động cắt chính Vc trên máy tiện CNC.'},
-  dau_revolve_6: {ref: 'Cánh Diều Bài 7 · H7.1 & H7.6 (4, 6)', title: 'Bàn dao X–Z (4) & Đầu tích dao xoay Revolve (6)', desc: 'Đầu Revolve gá tới 8–12 dao tiện/khoan đánh số thứ tự, xoay 360° hai chiều trên sống trượt nghiêng để đổi dao cực nhanh.'},
-  cuon_soi_fdm: {ref: 'KNTT H9.6a · CD H10.3 (5, 6, 10)', title: 'Cuộn nhựa nhiệt dẻo (10) & Con lăn kéo sợi (5, 6)', desc: 'Động cơ bước quay cặp con lăn (5) kéo sợi nhựa PLA/ABS Ø1,75 mm từ cuộn (10) qua ống dẫn (9) nạp liên tục vào đầu gia nhiệt.'},
-  dau_dun_fdm: {ref: 'KNTT H8.13 · CD H10.3 (3, 7, 11)', title: 'Đầu gia nhiệt – Đầu đùn (3, 7) & Bàn in Z (8, 11)', desc: 'Gia nhiệt 200–220°C nung chảy sợi nhựa và đùn từng lớp mỏng chồng lên nhau theo tệp .gcode; phần nhô >45° có kết cấu đỡ (H8.13).'},
-  be_nhua_sla: {ref: 'KNTT H9.3a · CD H10.1 (3, 4, 5, 10)', title: 'Thùng nhựa quang hoá lỏng (3, 5), Dao gạt (4) & Giá đỡ (10)', desc: 'Nhựa lỏng nhạy sáng đông cứng tức thì nơi tia laser chiếu tới; xong mỗi lớp, vít me (9) hạ giá đỡ (10) xuống 1 chiều dày lớp và dao gạt phủ nhựa mới.'},
-  laser_uv_sla: {ref: 'KNTT H9.3a · CD H10.1 (7, 8)', title: 'Nguồn phát Laser UV & Bộ gương quét (7, 8)', desc: 'Quét chùm tia laser bước sóng UV chính xác từng điểm trên mặt thoáng nhựa lỏng, cho độ phân giải và độ bóng bề mặt cao nhất (hàm chỉnh nha H9.5).'},
-  buong_bot_sls: {ref: 'KNTT H9.8b · CD H10.5 (2..6, 12, 13)', title: 'Hai buồng bột & Thanh cán / Trục rải bột (6)', desc: 'Vít me buồng cấp (2) đẩy bột đi lên, trục rải (6) lăn ngang phủ lớp bột phẳng sang buồng in, vít me chi tiết (13) hạ xuống từng lớp — lớp bột thừa tự đỡ chi tiết!'},
-  laser_thieu_ket: {ref: 'KNTT H9.8b · CD H10.5 (7, 9, 10)', title: 'Hệ thống Laser công suất cao thiêu kết bột (9, 10)', desc: 'Chiếu tia laser nhiệt độ cao làm nóng chảy và dính kết trực tiếp bột kim loại/gốm/polyamide thành chi tiết cơ khí bền chắc (chụp răng kim loại H9.9).'},
+  bom_chu_dong: {ref: 'KNTT Bài 4 · H4.1 & H4.4', title: 'Cụm 3 Xi-lanh chủ động & Ống dẫn thủy lực kín', desc: 'Ấn pít-tông diện tích A₁ đi đoạn s₁ tạo áp suất p = F₁/A₁ truyền qua 3 ống dẫn mềm nối kín tới tận đuôi 3 xi-lanh chấp hành (4, 5, 6).'},
+  cot_xoay_1: {ref: 'KNTT Bài 4 · H4.3–4.4 (1,6,8)', title: 'Cột xoay khung đôi (1) & Tay quay – Con trượt (6, 8)', desc: 'Con trượt cần pít-tông xi-lanh (6) đẩy thanh truyền cứng (8) chiều dài bất biến L₈ = 68 mm làm quay tay quay cột (1) góc 54° không rơ.'},
+  canh_tay_2: {ref: 'KNTT Bài 4 · H4.4 (2, 5)', title: 'Khung cánh tay (2), Chốt bản lề & Xi-lanh nâng (5)', desc: 'Khi tăng tỉ số đường kính D₂/D₁, đường kính xi-lanh chấp hành (5) lớn gấp D₂/D₁ lần → lực nâng F₂ tăng (D₂/D₁)² lần, hành trình s₁ dài gấp (D₂/D₁)² lần s₂.'},
+  ngam_gap_3: {ref: 'KNTT Bài 4 · H4.2 & H4.4 (3, 4, 7)', title: 'Cơ cấu Thanh răng – Bánh răng (7) & 2 Ngàm gắp (3, 4)', desc: 'Cần pít-tông xi-lanh (4) đẩy thanh răng hai phía (7) ăn khớp quay 2 bánh răng đối xứng làm 2 ngàm (3) khép đồng tâm kẹp chặt lon nhôm.'},
+  ban_dap_lo_xo: {ref: 'Cánh Diều Bài 4 · H4.2–4.3 (1,2,3)', title: 'Chân đế 400×400 (1), Lò xo hồi vị (2) & Bàn đạp (3)', desc: 'H4.2b đạp trực tiếp kéo thanh dẫn đi xuống; H4.2a đạp mũi đòn bẩy quanh gối bản lề đẩy thanh truyền sau trụ đi lên. Nhả chân lò xo (2) tự hồi vị.'},
+  tru_thanh_dan: {ref: 'Cánh Diều Bài 4 · H4.3 (4, 5, 6)', title: 'Trụ 40×60×850 (5), Đai giữ (4) & Thanh dẫn cứng 800 (6)', desc: 'Thanh dẫn thép 10×10×800 mm (6) giữ nguyên chiều dài vật rắn, trượt thẳng đứng trong lòng 3 đai giữ (4), tách biệt hoàn toàn với hai tay giá đỡ lọ.'},
+  can_ep_lo_8: {ref: 'Cánh Diều Bài 4 · H4.1–4.3 (7, 8)', title: 'Giá giữ lọ tay đôi (7) & Cần ép bắt vít 160×20×3 (8)', desc: 'Cần ép (8) bắt bu-lông cứng vào đầu trên thanh dẫn (hoặc làm đòn bẩy đỉnh trụ ở H4.2a), ép thẳng đầu vòi bơm ở cao độ 900 mm không cần chạm tay.'},
+  ban_may_vit_me: {ref: 'KNTT H6.2, H6.5b, H7.4–7.5', title: 'Bàn máy X–Y, Ê-tô kẹp phôi, Gốc W (G54) & Vít me Encoder', desc: 'Động cơ Servo quay vít me bi X–Y trên ray trượt tuyến tính, đầu trục gắn Encoder gửi phản hồi vị trí/tốc độ về MCU; phôi kẹp chặt trên Ê-tô tại gốc W.'},
+  truc_chinh_dao: {ref: 'KNTT Bài 5–6 · H5.4, H5.7 & H6.8b', title: 'Trục chính Z, Dao phay ngón Ø12 & Bóc rãnh phôi thật', desc: 'Đầu trục chính trượt trên sống trượt đứng Z, dao phay quay tốc độ cao bóc lớp kim loại sâu 6 mm tạo rãnh biên dạng thật kèm tia tưới nguội M08.'},
+  atc_u_dao: {ref: 'KNTT Bài 6 · H6.6b & H6.7', title: 'Ổ tích 8 dao & Tay gắp đôi thay dao tự động (ATC)', desc: 'Khi thực thi lệnh T01 M06, tay gắp chữ S hai đầu kẹp đồng thời rút dao cũ và lắp dao mới vào côn trục chính chỉ trong vài giây.'},
+  bang_dieu_khien: {ref: 'KNTT H6.3–6.4 · CD H6.3–6.5, H7.5', title: 'Bộ điều khiển máy CNC (MCU: Khối DPU + CLU)', desc: 'Đọc chương trình G-code từ USB/RS232/LAN, nội suy tuyến tính G01 – cung tròn G02 và khép vòng phản hồi kín với cảm biến Encoder các trục.'},
+  mam_cap_tien: {ref: 'Cánh Diều Bài 6–7 · H6.6, H7.3–7.4', title: 'Ụ trước (2), Mâm cặp 3 chấu (3) & Ụ động chống tâm', desc: 'Động cơ truyền đai quay trục chính mang mâm cặp 3 chấu kẹp phôi tròn xoay (có cảm biến tốc độ đuôi trục); ụ động bên phải định tâm mặt đầu gốc W.'},
+  than_bang_nghieng: {ref: 'Cánh Diều Bài 7 · H7.1 & H7.2 (1)', title: 'Thân máy băng nghiêng 35° & Sống trượt dẫn hướng', desc: 'Mặt băng máy nghiêng 35° gắn 2 cặp sống trượt thép tôi cứng và vít me bi trục Z giúp chịu lực cắt lớn và thoát phoi rơi thẳng xuống máng.'},
+  dau_revolve_6: {ref: 'Cánh Diều Bài 7–8 · H7.6 & H8.8', title: 'Bàn trượt X–Z (4) & Đầu tích dao xoay Revolve 8 dao (6)', desc: 'Đài dao Revolve lắp đủ dao tiện ngoài #1, tiện tinh #3, cắt rãnh #5 đã đo bù chiều dài; xoay 360° đưa mũi hợp kim bóc phôi Ø48 → Ø36 → Ø24 mm.'},
+  cuon_soi_fdm: {ref: 'KNTT H9.6a · CD H10.3 (5, 6, 9, 10)', title: 'Cuộn sợi PLA Ø1,75 (10), Ống dẫn động & Con lăn kéo (5)', desc: 'Cặp con lăn khía răng (5) quay ngược chiều kéo sợi nhựa PLA mềm mại theo chuyển động thực của đầu in trên hệ cổng trục X–Y.'},
+  dau_dun_fdm: {ref: 'KNTT H8.9, H8.13, H11.8 · CD Bảng 12.1', title: 'Hệ cổng trục X–Y, Đầu đùn 210°C & Lưới điền đầy Infill', desc: 'Thanh ngang X trượt trên 2 ray Y, đầu đùn trượt trên thanh X (0,00 mm rời ray), đùn Vành Brim + Viền ngoài Wall + Lõi lưới Infill % + Đỡ Support >45°.'},
+  be_nhua_sla: {ref: 'KNTT H9.3a · CD H10.1 (3, 4, 5, 9, 10)', title: 'Bể nhựa lỏng (3,5), Dao gạt phủ lớp (4) & Cần chữ L (10)', desc: 'Xong mỗi lớp, tay đỡ chữ L vòng qua miệng bể hạ bàn đục lỗ (10) xuống Δh (không chạm vách bể), rồi dao gạt (4) lướt ngang phủ lớp nhựa lỏng phẳng mới.'},
+  laser_uv_sla: {ref: 'KNTT H9.3a · CD H10.1 (7, 8)', title: 'Ống phóng Laser UV ngang & Gương quét phản xạ Galvo 45°', desc: 'Nguồn Laser UV bắn tia ngang vào gương điện kế Galvo nghiêng 45° xoay vi sai 2 trục để lái chùm tia tím đông cứng chính xác từng nét trên mặt nhựa.'},
+  buong_bot_sls: {ref: 'KNTT H9.8b · CD H10.5 (2..8, 12, 13)', title: 'Hai xi-lanh buồng bột vách kín & Trục rải bột quay (6)', desc: 'Pít-tông buồng cấp (3) đẩy bột đi lên, trục rải (6) vừa lăn ngang vừa tự quay tròn cán bột sang buồng in (12) hạ xuống; bột chưa thiêu kết tự đỡ chi tiết.'},
+  laser_thieu_ket: {ref: 'KNTT H9.8b · CD H10.5 (9, 10)', title: 'Nguồn Laser công suất cao & Hệ quang học gương quét SLS', desc: 'Tia Laser qua gương quét Galvo 45° và thấu kính hội tụ (9) nung chảy thiêu kết trực tiếp hạt bột kim loại/polyamide thành chi tiết cơ khí bền chắc.'},
+};
+
+const P_1A = {
+  prompt: 'DỰ ĐOÁN THỦY LỰC PASCAL (1A · KNTT Bài 4): Khi tăng đường kính xi-lanh nâng D₂ gấp 1,5 lần xi-lanh bơm tay D₁ (D₂/D₁ = 1,5), lực nâng F₂ và hành trình thay đổi thế nào?',
+  options: ['Lực nâng giảm 1,5 lần', 'Lực nâng F₂ tăng gấp 1,5² = 2,25 lần nhưng hành trình bơm tay s₁ phải đẩy dài gấp 2,25 lần s₂ (A₁s₁ = A₂s₂)', 'Cả lực và hành trình cùng tăng 2,25 lần'],
+  ans: 1, conclusion: 'Chuẩn xác! Đường kính xi-lanh chấp hành tăng 1,5 lần thì tiết diện A₂ tăng 2,25 lần: lợi 2,25 lần về lực thì thiệt 2,25 lần về đường đi!',
+  setup: {station: 'cd1_project', projMode: 'hyd_arm', cylRatio: 1.5, prog: 0.45},
+};
+const P_1B = {
+  prompt: 'DỰ ĐOÁN CƠ CẤU SÁT KHUẨN (1B · Cánh Diều Hình 4.2a/b): Cơ cấu dẫn động qua 2 đòn bẩy có chốt bản lề (Hình 4.2a) khác cơ cấu kéo trực tiếp (Hình 4.2b) ở điểm nào?',
+  options: ['Đạp mũi bàn đạp xuống → đuôi đòn bẩy dưới đẩy thanh truyền sau trụ đi LÊN → bẩy đòn bẩy đỉnh trụ ép vòi xuống và giúp giảm lực đạp chân', 'Thanh dẫn thép tự co ngắn chiều dài như cao su', 'Không cần lò xo hồi vị (2)'],
+  ans: 0, conclusion: 'Chính xác (CD tr.23 Hình 4.2a)! Hai đòn bẩy đảo chiều biến chuyển động đẩy lên phía sau trụ thành lực ép xuống ở đầu vòi và lợi lực theo tỉ số cánh tay đòn!',
+  setup: {station: 'cd1_project', projMode: 'sanitizer_pedal', pedalLink: 'lever', pedalPct: 86, auto: false},
+};
+const P_2A = {
+  prompt: 'DỰ ĐOÁN PHAY CNC 3 TRỤC (2A · KNTT Bài 6–7): Vì sao trước khi bấm chạy tự động chương trình G-code phải kẹp chặt phôi trên Ê-tô và cài đặt gốc phôi W (G54)?',
+  options: ['Để Bộ điều khiển biết chính xác điểm chuẩn (0,0,0) trên phôi thực tế kết hợp vòng phản hồi Encoder dẫn dao bóc đúng tọa độ bản vẽ CAM', 'Vì máy phay CNC không có trục Z', 'Để bỏ qua bước đo chiều dài dao'],
+  ans: 0, conclusion: 'Chuẩn xác (KNTT Hình 6.2 & 7.5)! Gốc phôi W (G54) ánh xạ tọa độ chương trình CAM lên phôi thật, còn vòng phản hồi kín Encoder giữ độ chính xác micromét!',
+  setup: {station: 'cd2_cnc', cncMode: 'mill_3axis', prog: 0.56},
+};
+const P_2B = {
+  prompt: 'DỰ ĐOÁN TIỆN CNC REVOLVE (2B · Cánh Diều Bài 5–8): Chương trình G-code gia công trên máy tiện CNC 2 trục sử dụng các trục tọa độ và chế độ lượng chạy dao nào?',
+  options: ['Dùng cả 3 trục X, Y, Z như máy phay đứng', 'Chỉ dùng 2 trục X (ăn dao hướng kính xác định đường kính Ø) và Z (dọc tâm trục chính), thường dùng G95 (mm/vòng) với gốc W tại tâm mặt đầu phôi', 'Chỉ có 1 trục quay duy nhất'],
+  ans: 1, conclusion: 'Chính xác (CD Hình 5.3 & 6.6)! Máy tiện CNC 2 trục tuyệt đối không có trục Y: X quy định đường kính bậc tiện và Z quy định chiều dài dọc trục!',
+  setup: {station: 'cd2_cnc', cncMode: 'lathe_revolve', prog: 0.68},
+};
+const P_3A = {
+  prompt: 'DỰ ĐOÁN CẮT LỚP SLICER FDM (3A · KNTT Bài 11 & CD Bài 12): Khi tăng Tỉ lệ điền đầy (Infill Density %) từ 20% lên 80% và giảm chiều dày lớp Δh từ 0,30 xuống 0,10 mm thì sao?',
+  options: ['Thời gian in nhanh hơn và tốn ít nhựa hơn', 'Chi tiết đặc chắc, bề mặt mịn hơn nhưng số lớp cắt, khối lượng nhựa PLA và thời gian in đều tăng mạnh', 'Không ảnh hưởng gì tới lưới bên trong vật in'],
+  ans: 1, conclusion: 'Chuẩn xác (KNTT Hình 11.8 & CD Bảng 12.1)! Mật độ lưới Infill cao làm lõi đặc hơn và Δh mỏng làm tăng số lớp quét nên thời gian in tăng tỉ lệ nghịch với Δh!',
+  setup: {station: 'cd3_print3d', printMode: 'fdm', infillPct: 80, layerHmm: 0.10, prog: 0.58},
+};
+const P_3B = {
+  prompt: 'DỰ ĐOÁN QUANG HOÁ SLA (3B · Cánh Diều Hình 10.1): Ngay sau khi trục vít (9) hạ bàn in (10) xuống thêm 1 lớp Δh trong bể nhựa lỏng, bộ phận nào hoạt động trước khi Laser UV quét?',
+  options: ['Dao gạt (4) quét ngang phủ đều một lớp nhựa quang hoá lỏng phẳng lên trên mặt lớp vừa đông cứng', 'Trục chính mâm cặp 3 chấu quay', 'Cuộn sợi PLA nung ở 210°C'],
+  ans: 0, conclusion: 'Chính xác (CD tr.50 Hình 10.1)! Dao gạt (4) phủ phẳng mặt thoáng nhựa lỏng rồi gương quét Galvo (8) mới phản xạ tia Laser UV đông cứng lớp kế tiếp!',
+  setup: {station: 'cd3_print3d', printMode: 'sla', prog: 0.63},
+};
+const P_3C = {
+  prompt: 'DỰ ĐOÁN THIÊU KẾT BỘT SLS (3C · KNTT H9.8b & CD H10.5): Vì sao công nghệ SLS in được chi tiết kim loại có vách nhô phức tạp mà KHÔNG cần tạo cột kết cấu đỡ (support)?',
+  options: ['Vì in trong chân không không trọng lực', 'Vì chính khối bột chưa thiêu kết bao kín xung quanh trong buồng xi-lanh chi tiết (7, 12) tự nâng đỡ mọi phần nhô của vật in', 'Vì dùng keo giấy'],
+  ans: 1, conclusion: 'Chuẩn xác! Trong buồng xi-lanh SLS kín, lớp bột xung quanh không bị tia Laser chiếu tới đóng vai trò giá đỡ tự nhiên hoàn hảo cho các lớp trên!',
+  setup: {station: 'cd3_print3d', printMode: 'sls', prog: 0.70},
 };
 
 export const PREDICTIONS = {
-  cd1_project: {
-    prompt: 'DỰ ĐOÁN THỦY LỰC PASCAL (Bài 4): Nếu xi-lanh nâng cánh tay có đường kính D₂ gấp 1,5 lần xi-lanh bơm tay D₁ (D₂/D₁ = 1,5), lực nâng và hành trình thay đổi thế nào?',
-    options: ['Lực nâng giảm đi 1,5 lần', 'Lực nâng F₂ tăng gấp 1,5² = 2,25 lần nhưng hành trình pít-tông s₂ ngắn đi 2,25 lần (bảo toàn thể tích A₁s₁ = A₂s₂)', 'Cả lực nâng và hành trình đều tăng 2,25 lần'],
-    ans: 1, conclusion: 'Chuẩn xác! Theo định luật Pascal F₂/F₁ = A₂/A₁ = (D₂/D₁)² = 2,25: lợi 2,25 lần về lực thì thiệt 2,25 lần về đường đi!',
-    setup: {station: 'cd1_project', projMode: 'hyd_arm', cylRatio: 1.5, prog: 0.45},
-  },
-  cd2_cnc: {
-    prompt: 'DỰ ĐOÁN QUY TRÌNH CNC (Bài 6–8): Vì sao máy CNC đạt độ chính xác lặp lại vượt trội so với máy công cụ vạn năng điều khiển tay?',
-    options: ['Vì máy CNC có vòng lặp Hệ thống phản hồi đo vị trí/tốc độ thực của bàn máy gửi liên tục về Bộ điều khiển để hiệu chỉnh vít me Servo', 'Vì máy CNC không dùng dao cắt kim loại', 'Vì máy CNC không cần cài đặt gốc phôi và đo bù dao'],
-    ans: 0, conclusion: 'Chính xác (Hình 6.2 KNTT)! Vòng phản hồi kín (Encoder → Bộ điều khiển → Servo vít me bi) giữ sai số vị trí ở mức micromét!',
-    setup: {station: 'cd2_cnc', cncMode: 'mill_3axis', prog: 0.55},
-  },
-  cd3_print3d: {
-    prompt: 'DỰ ĐOÁN CÔNG NGHỆ IN 3D (Bài 9–10): Công nghệ in 3D nào chế tạo được chi tiết từ BỘT KIM LOẠI phức tạp mà KHÔNG cần in thêm cột kết cấu đỡ (support)?',
-    options: ['Đùn sợi nhựa nóng chảy FDM', 'Quang hoá nhựa lỏng SLA', 'Thiêu kết bột bằng tia laser SLS — vì lớp bột chưa thiêu kết xung quanh tự nâng đỡ phần nhô của chi tiết'],
-    ans: 2, conclusion: 'Chuẩn xác (KNTT H9.8b & Cánh Diều H10.5)! Trong buồng bột SLS, chính khối bột xung quanh làm giá đỡ tự nhiên cho các hốc và vách treo!',
-    setup: {station: 'cd3_print3d', printMode: 'sls', prog: 0.72},
-  },
+  cd1_project: P_1A, hyd_arm: P_1A, sanitizer_pedal: P_1B,
+  cd2_cnc: P_2A, mill_3axis: P_2A, lathe_revolve: P_2B,
+  cd3_print3d: P_3C, fdm: P_3A, sla: P_3B, sls: P_3C,
 };
 
 export const CD_QUIZ = [
-  {q: 'Trong dự án Tay gắp thủy lực (KNTT Hình 4.4), để xoay toàn bộ cột (1) đưa vật gắp sang vị trí khác, xi-lanh thủy lực (6) kết hợp với cơ cấu nào?', opts: ['Bộ truyền đai thang', 'Thanh truyền (8) theo nguyên lí tay quay – con trượt (Hình 4.3)', 'Cơ cấu cam phẳng'], ans: 1, exp: 'Theo KNTT tr.20 Hình 4.3–4.4: pít-tông xi-lanh (6) tịnh tiến kéo/đẩy thanh truyền (8) làm quay cột (1).'},
-  {q: 'Trong bản vẽ Dụng cụ lấy dung dịch sát khuẩn đạp chân (Cánh Diều Hình 4.3 tr.24), chi tiết số (2) lắp dưới bàn đạp có nhiệm vụ gì?', opts: ['Giữ lọ dung dịch', 'Lò xo hồi vị tự đẩy bàn đạp (3), thanh dẫn (6) và cần ép (8) trở về vị trí ban đầu khi nhả chân', 'Tăng ma sát dưới đế'], ans: 1, exp: 'Lò xo hồi vị (2) đặt giữa chân đế (1) và bàn đạp (3) giúp cần ép (8) tự nhả khỏi đầu vòi sau mỗi lần đạp.'},
-  {q: 'Chuỗi chuyển giao dữ liệu đúng từ thiết kế đến gia công tự động trong Chuyên đề 2 là gì?', opts: ['CAD (Thiết kế bản vẽ/mô hình số) → CAM (Lập đường chạy dao & xuất mã lệnh) → CNC (Điều khiển máy gia công chi tiết)', 'CNC → CAM → CAD', 'CAM → CAD → Đúc cát'], ans: 0, exp: 'CAD tạo mô hình hình học, CAM xuất đường chạy dao/mã G-code, và máy CNC thực thi cắt gọt thành sản phẩm thật.'},
-  {q: 'Theo sơ đồ cấu trúc chung của máy CNC (KNTT Hình 6.2 tr.27), bộ phận nào đo vị trí và tốc độ thực tế trên Máy công cụ gửi ngược về Bộ điều khiển máy?', opts: ['Cổng đầu vào USB', 'Hệ thống phản hồi (cảm biến/encoder vòng kín)', 'Vòi tưới dung dịch làm mát'], ans: 1, exp: 'Hệ thống phản hồi đo đạc thông tin quá trình gia công và gửi về Bộ điều khiển để bù trừ sai lệch tức thời.'},
-  {q: 'Trên máy tiện CNC (Cánh Diều Hình 7.6 tr.37), cơ cấu tích dao kiểu Revolve có đặc điểm gì?', opts: ['Chỉ lắp được 1 dao cố định', 'Gá lắp tới 8–12 dao đánh số thứ tự và xoay tròn 360° hai chiều để thay dao nhanh nhất', 'Chỉ dùng để kẹp phôi'], ans: 1, exp: 'Đầu tích dao Revolve lắp nhiều loại dao tiện, khoan, móc lỗ và xoay hai chiều đưa đúng số dao vào vị trí cắt.'},
-  {q: 'Bản chất khác biệt cốt lõi của Công nghệ In 3D so với Gia công cắt gọt CNC truyền thống là gì?', opts: ['Bóc tách phoi từ khối phôi đặc', 'Gia công bồi đắp (Additive Manufacturing): xếp chồng và liên kết vật liệu từng lớp mỏng từ tệp thiết kế 3D (.stl → .gcode)', 'Bắt buộc phải làm khuôn đúc kim loại trước'], ans: 1, exp: 'In 3D tạo vật thể bằng cách bồi đắp liên kết từng lớp tiết diện 2D chồng lên nhau, tiết kiệm vật liệu và tạo được hốc rỗng phức tạp.'},
-  {q: 'Theo sơ đồ phân loại KNTT Hình 9.2 & Cánh Diều Bài 10, trạng thái vật liệu ban đầu của 3 công nghệ SLA – FDM – SLS lần lượt là gì?', opts: ['Lỏng (nhựa quang hoá) – Rắn dạng sợi (nhựa nhiệt dẻo) – Bột (kim loại/gốm/nhựa)', 'Bột – Lỏng – Khí', 'Đều dùng dây thép đặc'], ans: 0, exp: 'SLA quang hoá nhựa lỏng bằng tia laser UV; FDM nung chảy đùn sợi nhựa rắn; SLS dùng laser thiêu kết vật liệu dạng bột.'},
-  {q: 'Khi in chi tiết có phần nhô nghiêng lớn hơn 45° trên máy in 3D công nghệ FDM (KNTT Hình 8.13 tr.41), phần mềm cắt lớp phải tạo thêm gì?', opts: ['Mâm cặp 3 chấu', 'Kết cấu đỡ (Support) dạng rỗng để đỡ lớp nhựa nóng chảy không bị sập và bẻ bỏ sau khi in xong', 'Bể nhựa lỏng UV'], ans: 1, exp: 'Với góc treo > 45° trên FDM (và SLA), cần kết cấu đỡ (Hình 8.13) để nâng đỡ các lớp đùn lơ lửng.'},
+  {q: 'Trong dự án Tay gắp thủy lực (KNTT Hình 4.2–4.4), cơ cấu nào biến chuyển động tịnh tiến của cần pít-tông xi-lanh (4) thành chuyển động khép đối xứng của 2 ngàm gắp (3)?', opts: ['Bộ truyền đai dẹt', 'Thanh răng hai phía (7) ăn khớp với cặp bánh răng gắn trên chốt quay 2 ngàm gắp', 'Trục khuỷu động cơ đốt trong'], ans: 1, exp: 'Theo KNTT tr.19 Hình 4.2: cần pít-tông đẩy thanh răng hai phía ăn khớp quay 2 bánh răng ngược chiều nhau giúp 2 ngàm kẹp đồng tâm.'},
+  {q: 'Trong Dụng cụ lấy dung dịch sát khuẩn đạp chân (Cánh Diều Hình 4.2–4.3), thanh dẫn (6) bằng thép 10×10×800 mm hoạt động theo nguyên tắc cơ học nào?', opts: ['Co ngắn chiều dài như dây cao su', 'Giữ nguyên chiều dài vật rắn 800 mm, trượt tịnh tiến thẳng đứng trong các đai giữ (4) và tự hồi vị nhờ lò xo nén (2)', 'Quay tròn quanh trục ngang'], ans: 1, exp: 'Thanh dẫn thép (6) là khâu rắn trượt dọc trong đai giữ (4) truyền chuyển động từ bàn đạp lên cần ép (8) bắt vít ở đầu trên.'},
+  {q: 'Chuỗi chuyển giao dữ liệu chuẩn từ thiết kế đến gia công tự động trong Chuyên đề 2 là gì?', opts: ['CAD (Thiết kế mô hình số 2D/3D) → CAM (Tính đường chạy dao, mô phỏng & xuất G-code) → CNC (Điều khiển máy gia công sản phẩm)', 'CNC → CAM → CAD', 'CAM → Đúc cát → CAD'], ans: 0, exp: 'Theo cả KNTT Bài 5 & Cánh Diều Bài 5: CAD cung cấp hình học cho CAM xuất chương trình NC (G-code) nạp vào máy CNC.'},
+  {q: 'Theo sơ đồ cấu trúc chung của máy CNC (KNTT Hình 6.2 & Cánh Diều Hình 6.3), vòng phản hồi kín thực hiện chức năng gì?', opts: ['Chỉ bật đèn chiếu sáng', 'Các cảm biến/Encoder đo vị trí và tốc độ thực tế của bàn máy/dụng cụ cắt gửi liên tục về MCU để so sánh và sửa sai lệch tức thời', 'Thay thế hoàn toàn dao cắt'], ans: 1, exp: 'MCU so sánh tín hiệu tham chiếu với tín hiệu phản hồi vị trí & vận tốc để điều chỉnh động cơ Servo vít me bi chính xác tới micromét.'},
+  {q: 'Điểm khác biệt cốt lõi của chương trình G-code Tiện CNC 2 trục (Cánh Diều Hình 5.3) so với Phay CNC 3 trục là gì?', opts: ['Máy tiện CNC 2 trục chỉ lập trình theo 2 trục X (đường kính hướng kính) và Z (chiều dài dọc tâm trục chính), không có trục Y', 'Máy tiện không có trục Z', 'Máy tiện không quay phôi'], ans: 0, exp: 'Trên máy tiện CNC 2 trục, phôi quay tròn trên mâm cặp 3 chấu còn bàn dao Revolve di chuyển theo 2 phương X (hướng kính) và Z (dọc trục).'},
+  {q: 'Trên máy in 3D công nghệ FDM (KNTT Hình 8.9 & Cánh Diều Hình 10.3), hệ truyền động cổng trục X–Y dẫn đầu đùn di chuyển như thế nào?', opts: ['Đầu đùn bay tự do rời khỏi thanh ray', 'Thanh dẫn hướng ngang trục X trượt dọc trên 2 ray trục Y hai bên, đồng thời mang đầu đùn trượt dọc trên thanh X', 'Đầu đùn đứng yên hoàn toàn'], ans: 1, exp: 'Kết cấu thanh X trượt trên cặp ray Y kết hợp bàn in hạ theo trục vít me Z tạo đủ 3 chuyển động vuông góc X–Y–Z chính xác.'},
+  {q: 'Theo KNTT Hình 9.2 & Cánh Diều Bài 10, trạng thái vật liệu ban đầu và cơ cấu phủ lớp của SLA và SLS khác nhau thế nào?', opts: ['SLA dùng dao gạt phủ nhựa quang hoá LỎNG và tia Laser UV; SLS dùng trục rải cán vật liệu dạng BỘT giữa 2 xi-lanh và Laser công suất cao thiêu kết', 'Cả hai đều dùng sợi nhựa PLA rắn cuộn tròn', 'SLA không dùng tia sáng'], ans: 0, exp: 'SLA đông cứng nhựa lỏng nhạy sáng UV từng lớp có dao gạt (4); SLS cán bột từ xi-lanh cấp sang xi-lanh chi tiết bằng trục rải (6) rồi thiêu kết Laser.'},
+  {q: 'Trong phần mềm cắt lớp Slicer như Ultimaker Cura (KNTT Bài 11 Hình 11.8 & Cánh Diều Bài 12 Bảng 12.1), thông số Infill Density (ví dụ 20% Grid/Zig-Zag) quy định điều gì?', opts: ['Nhiệt độ phòng học', 'Mức độ điền đầy cấu trúc lưới bên trong lòng vật thể in (nằm trong lớp vỏ đường viền Wall), quyết định độ rỗng/đặc, khối lượng và thời gian in', 'Đường kính mâm cặp máy tiện'], ans: 1, exp: 'Infill tạo lõi lưới rỗng thông minh bên trong đường viền Wall giúp tiết kiệm nhựa và giảm thời gian in mà vẫn đảm bảo độ cứng vững.'},
 ];

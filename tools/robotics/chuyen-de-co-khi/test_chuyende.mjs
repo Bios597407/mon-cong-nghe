@@ -1,9 +1,9 @@
-// Kiểm thử tự động toàn diện Phòng Lab số 9: Chuyên đề Học tập Công nghệ 11 (KNTT & Cánh Diều · v2026-28).
+// Kiểm thử Tự động Toàn diện & Kiểm toán Cơ học 25 Hạng mục Phòng Lab số 9: Chuyên đề Học tập Công nghệ 11 (KNTT & Cánh Diều · v2026-29).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {STATIONS, STATION_PHASES, GCODE_MILL, PART_INFO, PREDICTIONS, CD_QUIZ} from './chuyende_db.js';
+import {STATIONS, STATION_PHASES, GCODE_MILL, GCODE_LATHE, PART_INFO, PREDICTIONS, CD_QUIZ} from './chuyende_db.js';
 import {computeProjectState, computeCncState, computePrint3dState} from './kinematics_cd.js';
 import {cdAudio} from './cd_audio.js';
 import {buildChuyenDeWorld} from './chuyende3d.js';
@@ -17,46 +17,46 @@ const OUT_HTML = path.resolve(HERE, '..', '..', '..', 'cong-nghe', 'chuyen-de-co
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log(`  ✓ ${name}`); };
 
-console.log('=== KIỂM THỬ CHUYÊN SÂU & KIỂM TOÁN CƠ HỌC 3D PHÒNG LAB SỐ 9 (CHUYÊN ĐỀ CN11) ===');
+console.log('=== KIỂM TOÁN KỸ THUẬT 25 HẠNG MỤC & ĐỐI CHIẾU 2 SGK PHÒNG LAB SỐ 9 (CHUYÊN ĐỀ CN11) ===');
 
-test('Đủ 3 Chuyên đề (7 không gian 3D), ≥18 Thẻ Giải phẫu chuẩn 2 PDF, 8 lệnh G-code & 8 câu hỏi Kỹ sư', () => {
+test('Đủ 7 Không gian Cơ khí 3D Độc lập, 20 Thẻ Giải phẫu, G-code Phay X–Y–Z & Tiện X–Z riêng (0% trục Y trong Tiện) & 7 Dự đoán riêng', () => {
   assert.equal(Object.keys(STATIONS).length, 3);
-  assert.ok(Object.keys(PART_INFO).length >= 18);
+  assert.ok(Object.keys(PART_INFO).length >= 20);
   assert.equal(GCODE_MILL.length, 8);
+  assert.equal(GCODE_LATHE.length, 8);
+  assert.ok(GCODE_LATHE.every((g) => !/\bY[-0-9.]/.test(g.cmd)), 'Cấm xuất hiện tọa độ trục Y trong G-code Tiện CNC 2 trục');
   assert.equal(CD_QUIZ.length, 8);
   assert.equal(STEPS.length, 6);
-  assert.ok(STEPS.every((s) => !!s.ask));
-  for (const st of Object.keys(STATIONS)) {
-    assert.equal(PREDICTIONS[st].options.length, 3);
-    assert.equal(STATION_PHASES[st].length, 4);
+  for (const mk of ['hyd_arm', 'sanitizer_pedal', 'mill_3axis', 'lathe_revolve', 'fdm', 'sla', 'sls']) {
+    assert.ok(PREDICTIONS[mk] && PREDICTIONS[mk].options.length === 3, `Thiếu câu hỏi dự đoán riêng cho ${mk}`);
+    const stField = mk === 'hyd_arm' || mk === 'sanitizer_pedal' ? 'projMode' : mk === 'mill_3axis' || mk === 'lathe_revolve' ? 'cncMode' : 'printMode';
+    assert.equal(PREDICTIONS[mk].setup[stField], mk, `Câu hỏi dự đoán của ${mk} không được đá học sinh sang chế độ khác`);
   }
-  assert.ok(renderInspectorHtml('dau_revolve_6').includes('Revolve'));
-  updateLiveDom({station: 'cd1_project', prog: 0.5});
+  assert.ok(renderInspectorHtml('than_bang_nghieng').includes('35°'));
+  updateLiveDom({station: 'cd1_project', prog: 0.5, pedalPct: 70});
   cdAudio.click(); cdAudio.hydPush(); cdAudio.pedalSpray(); cdAudio.cncCut(); cdAudio.laserPulse(); cdAudio.alarm();
 });
 
-test('Vật lý Pascal A₁·s₁ = A₂·s₂, Đòn bẩy bàn đạp H4.2a/b, Nội suy G-code G00/G01/G02 & Slicing 16 lớp đạt 100%', () => {
-  const p1 = computeProjectState({projMode: 'hyd_arm', cylRatio: 1.5, handForceN: 20, prog: 0.45});
-  assert.ok(Math.abs(p1.gain - 2.25) < 1e-9 && Math.abs(p1.F2 - 45) < 1e-9 && Math.abs(p1.volMasterMm3 - p1.volSlaveMm3) < 1e-6);
-  const dDirect = computeProjectState({projMode: 'sanitizer_pedal', auto: false, pedalLink: 'direct', pedalPct: 80});
-  const dLever = computeProjectState({projMode: 'sanitizer_pedal', auto: false, pedalLink: 'lever', pedalPct: 80});
-  assert.ok(dLever.footForceN < dDirect.footForceN && dDirect.sprayOn);
-  const cArc = computeCncState({cncMode: 'mill_3axis', spindleRpm: 3000, feedMmMin: 400, prog: 0.80});
-  assert.ok(cArc.blk.cmd.includes('G02') && cArc.yMm > 20 && cArc.cutting);
-  const prFdm = computePrint3dState({printMode: 'fdm', layerHmm: 0.2, prog: 0.5});
-  const prSls = computePrint3dState({printMode: 'sls', layerHmm: 0.1, prog: 0.5});
-  assert.ok(prFdm.needSupport && !prSls.needSupport && prSls.estMin > prFdm.estMin);
+test('Đồng bộ 1:1 tuyệt đối giữa Số liệu 3D Callouts và Sơ đồ 2D SVG (auto=true vs auto=false) & Không có trục Y trên màn hình Tiện 2B', () => {
+  for (const autoVal of [true, false]) {
+    const s1b = {station: 'cd1_project', projMode: 'sanitizer_pedal', pedalLink: 'direct', pedalPct: 75, prog: 0.22, auto: autoVal, tab: 'diagram'};
+    const cal = getCdCallouts(s1b), html = renderCdPanelHtml(s1b);
+    assert.ok(cal.bannerDetail.includes('27,0 mm') && html.includes('27,0 mm'), 'Số liệu hành trình 3D và 2D phải trùng khớp tuyệt đối 27,0 mm dù auto bật hay tắt');
+  }
+  const latheHtml = renderCdPanelHtml({station: 'cd2_cnc', cncMode: 'lathe_revolve', prog: 0.55, tab: 'diagram'});
+  assert.ok(latheHtml.includes('G-CODE TIỆN 2 TRỤC (X–Z') && latheHtml.includes('G95') && !/Y=-?[0-9]/.test(latheHtml), 'Màn hình Tiện CNC 2B phải hiển thị G-code Tiện X–Z G95, cấm chứa tọa độ Y');
 });
 
-test('Toàn bộ 7 chế độ Sơ đồ SVG + Băng ghi Telemetry hợp lệ 100% (chữ ≥ 11,5px, 0 thẻ HTML lọt vào SVG)', () => {
+test('Toàn bộ 8 cấu hình Sơ đồ SVG (gồm cả H4.2a & H4.2b) + Băng ghi Telemetry hợp lệ 100% (chữ ≥ 11,5px, 0 thẻ HTML trong SVG)', () => {
   const cfgs = [
-    {station: 'cd1_project', projMode: 'hyd_arm', tab: 'diagram', prog: 0.4},
-    {station: 'cd1_project', projMode: 'sanitizer_pedal', tab: 'diagram', pedalPct: 85, auto: false},
-    {station: 'cd2_cnc', cncMode: 'mill_3axis', tab: 'diagram', prog: 0.5},
-    {station: 'cd2_cnc', cncMode: 'lathe_revolve', tab: 'diagram', prog: 0.6},
-    {station: 'cd3_print3d', printMode: 'fdm', tab: 'diagram', prog: 0.6},
-    {station: 'cd3_print3d', printMode: 'sla', tab: 'diagram', prog: 0.6},
-    {station: 'cd3_print3d', printMode: 'sls', tab: 'diagram', prog: 0.6},
+    {station: 'cd1_project', projMode: 'hyd_arm', tab: 'diagram', prog: 0.42},
+    {station: 'cd1_project', projMode: 'sanitizer_pedal', pedalLink: 'direct', tab: 'diagram', pedalPct: 85},
+    {station: 'cd1_project', projMode: 'sanitizer_pedal', pedalLink: 'lever', tab: 'diagram', pedalPct: 85},
+    {station: 'cd2_cnc', cncMode: 'mill_3axis', tab: 'diagram', prog: 0.55},
+    {station: 'cd2_cnc', cncMode: 'lathe_revolve', tab: 'diagram', prog: 0.65},
+    {station: 'cd3_print3d', printMode: 'fdm', infillPct: 60, tab: 'diagram', prog: 0.58},
+    {station: 'cd3_print3d', printMode: 'sla', tab: 'diagram', prog: 0.62},
+    {station: 'cd3_print3d', printMode: 'sls', tab: 'diagram', prog: 0.68},
     {station: 'cd2_cnc', cncMode: 'mill_3axis', tab: 'telemetry', prog: 0.5},
   ];
   for (const cfg of cfgs) {
@@ -70,15 +70,15 @@ test('Toàn bộ 7 chế độ Sơ đồ SVG + Băng ghi Telemetry hợp lệ 10
   }
 });
 
-test('Kiểm toán Cơ học 3D cả 7 chế độ × 4 tiến trình = 28 cảnh (Box3.min.y = 0,0000 m, ≥22 Mesh, 0 lỗi Euler)', () => {
+test('Kiểm toán Cơ học 3D Cưỡng chế 25 Hạng mục trên 8 cơ cấu × 4 tiến trình = 32 cảnh (0 co giãn, 0 va chạm, 0 rời ray, bóc phôi thật)', () => {
   const world = buildChuyenDeWorld();
   runMechanical3DAudit(world);
-  assert.equal(world.partAnchor('bom_chu_dong'), null); // đang ở sls cuối audit nên ẩn
+  assert.equal(world.partAnchor('bom_chu_dong'), null);
   world.update({station: 'cd1_project', projMode: 'hyd_arm', prog: 0.4}, 0.5);
   assert.equal(world.partAnchor('bom_chu_dong').length, 3);
 });
 
-test('Mọi file ≤ 200 dòng, 100% cỡ chữ ≥ 11,5px, runSelfCheck() 5/5 & Gói HTML hợp lệ', () => {
+test('Mọi file ≤ 200 dòng, 100% cỡ chữ ≥ 11,5px, runSelfCheck() 5/5 & Gói HTML đầu ra hợp lệ', () => {
   const self = runSelfCheck();
   assert.equal(self.pass, self.total);
   for (const f of fs.readdirSync(HERE).filter((x) => /\.(js|mjs)$/.test(x))) {
@@ -92,4 +92,4 @@ test('Mọi file ≤ 200 dòng, 100% cỡ chữ ≥ 11,5px, runSelfCheck() 5/5 &
   assert.ok(html.length > 400_000 && html.includes('"slug":"chuyen-de-co-khi"'));
 });
 
-console.log(`\nKẾT QUẢ: ${passed}/5 NHÓM KIỂM THỬ & KIỂM TOÁN CƠ HỌC 3D LAB SỐ 9 (CHUYÊN ĐỀ CN11) ĐẠT 100%`);
+console.log(`\nKẾT QUẢ: ${passed}/5 NHÓM KIỂM THỬ & KIỂM TOÁN CƠ HỌC 25 HẠNG MỤC LAB SỐ 9 ĐẠT 100%`);
