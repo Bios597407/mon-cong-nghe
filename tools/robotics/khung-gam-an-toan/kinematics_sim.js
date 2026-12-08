@@ -162,24 +162,33 @@ export function computeAirAbsState(S) {
 }
 
 export function computeElecSafetyState(S) {
+  const mode = S.elecMode === 'cabin_lights' || S.elecMode === 'safety_50m' ? S.elecMode
+    : (S.elecMode === 'tablo_50m' ? 'safety_50m' : 'bendix_supply');
   const ign = S.ignState || 'START';
-  const battV = ign === 'START' ? 10.6 : ign === 'ON' ? 14.2 : 12.4;
-  const bendixEngaged = ign === 'START';
-  const altCharging = ign === 'ON';
+  const bendixEngaged = ign === 'START', altCharging = ign === 'ON';
+  const battV = bendixEngaged ? 10.6 : altCharging ? 14.2 : 12.4;
+  const ampA = bendixEngaged ? -145 : altCharging ? 28 : 0;
+  const beam = S.lightBeam || (S.lightsOn === false ? 'off' : 'low'); // 'off' | 'low' (cốt) | 'high' (pha)
+  const lightsOn = beam !== 'off', fogOn = !!S.fogOn, hazardOn = !!S.hazardOn, brakeLightOn = !!S.brakeLightOn;
+  const seatbeltOn = S.seatbeltOn !== false, crashTest = !!S.crashTest;
+  const roadScene = S.roadScene === 'downhill_gear' ? 'downhill_gear' : 'headon_50m';
+  const lowGearOn = S.lowGearOn !== false;
+  const downhillSpeedKmh = lowGearOn ? 36 : 78;
+  const downhillBrakeC = lowGearOn ? 84 : 395;
   const speedKmh = clamp(+(S.speedKmh ?? 60), 30, 110);
   const reactSec = clamp(+(S.reactSec ?? 1.0), 0.5, 1.5);
-  const wet = !!S.wetRoad;
-  const vMs = speedKmh / 3.6;
+  const wet = !!S.wetRoad, vMs = speedKmh / 3.6;
   const reactM = +(vMs * reactSec).toFixed(1);
   const mu = wet ? 0.42 : 0.75;
   const brakeM = +((vMs * vMs) / (2 * mu * 9.81)).toFixed(1);
   const totalStopM = +(reactM + brakeM).toFixed(1);
+  // Hai xe đi ngược chiều cách 50 m (KNTT H25.1): mỗi xe cần dừng trong phần đường của mình & đánh lái về bên phải!
   const gapRemainM = +(50 - totalStopM).toFixed(1);
   const safe50m = totalStopM <= 48;
   return {
-    ign, battV, bendixEngaged, altCharging, speedKmh, reactSec: +reactSec.toFixed(1), wet,
-    reactM, brakeM, totalStopM, gapRemainM, safe50m,
-    seatbeltOn: S.seatbeltOn !== false, crashTest: !!S.crashTest,
-    lightsOn: S.lightsOn !== false, hazardOn: !!S.hazardOn,
+    mode, ign, battV, ampA, bendixEngaged, altCharging,
+    beam, lightsOn, fogOn, hazardOn, brakeLightOn, seatbeltOn, crashTest,
+    roadScene, lowGearOn, downhillSpeedKmh, downhillBrakeC,
+    speedKmh, reactSec: +reactSec.toFixed(1), wet, reactM, brakeM, totalStopM, gapRemainM, safe50m,
   };
 }

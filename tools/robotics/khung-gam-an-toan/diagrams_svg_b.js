@@ -1,6 +1,7 @@
 // Sơ đồ Nguyên lí Kỹ thuật SVG (Trạm 4–6 · viewBox 680x260, mọi chữ >= 11.5px, 0% đè chữ) chuẩn 5 PDF SGK & nguyên lý thủy-khí.
-import {computeHydBrakeState, computeAirAbsState, computeElecSafetyState} from './kinematics_sim.js';
+import {computeHydBrakeState, computeAirAbsState} from './kinematics_sim.js';
 import {renderSvgPartA} from './diagrams_svg.js';
+import {renderStation6Svg} from './st6_tablo_svg.js';
 
 export function renderChassisSvg(S) {
   if (S.station === 'wheel_tire' || S.station === 'suspension' || S.station === 'steering') return renderSvgPartA(S);
@@ -130,27 +131,5 @@ export function renderChassisSvg(S) {
       <text x="560" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">8. Cam S tì 2 con lăn · 11. Trống 360°</text>
       <text x="340" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">${k <= 0.08 ? 'Nhả phanh: khí bầu phanh xả ra cửa đáy van (4) · Chỉnh định kì tay đòn R_arm!' : 'Đang đạp phanh: van (4) đóng cửa xả, mở khí sang 2 cầu · Chỉnh định kì tay đòn R_arm!'}</text></svg>`;
   }
-  const es = computeElecSafetyState(S);
-  if (S.elecMode === 'tablo_50m') {
-    return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Đèn báo Tablo và bài toán 50 m">
-      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">CD H26.4–26.5, Bảng 27.1 &amp; KNTT H25.1 — Đèn báo Tablo &amp; Bài toán 50 m (${es.speedKmh} km/h)</text>
-      <rect x="34" y="42" width="194" height="50" rx="8" fill="#fef2f2" stroke="#dc2626"/><text x="131" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">ĐỎ: (( ! )) BRAKE / Nước / Đai</text><text x="131" y="82" text-anchor="middle" font-size="11.5" fill="#b91c1c">Nguy hiểm — Dừng xe ngay!</text>
-      <rect x="244" y="42" width="194" height="50" rx="8" fill="#fffbeb" stroke="#d97706"/><text x="341" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">VÀNG: ABS / Áp suất lốp</text><text x="341" y="82" text-anchor="middle" font-size="11.5" fill="#b45309">Cần kiểm tra sớm</text>
-      <rect x="454" y="42" width="194" height="50" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="551" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">XANH: Chiếu gần / Hành trình</text><text x="551" y="82" text-anchor="middle" font-size="11.5" fill="#15803d">Hoạt động bình thường</text>
-      <rect x="34" y="112" width="614" height="106" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-      <text x="341" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Chuỗi Theo dõi (H26.5): Cảm biến → Xử lí tín hiệu → Hiển thị · Chu kì BD xe con: 5.000–10.000 km / 6 tháng</text>
-      <rect x="64" y="154" width="${Math.min(260, es.reactM * 7)}" height="22" fill="#f59e0b"/>
-      <rect x="${64 + Math.min(260, es.reactM * 7)}" y="154" width="${Math.min(300, es.brakeM * 7)}" height="22" fill="${es.safe50m ? '#16a34a' : '#dc2626'}"/>
-      <line x1="414" y1="146" x2="414" y2="188" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="4 3"/>
-      <text x="414" y="204" text-anchor="middle" font-size="11.5" font-weight="700" fill="${es.safe50m ? '#166534' : '#dc2626'}">Mốc 50 m (H25.1) · Tổng dừng = ${es.reactM} + ${es.brakeM} = ${es.totalStopM} m</text></svg>`;
-  }
-  return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ cung cấp điện và khởi động Bendix Hình 26.2 và 30.1">
-    <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">CD H26.2 &amp; Sách cũ H30.1 — Cung cấp điện (${es.battV}V) &amp; Khởi động Bendix</text>
-    <rect x="38" y="64" width="118" height="60" rx="8" fill="#1e293b"/><text x="97" y="98" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">1. Ắc quy 12V</text>
-    <rect x="190" y="64" width="136" height="60" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="258" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">4. Khóa: ${es.ign}</text><text x="258" y="110" text-anchor="middle" font-size="11.5" fill="#78350f">3. Điều chỉnh điện</text>
-    <rect x="360" y="54" width="150" height="80" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="435" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">5–6. Đề &amp; Bendix</text><text x="435" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">${es.bendixEngaged ? 'GÀI BÁNH ĐÀ (8)' : 'RÚT TÁCH TỰ DO'}</text>
-    <circle cx="586" cy="96" r="44" fill="#cbd5e1" stroke="#334155" stroke-width="3"/><text x="586" y="100" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">8. Bánh đà</text>
-    <rect x="38" y="160" width="602" height="58" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
-    <text x="339" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">2. Máy phát (${es.altCharging ? 'Đang nạp 14,2V' : 'Chờ nổ'}) · H26.3: Đèn pha/cốt, sương mù, xi-nhan, dừng đỗ, Hazard, hậu &amp; phanh, biển số</text>
-    <text x="339" y="206" text-anchor="middle" font-size="11.5" fill="#1e293b">Trước khi nổ: Ắc quy cấp điện · Khi động cơ nổ: Máy phát qua bộ ổn áp nạp lại ắc quy &amp; nuôi phụ tải</text></svg>`;
+  return renderStation6Svg(S);
 }

@@ -36,7 +36,8 @@ const S = {
   steerMode: 'rack_hps', steerDeg: -24, hpsOff: false,
   hydMode: 'disc_cut', brakePct: 65, leakCircuitA: false, parkOn: false, hillFade: false,
   airMode: 'pneumatic_12', airTankBar: 8.4, absOn: true, wetRoad: true,
-  elecMode: 'starter_light', ignState: 'START', lightsOn: true, hazardOn: true, seatbeltOn: true, crashTest: false, speedKmh: 60, reactSec: 1.0,
+  elecMode: 'bendix_supply', ignState: 'START', lightBeam: 'low', lightsOn: true, fogOn: false, hazardOn: true, brakeLightOn: false,
+  seatbeltOn: true, crashTest: false, roadScene: 'headon_50m', lowGearOn: true, tabloPick: 1, speedKmh: 60, reactSec: 1.0,
   inspKey: null, hist: Array.from({length: 14}, () => ({w: 0, b: 0})), faultIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {},
   pan3d: false, soundOn: true, xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('kgat:layout') || 'both'; } catch { return 'both'; } })(),
@@ -65,7 +66,7 @@ function goStep(idx) {
   const st = STEPS[S.step];
   Object.assign(S, {station: st.station, tab: st.tab, auto: true, prog: 0.02, inspKey: null});
   if (st.station === 'hyd_brake' || (st.station === 'air_abs' && S.airMode === 'pneumatic_12')) S.brakePct = 4;
-  scn.setView(S.station); syncAll();
+  scn.setView(st.station === 'elec_safety' ? S.elecMode : S.station); syncAll();
 }
 
 const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
@@ -79,15 +80,17 @@ const FAULTS = [
   [{station: 'wheel_tire', wheelMode: 'cutaway_7', tireBar: 1.72, tab: 'diagram'}, '🚨 SỰ CỐ: Lốp non hơi 25% (1,72 bar) — tốn xăng +5%, giảm tuổi thọ lốp −25%!'],
   [{station: 'suspension', suspMode: 'damper_cut', wornDamper: true, bumpMm: 45, tab: 'diagram'}, '🚨 SỰ CỐ: Giảm chấn xì dầu thủy lực — thân xe dao động bồng bềnh mất kiểm soát!'],
   [{station: 'hyd_brake', hydMode: 'disc_cut', brakePct: 90, leakCircuitA: true, tab: 'diagram'}, '🚨 SỰ CỐ: Đứt ống dầu phanh Khoang A! Kiểm tra pít-tông Khoang B giữ xe dừng an toàn!'],
-  [{station: 'elec_safety', elecMode: 'tablo_50m', speedKmh: 85, wetRoad: true, seatbeltOn: false, crashTest: true, tab: 'diagram'}, '🚨 SỰ CỐ: Chạy 85 km/h đường mưa trơn trong khoảng 50 m và chưa thắt đai an toàn!'],
+  [{station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'headon_50m', speedKmh: 85, wetRoad: true, tab: 'diagram'}, '🚨 SỰ CỐ: Chạy 85 km/h đường mưa trơn gặp xe tải ngược chiều cách 50 m!'],
 ];
-function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, p, {auto: true}); scn.setView(S.station); chsAudio.alarm(); toast(msg, 'bad'); syncAll(); }
+function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, p, {auto: true, prog: 0.05}); scn.setView(p.elecMode || S.station); chsAudio.alarm(); toast(msg, 'bad'); syncAll(); }
 
 $('vl').addEventListener('click', (e) => {
+  const tb = e.target.closest('[data-tablo]');
+  if (tb) { S.tabloPick = +tb.dataset.tablo; if (S.tabloPick >= 6) chsAudio.alarm(); else chsAudio.click(); $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeInsp') { S.inspKey = null; renderInspector(); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
-  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); S.auto = it[1].brakePct === undefined || S.airMode === 'abs_wet'; if (S.station === 'air_abs' && S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); } return; }
+  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); if (it[1].elecMode) scn.setView(it[1].elecMode); S.auto = it[1].brakePct === undefined || S.airMode === 'abs_wet'; if (S.station === 'air_abs' && S.airMode === 'pneumatic_12') chsAudio.airHiss(); else if (it[1].ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('kgat:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; chsAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
@@ -98,37 +101,35 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.stmode) { S.steerMode = b.dataset.stmode; chsAudio.click(); syncAll(); return; }
   if (b.dataset.hmode) { S.hydMode = b.dataset.hmode; chsAudio.click(); syncAll(); return; }
   if (b.dataset.amode) { S.airMode = b.dataset.amode; if (S.airMode === 'abs_wet') S.prog = 0.05; if (S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); return; }
-  if (b.dataset.emode) { S.elecMode = b.dataset.emode; chsAudio.click(); syncAll(); return; }
-  if (b.dataset.a === 'toggle_damper') { S.wornDamper = !S.wornDamper; chsAudio.click(); syncAll(); return; }
-  if (b.dataset.a === 'toggle_hps') { S.hpsOff = !S.hpsOff; chsAudio.click(); syncAll(); return; }
+  if (b.dataset.emode) { S.elecMode = b.dataset.emode; if (S.elecMode === 'safety_50m') S.prog = 0.05; scn.setView(S.elecMode); chsAudio.click(); syncAll(); return; }
+  if (b.dataset.ign) { S.ignState = b.dataset.ign; if (S.ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); return; }
+  if (b.dataset.beam) { S.lightBeam = b.dataset.beam; S.lightsOn = S.lightBeam !== 'off'; if (S.lightBeam === 'low') S.tabloPick = 1; chsAudio.click(); syncAll(); return; }
+  if (b.dataset.rscene) { S.roadScene = b.dataset.rscene; S.prog = 0.05; S.auto = true; chsAudio.click(); syncAll(); return; }
+  const TOG = {toggle_damper: 'wornDamper', toggle_hps: 'hpsOff', toggle_park: 'parkOn', toggle_fog: 'fogOn', toggle_hazard: 'hazardOn', toggle_wet: 'wetRoad'};
+  if (TOG[b.dataset.a]) { S[TOG[b.dataset.a]] = !S[TOG[b.dataset.a]]; chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_leak') { S.leakCircuitA = !S.leakCircuitA; if (S.leakCircuitA) chsAudio.alarm(); syncAll(); return; }
-  if (b.dataset.a === 'toggle_park') { S.parkOn = !S.parkOn; chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_hill') { S.hillFade = !S.hillFade; if (S.hillFade) chsAudio.alarm(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_abs') { S.absOn = S.absOn === false; S.prog = 0.05; chsAudio.absPulse(); syncAll(); return; }
-  if (b.dataset.a === 'cycle_ign') { const nxt = {OFF: 'START', START: 'ON', ON: 'OFF'}; S.ignState = nxt[S.ignState] || 'START'; if (S.ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); return; }
+  if (b.dataset.a === 'toggle_bklamp') { S.brakeLightOn = !S.brakeLightOn; if (S.brakeLightOn) S.tabloPick = 0; chsAudio.click(); syncAll(); return; }
+  if (b.dataset.a === 'toggle_belt') { S.seatbeltOn = !S.seatbeltOn; if (!S.seatbeltOn) { S.tabloPick = 6; chsAudio.alarm(); } else chsAudio.click(); syncAll(); return; }
+  if (b.dataset.a === 'toggle_lowgear') { S.lowGearOn = !S.lowGearOn; if (!S.lowGearOn) chsAudio.alarm(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_crash') { S.crashTest = !S.crashTest; if (S.crashTest) chsAudio.alarm(); syncAll(); return; }
-  if (b.dataset.a === 'toggle_wet') { S.wetRoad = !S.wetRoad; chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'random_fault') { triggerFault(); return; }
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : CHS_QUIZ.length - 1)) % CHS_QUIZ.length; S.qPick = null; $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.a === 'print_a4') { openPrintChassisSheet(S); return; }
-  if (b.dataset.z) { if (b.dataset.z === 'in') scn.zoom(0.84); else if (b.dataset.z === 'out') scn.zoom(1.18); else if (b.dataset.z === 'fit') scn.setView(S.station); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return; }
-  if (b.dataset.dp !== undefined) { const i = +b.dataset.dp, p = PREDICTIONS[S.station]; S.diagPick[S.station] = i; Object.assign(S, p.setup); toast(i === p.ans ? '✅ Chẩn đoán chính xác!' : '💡 Quan sát mô hình 3D & sơ đồ để kiểm chứng!', i === p.ans ? 'ok' : 'bad'); syncAll(); return; }
+  if (b.dataset.z) { if (b.dataset.z === 'in') scn.zoom(0.84); else if (b.dataset.z === 'out') scn.zoom(1.18); else if (b.dataset.z === 'fit') scn.setView(S.station === 'elec_safety' ? S.elecMode : S.station); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return; }
+  if (b.dataset.dp !== undefined) { const i = +b.dataset.dp, p = PREDICTIONS[S.station]; S.diagPick[S.station] = i; Object.assign(S, p.setup); if (p.setup.elecMode) scn.setView(p.setup.elecMode); toast(i === p.ans ? '✅ Chẩn đoán chính xác!' : '💡 Quan sát mô hình 3D & sơ đồ để kiểm chứng!', i === p.ans ? 'ok' : 'bad'); syncAll(); return; }
   if (b.id === 'runBtn') { S.auto = !S.auto; $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); return; }
   if (b.id === 'prevBtn') goStep(S.step - 1); else if (b.id === 'nextBtn') goStep(S.step + 1);
 });
 
 $('vl').addEventListener('input', (e) => {
   const v = +e.target.value, id = e.target.id;
-  if (id === 'slTire') S.tireBar = v;
-  else if (id === 'slTread') S.treadMm = v;
-  else if (id === 'slBump') S.bumpMm = v;
+  const SL = {slTire: 'tireBar', slTread: 'treadMm', slBump: 'bumpMm', slSteer: 'steerDeg', slAirBar: 'airTankBar', slSpeed: 'speedKmh', slReact: 'reactSec'};
+  if (SL[id]) S[SL[id]] = v;
   else if (id === 'slProg') { S.prog = v / 100; S.auto = false; }
-  else if (id === 'slSteer') S.steerDeg = v;
   else if (id === 'slBrake') { S.brakePct = v; S.auto = false; }
-  else if (id === 'slAirBar') S.airTankBar = v;
-  else if (id === 'slSpeed') S.speedKmh = v;
-  else if (id === 'slReact') S.reactSec = v;
   syncAll();
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');

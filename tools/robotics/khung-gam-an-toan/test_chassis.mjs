@@ -69,20 +69,24 @@ const MODES = [
   {station: 'hyd_brake', hydMode: 'drum_park', brakePct: 75, parkOn: true},
   {station: 'air_abs', airMode: 'pneumatic_12', brakePct: 85},
   {station: 'air_abs', airMode: 'abs_wet', absOn: true, wetRoad: true, brakePct: 92},
-  {station: 'elec_safety', elecMode: 'starter_light', ignState: 'START', lightsOn: true, hazardOn: true},
-  {station: 'elec_safety', elecMode: 'tablo_50m', speedKmh: 85, wetRoad: true, seatbeltOn: false, crashTest: true},
+  {station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'START'},
+  {station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'ON'},
+  {station: 'elec_safety', elecMode: 'cabin_lights', lightBeam: 'low', hazardOn: true, seatbeltOn: true, crashTest: false, tabloPick: 1},
+  {station: 'elec_safety', elecMode: 'cabin_lights', lightBeam: 'high', fogOn: true, seatbeltOn: false, crashTest: true, tabloPick: 6},
+  {station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'headon_50m', speedKmh: 85, wetRoad: true},
+  {station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'downhill_gear', lowGearOn: false},
 ];
 for (const m of MODES) {
   const svg = renderChassisSvg({prog: 0.25, tireBar: 2.3, treadMm: 7.2, bumpMm: 38, steerDeg: -24, brakePct: 75, speedKmh: 60, ignState: 'START', ...m});
   assert.ok(svg.startsWith('<svg') && !svg.includes('NaN') && !svg.includes('undefined'), `SVG lỗi tại ${JSON.stringify(m)}`);
   assert.equal([...svg.matchAll(/font-size="([\d.]+)"/g)].filter((x) => parseFloat(x[1]) < 11.5).length, 0);
 }
-console.log('  ✓ Toàn bộ 16 trạng thái SVG hợp lệ 100% (chữ ≥ 11,5px)');
+console.log(`  ✓ Toàn bộ ${MODES.length} trạng thái SVG hợp lệ 100% (chữ ≥ 11,5px)`);
 
-// 4. Kiểm toán Cơ học 3D Đợt 1–3 (Trạm 1–5) & Quét 64 cảnh 3D (Box3.min.y === 0, >= 22 Mesh, 0 lỗi Euler)
+// 4. Kiểm toán Cơ học 3D Trạm 1–6 & Quét toàn bộ cảnh 3D (Box3.min.y === 0, >= 22 Mesh, 0 lỗi Euler)
 const world = buildChassisWorld();
 runMechanical3DAudit(world);
-console.log('  ✓ Kiểm toán cơ học 3D Trạm 1–5 ĐẠT 100% (Vành tròn, MacPherson, Giảm chấn, Ackermann 90°, Cứu phanh A/B, S-Cam R_arm, ABS)');
+console.log('  ✓ Kiểm toán cơ học 3D Trạm 1–6 ĐẠT 100% (Vành tròn, MacPherson, Ackermann 90°, Cứu phanh A/B, S-Cam, ABS, Bendix chốt giữa, Pha/Cốt & Đối đầu 50m)');
 
 for (const m of MODES) {
   for (const prog of [0, 0.25, 0.5, 0.75]) {

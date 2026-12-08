@@ -2,6 +2,16 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-08] — Hoàn tất Đợt 4/4 Chặng 6: Thiết kế lại Khoa học 3 Không gian Trạm 6 & Bảng Tablo 9 Đèn Tương tác (`v2026-22`)
+
+### Changed & Fixed
+- **Tái kiến trúc toàn diện Trạm 6 (`st6_bendix3d.js`, `st6_cabin_lights3d.js`, `st6_safety50m3d.js`, `st6_tablo_svg.js`, `st6_elecsafe3d.js`, `sw.js`: `vtt-cong-nghe-v2026-22`):**
+  - Xóa bỏ hoàn toàn bố cục nhồi nhét lệch tỉ lệ cũ; tách Trạm 6 thành **3 Không gian Mô phỏng Độc lập đúng tỉ lệ 1:1** với thanh chuyển chế độ phân đoạn `.vl-modebar` và góc máy quay 3D riêng biệt:
+  - **Không gian `6A` — Bệ Động cơ Cung cấp điện (`Cánh Diều H26.2`) & Máy khởi động Bendix 9 Chi tiết (`Sách cũ H30.1`):** Puly và vòng dây đai khép kín kéo máy phát `(2)` đặt ở đầu trước trục khuỷu (`-X`) đối diện hoàn toàn với bánh đà `(8)` ở đầu sau (`+X`); rơ-le điện từ cắt bổ lộ lò xo hồi vị `(2)` và lõi thép `(3)`; cần gạt `(5)` xoay quanh **chốt bản lề cố định ở giữa** (đòn bẩy loại 1: lõi hút sang trái → chân gạt đẩy khớp một chiều Bendix `(6)` trượt sang phải trên trục rô-to then hoa `(7)` ăn khớp bánh đà quay trục khuỷu `(9)`); ổ khóa điện 3 nấc trực tiếp `OFF / START / ON` và 2 luồng dòng điện đề (`10,6V / -145A`) – nạp (`14,2V / +28A`).
+  - **Không gian `6B` — Ô tô Cắt mở 6 Cụm Đèn (`Cánh Diều H26.3`), Khoang lái Đai 3 điểm – Túi khí SRS (`KNTT H25.6`) & Bảng Tablo 9 Đèn Tương tác (`Cánh Diều H26.4–26.5`, `KNTT H25.5`):** Đủ 6 nhóm đèn ngoài xe kèm chùm nón sáng 3D phân biệt **Đèn Cốt** chúc xuống mặt đường và **Đèn Pha** chiếu xa thẳng, đèn sương mù, đèn khẩn cấp Hazard, đèn hậu, đèn phanh đỏ rực & đèn trắng soi biển số; mô phỏng quán tính va chạm thật giữa thắt đai 3 điểm + bung túi khí SRS với bỏ thắt đai; **Bảng Đồng hồ Tablo 9 đèn báo 3 cấp màu (Xanh / Vàng / Đỏ) bấm tương tác trực tiếp** để tra cứu chuỗi `Cảm biến → ECU → Xử lý của người lái`.
+  - **Không gian `6C` — Sa bàn Giao thông 2 Xe Đối đầu 50 m (`KNTT H25.1`) & Đổ đèo dài 10° Về số thấp (`KNTT H25.7`):** Quay đúng hướng cabin xe tải chạy ngược chiều đối đầu ô tô con cách `50 m`, lăn bánh thực tế kèm thước đo quãng phản xạ + quãng phanh và đánh lái nhường làn bên phải; bổ sung sa bàn dốc đèo `10°` đối sánh trực quan giữa về số thấp phanh động cơ (`84°C`) với rà phanh liên tục gây đỏ rực đĩa phanh (`395°C`) bốc khói sôi dầu mất phanh.
+  - Mở rộng `audit_mech3d.mjs` & `test_chassis.mjs` kiểm toán toán học 3D cho toàn bộ **Trạm 1 → Trạm 6 (`80/80` cảnh 3D)**, vượt qua **8/8** bộ test toàn kho và **9/9** ảnh chụp trình duyệt Chrome thực tế đạt `0-clip`, `0` lỗi Console.
+
 ## [2026-12-07] — Xây dựng Chặng 6 (`khung-gam-an-toan`) & Đại tu Chuẩn Cơ–Thủy–Khí Ô tô Đợt 1–3 (`v2026-16` → `v2026-21`)
 
 ### Added

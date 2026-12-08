@@ -55,12 +55,29 @@ function renderStationControlsHtml(S) {
       + (S.airMode === 'abs_wet' ? `<button class="vl-mini ${S.wetRoad !== false ? 'bad' : 'on'}" data-a="toggle_wet">${S.wetRoad !== false ? '🌧️ Đường Mưa ướt' : '☀️ Đường Nhựa khô'}</button>` : '')
       + `</div>`;
   }
-  return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
-    + `<button class="vl-mini ${S.elecMode !== 'tablo_50m' ? 'on' : ''}" data-emode="starter_light">🔋 Điện – Bendix (H30.1) &amp; Đèn (H26.3)</button>`
-    + `<button class="vl-mini ${S.elecMode === 'tablo_50m' ? 'on' : ''}" data-emode="tablo_50m">🚨 Tablo, Túi khí &amp; Mốc 50 m (H25.1)</button>`
-    + `<button class="vl-mini ${S.ignState === 'START' ? 'on' : ''}" data-a="cycle_ign">🔑 Khóa điện: ${S.ignState}</button>`
-    + `<button class="vl-mini ${S.crashTest ? 'bad' : ''}" data-a="toggle_crash">${S.crashTest ? '💥 Đã bung Túi khí SRS!' : '🛡️ Thử va chạm &amp; Đai'}</button>`
-    + `<button class="vl-mini ${S.wetRoad ? 'bad' : ''}" data-a="toggle_wet">${S.wetRoad ? '🌧️ Đường Mưa ướt' : '☀️ Đường Khô'}</button></div>`;
+  const es = computeElecSafetyState(S);
+  const bar = `<div class="vl-modebar">`
+    + [['bendix_supply', '⚡ 6A · Điện & Đề Bendix'], ['cabin_lights', '💡 6B · Đèn, Tablo & Túi khí'], ['safety_50m', '🛣️ 6C · Đối đầu 50 m & Đổ đèo']].map(([k, lb]) => `<button class="${es.mode === k ? 'on' : ''}" data-emode="${k}">${lb}</button>`).join('') + `</div>`;
+  if (es.mode === 'bendix_supply') {
+    return bar + `<div style="display:flex;gap:5px;flex-wrap:wrap">`
+      + [['OFF', '🔒 Khóa OFF (12,4V)'], ['START', '🔑 START Đề Bendix (10,6V)'], ['ON', '⚡ ON Máy nổ & Nạp (14,2V)']].map(([k, lb]) => `<button class="vl-mini ${es.ign === k ? 'on' : ''}" data-ign="${k}">${lb}</button>`).join('') + `</div>`;
+  }
+  if (es.mode === 'cabin_lights') {
+    return bar + `<div style="display:flex;gap:5px;flex-wrap:wrap">`
+      + [['off', '🌑 Tắt đèn'], ['low', '🔉 Đèn Cốt (Gần)'], ['high', '🔆 Đèn Pha (Xa)']].map(([k, lb]) => `<button class="vl-mini ${es.beam === k ? 'on' : ''}" data-beam="${k}">${lb}</button>`).join('')
+      + `<button class="vl-mini ${es.fogOn ? 'on' : ''}" data-a="toggle_fog">🌫️ Sương mù</button>`
+      + `<button class="vl-mini ${es.hazardOn ? 'on' : ''}" data-a="toggle_hazard">⚠️ Hazard</button>`
+      + `<button class="vl-mini ${es.brakeLightOn ? 'bad' : ''}" data-a="toggle_bklamp">🛑 Đèn phanh</button>`
+      + `<button class="vl-mini ${es.seatbeltOn ? 'on' : 'bad'}" data-a="toggle_belt">${es.seatbeltOn ? '🪢 Đai 3 điểm: ĐÃ THẮT' : '🚨 Đai 3 điểm: BỎ ĐAI'}</button>`
+      + `<button class="vl-mini ${es.crashTest ? 'bad' : ''}" data-a="toggle_crash">${es.crashTest ? '💥 Đã thử Va chạm SRS' : '🛡️ Thử Va chạm & Túi khí'}</button></div>`;
+  }
+  return bar + `<div style="display:flex;gap:5px;flex-wrap:wrap">`
+    + `<button class="vl-mini ${es.roadScene !== 'downhill_gear' ? 'on' : ''}" data-rscene="headon_50m">🚗🚚 Đối đầu 50 m (H25.1)</button>`
+    + `<button class="vl-mini ${es.roadScene === 'downhill_gear' ? 'on' : ''}" data-rscene="downhill_gear">⛰️ Đổ đèo 10° (H25.7)</button>`
+    + (es.roadScene === 'downhill_gear'
+      ? `<button class="vl-mini ${es.lowGearOn ? 'on' : 'bad'}" data-a="toggle_lowgear">${es.lowGearOn ? '⚙️ Đang gài Số thấp (Phanh động cơ 84°C)' : '🔥 Đang rà phanh Số cao (Cháy phanh 395°C!)'}</button>`
+      : `<button class="vl-mini ${es.wet ? 'bad' : 'on'}" data-a="toggle_wet">${es.wet ? '🌧️ Đường Mưa trơn (μ=0,42)' : '☀️ Đường Nhựa khô (μ=0,75)'}</button>`)
+    + `</div>`;
 }
 
 export function renderStationSlidersHtml(S) {
@@ -91,6 +108,10 @@ export function renderStationSlidersHtml(S) {
     const bar = +(S.airTankBar ?? 8.4);
     return row('Bàn đạp phanh khí', 'slBrake', 0, 100, 1, S.brakePct, `${S.brakePct}%`)
       + row('Áp suất bình khí', 'slAirBar', 5.0, 10.0, 0.2, bar, `${bar.toFixed(1)} b`);
+  }
+  if (S.elecMode === 'safety_50m' && S.roadScene === 'downhill_gear') {
+    const pPct = Math.round(((S.prog ?? 0.35) % 1) * 100);
+    return row('Tiến trình đổ đèo', 'slProg', 0, 100, 1, pPct, `${pPct}%`);
   }
   const rSec = +(S.reactSec ?? 1.0);
   return row('Tốc độ xe (H25.1)', 'slSpeed', 30, 110, 5, S.speedKmh, `${S.speedKmh} km/h`, S.speedKmh >= 80)
@@ -132,9 +153,14 @@ export function renderChsPanelHtml(S) {
 }
 
 export function updateLiveDom(S) {
-  if (S.tab === 'diagram' && (S.station === 'suspension' || S.station === 'hyd_brake' || S.station === 'air_abs')) {
+  if (S.tab === 'diagram' && (S.station === 'suspension' || S.station === 'hyd_brake' || S.station === 'air_abs' || (S.station === 'elec_safety' && S.elecMode === 'safety_50m'))) {
     const slot = document.getElementById('svgSlot');
     if (slot) slot.innerHTML = renderChassisSvg(S);
+  }
+  const slP = document.getElementById('slProg');
+  if (slP && document.activeElement !== slP) {
+    const pPct = Math.round(((S.prog ?? 0.25) % 1) * 100);
+    slP.value = String(pPct); if (slP.nextElementSibling) slP.nextElementSibling.textContent = `${pPct}%`;
   }
   const slB = document.getElementById('slBrake');
   if (slB && document.activeElement !== slB) {

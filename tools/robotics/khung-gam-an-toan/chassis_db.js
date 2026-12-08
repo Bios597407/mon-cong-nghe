@@ -42,10 +42,11 @@ export const STATION_PHASES = {
     ['Đường ướt · Bật ABS (Lái tránh)', {airMode: 'abs_wet', absOn: true, brakePct: 92, wetRoad: true}],
   ],
   elec_safety: [
-    ['Đề máy Bendix (START H30.1)', {elecMode: 'starter_light', ignState: 'START', lightsOn: true}],
-    ['Máy nổ & Máy phát nạp 14.2V', {elecMode: 'starter_light', ignState: 'ON', lightsOn: true, hazardOn: true}],
-    ['An toàn 50 m · 55 km/h Khô', {elecMode: 'tablo_50m', speedKmh: 55, wetRoad: false, seatbeltOn: true, crashTest: false}],
-    ['85 km/h Mưa & Bung Túi khí SRS', {elecMode: 'tablo_50m', speedKmh: 85, wetRoad: true, seatbeltOn: false, crashTest: true}],
+    ['6A · Đề máy Bendix (START H30.1)', {elecMode: 'bendix_supply', ignState: 'START'}],
+    ['6A · Máy nổ & Nạp ắc quy 14,2V', {elecMode: 'bendix_supply', ignState: 'ON'}],
+    ['6B · Đèn Pha/Cốt, Tablo & Túi khí', {elecMode: 'cabin_lights', lightBeam: 'low', hazardOn: true, seatbeltOn: true, crashTest: false}],
+    ['6C · Đối đầu 50 m (H25.1)', {elecMode: 'safety_50m', roadScene: 'headon_50m', speedKmh: 55, wetRoad: false}],
+    ['6C · Đổ đèo Số thấp (H25.7)', {elecMode: 'safety_50m', roadScene: 'downhill_gear', lowGearOn: true}],
   ],
 };
 
@@ -80,7 +81,7 @@ export const PREDICTIONS = {
   steering: {q: 'BÀI 25 (CD H25.3): Để hai bánh dẫn hướng KHÔNG bị trượt lết ngang khi quay vòng, Hình thang lái Ackermann phải giữ quan hệ góc đánh lái thế nào?', opts: ['A. Góc bánh trong cua luôn lớn hơn góc bánh ngoài cua (δ_trong > δ_ngoài) để hai trục bánh cắt nhau trên đường tâm cầu sau', 'B. Hai bánh luôn quay bằng góc nhau tuyệt đối', 'C. Bánh ngoài cua mở góc lớn hơn bánh trong'], ans: 0, setup: {steerMode: 'pitman_11', steerDeg: -28}},
   hyd_brake: {q: 'BÀI 25 (KNTT H25.3): Tại sao xi lanh phanh chính (2) được thiết kế tới HAI pít-tông (3 và 4) ngăn ra Khoang A và Khoang B?', opts: ['A. Để tăng gấp đôi trọng lượng xi lanh', 'B. Để chia 2 dòng dầu độc lập; nếu 1 dòng bị rò rỉ mất áp thì pít-tông còn lại vẫn tạo áp suất phanh dòng kia giúp dừng xe an toàn', 'C. Để thay thế hoàn toàn bàn đạp phanh'], ans: 1, setup: {hydMode: 'disc_cut', brakePct: 90, leakCircuitA: true}},
   air_abs: {q: 'BÀI 25 (KNTT tr.132 & CD tr.116): Phanh gấp trên đường mưa trơn trượt, tác dụng cốt lõi của hệ thống chống bó cứng ABS là gì?', opts: ['A. Khóa cứng 4 bánh trượt lết nhanh nhất', 'B. Nhấp nhả áp suất xung giữ độ trượt ~15–20% giúp bánh không bị bó cứng, tránh văng trượt và vẫn điều khiển hướng lái tránh vật cản', 'C. Tắt toàn bộ lực phanh để xe trôi tự do'], ans: 1, setup: {airMode: 'abs_wet', absOn: true, brakePct: 92, wetRoad: true}},
-  elec_safety: {q: 'BÀI 26–27 (CD H26.2 & Bảng 27.1): Chu kì bảo dưỡng định kì tiêu chuẩn của ô tô con là bao lâu và đèn cảnh báo màu ĐỎ trên Tablo báo hiệu điều gì?', opts: ['A. Mỗi 5.000–10.000 km hoặc 6 tháng; đèn Đỏ báo sự cố nghiêm trọng/nguy hiểm cần dừng xe kiểm tra ngay', 'B. Mỗi 100.000 km hoặc 5 năm; đèn Đỏ nghĩa là xe hoạt động bình thường', 'C. Chỉ bảo dưỡng khi xe bị hỏng hẳn ngoài đường'], ans: 0, setup: {elecMode: 'tablo_50m', speedKmh: 85, wetRoad: true}},
+  elec_safety: {q: 'BÀI 26–27 (CD H26.2, H26.4 & Bảng 27.1): Chu kì bảo dưỡng định kì tiêu chuẩn của ô tô con là bao lâu và đèn cảnh báo màu ĐỎ trên Tablo báo hiệu điều gì?', opts: ['A. Mỗi 5.000–10.000 km hoặc 6 tháng; đèn Đỏ báo sự cố nghiêm trọng/nguy hiểm cần dừng xe kiểm tra ngay', 'B. Mỗi 100.000 km hoặc 5 năm; đèn Đỏ nghĩa là xe hoạt động bình thường', 'C. Chỉ bảo dưỡng khi xe bị hỏng hẳn ngoài đường'], ans: 0, setup: {elecMode: 'cabin_lights', seatbeltOn: false, crashTest: true, tabloPick: 6}},
 };
 
 export const CHS_QUIZ = [
