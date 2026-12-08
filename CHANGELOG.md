@@ -2,6 +2,22 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-08] — Đại tu Chuẩn Kỹ thuật 25 Hạng mục Phòng Lab số 9: Chuyên đề Học tập Công nghệ 11 (`v2026-29`)
+
+### Changed & Fixed
+- **Tái kiến trúc thành 7 Module Cơ khí 3D Độc lập + Thư viện Cơ cấu 0-Allocation (`tools/robotics/chuyen-de-co-khi/`, `sw.js`: `vtt-cong-nghe-v2026-29`, code commit `6ad6c73`):**
+  - Xóa 3 file gộp cũ (`st1_project3d.js`, `st2_cnc3d.js`, `st3_print3d.js`), tách riêng 8 module chuẩn `≤ 194` dòng/file (`mech_cd_kit.js`, `st1a_hyd_arm3d.js`, `st1b_sanitizer3d.js`, `st2a_cnc_mill3d.js`, `st2b_cnc_lathe3d.js`, `st3a_fdm3d.js`, `st3b_sla3d.js`, `st3c_sls3d.js`).
+  - **Chuyên đề 1A (`st1a_hyd_arm3d.js` — KNTT Bài 4 Hình 4.1–4.4):** Nối kín mạch 100% cả 3 ống dẫn thủy lực mềm động (`BufferAttribute` Bezier) từ 3 bơm chủ động tới 3 xi-lanh chấp hành `(4, 5, 6)`; đường kính xi-lanh chấp hành 3D phình to thực tế đúng tỉ số $D_2/D_1$; giải lượng giác chính xác cơ cấu Tay quay – Con trượt giữ thanh truyền `(8)` cứng tuyệt đối $L_8 = 68,000\text{ mm}$ không co giãn; dựng thật cơ cấu Thanh răng hai phía `(7)` ăn khớp quay 2 bánh răng ngàm gắp `(3)` (Hình 4.2).
+  - **Chuyên đề 1B (`st1b_sanitizer3d.js` — Cánh Diều Bài 4 Hình 4.1–4.3):** Khóa cứng chiều dài vật rắn thanh dẫn thép `10×10×800 mm` `(6)` (`scale.y === 1,000`), thiết kế giá đỡ lọ tay đôi `(7)` vòng hai bên hông trụ (`0,00 mm` va chạm thanh dẫn), bắt bu-lông cần ép `(8)` chạm khít đầu vòi bơm; dựng đầy đủ cơ cấu thứ 2 cho chế độ **Đòn bẩy đôi đảo chiều Hình 4.2a** (gối bản lề dưới đế + thanh truyền sau trụ đẩy đi lên + đòn bẩy đỉnh trụ ép vòi đi xuống); khóa đồng bộ tức thì 1:1 giữa số liệu 3D và 2D ở mọi khung hình.
+  - **Chuyên đề 2A & 2B (`st2a_cnc_mill3d.js`, `st2b_cnc_lathe3d.js` — KNTT Bài 5–7 & Cánh Diều Bài 5–8):**
+    - `2A` (Phay CNC 3 trục X–Y–Z): Bổ sung Ê-tô kẹp phôi, hệ trục gốc phôi `W (G54)`, 3 trục vít me bi + sống trượt + cảm biến phản hồi Encoder vòng kín, tay gắp đôi chữ S thay dao tự động ATC (`Hình 6.7`), mở cửa lùa thoáng vùng cắt và bóc rãnh phôi sâu `6 mm` qua 36 phân đoạn thật.
+    - `2B` (Tiện CNC 2 trục X–Z): Tách riêng chương trình `GCODE_LATHE` X–Z chuẩn Cánh Diều Hình 5.3 (`G95 mm/vg`, `T0101/T0303/T0505`, **0% trục Y**), dựng thân băng nghiêng $35^\circ$ có 2 sống trượt + vít me vàng, ụ động chống tâm, mũi dao Revolve chạm khít mặt cắt và phôi tròn xoay 40 lát bóc vỏ thời gian thực $\varnothing 48 \rightarrow \varnothing 36 \rightarrow \varnothing 24\text{ mm}$.
+  - **Chuyên đề 3A, 3B, 3C (`st3a_fdm3d.js`, `st3b_sla3d.js`, `st3c_sls3d.js` — KNTT Bài 8–11 & Cánh Diều Bài 9–12):**
+    - `3A` (FDM): Dựng hệ cổng trục hộp 4 trụ X–Y (cầu X trượt trên 2 ray Y neo vào dầm khung, đầu đùn trượt trên cầu X — `0,00 mm` rời ray), sợi nhựa PLA uốn động nối vào cặp con lăn đang quay, 2 vít me bàn Z quay thật, bồi đắp tuần tự Vành Brim + Viền Wall + Lưới điền đầy `Infill %` (thanh trượt `20%–100%`).
+    - `3B` (SLA): Cần đỡ bàn in chữ L ngược vòng qua miệng trên thành bể nhựa (`0,00 mm` xuyên vách bể), chu trình 2 pha chuẩn Hình 10.1 (Dao gạt `4` quét ngang phủ nhựa mới → Ống phóng Laser UV ngang bắn vào Gương quét Galvo $45^\circ$ xoay 2 trục).
+    - `3C` (SLS): Đóng kín 2 buồng xi-lanh bột có mặt trước kính cắt bổ phẳng lì bàn cán (xóa bỏ khe hở hai bên), trục rải `(6)` vừa lăn ngang vừa tự quay tròn cán bột, nguồn Laser ngang + gương Galvo $45^\circ$ + thấu kính hội tụ `(9)`.
+  - Tách đủ 7 câu hỏi dự đoán riêng cho từng máy (không đá học sinh sang máy khác); bổ sung kiểm toán cơ học cưỡng chế 25 hạng mục `audit_mech_cd.mjs` (`32/32` cảnh 3D), vượt qua `9/9` bộ test toàn kho và 2 vòng kiểm định trình duyệt WebGL thực tế (`0` lỗi Console).
+
 ## [2026-12-08] — Hoàn tất Trọn bộ 5 Sách PDF (9 Phòng Lab 3D): Nâng cấp Động cơ 4 kì, Chuẩn hóa Cỡ chữ ≥ 11,5px Chặng 1–3 & Xây mới Phòng Lab số 9 Chuyên đề CN11 (`v2026-28`)
 
 ### Added
