@@ -43,31 +43,33 @@ export function buildDynoStation() {
   const hydRod = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.12, 12), MAT.steel()); hydRod.position.set(-0.16, Y0 + 0.030, 0);
   const post = new THREE.Mesh(rbox(0.032, 0.185, 0.036, 0.004), MAT.anod('#1e293b')); post.position.set(0.295, Y0 + 0.092, -0.09);
   const ledSafe = new THREE.Mesh(new THREE.SphereGeometry(0.015, 14, 12), new THREE.MeshStandardMaterial({color: '#22c55e', emissive: '#22c55e', emissiveIntensity: 1.5}));
-  ledSafe.position.set(0.295, Y0 + 0.195, -0.09); ledSafe.userData.keepXray = true;
+  ledSafe.position.set(0.295, Y0 + 0.195, -0.09); ledSafe.userData.keepXray = true; ledSafe.userData.dynMat = true;
   const pDy = makePipe([[-0.56, yc + 0.026, 0.026], [-0.38, yc + 0.026, 0.026], [-0.085, yc + 0.026, 0.026]], 0.003, MAT.glass('#22c55e'), 16);
   const sDy = makeFlowStream(pDy.curve, 12, 0.0044, '#22c55e');
   rampPivot.add(sDy.mesh);
   tagCut(post, 'dyno_rollers'); g.add(rampPivot, hydBase, hydRod, post, ledSafe);
+  g.userData = {rampPivot, hydRod, ledSafe, eng, rWhL, roller1};
 
   let aEng = 0, aWh = 0;
   function update(S, T, dt = 0.016) {
     const cl = computeClutchState(S), gb = computeGearboxState(S), vm = computeVehicleMetrics(S), sp = S.speed || 0.5, kdt = S.auto ? dt : 0;
     const tiltRad = Math.atan((vm.gradePct || 0) / 100);
     rampPivot.rotation.z = -tiltRad * 0.72;
-    const liftH = Math.max(0.018, 0.014 + Math.sin(tiltRad * 0.72) * 0.48);
-    hydRod.scale.y = liftH / 0.12; hydRod.position.y = Y0 + 0.012 + liftH * 0.5;
-    const wEng = ((S.rpm || 2200) / 150) * sp, dir = gb.isReverse ? -1 : 1;
-    const wWheel = gb.ratio === 0 ? 0 : ((wEng * cl.engageK) / Math.abs(gb.ratio)) * dir;
+    const liftH = Math.max(0.014, 0.006 + Math.sin(tiltRad * 0.72) * 0.46);
+    hydRod.scale.y = liftH / 0.12; hydRod.position.y = Y0 + 0.010 + liftH * 0.5;
+    const lug = vm.stalled ? 0.18 : 1.0, activeCl = gb.isAt ? (S.brakeHold || gb.ratio === 0 ? 0 : 1) : cl.engageK;
+    const wEng = ((S.rpm || 2200) / 150) * sp * (vm.stalled ? 0.35 : 1), dir = gb.isReverse ? -1 : 1;
+    const wWheel = gb.ratio === 0 ? 0 : ((wEng * activeCl) / Math.abs(gb.ratio)) * dir * lug;
     aEng += wEng * kdt; aWh += wWheel * kdt;
-    eng.spin(aEng); clDisc.rotation.x = aEng; gbSh.rotation.x = aEng * 0.7; gbGears.forEach((m) => { m.rotation.x = aEng * 0.7; });
+    eng.spin(aEng); eng.group.rotation.x = vm.stalled ? Math.sin(T * 28) * 0.032 : 0;
+    clDisc.rotation.x = aEng; gbSh.rotation.x = aEng * 0.7; gbGears.forEach((m) => { m.rotation.x = aEng * 0.7; });
     prop.rotation.x = aWh * 1.8; crownDy.rotation.z = aWh; rearAx.rotation.z = aWh;
-    // Bánh xe lăn tiến (+Z) -> con lăn phía dưới tiếp xúc lăn ngược chiều (-Z) với tỉ số bán kính 52/17!
     rWhL.rotation.z = aWh; rWhR.rotation.z = aWh;
     roller1.rotation.z = -aWh * (52 / 17); roller2.rotation.z = -aWh * (52 / 17);
     const warn = !!S.grindWarn || vm.stalled;
-    ledSafe.material.color.set(warn ? '#ef4444' : gb.gear === 'N' ? '#38bdf8' : '#22c55e');
-    ledSafe.material.emissive.set(warn ? '#ef4444' : gb.gear === 'N' ? '#38bdf8' : '#22c55e');
-    sDy.update((T * 0.8 * sp) % 1, cl.engageK > 0.1 && gb.ratio !== 0, warn ? '#ef4444' : '#22c55e', 1);
+    const col = warn ? '#ef4444' : (gb.gear === 'N' || (gb.isAt && gb.atPos === 'P')) ? '#38bdf8' : '#22c55e';
+    ledSafe.material.color.set(col); ledSafe.material.emissive.set(col);
+    sDy.update((T * 0.8 * sp * lug) % 1, activeCl > 0.1 && gb.ratio !== 0, warn ? '#ef4444' : '#22c55e', 1);
   }
   return {group: g, update};
 }

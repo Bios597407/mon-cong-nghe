@@ -1,6 +1,6 @@
 // Tiến trình 6 Chặng Sư phạm, Phiếu In A4 & Tự Kiểm toán Toán học — Chặng 5 (5 SGK PDF Ô tô & Truyền lực).
 import {STATIONS, PART_INFO, LAYOUT_MODES, GEAR_SPECS, DRV_QUIZ} from './drivetrain_db.js';
-import {computeClutchState, computeGearboxState, computeCardanState, computeDiffState, computeVehicleMetrics} from './kinematics_sim.js';
+import {computeClutchState, computeGearboxState, computeCardanState, computeCardanAngles, computeDiffState, computeVehicleMetrics} from './kinematics_sim.js';
 
 export const STEPS = [
   {station: 'overview', tab: 'diagram', title: 'Bài 21 · Ô tô & Bố trí Truyền lực',
@@ -23,11 +23,17 @@ export const STEPS = [
     doNow: 'Chọn [Rẽ Trái] quan sát bánh ngoài quay nhanh hơn, rồi thử [Trượt sa lầy 1 bánh] và bấm [Khóa Vi sai / TCS]!',
     body: 'Cặp bánh răng côn đổi phương 90° và giảm tốc tăng mô-men. Khi xe rẽ vòng, bánh răng hành tinh tự quay trên trục vi sai giúp hai bán trục quay khác tốc (nL + nR = 2·n_vỏ).',
     ask: {q: 'Trong bộ vi sai ô tô, chi tiết nào quyết định tỉ số truyền lực chính i₀?', opts: ['Số răng bánh răng côn chủ động (1) và bánh răng côn bị động vành chậu (2)', 'Chiều dài cần số', 'Lò xo hồi vị bàn đạp'], ans: 0}},
-  {station: 'dyno_ops', tab: 'quiz_a4', title: 'Bài 22 · Thử tải Leo dốc, Vận hành & Phiếu A4',
-    doNow: 'Bấm [Thử dốc 18%] với Số 4 rồi chuyển về Số 1 so sánh lực kéo, trả lời 8 câu Kỹ sư và xuất Phiếu in A4!',
-    body: 'Cần đưa hộp số về N trước khi đề máy và chỉ vào số R khi xe dừng hẳn (KNTT tr.120). Chọn công suất động cơ phải xét tổn thất hệ truyền lực theo N_ĐC = (N_CT + N_TT)·K.',
+  {station: 'dyno_ops', tab: 'diagram', title: 'Bài 22 · Thử tải Leo dốc, Vận hành & Phiếu A4',
+    doNow: 'Thử dốc 18% với Số 4 vs Số 1 trên Cần số sàn (H22.7a), hoặc đổi sang Cần số tự động P–R–N–D (H22.7b) kiểm chứng liên động phanh!',
+    body: 'Cần đưa hộp số sàn về N trước khi đề máy và chỉ vào số R khi xe dừng hẳn; hộp số tự động phải đạp phanh dừng hẳn trước khi về P (KNTT tr.120).',
     ask: {q: 'Vì sao phải đưa cần số sàn về vị trí trung gian N trước khi khởi động động cơ (KNTT tr.120)?', opts: ['Để xe tự chạy ngay khi bấm đề', 'Tránh xe bất ngờ lao chồm gây tai nạn và giảm tải nặng cho mô-tơ khởi động', 'Để tiết kiệm dầu bôi trơn'], ans: 1}},
 ];
+
+export function getContextDoNow(S, st) {
+  if (S.station === 'gearbox' && S.gbMode === '2shaft') return '3B (Hộp số 2 trục FF H22.5): Bấm Số 1→4 xem 2 bộ đồng tốc trượt trên trục thứ cấp (3) truyền song song sang vi sai cầu trước!';
+  if (S.station === 'dyno_ops' && S.opsMode === 'auto') return '6B (Tự động P–R–N–D H22.7b): Thử bấm P hoặc R khi chưa đạp phanh xem cảnh báo liên động, rồi kéo Độ dốc lên 20% ở D xem tự về số thấp!';
+  return st.doNow;
+}
 
 export function openPrintDrivetrainSheet(S) {
   const cl = computeClutchState(S), gb = computeGearboxState(S), cd = computeCardanState(S), df = computeDiffState(S), vm = computeVehicleMetrics(S);
@@ -55,13 +61,14 @@ export function runSelfCheck() {
   const g1 = computeGearboxState({gear: '1', rpm: 2000}), g4 = computeGearboxState({gear: '4', rpm: 2000}), gR = computeGearboxState({gear: 'R', rpm: 2000});
   const dLeft = computeDiffState({rpm: 2400, gear: '2', diffMode: 'left'});
   const cBad = computeCardanState({cardanDeg: 25, badPhase: true});
+  const cAng = computeCardanAngles(1.1, 0.42, false), vm2 = computeVehicleMetrics({gear: '2', rpm: 2200, gradePct: 12});
   const checks = [
     Object.keys(STATIONS).length === 6 && LAYOUT_MODES.length === 6 && Object.keys(PART_INFO).length >= 18,
     computeClutchState({clutchPct: 0}).engageK === 1 && computeClutchState({clutchPct: 100}).engageK === 0,
     g1.ratio > g4.ratio && g4.ratio === 1 && gR.ratio < 0 && gR.outRpm < 0,
-    cBad.fluctPct > 15 && computeCardanState({cardanDeg: 25, badPhase: false}).fluctPct === 0,
+    cBad.fluctPct > 15 && computeCardanState({cardanDeg: 25, badPhase: false}).fluctPct === 0 && Math.abs(cAng.out - 1.1) < 1e-10,
     Math.abs((dLeft.leftRpm + dLeft.rightRpm) - 2 * dLeft.caseRpm) < 1e-4 && computeDiffState({rpm: 2400, gear: '2', diffMode: 'slip'}).leftRpm === 0,
-    Object.keys(GEAR_SPECS).length === 6 && DRV_QUIZ.length === 8,
+    vm2.gearForceOf('2') === vm2.tractiveN && Object.keys(GEAR_SPECS).length === 6 && DRV_QUIZ.length === 8,
   ];
   return {pass: checks.filter(Boolean).length, total: checks.length};
 }

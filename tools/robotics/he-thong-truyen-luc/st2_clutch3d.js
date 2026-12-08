@@ -102,12 +102,13 @@ export function buildClutchStation() {
     return {piv, sy};
   });
 
-  // (2) Đĩa ma sát lắp moay-ơ rãnh then hoa trên (5) Trục li hợp
+  // (2) Đĩa ma sát lắp moay-ơ rãnh then hoa trên (5) Trục li hợp (có vật liệu động phát nhiệt đỏ khi mòn/trượt!)
   const drivenGrp = new THREE.Group(); drivenGrp.position.set(-0.056, yc, 0);
   const discCore = cylX(0.068, 0.068, 0.0035, 32, MAT.alu());
-  const linL = latY([[0.038, -0.0022], [0.068, -0.0022], [0.068, 0.0022], [0.038, 0.0022], [0.038, -0.0022]], 32, 0, Math.PI * 2, MAT.anod('#d97706'));
-  linL.geometry.rotateZ(-Math.PI / 2); linL.position.x = -0.0036;
-  const linR = linL.clone(); linR.position.x = 0.0036;
+  const matFriction = new THREE.MeshStandardMaterial({color: '#d97706', emissive: '#ef4444', emissiveIntensity: 0, roughness: 0.55, metalness: 0.08});
+  const linL = latY([[0.038, -0.0022], [0.068, -0.0022], [0.068, 0.0022], [0.038, 0.0022], [0.038, -0.0022]], 32, 0, Math.PI * 2, matFriction);
+  linL.geometry.rotateZ(-Math.PI / 2); linL.position.x = -0.0036; linL.userData.dynMat = true;
+  const linR = linL.clone(); linR.position.x = 0.0036; linR.userData.dynMat = true;
   const hubSpline = cylX(0.019, 0.019, 0.022, 20, MAT.anod('#334155'));
   drivenGrp.add(discCore, linL, linR, hubSpline); markKeepXray(drivenGrp); tagCut(drivenGrp, 'clutch_disc_2', 'clutch', true);
 
@@ -155,6 +156,7 @@ export function buildClutchStation() {
   g.add(pedalGrp, masterCut, masterRod, masterPist, masterOil, masterSpr, resNeck, resCup, resFluid, resCap,
     crankTail, flywheel, fwFriction, pilotBrg, coverBolts, clutchCoverCut, pPlateCut, drivenGrp, shaftGrp,
     guideSleeve, gbBrg, bearingGrp, fulcPin, forkGrp, slaveCut, slaveOil, slaveSpr, slavePist, slaveRod, hydPipe.mesh, hydFlow.mesh);
+  g.userData = {bearingGrp, pPlateCut, drivenGrp, linL, matFriction, pedalGrp, forkGrp, coverBackX: 0.018};
 
   let aIn = 0, aOut = 0;
   function update(S, T, dt = 0.016) {
@@ -168,21 +170,22 @@ export function buildClutchStation() {
     springList.forEach((s) => { s.scale.y = sprLen / 0.038; });
     leverList.forEach(({piv, sy}) => { piv.rotation.z = -sy * k * 0.28; });
 
-    // Chuỗi truyền lực chuẩn Hình 22.3 SGK: Đạp bàn đạp sang PHẢI -> Nén Xi-lanh chính -> Đẩy Xi-lanh con sang PHẢI -> Càng mở quay đẩy Vòng bi tì (6) sang TRÁI -> Kéo Đĩa ép (3) sang PHẢI!
-    const pAng = k * 0.24, dxM = Math.sin(pAng) * 0.052;
+    // Chuỗi truyền lực chuẩn Hình 22.3 SGK: Đạp bàn đạp sang PHẢI -> Nén Xi-lanh chính -> Đẩy Xi-lanh con sang PHẢI -> Càng mở đẩy Vòng bi tì (6) sang TRÁI (không vượt mặt vỏ x=0.018!) -> Kéo Đĩa ép (3) sang PHẢI!
+    const pAng = k * 0.24, dxM = Math.sin(pAng) * 0.044;
     pedalGrp.rotation.z = pAng;
     masterRod.position.x = -0.252 + dxM; masterPist.position.x = -0.222 + dxM;
-    const mRest = Math.max(0.50, 1 - k * 0.40);
+    const mRest = Math.max(0.54, 1 - k * 0.38);
     masterOil.scale.x = mRest; masterOil.position.x = -0.168 - 0.023 * mRest; masterSpr.scale.y = mRest;
 
-    const fAng = k * 0.28, dxS = Math.sin(fAng) * 0.048;
-    forkGrp.rotation.z = fAng; bearingGrp.position.x = 0.038 - Math.sin(fAng) * 0.054;
+    const fAng = k * 0.26, dxS = Math.sin(fAng) * 0.044;
+    forkGrp.rotation.z = fAng; bearingGrp.position.x = 0.044 - Math.sin(fAng) * 0.042;
     slavePist.position.x = 0.001 + dxS; slaveRod.position.x = 0.032 + dxS;
-    const sExt = 1 + k * 0.55;
+    const sExt = 1 + k * 0.52;
     slaveOil.scale.x = sExt; slaveOil.position.x = -0.031 + 0.013 * sExt; slaveSpr.scale.y = sExt;
 
-    const hot = S.wornDisc && cl.discTempC > 165 ? Math.min(1, (cl.discTempC - 165) / 110) : 0;
-    matCutPlate.emissive.setRGB(hot * 0.45, hot * 0.12, 0);
+    const hot = cl.discTempC > 130 ? Math.min(1, (cl.discTempC - 130) / 140) : 0;
+    matFriction.emissiveIntensity = S.wornDisc ? Math.max(0.65, hot * 1.4) : hot * 1.1;
+    matFriction.color.set(S.wornDisc ? '#b91c1c' : '#d97706');
     hydFlow.update((T * 1.35 * sp) % 1, k > 0.08, '#f59e0b', 1);
   }
   return {group: g, update};

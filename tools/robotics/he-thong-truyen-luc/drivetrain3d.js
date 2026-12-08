@@ -36,7 +36,7 @@ export function buildDrivetrainWorld() {
   root.add(st1.group, st2.group, st3.group, st4.group, st5.group, st6.group);
 
   root.traverse((x) => {
-    if (x.isMesh && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.5) {
+    if (x.isMesh && !x.userData.dynMat && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.5) {
       x.material = x.material.clone(); x.userData.baseEmissive = x.material.emissive.getHex(); x.userData.canHi = true;
     }
   });
@@ -79,7 +79,7 @@ export function buildDrivetrainWorld() {
     });
     return found ? [(box.min.x + box.max.x) / 2, box.max.y + 0.012, (box.min.z + box.max.z) / 2] : null;
   }
-  return {root, update, partAnchor};
+  return {root, update, partAnchor, stations: {st1, st2, st3, st4, st5, st6}};
 }
 
 export function createDrivetrainScene(canvas) {

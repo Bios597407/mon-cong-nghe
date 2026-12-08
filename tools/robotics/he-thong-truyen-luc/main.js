@@ -6,6 +6,7 @@ import {createDrivetrainScene} from './drivetrain3d.js';
 import {getStationCallouts} from './callouts3d.js';
 import {mountCalloutsOverlay, syncCalloutsOverlay} from '../kit/callouts_ui.js';
 import {renderTopBarHtml, renderInspectorHtml, renderDrvPanelHtml, updateLiveDom, renderGuideHtml} from './analysis_panel.js';
+import {renderDrivetrainSvg} from './diagrams_svg.js';
 import {STUDIO_CSS} from './studio_css.js';
 import {STEPS, openPrintDrivetrainSheet, runSelfCheck} from './curriculum.js';
 
@@ -35,7 +36,7 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
 const S = {
   step: 0, station: 'overview', prog: 0.12, auto: true, speed: 0.5, rpm: 2200, loadPct: 60,
   layoutMode: 'fr', lowRange: false, clutchPct: 0, wornDisc: false,
-  gear: '2', gbMode: '3shaft', grindWarn: false,
+  gear: '2', gbMode: '3shaft', grindWarn: false, opsMode: 'manual', atGear: 'D', brakeHold: false,
   cardanDeg: 14, bumpOn: false, badPhase: false, diffMode: 'straight', diffLock: false, gradePct: 12,
   inspKey: null, hist: Array.from({length: 14}, () => ({l: 220, r: 220})), faultIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {},
   pan3d: false, soundOn: true, xrayOn: false, labelsOn: true,
@@ -44,48 +45,39 @@ const S = {
   visited: new Set([0]),
 };
 
-const scn = createDrivetrainScene($('gl'));
-if (S.lowSpec) scn.setLowSpec(true);
-let toastT = 0;
+const scn = createDrivetrainScene($('gl')); if (S.lowSpec) scn.setLowSpec(true); let toastT = 0;
 function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = `vl-toast on ${kind}`; clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'vl-toast'; }, 3400); }
 const syncSize = () => { const b = $('gl').getBoundingClientRect(); scn.resize(Math.round(b.width), Math.round(b.height)); scn.dirty(); };
-function applyLayout() {
-  const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
-  syncSize(); requestAnimationFrame(syncSize);
-}
+function applyLayout() { const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d' || S.layout === 'a4') r.classList.add(`l-${S.layout}`); syncSize(); requestAnimationFrame(syncSize); }
 function renderInspector() { const box = $('inspCard'), h = renderInspectorHtml(S.inspKey); box.classList.toggle('on', !!h); box.innerHTML = h; scn.dirty(); }
-function renderTopAndOverlays() {
-  $('vlTabs').innerHTML = renderTopBarHtml(S, STEPS);
-  $('tabBar').innerHTML = TABS.map(([k, lb]) => `<button class="vl-tg ${S.tab === k ? 'on' : ''}" data-tab="${k}">${lb}</button>`).join('');
-  renderInspector();
-}
+function renderTopAndOverlays() { $('vlTabs').innerHTML = renderTopBarHtml(S, STEPS); $('tabBar').innerHTML = TABS.map(([k, lb]) => `<button class="vl-tg ${S.tab === k ? 'on' : ''}" data-tab="${k}">${lb}</button>`).join(''); renderInspector(); }
 function syncAll() { renderTopAndOverlays(); $('pBody').innerHTML = renderDrvPanelHtml(S); $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
 function goStep(idx) {
-  S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step);
-  const st = STEPS[S.step];
+  S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step); const st = STEPS[S.step];
   Object.assign(S, {station: st.station, tab: st.tab, auto: true, inspKey: null, grindWarn: false});
-  if (st.station !== 'clutch') S.clutchPct = 0;
+  if (st.station !== 'clutch') { S.clutchPct = 0; S.wornDisc = false; }
   if ((st.station === 'cardan' || st.station === 'differential' || st.station === 'dyno_ops') && (S.gear === 'N' || S.gear === 'R')) S.gear = '2';
   scn.setView(S.station); syncAll();
 }
 
 const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
   if (op === 'play') { S.auto = !S.auto; $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
+  else if (op === 'spd') { S.speed = +val; S.auto = true; scn.dirty(); }
   else if (op === 'xray') { S.xrayOn = !S.xrayOn; scn.setXray(S.xrayOn); }
   else if (op === 'labels') { S.labelsOn = S.labelsOn === false; scn.dirty(); }
   else if (op === 'inspect' && PART_INFO[val]) { S.inspKey = val; drvAudio.stepDone(); renderInspector(); }
 });
 
 const FAULTS = [
-  [{station: 'clutch', clutchPct: 0, wornDisc: true, tab: 'diagram'}, '🚨 SỰ CỐ: Đĩa ma sát (2) mòn trơ! Nhả hết bàn đạp nhưng ly hợp vẫn trượt & nóng > 200°C!'],
-  [{station: 'cardan', cardanDeg: 24, badPhase: true, bumpOn: true, tab: 'diagram'}, '🚨 SỰ CỐ: Lắp 2 khớp các-đăng lệch pha 90° → Tốc độ trục ra giật khác tốc mạnh!'],
-  [{station: 'differential', diffMode: 'slip', diffLock: false, tab: 'telemetry'}, '🚨 SỰ CỐ: Bánh phải trượt quay trên bùn trơn (2·n_vỏ), bánh trái đứng im! Bấm [Khóa Vi sai / TCS]!'],
-  [{station: 'dyno_ops', gear: '4', gradePct: 22, clutchPct: 0, tab: 'diagram'}, '🚨 SỰ CỐ: Leo dốc 22% bằng Số 4 (i=1) gây đuối máy! Hãy về Số 1 hoặc Số 2 tăng lực kéo!'],
+  [{step: 1, station: 'clutch', clutchPct: 0, wornDisc: true, tab: 'diagram'}, '🚨 SỰ CỐ: Đĩa ma sát (2) mòn trơ! Nhả hết bàn đạp nhưng ly hợp vẫn trượt & nóng > 200°C!'],
+  [{step: 3, station: 'cardan', cardanDeg: 24, badPhase: true, bumpOn: true, tab: 'diagram'}, '🚨 SỰ CỐ: Lắp 2 khớp các-đăng lệch pha 90° → Tốc độ trục ra giật khác tốc mạnh!'],
+  [{step: 4, station: 'differential', diffMode: 'slip', diffLock: false, tab: 'telemetry'}, '🚨 SỰ CỐ: Bánh phải trượt quay trên bùn trơn (2·n_vỏ), bánh trái đứng im! Bấm [Khóa Vi sai / TCS]!'],
+  [{step: 5, station: 'dyno_ops', opsMode: 'manual', gear: '4', gradePct: 22, clutchPct: 0, tab: 'diagram'}, '🚨 SỰ CỐ: Leo dốc 22% bằng Số 4 (i=1) gây rung đuối máy! Hãy về Số 1 hoặc chuyển Tự động D!'],
 ];
-function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, p, {auto: true}); scn.setView(S.station); drvAudio.alarm(); toast(msg, 'bad'); syncAll(); }
+function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, p, {auto: true}); S.visited.add(S.step); scn.setView(S.station); drvAudio.alarm(); toast(msg, 'bad'); syncAll(); }
 
 $('vl').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button,[data-gear],[data-atgear]'); if (!b) return;
   if (b.id === 'closeInsp') { S.inspKey = null; renderInspector(); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
   if (b.dataset.phidx !== undefined) {
@@ -93,29 +85,34 @@ $('vl').addEventListener('click', (e) => {
     if (it) { Object.assign(S, it[1]); S.auto = true; drvAudio.shiftClick(); syncAll(); } return;
   }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
-  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('httl:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
+  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('httl:layout', S.layout); } catch {} applyLayout(); syncAll(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; drvAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('httl:low', S.lowSpec ? '1' : '0'); } catch {} scn.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
   if (b.dataset.layoutm) { S.layoutMode = b.dataset.layoutm; drvAudio.shiftClick(); syncAll(); return; }
   if (b.dataset.clpct !== undefined) { S.clutchPct = +b.dataset.clpct; drvAudio.shiftClick(); syncAll(); return; }
+  if (b.dataset.gbmode) { S.gbMode = b.dataset.gbmode; drvAudio.shiftClick(); syncAll(); return; }
+  if (b.dataset.opsmode) { S.opsMode = b.dataset.opsmode; S.grindWarn = false; drvAudio.shiftClick(); syncAll(); return; }
+  if (b.dataset.atgear) {
+    const k = b.dataset.atgear;
+    if ((k === 'P' || k === 'R' || S.atGear === 'P') && k !== S.atGear && !S.brakeHold) { S.grindWarn = true; drvAudio.gearGrind(); toast('⛔ CẢNH BÁO (KNTT tr.120): Đạp giữ Phanh dừng hẳn xe trước khi chuyển P/R!', 'bad'); syncAll(); return; }
+    S.atGear = k; S.grindWarn = false; drvAudio.shiftClick(); syncAll(); return;
+  }
   if (b.dataset.gear) {
     const k = b.dataset.gear, vm = computeVehicleMetrics(S);
-    if (k === 'R' && S.station === 'dyno_ops' && vm.speedKmh > 2 && S.clutchPct < 70) {
-      S.grindWarn = true; drvAudio.gearGrind(); toast('⛔ CẢNH BÁO (KNTT tr.120): Phải dừng hẳn xe & đạp côn mới được vào số R!', 'bad'); syncAll(); return;
-    }
+    if (k === 'R' && S.station === 'dyno_ops' && vm.speedKmh > 2 && S.clutchPct < 70) { S.grindWarn = true; drvAudio.gearGrind(); toast('⛔ CẢNH BÁO (KNTT tr.120): Phải dừng hẳn xe & đạp côn mới được vào số R!', 'bad'); syncAll(); return; }
     S.gear = k; S.grindWarn = false; drvAudio.shiftClick(); syncAll(); return;
   }
   if (b.dataset.bump !== undefined) { S.bumpOn = b.dataset.bump === '1'; if (S.bumpOn && S.cardanDeg < 8) S.cardanDeg = 16; drvAudio.stepDone(); syncAll(); return; }
   if (b.dataset.dmode) { S.diffMode = b.dataset.dmode; drvAudio.shiftClick(); syncAll(); return; }
   if (b.dataset.a === 'toggle_low') { S.lowRange = !S.lowRange; drvAudio.lockClick(); syncAll(); return; }
   if (b.dataset.a === 'toggle_worn') { S.wornDisc = !S.wornDisc; if (S.wornDisc) drvAudio.alarm(); syncAll(); return; }
-  if (b.dataset.a === 'toggle_gbmode') { S.gbMode = S.gbMode === '2shaft' ? '3shaft' : '2shaft'; drvAudio.shiftClick(); syncAll(); return; }
   if (b.dataset.a === 'toggle_phase') { S.badPhase = !S.badPhase; if (S.badPhase) drvAudio.alarm(); syncAll(); return; }
   if (b.dataset.a === 'toggle_lock') { S.diffLock = !S.diffLock; drvAudio.lockClick(); syncAll(); return; }
-  if (b.dataset.a === 'safe_start') { Object.assign(S, {gear: 'N', grindWarn: false, clutchPct: 100}); drvAudio.stepDone(); toast('✅ Cần số ở trung gian N — Sẵn sàng đề máy an toàn!', 'ok'); syncAll(); return; }
-  if (b.dataset.a === 'hill_test') { Object.assign(S, {gradePct: 18, cardanDeg: 18, clutchPct: 0, gear: S.gear === '1' ? '4' : '1'}); drvAudio.shiftClick(); syncAll(); return; }
-  if (b.dataset.a === 'reset_all') { Object.assign(S, {wornDisc: false, badPhase: false, diffLock: false, grindWarn: false, clutchPct: 0, gear: '2', gradePct: 10}); drvAudio.stepDone(); toast('🔧 Đã bảo dưỡng toàn bộ hệ thống truyền lực!', 'ok'); syncAll(); return; }
+  if (b.dataset.a === 'toggle_brake') { S.brakeHold = !S.brakeHold; S.grindWarn = false; drvAudio.lockClick(); syncAll(); return; }
+  if (b.dataset.a === 'safe_start') { Object.assign(S, {gear: 'N', atGear: 'P', brakeHold: true, grindWarn: false, clutchPct: 100}); drvAudio.stepDone(); toast('✅ Cần số ở trung gian N / P — Sẵn sàng đề máy an toàn!', 'ok'); syncAll(); return; }
+  if (b.dataset.a === 'hill_test') { Object.assign(S, S.opsMode === 'auto' ? {gradePct: 20, atGear: 'D', brakeHold: false, grindWarn: false} : {gradePct: 18, clutchPct: 0, grindWarn: false, gear: S.gear === '1' ? '4' : '1'}); drvAudio.shiftClick(); syncAll(); return; }
+  if (b.dataset.a === 'reset_all') { Object.assign(S, {wornDisc: false, badPhase: false, diffLock: false, grindWarn: false, clutchPct: 0, gear: '2', gradePct: 10, brakeHold: false}); drvAudio.stepDone(); toast('🔧 Đã bảo dưỡng toàn bộ hệ thống truyền lực!', 'ok'); syncAll(); return; }
   if (b.dataset.a === 'random_fault') { triggerFault(); return; }
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
   if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : DRV_QUIZ.length - 1)) % DRV_QUIZ.length; S.qPick = null; $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
@@ -134,11 +131,15 @@ $('vl').addEventListener('click', (e) => {
 });
 
 $('vl').addEventListener('input', (e) => {
-  const v = +e.target.value, id = e.target.id;
-  if (id === 'slClutch') { S.clutchPct = v; e.target.nextElementSibling.textContent = `${v}%`; }
-  if (id === 'slRpm') { S.rpm = v; e.target.nextElementSibling.textContent = `${v}`; }
-  if (id === 'slAngle') { S.cardanDeg = v; S.gradePct = v; e.target.nextElementSibling.textContent = `${v}°/%`; }
-  renderTopAndOverlays(); $('pBody').innerHTML = renderDrvPanelHtml(S); scn.dirty();
+  const v = +e.target.value, id = e.target.id, lb = e.target.nextElementSibling;
+  if (id === 'slClutch') { S.clutchPct = v; lb.textContent = `${v}%`; }
+  else if (id === 'slRpm') { S.rpm = v; lb.textContent = `${v} v/p`; }
+  else if (id === 'slLoad') { S.loadPct = v; lb.textContent = `${v}%`; }
+  else if (id === 'slAngle') { S.cardanDeg = v; lb.textContent = `${v}°`; }
+  else if (id === 'slGrade') { S.gradePct = v; lb.textContent = `${v}%`; }
+  const slot = $('svgSlot');
+  if (S.tab === 'diagram' && slot) slot.innerHTML = renderDrivetrainSvg(S); else $('pBody').innerHTML = renderDrvPanelHtml(S);
+  scn.dirty();
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
 const closeVid = () => { $('vidModal').classList.remove('on'); const v = $('diffVidEl'); if (v) v.pause(); };
@@ -151,7 +152,7 @@ gl.addEventListener('pointermove', (e) => {
   if (!drag) { const h = scn.pick(e.clientX, e.clientY); gl.classList.toggle('grip', !!(h && h.dragRole)); return; }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (drag.role === 'clutch') { S.clutchPct = Math.max(0, Math.min(100, Math.round(S.clutchPct + dx * 0.6))); syncAll(); }
-  else if (drag.role === 'cardan') { S.cardanDeg = Math.max(0, Math.min(32, Math.round(S.cardanDeg + dy * 0.25))); S.gradePct = S.cardanDeg; syncAll(); }
+  else if (drag.role === 'cardan') { S.cardanDeg = Math.max(0, Math.min(32, Math.round(S.cardanDeg + dy * 0.25))); syncAll(); }
   else if (drag.pan) scn.pan(dx, dy); else scn.orbit(dx, dy);
   drag.x = e.clientX; drag.y = e.clientY;
 });

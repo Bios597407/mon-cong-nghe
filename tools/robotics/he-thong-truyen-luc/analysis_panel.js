@@ -1,7 +1,8 @@
-// Bảng Điều khiển Split-Studio Chặng 5: Nút tương tác từng trạm, Đồ thị băng ghi Vi sai & Các-đăng, 8 câu Kỹ sư.
+// Bảng Điều khiển Split-Studio Chặng 5: Thanh trượt ngữ cảnh 6 Trạm, .vl-modebar 3A/3B & 6A/6B, #svgSlot Zero-DOM-Thrashing & 8 câu Kỹ sư.
 import {STATION_PHASES, LAYOUT_MODES, GEAR_SPECS, PART_INFO, PREDICTIONS, DRV_QUIZ} from './drivetrain_db.js';
 import {computeClutchState, computeGearboxState, computeCardanState, computeDiffState, computeVehicleMetrics} from './kinematics_sim.js';
 import {renderDrivetrainSvg} from './diagrams_svg.js';
+import {getContextDoNow} from './curriculum.js';
 
 const SHORT_TAB = ['Bố trí Ô tô', 'Ly hợp', 'Hộp số', 'Các-đăng', 'Vi sai', 'Thử tải & BD'];
 
@@ -21,22 +22,22 @@ export function renderInspectorHtml(key) {
   return `<div class="vl-insp-h"><span>${p.code}</span><button class="vl-insp-x" id="closeInsp" aria-label="Đóng">×</button></div><h4>${p.title}</h4><p>${p.desc}</p>`;
 }
 
-function renderStationControlsHtml(S) {
+export function renderStationControlsHtml(S, compact = false) {
   if (S.station === 'overview') {
-    return `<div style="display:flex;gap:5px;flex-wrap:wrap">${LAYOUT_MODES.map((m) => `<button class="vl-mini ${S.layoutMode === m.id ? 'on' : ''}" data-layoutm="${m.id}">${m.name}</button>`).join('')}`
-      + (S.layoutMode === 'awd' ? `<button class="vl-mini ${S.lowRange ? 'on' : ''}" data-a="toggle_low">⚙️ Hộp số phụ (8): ${S.lowRange ? 'CẦU CHẬM 4L (×1,95)' : 'CẦU NHANH 4H'}</button>` : '') + `</div>`;
+    return `<div style="display:flex;gap:5px;flex-wrap:wrap">${LAYOUT_MODES.map((m) => `<button class="vl-mini ${S.layoutMode === m.id ? 'on' : ''}" data-layoutm="${m.id}">${compact ? m.name.split('·')[0].trim() : m.name}</button>`).join('')}`
+      + (S.layoutMode === 'awd' ? `<button class="vl-mini ${S.lowRange ? 'on' : ''}" data-a="toggle_low">⚙️ Hộp số phụ: ${S.lowRange ? '4L (×1,95)' : '4H'}</button>` : '') + `</div>`;
   }
   if (S.station === 'clutch') {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
       + `<button class="vl-mini ${S.clutchPct <= 12 ? 'on' : ''}" data-clpct="0">🟢 Đóng chặt (0%)</button>`
       + `<button class="vl-mini ${S.clutchPct > 12 && S.clutchPct < 78 ? 'on' : ''}" data-clpct="48">🟡 Rà bán côn (48%)</button>`
-      + `<button class="vl-mini ${S.clutchPct >= 78 ? 'on' : ''}" data-clpct="100">🔴 Đạp cắt hoàn toàn (100%)</button>`
-      + `<button class="vl-mini ${S.wornDisc ? 'bad' : ''}" data-a="toggle_worn">${S.wornDisc ? '🚨 Đĩa ma sát ĐANG MÒN TRƯỢT' : '🧪 Giả lập Mòn đĩa ma sát'}</button></div>`;
+      + `<button class="vl-mini ${S.clutchPct >= 78 ? 'on' : ''}" data-clpct="100">🔴 Cắt hoàn toàn (100%)</button>`
+      + `<button class="vl-mini ${S.wornDisc ? 'bad' : ''}" data-a="toggle_worn">${S.wornDisc ? '🚨 Đĩa ma sát ĐANG MÒN' : '🧪 Mòn đĩa ma sát'}</button></div>`;
   }
   if (S.station === 'gearbox') {
-    return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
-      + Object.keys(GEAR_SPECS).map((k) => `<button class="vl-mini ${S.gear === k ? (k === 'R' ? 'bad' : 'on') : ''}" data-gear="${k}">${k === 'N' ? 'N (Mo)' : k === '4' ? 'Số 4 (Thẳng)' : k === 'R' ? 'Số R (Lùi)' : `Số ${k}`}</button>`).join('')
-      + `<button class="vl-mini ${S.gbMode === '2shaft' ? 'on' : ''}" data-a="toggle_gbmode">${S.gbMode === '2shaft' ? '🔀 Đang xem: Hộp số 2 trục FF (H22.5)' : '🔀 Đổi xem: Hộp số 2 trục FF (H22.5)'}</button></div>`;
+    const mbar = `<div class="vl-modebar" role="tablist"><button class="${S.gbMode !== '2shaft' ? 'on' : ''}" data-gbmode="3shaft">⚙️ 3A · 3 trục (H22.4)</button><button class="${S.gbMode === '2shaft' ? 'on' : ''}" data-gbmode="2shaft">🔀 3B · 2 trục FF (H22.5)</button></div>`;
+    return `${mbar}<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">`
+      + Object.keys(GEAR_SPECS).map((k) => `<button class="vl-mini ${S.gear === k ? (k === 'R' ? 'bad' : 'on') : ''}" data-gear="${k}">${k === 'N' ? 'N (Mo)' : k === '4' ? 'Số 4 (Thẳng)' : k === 'R' ? 'Số R (Lùi)' : `Số ${k}`}</button>`).join('') + `</div>`;
   }
   if (S.station === 'cardan') {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
@@ -46,14 +47,35 @@ function renderStationControlsHtml(S) {
   }
   if (S.station === 'differential') {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
-      + [['straight', '⬆️ Đi thẳng'], ['left', '↖️ Rẽ Trái'], ['right', '↗️ Rẽ Phải'], ['slip', '❄️ Trượt sa lầy 1 bánh']].map(([k, l]) => `<button class="vl-mini ${S.diffMode === k ? (k === 'slip' && !S.diffLock ? 'bad' : 'on') : ''}" data-dmode="${k}">${l}</button>`).join('')
-      + `<button class="vl-mini ${S.diffLock ? 'on' : ''}" data-a="toggle_lock">${S.diffLock ? '🔒 Khóa Vi sai / TCS: BẬT' : '🔓 Khóa Vi sai / TCS: Tắt'}</button>`
-      + `<button class="vl-mini on" data-a="open_diff_vid" title="Phóng to Video 3D có giọng thuyết minh tiếng Việt">🎬 Phóng to Video 12s</button></div>`;
+      + [['straight', '⬆️ Đi thẳng'], ['left', '↖️ Rẽ Trái'], ['right', '↗️ Rẽ Phải'], ['slip', '❄️ Sa lầy 1 bánh']].map(([k, l]) => `<button class="vl-mini ${S.diffMode === k ? (k === 'slip' && !S.diffLock ? 'bad' : 'on') : ''}" data-dmode="${k}">${l}</button>`).join('')
+      + `<button class="vl-mini ${S.diffLock ? 'on' : ''}" data-a="toggle_lock">${S.diffLock ? '🔒 Khóa Vi sai: BẬT' : '🔓 Khóa Vi sai: Tắt'}</button>`
+      + (compact ? `<button class="vl-mini on" data-a="open_diff_vid">🎬 Video 12s</button>` : '') + `</div>`;
   }
-  return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
-    + `<button class="vl-mini ${S.gear === 'N' ? 'on' : ''}" data-a="safe_start">🔑 Đưa cần về N (Chuẩn bị đề)</button>`
-    + `<button class="vl-mini" data-a="hill_test">⛰️ Thử dốc 18% (Số 4 vs Số 1)</button>`
-    + `<button class="vl-mini" data-a="reset_all">🔧 Bảo dưỡng định kì hệ truyền lực</button></div>`;
+  const isAt = S.opsMode === 'auto';
+  const mbar = `<div class="vl-modebar" role="tablist"><button class="${!isAt ? 'on' : ''}" data-opsmode="manual">🕹️ 6A · Số sàn (H22.7a)</button><button class="${isAt ? 'on' : ''}" data-opsmode="auto">⚡ 6B · Tự động (H22.7b)</button></div>`;
+  if (isAt) {
+    return `${mbar}<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">`
+      + `<button class="vl-mini ${S.brakeHold ? 'on' : ''}" data-a="toggle_brake">${S.brakeHold ? '🦶 Đang đạp Phanh' : '🦶 Đạp giữ Phanh'}</button>`
+      + ['P', 'R', 'N', 'D'].map((k) => `<button class="vl-mini ${S.atGear === k ? (k === 'R' ? 'bad' : 'on') : ''}" data-atgear="${k}">${k}</button>`).join('')
+      + `<button class="vl-mini" data-a="hill_test">⛰️ Thử dốc 18%</button></div>`;
+  }
+  return `${mbar}<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">`
+    + `<button class="vl-mini ${S.gear === 'N' ? 'on' : ''}" data-a="safe_start">🔑 Đưa về N (Đề máy)</button>`
+    + `<button class="vl-mini" data-a="hill_test">⛰️ Thử dốc 18% (Số 4⇄1)</button>`
+    + `<button class="vl-mini" data-a="reset_all">🔧 Bảo dưỡng định kì</button></div>`;
+}
+
+const slRow = (lbl, id, min, max, val, txt, step = 1) =>
+  `<div class="vl-slrow"><span>${lbl}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b class="mono">${txt}</b></div>`;
+
+export function renderStationSlidersHtml(S) {
+  if (S.station === 'overview') return slRow('Vòng tua ĐC', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Phụ tải xe', 'slLoad', 20, 100, S.loadPct, `${S.loadPct}%`);
+  if (S.station === 'clutch') return slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`) + slRow('Tua bánh đà', 'slRpm', 800, 4000, S.rpm, `${S.rpm} v/p`, 100);
+  if (S.station === 'gearbox') return slRow('Tua trục (I)', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`);
+  if (S.station === 'cardan') return slRow('Góc lệch β', 'slAngle', 0, 30, S.cardanDeg, `${S.cardanDeg}°`) + slRow('Tua trục vào', 'slRpm', 800, 4000, S.rpm, `${S.rpm} v/p`, 100);
+  if (S.station === 'differential') return slRow('Tua trục vào', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Tải cầu sau', 'slLoad', 20, 100, S.loadPct, `${S.loadPct}%`);
+  return slRow('Độ dốc đường', 'slGrade', 0, 28, S.gradePct, `${S.gradePct}%`)
+    + (S.opsMode === 'auto' ? slRow('Chân ga ĐC', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) : slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`));
 }
 
 export function renderDrvPanelHtml(S) {
@@ -84,12 +106,16 @@ export function renderDrvPanelHtml(S) {
   const diffVid = S.station === 'differential'
     ? `<div style="margin-top:4px;padding:7px 9px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1">`
       + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px"><b style="font-size:12px;color:#0f172a">🎬 Video 3D Thuyết minh Vi sai (12s · 60 / 40 / 80 v/p)</b><button class="vl-mini on" data-a="open_diff_vid">⛶ Chiếu lớn</button></div>`
-      + `<video controls playsinline preload="auto" src="./bo-vi-sai-3d-12s.mp4#t=0.5" style="width:100%;max-height:205px;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;object-fit:contain"></video></div>`
+      + `<video controls playsinline preload="auto" src="./bo-vi-sai-3d-12s.mp4#t=0.5" style="width:100%;max-height:132px;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;object-fit:contain"></video></div>`
     : '';
-  return `${renderDrivetrainSvg(S)}${renderStationControlsHtml(S)}${diffVid}`;
+  return `<div id="svgSlot">${renderDrivetrainSvg(S)}</div>${renderStationControlsHtml(S)}${diffVid}`;
 }
 
 export function updateLiveDom(S) {
+  if (S.tab === 'diagram' && S.station === 'cardan' && S.bumpOn) {
+    const slot = document.getElementById('svgSlot');
+    if (slot) slot.innerHTML = renderDrivetrainSvg(S);
+  }
   const pL = document.getElementById('polyLeft'), pR = document.getElementById('polyRight');
   if (pL && pR) {
     pL.setAttribute('points', S.hist.map((h, i) => `${24 + i * 14},${132 - Math.min(100, Math.abs(h.l) * 0.25)}`).join(' '));
@@ -112,11 +138,11 @@ export function renderGuideHtml(S, STEPS) {
     return `<button class="vl-phbtn ${act ? 'on' : ''}" data-phidx="${idx}">${lb}</button>`;
   }).join('');
   const vidBtn = S.station === 'differential' ? `<button class="vl-phbtn on" data-a="open_diff_vid" style="background:#0f172a;color:#fff;border-color:#0f172a">🎬 Video Vi sai 12s</button>` : '';
-  return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h3 class="vl-gt">${st.title}</h3><p class="vl-gb">${st.body}</p><div class="vl-phases" style="margin-top:5px">${phs}${vidBtn}</div></div>`
+  const subBar = S.layout === '3d'
+    ? `<div style="margin-top:6px">${renderStationControlsHtml(S, true)}</div>`
+    : `<div class="vl-phases" style="margin-top:5px">${phs}${vidBtn}</div>`;
+  return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${getContextDoNow(S, st)}</span></div><h3 class="vl-gt">${st.title}</h3><p class="vl-gb">${st.body}</p>${subBar}</div>`
     + `<div class="vl-diag"><div class="vl-diag-q">${pr.q}</div><div class="vl-dopts">${pr.opts.map((o, i) => `<button class="vl-dopt ${picked === i ? (i === pr.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${o}</button>`).join('')}</div></div>`
-    + `<div class="vl-ctrls">`
-    + `<div class="vl-slrow"><span>Bàn đạp côn</span><input type="range" id="slClutch" min="0" max="100" value="${S.clutchPct}"><b class="mono">${S.clutchPct}%</b></div>`
-    + `<div class="vl-slrow"><span>Vòng tua ĐC</span><input type="range" id="slRpm" min="800" max="4800" step="100" value="${S.rpm}"><b class="mono">${S.rpm}</b></div>`
-    + `<div class="vl-slrow"><span>Góc β / Dốc</span><input type="range" id="slAngle" min="0" max="30" value="${S.cardanDeg}"><b class="mono">${S.cardanDeg}°/%</b></div>`
+    + `<div class="vl-ctrls">${renderStationSlidersHtml(S)}`
     + `<div class="vl-acts"><button class="vl-btn" id="prevBtn" ${S.step === 0 ? 'disabled' : ''}>← Trước</button><button class="vl-btn pri" id="runBtn">${S.auto ? '⏸ Dừng' : '▶ Chạy'}</button><button class="vl-btn" id="nextBtn" ${S.step === STEPS.length - 1 ? 'disabled' : ''}>Tiếp →</button></div></div>`;
 }

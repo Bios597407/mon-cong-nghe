@@ -2,6 +2,19 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-08] — Đại tu Khoa học Chặng 5 (`he-thong-truyen-luc`): Đồng bộ Tỉ số truyền & Vòng chia 3A/3B, Đồng tốc Cardan, Cần số Sàn ⇄ Tự động `H22.7a/b` & Thanh trượt Ngữ cảnh 6 Trạm (`v2026-25`)
+
+### Changed & Fixed
+- **Chuẩn hóa Tuyệt đối Cơ học & Hình học 3D Xuyên suốt 6 Trạm Chặng 5 (`drivetrain_db.js`, `kinematics_sim.js`, `st1_layout3d.js`, `st2_clutch3d.js`, `st3_gearbox3d.js`, `st4_cardan3d.js`, `st6_dyno3d.js`, `drivetrain3d.js`, `sw.js`: `vtt-cong-nghe-v2026-25`):**
+  - **Trạm 1 (`st1_layout3d.js` — `KNTT H22.2, H22.5 · CD H24.1–24.2, H O7.1 · SC H33.1–2, H34.4`):** Tách 5 dòng năng lượng 3D độc lập đúng hướng truyền cho từng sơ đồ bố trí (`FR` cầu sau, `FF` cầu trước ngang liền vi sai, `RR` động cơ đuôi cầu sau, `4WD` chia 2 cầu qua hộp số phụ `8`, `EV` pin/inverter 1 cấp, và tắt luồng ô tô trên `Xe máy` truyền xích).
+  - **Trạm 2 (`st2_clutch3d.js` — `KNTT H22.3 · CD H24.2`):** Chuẩn hóa hành trình Vòng bi tì `(6)` không đâm xuyên mặt sau vỏ ly hợp (`min.x > 0,018 m` trên toàn dải `0–100%`, Đĩa ép `(3)` tách `> 12 mm`), và gắn vật liệu nhiệt `dynMat` trực tiếp lên hai tấm ma sát của Đĩa bị động `(2)` phát đỏ rực khi mòn trượt.
+  - **Trạm 3 (`st3_gearbox3d.js` — `3A` Hộp số 3 trục `KNTT H22.4 / CD H24.3–24.8` ⇄ `3B` Hộp số 2 trục cầu trước FF `KNTT H22.5`):** Đồng bộ công thức số răng & tỉ số truyền trên toàn bộ 3D + SVG + DB (`3,71 · 2,36 · 1,54 · 1,00 · −3,09` với `R_top + R_bot = 0,0700 m` tiếp xúc khít vòng chia và bánh răng lùi `(11)` ăn khớp đôi chính xác `36 mm / 50 mm`, đủ cả 3 bộ đồng tốc `G1, G2, G3`); dựng mới hoàn chỉnh không gian **`3B` Hộp số 2 trục FF** có 2 bộ đồng tốc trượt gài thực, cặp truyền lực chính bánh răng trụ song song `(4–5)`, vỏ vi sai `(6)` và hai bán trục `(7)` quay đồng trục `X`.
+  - **Trạm 4 (`st4_cardan3d.js` — `CD H24.9 · SC H33.5`):** Triển khai phương trình lượng giác chính xác không nhảy nhánh `computeCardanAngles` (`tan θ_mid = tan θ₁ / cos β`), chứng minh 2 khớp chữ thập lắp đúng pha triệt tiêu sai lệch tốc độ góc về `< 10⁻¹⁰ rad` (đồng tốc `0%`), lắp lệch pha `90°` xoay nạng `u2In` `+π/2` không xuyên chéo nạng và nhân đôi biên độ dao động xoắn trục.
+  - **Trạm 6 (`st6_dyno3d.js`, `st6_ops_svg.js` — `6A` Cần số sàn `KNTT H22.7a` ⇄ `6B` Cần số tự động `P–R–N–D` `KNTT H22.7b` & `SC tr.136`):** Mô phỏng rung giật đuối máy & bật đèn cảnh báo đỏ khi leo dốc cao ở tay số cao (`Số 4`), đối sánh trực tiếp với chế độ **Hộp số tự động `P–R–N–D`** có khóa an toàn liên động bàn đạp phanh khi vào/ra `P, R` (`KNTT tr.120`) và tự động về `Số 1` vượt dốc `22%`; biểu đồ cân bằng Lực kéo `F_k` – Lực cản `F_cản` khớp `0 N` sai số với động học 3D; bấm chọn số trực tiếp ngay trên sơ đồ cổng chữ `H` và rãnh bậc thang `P–R–N–D`.
+- **Nâng cấp UX/UI Giảng dạy Xuyên suốt 6 Trạm Chặng 5 (`analysis_panel.js`, `diagrams_svg.js`, `callouts3d.js`, `curriculum.js`, `studio_css.js`, `main.js`, `audit_mech_ch5.mjs`, `test_drivetrain.mjs`):**
+  - Bổ sung nút chọn tốc độ quay tua chậm **`×0.25 · ×0.5 · ×1`** ngay trên sân khấu 3D; bọc `#svgSlot` bảo toàn trình phát Video 12s Bộ Vi sai & nút bấm không bị giật DOM khi kéo thanh trượt; tách độc lập `Góc lệch các-đăng β` với `Độ dốc đường %`; cung cấp thanh trượt, lời dẫn `THAO TÁC NGAY` & thanh `.vl-modebar` (`3A/3B`, `6A/6B`) khớp 100% ngữ cảnh từng trạm kể cả ở chế độ `3D` toàn màn hình.
+  - Vượt qua kiểm toán cơ học 3D `audit_mech_ch5.mjs` (`80/80` cảnh 3D), `8/8` bộ test tự động toàn kho và `11/11` ảnh chụp Chrome thực tế đạt `0-clip`, `0-overlap`, `0-svgout`, `gScroll=0px`, `Errors: 0`.
+
 ## [2026-12-08] — Đại tu Khoa học Chặng 4 (`he-thong-dong-co`): 3 Không gian Trạm 6 (`6A–6C`), Lõi lọc xếp nếp Trạm 3 & Thanh trượt Ngữ cảnh 6 Trạm (`v2026-24`)
 
 ### Changed & Fixed

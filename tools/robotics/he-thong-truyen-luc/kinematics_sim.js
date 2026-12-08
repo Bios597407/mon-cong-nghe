@@ -24,18 +24,36 @@ export function computeClutchState(S) {
 }
 
 export function computeGearboxState(S) {
-  const gear = S.gear || '2';
-  const mode2 = S.gbMode === '2shaft';
+  const isAt = (!S.station || S.station === 'dyno_ops') && S.opsMode === 'auto';
+  const atPos = S.atGear || 'D';
+  let gear = S.gear || '2';
+  if (isAt) {
+    if (atPos === 'P' || atPos === 'N') gear = 'N';
+    else if (atPos === 'R') gear = 'R';
+    else gear = (S.gradePct ?? 12) >= 16 ? '1' : (S.gradePct ?? 12) >= 9 ? '2' : '3';
+  }
+  const mode2 = (!S.station || S.station === 'gearbox') ? S.gbMode === '2shaft' : (S.station === 'overview' && S.layoutMode === 'ff');
   const spec = GEAR_SPECS[gear] || GEAR_SPECS['2'];
   const cl = computeClutchState(S);
   const baseRatio = mode2 ? spec.ratio2 : spec.ratio;
   const ratio = S.layoutMode === 'ev' ? 8.2 : baseRatio;
-  const inRpm = cl.outRpm;
-  const layRpm = Math.round(-inRpm * (18 / 30));
+  const inRpm = isAt ? (S.brakeHold ? 0 : (S.rpm || 2200)) : cl.outRpm;
+  const layRpm = Math.round(-inRpm * (14 / 24));
   const outRpm = ratio === 0 ? 0 : Math.round(inRpm / ratio);
   const isDirect = gear === '4' && !mode2 && S.layoutMode !== 'ev';
   const isReverse = gear === 'R';
-  return {gear, mode2, spec, ratio, inRpm, layRpm, outRpm, isDirect, isReverse};
+  const pathText = mode2 ? (spec.path2 || spec.path) : spec.path;
+  return {gear, isAt, atPos, mode2, spec, ratio, inRpm, layRpm, outRpm, isDirect, isReverse, pathText};
+}
+
+/** Phương trình động học chuẩn xác khớp Các-đăng (0 nhảy nhánh): tan(θ_mid)=tan(θ1)/cos(β); đúng pha triệt tiêu 0,000 rad. */
+export function computeCardanAngles(thetaIn, betaRad, badPhase = false) {
+  const cB = Math.max(0.35, Math.cos(betaRad)), k = (1 - cB) / (1 + cB);
+  const mid = thetaIn + Math.atan2(k * Math.sin(2 * thetaIn), 1 - k * Math.cos(2 * thetaIn));
+  const out = badPhase
+    ? mid + Math.atan2(k * Math.sin(2 * mid), 1 - k * Math.cos(2 * mid))
+    : mid + Math.atan2(-k * Math.sin(2 * mid), 1 + k * Math.cos(2 * mid));
+  return {mid, out};
 }
 
 export function computeCardanState(S, thetaRad = 0) {
@@ -44,9 +62,9 @@ export function computeCardanState(S, thetaRad = 0) {
   const betaDeg = +clamp(baseDeg + bump, 0, 34).toFixed(1);
   const b = (betaDeg * Math.PI) / 180;
   const badPhase = !!S.badPhase;
-  const cB = Math.cos(b), sB = Math.sin(b), cT = Math.cos(thetaRad);
-  const rSingle = +(cB / Math.max(0.25, 1 - sB * sB * cT * cT)).toFixed(3);
-  const rOut = badPhase ? +((cB * cB) / Math.pow(Math.max(0.25, 1 - sB * sB * cT * cT), 2)).toFixed(3) : 1.0;
+  const cB = Math.cos(b), sB = Math.sin(b), sT = Math.sin(thetaRad);
+  const rSingle = +(cB / Math.max(0.25, 1 - sB * sB * sT * sT)).toFixed(3);
+  const rOut = badPhase ? +((cB * cB) / Math.pow(Math.max(0.25, 1 - sB * sB * sT * sT), 2)).toFixed(3) : 1.0;
   const fluctPct = badPhase ? +(((1 / Math.max(0.3, cB * cB)) - cB * cB) * 100).toFixed(1) : 0.0;
   const singleFluctPct = +(((1 / Math.max(0.3, cB)) - cB) * 100).toFixed(1);
   // Độ co giãn khớp trượt then hoa (7) bù sai lệch khoảng cách AB (Hình 24.9 & H33.5)
@@ -99,17 +117,22 @@ export function computeVehicleMetrics(S) {
   const rpm = S.rpm || 2200;
   const load = S.loadPct ?? 60;
   const engTorqueNm = Math.round((115 + 36 * Math.sin(clamp(rpm / 3800, 0.1, 1) * Math.PI * 0.72)) * (0.38 + 0.62 * (load / 100)));
-  const wheelTorqueNm = gb.ratio === 0 ? 0 : Math.round(engTorqueNm * cl.engageK * totalRatio * eta);
+  const clK = gb.isAt ? (S.brakeHold || gb.ratio === 0 ? 0 : 1) : cl.engageK;
+  const wheelTorqueNm = gb.ratio === 0 ? 0 : Math.round(engTorqueNm * clK * totalRatio * eta);
   const rWheel = 0.31;
   const wheelRpm = iTransfer * i0 > 0 ? gb.outRpm / (i0 * iTransfer) : 0;
   const speedKmh = +(Math.abs(wheelRpm) * 2 * Math.PI * rWheel / 60 * 3.6).toFixed(1);
   const tractiveN = Math.round(wheelTorqueNm / rWheel);
-  const gradePct = clamp(S.gradePct ?? 6, 0, 32);
+  const gradePct = clamp(S.gradePct ?? 12, 0, 32);
   const resistN = Math.round(1250 * 9.81 * (0.015 + Math.sin(Math.atan(gradePct / 100))));
-  const stalled = gb.ratio !== 0 && cl.engageK > 0.7 && tractiveN < resistN * 0.9;
+  const stalled = !gb.isAt && gb.ratio !== 0 && (S.clutchPct ?? 0) < 35 && tractiveN < resistN * 0.9;
+  const gearForceOf = (gKey) => {
+    const sp = GEAR_SPECS[gKey], rG = Math.abs((gb.mode2 ? sp?.ratio2 : sp?.ratio) || 0), iTot = +(rG * i0 * iTransfer).toFixed(2);
+    return Math.round(Math.round(engTorqueNm * clK * iTot * eta) / rWheel);
+  };
   const nWorkKw = +((resistN * (speedKmh / 3.6)) / 1000).toFixed(1);
   const nLossKw = +(nWorkKw * (1 / Math.max(0.25, eta) - 1)).toFixed(1);
   // Công thức chọn công suất Sách cũ tr.136: N_ĐC = (N_CT + N_TT) * K (K = 1.15)
   const nReqKw = +((nWorkKw + nLossKw) * 1.15).toFixed(1);
-  return {totalRatio, iTransfer, eta, engTorqueNm, wheelTorqueNm, speedKmh, tractiveN, resistN, gradePct, stalled, nWorkKw, nLossKw, nReqKw};
+  return {totalRatio, iTransfer, eta, engTorqueNm, wheelTorqueNm, speedKmh, tractiveN, resistN, gradePct, stalled, gearForceOf, nWorkKw, nLossKw, nReqKw};
 }

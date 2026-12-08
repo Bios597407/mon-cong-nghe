@@ -4,14 +4,16 @@ import {computeClutchState, computeGearboxState, computeCardanState, computeDiff
 
 const Y0 = 0.026;
 const L = (pos, side, title, sub, part, tone = '') => ({pos, side, title, sub, part, tone});
+const spdChips = (S) => [0.25, 0.5, 1].map((v) => `<button class="vl-chip ${(S.speed || 0.5) === v ? 'on' : ''}" data-op="spd" data-val="${v}">×${v}</button>`).join('');
 
 export function getStationCallouts(S) {
   const cl = computeClutchState(S), gb = computeGearboxState(S), cd = computeCardanState(S), df = computeDiffState(S), vm = computeVehicleMetrics(S);
+  const extraChips = spdChips(S);
   if (S.station === 'overview') {
     const lm = LAYOUT_MODES.find((x) => x.id === (S.layoutMode || 'fr')) || LAYOUT_MODES[0];
     if (lm.id === 'moto') {
       return {
-        station: 'overview', bannerTitle: `${lm.name} · v = ${vm.speedKmh} km/h`,
+        station: 'overview', extraChips, bannerTitle: `${lm.name} · v = ${vm.speedKmh} km/h`,
         bannerDetail: 'Sách cũ H34.4 & KNTT tr.120: Động cơ + Ly hợp li tâm + Hộp số chung vỏ → Xích tải ra 1 bánh sau (0 có số lùi & vi sai)',
         bannerTone: 'on', inspKey: S.inspKey,
         items: [
@@ -23,13 +25,13 @@ export function getStationCallouts(S) {
       };
     }
     return {
-      station: 'overview', bannerTitle: `${lm.name} · iΣ = ${vm.totalRatio} · v = ${vm.speedKmh} km/h`,
+      station: 'overview', extraChips, bannerTitle: `${lm.name} · iΣ = ${vm.totalRatio} · v = ${vm.speedKmh} km/h`,
       bannerDetail: lm.desc, bannerTone: lm.id === 'ev' ? 'ok' : 'on', inspKey: S.inspKey,
       items: [
         L([lm.id === 'rr' ? 0.165 : -0.205, Y0 + 0.145, 0.02], lm.id === 'rr' ? 'R' : 'L', lm.id === 'ev' ? 'Pin gầm & Mô-tơ' : 'Động cơ 4 xi-lanh', `${vm.engTorqueNm} N·m · ${S.rpm} v/p`, 'flywheel_1', 'on'),
         ...(lm.id === 'ff'
           ? [L([-0.228, Y0 + 0.095, -0.02], 'L', 'Hộp số 2 trục FF', 'KNTT H22.5 liền vi sai', 'transaxle_ff', 'ok')]
-          : [L([-0.062, Y0 + 0.105, 0.02], 'L', lm.id === 'ev' ? 'Giảm tốc 1 cấp' : 'Ly hợp & Hộp số', lm.id === 'ev' ? 'Bỏ ly hợp (KNTT)' : `${gb.spec.label.slice(0, 12)} i=${gb.ratio}`, 'input_shaft_1')]),
+          : [L([-0.062, Y0 + 0.105, 0.02], 'L', lm.id === 'ev' ? 'Giảm tốc 1 cấp' : 'Ly hợp & Hộp số', lm.id === 'ev' ? 'Bỏ ly hợp (KNTT)' : `Số ${gb.gear} · i = ${gb.ratio}`, 'input_shaft_1')]),
         ...(lm.id === 'awd' ? [L([0.028, Y0 + 0.110, 0.02], 'R', 'Hộp số phụ (8)', '4WD chia cầu (H O7.1)', 'transfer_case_8', 'on')] : []),
         L([0.245, Y0 + 0.115, 0.02], 'R', lm.id === 'ff' ? 'Bánh sau bị động' : 'Cầu vi sai & Bánh', `M_bx = ${vm.wheelTorqueNm} N·m`, 'crown_wheel_2', 'ok'),
       ],
@@ -38,7 +40,7 @@ export function getStationCallouts(S) {
   if (S.station === 'clutch') {
     const hot = cl.discTempC > 130;
     return {
-      station: 'clutch', bannerTitle: `LY HỢP MA SÁT 1 ĐĨA · BÀN ĐẠP ${cl.pct}% · TRUYỀN ${Math.round(cl.engageK * 100)}%`,
+      station: 'clutch', extraChips, bannerTitle: `LY HỢP MA SÁT 1 ĐĨA · BÀN ĐẠP ${cl.pct}% · TRUYỀN ${Math.round(cl.engageK * 100)}%`,
       bannerDetail: cl.stateText, bannerTone: S.wornDisc ? 'bad' : cl.pct > 75 ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
         L([-0.195, Y0 + 0.212, 0.01], 'L', 'Bàn đạp & Xilanh chính', `Bình dầu & Lò xo · ${cl.pct}%`, 'clutch_pedal_6'),
@@ -53,26 +55,27 @@ export function getStationCallouts(S) {
   if (S.station === 'gearbox') {
     const badR = !!S.grindWarn;
     return {
-      station: 'gearbox', bannerTitle: `${gb.mode2 ? 'HỘP SỐ 2 TRỤC FF (H22.5)' : 'HỘP SỐ 3 TRỤC (H22.4/H24.3)'} · ${gb.spec.label} (i = ${gb.ratio})`,
-      bannerDetail: gb.spec.path, bannerTone: badR ? 'bad' : gb.isDirect ? 'ok' : 'on', inspKey: S.inspKey,
+      station: 'gearbox', extraChips, bannerTitle: `${gb.mode2 ? '3B · HỘP SỐ 2 TRỤC FF (H22.5)' : '3A · HỘP SỐ 3 TRỤC (H22.4/H24.3)'} · ${gb.spec.label} (i = ${gb.ratio})`,
+      bannerDetail: gb.pathText, bannerTone: badR ? 'bad' : gb.isDirect ? 'ok' : 'on', inspKey: S.inspKey,
       items: gb.mode2
         ? [
-          L([-0.12, Y0 + 0.165, 0.02], 'L', 'Trục sơ cấp (2)', `Vào: ${gb.inRpm} v/p`, 'transaxle_ff'),
-          L([0.02, Y0 + 0.100, 0.02], 'L', 'Trục thứ cấp (3)', `Ra: ${gb.outRpm} v/p`, 'output_shaft_3', 'ok'),
-          L([0.145, Y0 + 0.075, 0.02], 'R', 'TLC & Vi sai (4–6)', 'Gọn ngang cầu trước FF', 'transaxle_ff', 'on'),
+          L([-0.125, Y0 + 0.175, 0.02], 'L', 'Trục sơ cấp (2)', `Vào: ${gb.inRpm} v/p`, 'transaxle_ff'),
+          L([-0.055, Y0 + 0.110, 0.02], 'L', 'Trục thứ cấp & Đồng tốc', `Ra: ${gb.outRpm} v/p (i=${gb.ratio})`, 'output_shaft_3', 'ok'),
+          L([0.148, Y0 + 0.110, 0.02], 'R', 'Cặp TLC song song (4–5)', 'Bánh răng trụ đồng trục', 'transaxle_ff', 'on'),
+          L([0.105, Y0 + 0.062, 0.04], 'R', 'Vi sai & Bán trục (6–7)', 'Truyền thẳng cầu trước FF', 'transaxle_ff', 'ok'),
         ]
         : [
           L([-0.16, Y0 + 0.165, 0.02], 'L', '(I) Sơ cấp & BR (4)', `n₁ = ${gb.inRpm} v/p`, 'input_shaft_1'),
           L([-0.05, Y0 + 0.088, 0.02], 'L', '(II) Trung gian (5–9)', gb.isDirect ? 'Không tải (Số 4)' : `n_II = ${gb.layRpm} v/p`, 'layshaft_2', gb.isDirect ? '' : 'on'),
-          L([0.02, Y0 + 0.255, 0.01], 'R', 'Cần số & Đồng tốc', gb.spec.synchro.slice(0, 21), 'synchro_g12', badR ? 'bad' : 'ok'),
+          L([0.02, Y0 + 0.255, 0.01], 'R', 'Cần số & Đồng tốc', gb.spec.synchro, 'synchro_g12', badR ? 'bad' : 'ok'),
           L([0.07, Y0 + 0.165, 0.02], 'R', '(III) Trục thứ cấp', `n₃ = ${gb.outRpm} v/p (${gb.isReverse ? 'LÙI' : 'Thuận'})`, 'output_shaft_3', gb.isReverse ? 'bad' : 'ok'),
-          L([0.165, Y0 + 0.121, -0.021], 'R', '(IV) BR lùi (11)', gb.isReverse ? 'ĐANG ĐẢO CHIỀU!' : 'Chờ tách ngoài', 'reverse_idler_11', gb.isReverse ? 'on' : ''),
+          L([0.165, Y0 + 0.118, -0.020], 'R', '(IV) BR lùi (11)', gb.isReverse ? 'ĐANG ĐẢO CHIỀU!' : 'Chờ tách ngoài', 'reverse_idler_11', gb.isReverse ? 'on' : ''),
         ],
     };
   }
   if (S.station === 'cardan') {
     return {
-      station: 'cardan', bannerTitle: `CÁC-ĐĂNG CHỮ THẬP · β = ${cd.betaDeg}° · DÀI AB = ${cd.abDistMm} mm (${cd.badPhase ? 'LỆCH PHA KHÁC TỐC' : 'ĐỒNG TỐC'})`,
+      station: 'cardan', extraChips, bannerTitle: `CÁC-ĐĂNG CHỮ THẬP · β = ${cd.betaDeg}° · DÀI AB = ${cd.abDistMm} mm (${cd.badPhase ? 'LỆCH PHA KHÁC TỐC' : 'ĐỒNG TỐC'})`,
       bannerDetail: cd.badPhase ? `🚨 Lắp lệch pha 90°: Tỉ số góc dao động ±${cd.fluctPct}% gây rung xoắn trục!` : `Khớp trượt then hoa (7) co giãn +${cd.splineSlideMm} mm khi cầu sau nhún; 2 khớp đúng pha bù nhau.`,
       bannerTone: cd.badPhase ? 'bad' : S.bumpOn ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
@@ -87,7 +90,7 @@ export function getStationCallouts(S) {
     const mc = Math.round(df.caseRpm), ml = Math.round(df.leftRpm);
     const mr = df.tractionLost ? 2 * mc : 2 * mc - ml;
     return {
-      station: 'differential', bannerTitle: `TRUYỀN LỰC CHÍNH i₀=${df.i0} & VI SAI · n_vỏ=${mc} · nL=${ml} · nR=${mr} v/p`,
+      station: 'differential', extraChips, bannerTitle: `TRUYỀN LỰC CHÍNH i₀=${df.i0} & VI SAI · n_vỏ=${mc} · nL=${ml} · nR=${mr} v/p`,
       bannerDetail: df.tractionLost
         ? '🚨 SA LẦY BÙN TRƠN: Bánh trái đứng im (0 v/p), bánh phải quay trơn gấp đôi! Bấm [🔒 Khóa vi sai / TCS] cứu xe!'
         : df.lock
@@ -104,15 +107,19 @@ export function getStationCallouts(S) {
       ],
     };
   }
+  const atTxt = gb.isAt ? `TỰ ĐỘNG [${gb.atPos}${gb.atPos === 'D' ? `→S${gb.gear}` : ''}]` : `SỐ SÀN [${gb.gear}]`;
   return {
-    station: 'dyno_ops', bannerTitle: `BĂNG THỬ TẢI DYNO · DỐC ${vm.gradePct}% · LỰC KÉO ${vm.tractiveN} N vs CẢN ${vm.resistN} N`,
-    bannerDetail: vm.stalled ? `🚨 ĐUỐI MÁY TẠI ${gb.spec.label}! Mô-men bánh xe ${vm.wheelTorqueNm} N·m chưa đủ thắng dốc ${vm.gradePct}% — hãy về Số 1 hoặc Số 2!` : `Công suất yêu cầu (Sách cũ tr.136): N_ĐC = (${vm.nWorkKw} + ${vm.nLossKw}) × 1,15 = ${vm.nReqKw} kW · v = ${vm.speedKmh} km/h`,
-    bannerTone: vm.stalled ? 'bad' : 'ok', inspKey: S.inspKey,
+    station: 'dyno_ops', extraChips, bannerTitle: `BĂNG THỬ DYNO (${atTxt}) · DỐC ${vm.gradePct}% · LỰC KÉO ${vm.tractiveN} N vs CẢN ${vm.resistN} N`,
+    bannerDetail: vm.stalled
+      ? `🚨 ĐUỐI MÁY TẠI ${gb.spec.label}! Lực kéo ${vm.tractiveN} N < Cản ${vm.resistN} N — hãy về Số 1 hoặc chuyển Tự động D!`
+      : gb.isAt && gb.atPos === 'P' ? '🔒 Cần số Tự động ở P (Đỗ xe): Khóa cứng trục ra, an toàn khi đã phanh dừng hẳn (KNTT tr.120).'
+        : `N_ĐC = (${vm.nWorkKw} + ${vm.nLossKw}) × 1,15 = ${vm.nReqKw} kW · v = ${vm.speedKmh} km/h`,
+    bannerTone: vm.stalled || S.grindWarn ? 'bad' : 'ok', inspKey: S.inspKey,
     items: [
       L([-0.26, Y0 + 0.140, 0.02], 'L', 'Động cơ (N_ĐC)', `Chọn ≥ ${vm.nReqKw} kW`, 'flywheel_1'),
-      L([-0.088, Y0 + 0.125, 0.02], 'L', 'Ly hợp & Hộp số', `Số ${gb.gear} · iΣ=${vm.totalRatio}`, 'input_shaft_1', vm.stalled ? 'bad' : 'ok'),
+      L([-0.088, Y0 + 0.125, 0.02], 'L', gb.isAt ? 'Hộp số Tự động' : 'Ly hợp & Hộp số', `${atTxt} · iΣ=${vm.totalRatio}`, 'input_shaft_1', vm.stalled ? 'bad' : 'ok'),
       L([0.215, Y0 + 0.125, 0.02], 'R', 'Con lăn Lực kéo', `F_k = ${vm.tractiveN} N`, 'dyno_rollers', vm.stalled ? 'bad' : 'on'),
-      L([0.295, Y0 + 0.210, -0.09], 'R', 'Đèn an toàn B22', gb.gear === 'N' ? 'Sẵn sàng đề máy (N)' : S.grindWarn ? 'CẤM GÀI R KHI CHẠY!' : 'Đang có tải tiến', 'dyno_rollers', S.grindWarn ? 'bad' : 'ok'),
+      L([0.295, Y0 + 0.210, -0.09], 'R', 'Đèn an toàn B22', (S.grindWarn || vm.stalled) ? 'CẢNH BÁO ĐỎ!' : (gb.gear === 'N' || (gb.isAt && gb.atPos === 'P') ? 'Sẵn sàng đề máy' : 'Đang có tải tiến'), 'dyno_rollers', (S.grindWarn || vm.stalled) ? 'bad' : 'ok'),
     ],
   };
 }

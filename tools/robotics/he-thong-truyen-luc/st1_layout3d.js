@@ -88,9 +88,16 @@ export function buildLayoutStation() {
 
   const flowR = makePipe([[-0.20, yc + 0.016, 0.026], [0.02, yc + 0.016, 0.026], [axR, yc + 0.016, 0.026]], 0.003, MAT.glass('#f97316'), 20);
   const streamR = makeFlowStream(flowR.curve, 14, 0.0046, '#f97316');
-  const flowF = makePipe([[0.02, yc + 0.016, -0.026], [axF, yc + 0.016, -0.026]], 0.003, MAT.glass('#38bdf8'), 16);
+  const flowF = makePipe([[0.028, yc + 0.014, -0.026], [axF, yc + 0.014, -0.026]], 0.003, MAT.glass('#38bdf8'), 16);
   const streamF = makeFlowStream(flowF.curve, 10, 0.0042, '#38bdf8');
-  g.add(carGrp, moto.group, streamR.mesh, streamF.mesh);
+  const flowFF = makePipe([[-0.215, yc + 0.032, -0.030], [-0.238, yc + 0.022, 0.044], [axF, yc + 0.016, -0.018], [axF, yc + 0.016, -0.105]], 0.003, MAT.glass('#38bdf8'), 18);
+  const streamFF = makeFlowStream(flowFF.curve, 9, 0.0044, '#0284c7');
+  const flowRR = makePipe([[0.165, yc + 0.032, 0.026], [0.032, yc + 0.022, 0.026], [axR, yc + 0.016, 0.026]], 0.003, MAT.glass('#f97316'), 18);
+  const streamRR = makeFlowStream(flowRR.curve, 10, 0.0044, '#f97316');
+  const flowEV = makePipe([[-0.12, yc + 0.022, 0.026], [0.14, yc + 0.038, 0.026], [axR, yc + 0.016, 0.026]], 0.003, MAT.glass('#22c55e'), 18);
+  const streamEV = makeFlowStream(flowEV.curve, 12, 0.0046, '#22c55e');
+  g.add(carGrp, moto.group, streamR.mesh, streamF.mesh, streamFF.mesh, streamRR.mesh, streamEV.mesh);
+  g.userData = {streamR, streamF, streamFF, streamRR, streamEV};
 
   let aEng = 0, aOut = 0;
   function update(S, T, dt = 0.016) {
@@ -99,9 +106,13 @@ export function buildLayoutStation() {
     const wEng = ((S.rpm || 2200) / 160) * sp, dir = gb.isReverse ? -1 : 1;
     const wOut = gb.ratio === 0 ? 0 : (wEng * cl.engageK) / Math.abs(gb.ratio) * dir;
     aEng += wEng * kdt; aOut += wOut * kdt;
-    const go = cl.engageK > 0.12 && (gb.ratio !== 0 || isEv);
+    const go = cl.engageK > 0.12 && (gb.ratio !== 0 || isEv), ph = (T * 0.75 * sp) % 1;
     carGrp.visible = !isM; moto.group.visible = isM;
-    if (isM) { moto.spin(aEng, aOut, (T * 0.7 * sp) % 1, cl.engageK > 0.1); streamR.update(0, false); streamF.update(0, false); return; }
+    if (isM) {
+      moto.spin(aEng, aOut, (T * 0.7 * sp) % 1, cl.engageK > 0.1);
+      [streamR, streamF, streamFF, streamRR, streamEV].forEach((s) => s.update(0, false));
+      return;
+    }
     eng.group.visible = !isEv; evPack.visible = isEv;
     eng.group.position.set(lm === 'rr' ? 0.165 : lm === 'ff' ? -0.220 : -0.205, yc + 0.028, lm === 'ff' ? -0.032 : 0);
     eng.group.rotation.y = lm === 'ff' ? Math.PI / 2 : 0; eng.spin(aEng);
@@ -114,8 +125,11 @@ export function buildLayoutStation() {
     propFront.visible = lm === 'awd'; diffFront.visible = lm === 'ff' || lm === 'awd'; diffRear.visible = lm !== 'ff'; drCrown.visible = lm !== 'ff';
     // Đầu xe ở -X -> xe tiến quay bánh thuận quanh +Z!
     drCrown.rotation.z = aOut; fWh.forEach((w) => { w.rotation.z = aOut; }); rWh.forEach((w) => { w.rotation.z = aOut; });
-    streamR.update((T * 0.75 * sp) % 1, go && lm !== 'ff', isEv ? '#22c55e' : '#f97316', 1);
-    streamF.update((T * 0.75 * sp) % 1, go && (lm === 'ff' || lm === 'awd'), '#38bdf8', 1);
+    streamR.update(ph, go && (lm === 'fr' || lm === 'awd'), '#f97316', 1);
+    streamF.update(ph, go && lm === 'awd', '#38bdf8', 1);
+    streamFF.update(ph, go && lm === 'ff', '#0284c7', 1);
+    streamRR.update(ph, go && lm === 'rr', '#f97316', 1);
+    streamEV.update(ph, go && isEv, '#22c55e', 1);
   }
   return {group: g, update};
 }

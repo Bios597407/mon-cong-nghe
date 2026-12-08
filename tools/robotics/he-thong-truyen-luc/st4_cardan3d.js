@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
 import {makeCutHousing, makeCutCylChamber, makeHelix, tagCut, markKeepXray} from '../kit/cad_cut.js';
-import {computeCardanState, computeDiffState} from './kinematics_sim.js';
+import {computeCardanState, computeCardanAngles, computeDiffState} from './kinematics_sim.js';
 import {Y0, cylX, cylZ, flangeX, makeGearX, makeWheelAssy, makeUJointFork, makeSpiderCross, makePipe, makeFlowStream} from './cad_drv.js';
 
 export function buildCardanStation() {
@@ -32,7 +32,8 @@ export function buildCardanStation() {
   const sleeveCollar = cylX(0.024, 0.024, 0.016, 20, MAT.anod('#1e3a8a')); sleeveCollar.position.x = 0.145;
   const splineCore = makeGearX(0.0155, 0.115, 12, MAT.gold(), 0.004); splineCore.position.x = 0.175;
   const innerTube = cylX(0.0125, 0.0125, 1.0, 16, MAT.steel());
-  const u2In = makeUJointFork(0.018, 0, false, MAT.anod('#475569')); u2In.position.x = 0.36;
+  // Khi cùng pha (badPhase=false): nạng u2In CÙNG MẶT PHẲNG với u1Out (phase=π/2); khi lệch pha: xoay u2In +90° trên trục nối!
+  const u2In = makeUJointFork(0.018, Math.PI / 2, false, MAT.anod('#475569')); u2In.position.x = 0.36;
   shaftSpin.add(u1Out, outerSleeve, sleeveCollar, splineCore, innerTube, u2In);
   tagCut(splineCore, 'slip_spline_7', 'cardan', true); tagCut(outerSleeve, 'slip_spline_7'); tagCut(u1Out, 'cardan_cross_2'); tagCut(u2In, 'cardan_cross_2');
 
@@ -52,7 +53,7 @@ export function buildCardanStation() {
 
   const rearGrp = new THREE.Group(); rearGrp.position.set(x2, Y0 + 0.125, 0);
   const u2Cross = makeSpiderCross(0.018);
-  const u2Out = makeUJointFork(0.018, Math.PI / 2, true, MAT.anod('#475569')); u2Out.position.x = 0.005;
+  const u2Out = makeUJointFork(0.018, 0, true, MAT.anod('#475569')); u2Out.position.x = 0.005;
   const flg6 = flangeX(0.024, 0.008, 6, MAT.steel()); flg6.position.x = 0.020;
   const pinNose = cylX(0.013, 0.015, 0.036, 16, MAT.anod('#334155')); pinNose.position.x = 0.036;
   const diffBowl = makeCutCylChamber(0.042, 0.034, 0.068, MAT.anod('#334155'), Math.PI * 0.28, Math.PI * 1.44);
@@ -70,13 +71,13 @@ export function buildCardanStation() {
   const fCardan = makeFlowStream(pFlow.curve, 12, 0.0044, '#f97316');
   shaftPivot.add(fCardan.mesh);
   g.add(shaftPivot, rearGrp);
+  g.userData = {u1Out, u2In, u2Out, shaftSpin, splineCore, rearGrp, sprL};
 
   let aIn = 0;
   function update(S, T, dt = 0.016) {
     const cd = computeCardanState(S, T * 5), df = computeDiffState(S), sp = S.speed || 0.5, bRad = (cd.betaDeg * Math.PI) / 180;
     const dx = x2 - x1, y2 = Math.max(Y0 + 0.088, Math.min(Y0 + 0.185, y1 - dx * Math.sin(bRad) * 0.65));
     rearGrp.position.y = y2;
-    // Bệ đường bên dưới bám sát đáy 2 lốp xe; 2 lò xo treo PHÍA TRÊN nối khít từ bát ống cầu lên khung sắt-xi!
     roadPlate.position.y = Math.max(Y0 + 0.020, y2 - 0.055);
     const sprTopY = yFrame - 0.008, sprBotY = y2 + 0.016, sprLen = Math.max(0.030, sprTopY - sprBotY);
     sprL.position.y = sprBotY; sprL.scale.y = sprLen / 0.10;
@@ -91,13 +92,15 @@ export function buildCardanStation() {
 
     const wIn = (df.propRpm / 130) * sp;
     if (S.auto) aIn += wIn * dt;
-    const midFluct = Math.sin(aIn * 2) * (bRad * 0.22), outWobble = cd.badPhase ? Math.sin(aIn * 2) * (bRad * 0.48) : 0;
+    // Phương trình lượng giác chính xác khớp chữ thập: đúng pha -> out === aIn; lệch pha 90° -> xoay nạng u2In +π/2 & biên độ giật nhân đôi!
+    const {mid, out} = computeCardanAngles(aIn, bRad, cd.badPhase);
+    const phaseMis = cd.badPhase ? Math.PI / 2 : 0;
     tailGear.rotation.x = aIn; layGear.rotation.x = -aIn * (16 / 20); layStub.rotation.x = -aIn * (16 / 20);
     outStub.rotation.x = aIn; flg1.rotation.x = aIn; u1In.rotation.x = aIn; u1Cross.rotation.x = aIn;
-    shaftSpin.rotation.x = aIn + midFluct;
-    u2Cross.rotation.x = aIn + outWobble; u2Out.rotation.x = aIn + outWobble + (cd.badPhase ? Math.PI / 2 : 0);
-    flg6.rotation.x = aIn + outWobble; crownMini.rotation.x = (aIn + outWobble) * 0.45;
-    whL.rotation.z = (aIn + outWobble) * 0.45; whR.rotation.z = (aIn + outWobble) * 0.45;
+    shaftSpin.rotation.x = mid; u2In.rotation.x = phaseMis;
+    u2Cross.rotation.x = out + phaseMis; u2Out.rotation.x = out + phaseMis;
+    flg6.rotation.x = out; crownMini.rotation.x = out * 0.45;
+    whL.rotation.z = out * 0.45; whR.rotation.z = out * 0.45;
     fCardan.update((T * 0.78 * sp) % 1, Math.abs(df.propRpm) > 20, cd.badPhase ? '#ef4444' : '#f97316', 1);
   }
   return {group: g, update};
