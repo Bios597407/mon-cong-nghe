@@ -5,7 +5,7 @@ export const STATIONS = {
   lube: {id: 'lube', short: '3·Bôi trơn (H20.2)', name: 'Hệ thống Bôi trơn cưỡng bức 14 chi tiết (Hình 20.2)', unit: 'bar'},
   cool: {id: 'cool', short: '4·Làm mát (H20.3)', name: 'Hệ thống Làm mát tuần hoàn & Van hằng nhiệt (Hình 20.3)', unit: '°C'},
   fuel: {id: 'fuel', short: '5·EFI & Diesel (H20.6–7)', name: 'Hệ thống Phun xăng EFI & Nhiên liệu Diesel (Hình 20.6–20.7)', unit: 'bar'},
-  ign_start: {id: 'ign_start', short: '6·Đánh lửa & Đề (H20.8–10)', name: 'Hệ thống Khởi động điện & Đánh lửa CDI (Hình 20.8 & 29.2)', unit: 'kV'},
+  ign_start: {id: 'ign_start', short: '6·Đề, Đánh lửa & Khí thải', name: 'Khởi động (H20.8), Đánh lửa (H29.2/H20.10) & Khí thải EGR/DPF (H20.11)', unit: 'kV'},
 };
 
 export const STATION_PHASES = {
@@ -14,7 +14,9 @@ export const STATION_PHASES = {
   lube: [[0.0, '1·Hút qua lưới lọc'], [0.25, '2·Bơm & Van an toàn'], [0.52, '3·Bầu lọc & Két mát'], [0.78, '4·Đường dầu chính']],
   cool: [[0.0, '<80°C·Ống tắt (8)'], [0.35, '80–95°C·Mở 2 đường'], [0.70, '>95°C·100% Két nước (5)']],
   fuel: [[0.0, '1·Hút & Lọc thô/tinh'], [0.32, '2·Ổn áp / Bơm cao áp'], [0.66, '3·ECU / Vòi phun tơi']],
-  ign_start: [[0.0, '1·Đóng khóa đề (8)'], [0.28, '2·Rơ-le gạt khớp 1 chiều'], [0.56, '3·Quay bánh đà & Nạp tụ CT'], [0.82, '4·SCR mở · Tia lửa Bugi']],
+  ign_start: [[0.0, '1·Đóng khóa đề (8)'], [0.22, '2·Hút trái đóng K–K'], [0.42, '3·Gài khớp quay bánh đà'], [0.72, '4·Nổ máy · Lò xo 9 tách']],
+  ign_6b: [[0.0, '1·Nạp năng lượng W1/CT'], [0.22, '2·Nổ XL1'], [0.46, '3·Nổ XL3 → XL4'], [0.92, '4·Nổ XL2 (1-3-4-2)']],
+  ign_6c: [[0.0, '1·Khí xả thô ra cổ góp'], [0.34, '2·EGR qua két mát giảm NOx'], [0.68, '3·DOC đốt CO/HC & DPF giữ PM']],
 };
 
 export const MACHINES_DB = [
@@ -50,8 +52,10 @@ export const PART_INFO = {
   radiator_fan: {code: 'H20.3 · Số (5)&(7)', title: 'Két nước tản nhiệt (5) & Quạt gió (7)', desc: 'Nước nóng chia nhỏ trong giàn ống lá mỏng (6); quạt gió (7) hút không khí xuyên qua két hạ nhiệt nước trước khi bơm nước (10) đẩy lại vào áo nước (1).'},
   efi_ecu: {code: 'H20.6 · Bộ ĐK phun', title: 'Bộ điều khiển phun ECU & Vòi phun EFI', desc: 'Nhận tín hiệu cảm biến lưu lượng khí, nhiệt độ, tốc độ máy để tính độ rộng xung mở vòi phun điện từ, giữ tỉ lệ hòa khí tối ưu ở mọi chế độ tải.'},
   common_rail: {code: 'KNTT H20.7 · CD H21.4', title: 'Bơm cao áp, Ống tích áp Common Rail (5) & Van điều áp (6)', desc: 'Theo Hình 20.7 KNTT & Hình 21.4 Cánh Diều: Bầu lọc tinh giữ cặn micromet trước Bơm cao áp (4); nhiên liệu nén vào Ống tích áp (5) ổn định nhờ Van điều áp (6), ECU (8) điều khiển Vòi phun (7).'},
-  starter_bendix: {code: 'KNTT H20.8 · CD H22.3', title: 'Rơ-le gài khớp, Càng gạt & Khớp bánh răng 1 chiều', desc: 'Theo 3 giai đoạn (Chuẩn bị → Khởi động → Kết thúc): Rơ-le hút lõi thép đóng tiếp điểm K và gạt bánh răng ăn khớp vành răng bánh đà; khi nhả khóa, lò xo đẩy tách khớp bảo vệ rô-to.'},
-  cdi_coil: {code: 'CD H22.2 · SC H29.2', title: 'IC Đánh lửa Transistor / CDI & Biến áp W1–W2', desc: 'ECU (Hình 22.2 Cánh Diều) điều khiển Transistor IC đánh lửa đóng/ngắt dòng sơ cấp W1 (hoặc SCR phóng tụ CT ở Hình 29.2), cảm ứng sang W2 xung 18–25 kV tại Bugi.'},
+  starter_bendix: {code: 'KNTT H20.8 · CD H22.3', title: 'Máy khởi động điện 14 chi tiết & Khớp 1 chiều (12)', desc: 'Đóng khóa (8): lõi rơ-le (10) bị hút sang trái ép lò xo (9) đóng cặp tiếp điểm K–K cấp điện cho stato (2) & cổ góp (6), đồng thời cần dẫn động (11) xoay quanh chốt giữa đẩy khớp 1 chiều (12) sang phải ăn khớp bánh đà (14) quay trục khuỷu (3).'},
+  cdi_coil: {code: 'CD H22.2 · SC H29.2', title: 'Đánh lửa điện tử không tiếp điểm CDI & Biến áp W1–W2', desc: 'Ma-nhê-tô quay sinh dòng từ cuộn nguồn WN qua điôt Đ1 nạp đầy tụ CT; đúng cuối kì nén cuộn điều khiển WĐK kích mở điôt điều khiển ĐĐK (SCR) phóng dòng lớn qua W1, cảm ứng sang W2 xung cao áp 20–22 kV tại Bugi. Đóng khóa (4) nối mát WN sẽ tắt máy.'},
+  dist_ign_2010: {code: 'KNTT H20.10 (tr.106)', title: 'Đánh lửa Ắc quy, Bộ chia điện 4 bugi (9) & Khóa hỗ trợ đề (4)', desc: 'Trục cam quay đóng/mở cặp tiếp điểm bộ tạo xung (7) có tụ (6) dập tia lửa; khi tiếp điểm mở, từ thông W1 biến thiên cảm ứng W2 xung 15–20 kV đưa qua con quay bộ chia điện (9) tới 4 bugi theo thứ tự nổ 1–3–4–2. Khi đề máy, khóa (4) đóng nối tắt điện trở (3) bù sụt áp.'},
+  egr_doc_dpf_2011: {code: 'KNTT H20.11 (tr.107)', title: 'Xử lí khí thải: Luân hồi EGR, Bộ xúc tác DOC & Lọc hạt DPF', desc: 'Bộ oxi hóa DOC đốt CO và HC thành CO2, H2O; bộ lọc gốm DPF giữ hạt muội than mịn PM (cần tái sinh đốt sạch khi đầy); van EGR trích một phần khí thải qua két làm mát đưa lại đường nạp giúp hạ nhiệt độ cháy và giảm mạnh khí độc NOx.'},
 };
 
 export const PREDICTIONS = {
@@ -60,7 +64,9 @@ export const PREDICTIONS = {
   lube: {q: 'BÀI 20 (H20.2): Chuyện gì xảy ra nếu bầu lọc dầu (6) bị tắc nghẽn hoàn toàn khi động cơ đang chạy tải nặng?', opts: ['A. Van an toàn lọc dầu (5) tự mở cho dầu chưa lọc đi vòng lên đường dầu chính (10) cứu trục khuỷu khỏi cháy kẹt', 'B. Toàn bộ động cơ mất sạch dầu ngay lập tức', 'C. Dầu chảy ngược ra ống xả'], ans: 0, setup: {filterClog: true, oilTemp: 76}},
   cool: {q: 'BÀI 20 (H20.3): Khi mới khởi động lạnh (nhiệt độ nước 45°C < 80°C), van hằng nhiệt (4) điều hướng nước làm mát thế nào?', opts: ['A. Mở 100% sang két nước (5) để làm lạnh sâu hơn', 'B. Đóng đường sang két (5), mở hoàn toàn ống tắt (8) cho nước quay thẳng về bơm (10) giúp máy nhanh đạt nhiệt độ làm việc', 'C. Ngừng hẳn bơm nước (10)'], ans: 1, setup: {coolTemp: 45, stuckThermostat: false}},
   fuel: {q: 'BÀI 20 (H20.7): Trên hệ thống nhiên liệu Diesel, có được phép hoán đổi vị trí Bầu lọc thô và Bầu lọc tinh không?', opts: ['A. Hoán đổi tùy ý vì hai bầu lọc giống hệt nhau', 'B. Không thể! Nếu đặt lọc tinh trước sẽ nhanh tắc nghẽn, còn lọc thô đặt sát bơm cao áp sẽ lọt cặn mịn làm xước kẹt cặp lấp ghép chính xác của bơm cao áp & vòi phun', 'C. Bỏ cả hai bầu lọc cho dầu chảy mạnh'], ans: 1, setup: {fuelType: 'diesel', swapFilters: true}},
-  ign_start: {q: 'BÀI 20 (H20.8): Tại sao trên trục động cơ điện khởi động phải dùng Khớp truyền động một chiều (12) và lò xo hồi vị (9)?', opts: ['A. Để tăng điện áp ắc quy từ 12V lên 220V', 'B. Để khi động cơ đốt trong vừa nổ (quay rất nhanh), vành răng bánh đà (14) không truyền ngược làm văng hỏng rô-to động cơ điện khởi động (4)', 'C. Để thay cho bugi đánh lửa'], ans: 1, setup: {cranking: true}},
+  ign_start: {q: 'BÀI 20 (H20.8 · 6A): Tại sao trên trục động cơ điện khởi động phải dùng Khớp truyền động một chiều (12) và lò xo hồi vị (9)?', opts: ['A. Để tăng điện áp ắc quy từ 12V lên 220V', 'B. Để khi động cơ đốt trong vừa nổ (quay rất nhanh), vành răng bánh đà (14) không truyền ngược làm văng hỏng rô-to động cơ điện khởi động (4)', 'C. Để thay cho bugi đánh lửa'], ans: 1, setup: {startSeq: 'manual', cranking: true}},
+  ign_6b: {q: 'BÀI 20 (H20.10 & H29.2 · 6B): Trên hệ thống đánh lửa ắc quy (H20.10), vì sao khi bấm đề máy người ta đóng khóa hỗ trợ khởi động (4) nối tắt điện trở phụ (3)?', opts: ['A. Để tắt hẳn tia lửa điện ở cả 4 bugi', 'B. Bù sụt áp ắc quy lúc máy đề ăn dòng lớn, giữ dòng sơ cấp W1 đủ mạnh giúp tia lửa cao áp phóng khỏe dễ nổ máy', 'C. Để đảo ngược thứ tự nổ 1–3–4–2'], ans: 1, setup: {ignType: 'dist_4', startBoost: true}},
+  ign_6c: {q: 'BÀI 20 (Mục VI H20.11 · 6C): Trích một phần khí thải qua Két làm mát EGR đưa quay lại đường nạp của động cơ có tác dụng chính là gì?', opts: ['A. Làm tăng tối đa nhiệt độ cháy để sinh thêm khí NOx', 'B. Hạ thấp nhiệt độ cực đại và nồng độ O2 dư trong buồng cháy, từ đó giảm mạnh sự hình thành khí độc NOx', 'C. Thay thế hoàn toàn cho bộ lọc nhiên liệu'], ans: 1, setup: {egrPct: 30, sootPct: 26, regenOn: false}},
 };
 
 export const SYS_QUIZ = [

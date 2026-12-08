@@ -7,12 +7,14 @@ import {fileURLToPath} from 'node:url';
 import * as THREE from 'three';
 
 import {STATIONS, STATION_PHASES, MACHINES_DB, ENGINE_CMP, PART_INFO, PREDICTIONS, SYS_QUIZ} from './systems_db.js';
-import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics} from './thermo_sim.js';
+import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics, computeStartIgnExhState} from './thermo_sim.js';
 import {renderSystemDiagramSvg} from './diagrams_svg.js';
+import {renderStationControlsHtml, renderStationSlidersHtml} from './analysis_panel.js';
 import {STEPS, runSelfCheck} from './curriculum.js';
 import {buildEngineSystemsWorld} from './powertrain3d.js';
 import {getStationCallouts} from './callouts3d.js';
 import {STUDIO_CSS} from './studio_css.js';
+import {runCh4Mechanical3DAudit} from './audit_mech_ch4.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..', '..');
@@ -50,18 +52,36 @@ assert.ok(computeFuelAndIgnMetrics({machIdx: 2, loadPct: 85, govOff: true}).genH
 assert.ok(computeFuelAndIgnMetrics({fuelType: 'diesel', swapFilters: true, loadPct: 80}).cloggedInjector);
 console.log('  ✓ Động học 2 kì, Diesel, Van an toàn (4–5), Van hằng nhiệt 3 ngưỡng & Common Rail chuẩn xác');
 
-// 3. Kiểm toán 9 Sơ đồ nguyên lí SVG
-for (const stKey of Object.keys(STATIONS)) {
-  for (const ft of ['carb', 'efi', 'diesel']) {
-    for (const [scyc, cmode] of [['cycles', 'water'], ['valves', 'air']]) {
-      const svg = renderSystemDiagramSvg({station: stKey, subCyc: scyc, coolMode: cmode, prog: 0.45, machIdx: 2, rpm: 2400, loadPct: 70, dieselEps: 18, oilTemp: 86, filterClog: false, coolTemp: 88, fuelType: ft, cranking: true});
-      assert.ok(svg.startsWith('<svg') && !svg.includes('NaN') && !svg.includes('undefined'), `SVG lỗi tại ${stKey}/${ft}/${scyc}`);
-    }
-  }
+// 3. Kiểm toán toàn bộ Sơ đồ nguyên lí SVG & Thanh trượt ngữ cảnh 6 Trạm + 6A/6B/6C
+const SVG_CASES = [
+  {station: 'power_sys', machIdx: 0}, {station: 'power_sys', machIdx: 2, govOff: true},
+  {station: 'two_diesel', subCyc: 'cycles'}, {station: 'two_diesel', subCyc: 'valves'},
+  {station: 'lube', filterClog: true, oilTemp: 92},
+  {station: 'cool', coolMode: 'water', coolTemp: 96, stuckThermostat: true}, {station: 'cool', coolMode: 'air'},
+  {station: 'fuel', fuelType: 'carb'}, {station: 'fuel', fuelType: 'efi'}, {station: 'fuel', fuelType: 'diesel', swapFilters: true},
+  {station: 'ign_start', st6Mode: 'starter', startSeq: 'auto', prog: 0.35},
+  {station: 'ign_start', st6Mode: 'ignition', ignType: 'cdi', killSwitch: false},
+  {station: 'ign_start', st6Mode: 'ignition', ignType: 'dist_4', prog: 0.43, startBoost: true},
+  {station: 'ign_start', st6Mode: 'exhaust_egr', egrPct: 28, sootPct: 86},
+];
+for (const c of SVG_CASES) {
+  const st = {prog: 0.45, machIdx: 0, rpm: 2400, loadPct: 70, dieselEps: 18, oilTemp: 86, coolTemp: 88, fuelType: 'diesel', ...c};
+  const svg = renderSystemDiagramSvg(st);
+  assert.ok(svg.startsWith('<svg') && !svg.includes('NaN') && !svg.includes('undefined'), `SVG lỗi tại ${JSON.stringify(c)}`);
+  const smallSvgFont = [...svg.matchAll(/font-size="([\d.]+)"/g)].filter((m) => parseFloat(m[1]) < 11.5);
+  assert.equal(smallSvgFont.length, 0, `SVG ${JSON.stringify(c)} có chữ < 11.5px`);
+  const sld = renderStationSlidersHtml(st), ctl = renderStationControlsHtml(st, true);
+  assert.ok(sld.includes('vl-slrow') && !sld.includes('undefined') && ctl.length > 20, `Controls/Sliders lỗi tại ${JSON.stringify(c)}`);
 }
-console.log('  ✓ Toàn bộ 9 Sơ đồ nguyên lí SVG hợp lệ 100%');
+assert.ok(renderStationSlidersHtml({station: 'power_sys', loadPct: 70, rpm: 2400}).includes('slLoad'));
+assert.ok(renderStationSlidersHtml({station: 'ign_start', st6Mode: 'starter', prog: 0.2}).includes('slBattV'));
+assert.ok(renderStationSlidersHtml({station: 'ign_start', st6Mode: 'exhaust_egr'}).includes('slEgr'));
+assert.ok(STEPS.every((s) => s.tab === 'diagram'), 'Mọi trạm phải mở mặc định ở tab Sơ đồ để không ẩn bảng điều khiển');
+const st6Chk = computeStartIgnExhState({st6Mode: 'exhaust_egr', egrPct: 30, sootPct: 88});
+assert.ok(st6Chk.dpfClogged && st6Chk.noxCutPct > 35 && st6Chk.backPressKpa > 35);
+console.log('  ✓ Toàn bộ 14 Sơ đồ nguyên lí SVG (>=11.5px) & Thanh trượt ngữ cảnh 6 Trạm + 6A/6B/6C chuẩn xác');
 
-// 4. Kiểm toán Hình học CAD 3D (Box3.min.y === 0.0000 & >= 22 Mesh/chế độ) + Nhãn gióng 3D
+// 4. Kiểm toán Hình học CAD 3D (Box3.min.y === 0.0000 & >= 22 Mesh/chế độ) + Kiểm toán Cơ học 3D + Nhãn gióng 3D
 const MODES = [
   {station: 'power_sys', machIdx: 0},
   {station: 'power_sys', machIdx: 1},
@@ -74,9 +94,16 @@ const MODES = [
   {station: 'fuel', fuelType: 'carb'},
   {station: 'fuel', fuelType: 'efi'},
   {station: 'fuel', fuelType: 'diesel', swapFilters: true},
-  {station: 'ign_start', cranking: true},
+  {station: 'ign_start', st6Mode: 'starter', startSeq: 'manual', cranking: false},
+  {station: 'ign_start', st6Mode: 'starter', startSeq: 'manual', cranking: true},
+  {station: 'ign_start', st6Mode: 'ignition', ignType: 'cdi'},
+  {station: 'ign_start', st6Mode: 'ignition', ignType: 'dist_4'},
+  {station: 'ign_start', st6Mode: 'exhaust_egr', egrPct: 26, sootPct: 30},
+  {station: 'ign_start', st6Mode: 'exhaust_egr', egrPct: 36, sootPct: 88, regenOn: true},
 ];
 const world = buildEngineSystemsWorld();
+runCh4Mechanical3DAudit(world);
+console.log('  ✓ Kiểm toán Cơ học 3D Trạm 3 (Lõi giấy xếp nếp & Pít-tông) + Trạm 6A/6B/6C (Ăn khớp vành 82 mm, K–K, 1-3-4-2, EGR/DPF) ĐẠT 100%');
 for (const m of MODES) {
   for (const prog of [0, 0.25, 0.5, 0.75]) {
     const st = {prog, rpm: 2400, speed: 0.5, loadPct: 70, machIdx: 0, dieselEps: 18, oilTemp: 76, coolTemp: 86, fuelType: 'diesel', ...m};
@@ -104,7 +131,7 @@ for (const m of MODES) {
 world.update({station: 'cool', coolMode: 'water', prog: 0.4, coolTemp: 88, inspKey: 'thermostat'}, 1.5);
 const anc = world.partAnchor('thermostat');
 assert.ok(Array.isArray(anc) && anc[1] > 0.15, 'partAnchor(thermostat) phải trả tọa độ hợp lệ');
-console.log('  ✓ Cả 12 tổ hợp cảnh 3D đạt ≥22 Mesh/cảnh, Box3.min.y = 0,0000 m tuyệt đối & Nhãn gióng 3D hợp lệ');
+console.log('  ✓ Cả 17 tổ hợp cảnh 3D (68 trạng thái) đạt ≥22 Mesh/cảnh, Box3.min.y = 0,0000 m tuyệt đối & Nhãn gióng 3D hợp lệ');
 
 // 5. Kiểm toán nghiêm ngặt font-size >= 11.5px, <= 200 dòng mọi file & Gói HTML độc lập
 const badFonts = [...STUDIO_CSS.matchAll(/font-size:\s*([\d.]+)px/g)].filter((m) => parseFloat(m[1]) < 11.5);

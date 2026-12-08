@@ -1,6 +1,6 @@
 // Tiến trình 6 Chặng Sư phạm, Phiếu In A4 & Tự Kiểm toán Toán học — Chặng 4 (SGK CN11 Chương V–VI, Bài 15–20).
 import {STATIONS, PART_INFO, SYS_QUIZ} from './systems_db.js';
-import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics} from './thermo_sim.js';
+import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics, computeStartIgnExhState} from './thermo_sim.js';
 
 export const STEPS = [
   {station: 'power_sys', tab: 'diagram', title: 'Bài 15–17: Hệ thống Cơ khí động lực',
@@ -18,22 +18,30 @@ export const STEPS = [
     body: 'Bơm dầu (3) hút dầu qua lưới lọc (2) đẩy qua bầu lọc tinh (6) lên đường dầu chính (10). Van an toàn (4) chống vỡ ống quá áp; van (5) mở nối tắt khi tắc lọc; van (7) ép dầu qua két mát (8) khi dầu nóng ≥ 80°C.',
     coach: 'Quan sát dòng hạt dầu vàng 3D đổi nhánh qua Két làm mát (8)!',
     ask: {q: 'Khi bầu lọc dầu (6) bị tắc bẩn, bộ phận nào bảo vệ trục khuỷu không bị cháy khô dầu?', opts: ['Lưới lọc (2)', 'Van an toàn lọc dầu (5) tự mở cho dầu đi nối tắt lên đường dầu chính', 'Két làm mát (8)'], ans: 1}},
-  {station: 'cool', tab: 'telemetry', title: 'Bài 20 (H20.3): Làm mát tuần hoàn & Van hằng nhiệt',
-    doNow: 'Kéo Nhiệt độ nước từ 45°C → 88°C → 98°C để xem Van hằng nhiệt (4) chuyển 3 chế độ dòng chảy, rồi thử bấm [Kẹt đóng van hằng nhiệt]!',
+  {station: 'cool', tab: 'diagram', title: 'Bài 20 (H20.3–4): Làm mát tuần hoàn & Van hằng nhiệt',
+    doNow: 'Kéo [Nhiệt độ nước] từ 45°C → 88°C → 98°C xem Van hằng nhiệt (4) chuyển 3 chế độ, hoặc đổi sang [Làm mát gió H20.4]!',
     body: 'Dưới 80°C van (4) mở ống tắt (8) về bơm để hâm máy nhanh; từ 80–95°C mở cả hai đường; trên 95°C mở 100% sang két nước (5) và đóng kín ống tắt (8).',
     coach: 'Nhìn nắp Van hằng nhiệt 3D nâng lên mở đường sang Két nước!',
     ask: {q: 'Nếu tháo bỏ hẳn van hằng nhiệt (nước luôn qua két 100% lúc máy nguội) sẽ gây tác hại gì?', opts: ['Động cơ lâu đạt nhiệt độ làm việc định mức, hao nhiên liệu và tăng mài mòn xi lanh', 'Máy nổ êm và tiết kiệm xăng hơn', 'Không ảnh hưởng gì'], ans: 0}},
-  {station: 'fuel', tab: 'diagram', title: 'Bài 20 (H20.6–7): Phun xăng EFI & Nhiên liệu Diesel',
-    doNow: 'Chuyển đổi giữa [Phun xăng EFI] và [Diesel Common Rail], sau đó thử bấm [Hoán đổi Lọc thô ⇄ Lọc tinh] trên hệ Diesel!',
+  {station: 'fuel', tab: 'diagram', title: 'Bài 20 (H20.5–7): Chế hòa khí, EFI & Diesel Common Rail',
+    doNow: 'Chuyển đổi giữa [Chế hòa khí], [Phun xăng EFI] và [Diesel Common Rail], kéo [Bướm ga / Tải] và thử [Đổi Lọc thô ⇄ Tinh]!',
     body: 'Hệ EFI dùng ECU tính độ rộng xung mở vòi phun giữ tỉ lệ hòa khí tối ưu. Hệ Diesel dùng lọc thô → bơm chuyển → lọc tinh → bơm cao áp → vòi phun tơi áp suất 350–1800 bar.',
     coach: 'Bấm vào ECU hoặc Ống tích áp Common Rail trên mô hình 3D!',
     ask: {q: 'Trên sơ đồ nhiên liệu Diesel (Hình 20.7), bầu lọc tinh bắt buộc đặt ở đâu?', opts: ['Đặt ngay trong thùng chứa dầu', 'Đặt sau bơm chuyển nhiên liệu và ngay trước bơm cao áp để chặn cặn mịn micromet', 'Đặt trên ống xả'], ans: 1}},
-  {station: 'ign_start', tab: 'quiz_a4', title: 'Bài 20 (H20.8 & H29.2): Khởi động điện & Đánh lửa CDI',
-    doNow: 'Nhấn giữ hoặc bật [Đóng khóa đề (8)] để Rơ-le gạt khớp bánh răng 1 chiều ăn khớp bánh đà, và xem tia lửa cao áp 20 kV tại Bugi!',
-    body: 'Rơ-le (10) đẩy khớp 1 chiều (12) quay bánh đà (14) rồi lò xo (9) tách khớp ngay khi máy nổ. Mạch CDI nạp tụ CT từ cuộn WN và mở SCR (ĐĐK) phóng qua biến áp W1/W2 tạo tia lửa bugi.',
+  {station: 'ign_start', tab: 'diagram', title: 'Bài 20 (H20.8–11 & H29.2): Khởi động, Đánh lửa & Khí thải',
+    doNow: 'Trải nghiệm 3 mô-đun [6A Khởi động H20.8], [6B Đánh lửa CDI & Chia điện 4 Bugi], [6C Xử lí khí thải EGR + DOC/DPF H20.11]!',
+    body: 'Rơ-le (10) hút trái đóng K–K & đẩy khớp 1 chiều (12) quay bánh đà (14). Đánh lửa CDI/Chia điện phát cao áp ~20 kV. Hệ EGR + DOC + DPF giảm mạnh NOx, CO, HC và muội mịn PM.',
     coach: 'Quan sát bánh răng đề 1 chiều trượt ăn khớp vành răng bánh đà!',
     ask: {q: 'Đóng khóa điện (4) nối mát cuộn nguồn WN trong mạch đánh lửa CDI (Hình 29.2) có tác dụng gì?', opts: ['Tăng gấp đôi tia lửa bugi', 'Triệt tiêu điện áp nạp tụ CT làm ngừng đánh lửa để tắt động cơ', 'Gài bánh răng khởi động'], ans: 1}},
 ];
+
+export function getContextDoNow(S, st) {
+  if (S.station !== 'ign_start') return st.doNow;
+  const st6 = computeStartIgnExhState(S);
+  if (st6.mode === 'starter') return '6A (Khởi động H20.8): Bấm [▶ Đề tự trả] hoặc [🔑 Giữ Khóa đề (8)] xem lõi rơ-le hút trái đóng K–K, chốt giữa đẩy khớp 12 ăn khớp bánh đà 14!';
+  if (st6.mode === 'ignition') return '6B (Đánh lửa): Chuyển qua lại giữa [CDI Không tiếp điểm H29.2] và [Chia điện 4 Bugi 1-3-4-2 H20.10], kéo [Vòng tua] & thử [Khóa nối mát / Hỗ trợ đề]!';
+  return '6C (Khí thải H20.11): Kéo [Độ mở van EGR] giảm NOx, kéo [Mức muội DPF ≥80%] xem cảnh báo tắc lọc rồi bấm [🔥 Tái sinh đốt sạch muội DPF]!';
+}
 
 export function openPrintSystemsSheet(S) {
   const lb = computeLubeMetrics(S), cl = computeCoolingMetrics(S), fm = computeFuelAndIgnMetrics(S);
@@ -65,6 +73,7 @@ export function runSelfCheck() {
     computeLubeMetrics({rpm: 2400, oilTemp: 92, filterClog: true}).bypassFilterOpen && computeLubeMetrics({rpm: 2400, oilTemp: 92}).coolerShare > 0.8,
     computeCoolingMetrics({coolTemp: 55}).radShare === 0 && computeCoolingMetrics({coolTemp: 88}).radShare > 0 && computeCoolingMetrics({coolTemp: 98}).radShare === 1,
     computeFuelAndIgnMetrics({fuelType: 'diesel', swapFilters: true, loadPct: 80}).cloggedInjector && SYS_QUIZ.length === 8,
+    computeStartIgnExhState({st6Mode: 'exhaust_egr', egrPct: 30, sootPct: 88}).dpfClogged && computeStartIgnExhState({cranking: true}).contactClosed,
   ];
   return {pass: checks.filter(Boolean).length, total: checks.length};
 }

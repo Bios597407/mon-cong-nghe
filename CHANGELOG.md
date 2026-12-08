@@ -2,6 +2,18 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-08] — Đại tu Khoa học Chặng 4 (`he-thong-dong-co`): 3 Không gian Trạm 6 (`6A–6C`), Lõi lọc xếp nếp Trạm 3 & Thanh trượt Ngữ cảnh 6 Trạm (`v2026-24`)
+
+### Changed & Fixed
+- **Tách Trạm 6 Chặng 4 thành 3 Không gian Thí nghiệm Độc lập Tỉ lệ 1:1 (`st6a_starter3d.js`, `st6b_ignition3d.js`, `st6c_exhaust3d.js`, `st6_starter_ign3d.js`, `st6_diagrams_svg.js`, `sw.js`: `vtt-cong-nghe-v2026-24`):**
+  - **`6A · Khởi động bằng Động cơ điện 14 Chi tiết` (`KNTT Hình 20.8` tr.105 & `Cánh Diều H22.3`):** Chuẩn hóa khoảng cách tâm trục rô-to – trục khuỷu đúng `82 mm` (`R_fly + R_pin − 3 mm`) ăn khớp chính xác trên vành răng ngoài bánh đà (`0%` đâm xuyên bụng bánh đà); đóng khóa `(8)` hút lõi rơ-le `(10)` sang trái ép lò xo `(9)` đóng khít cặp tiếp điểm đồng `K–K`, đồng thời cần dẫn động `(11)` xoay quanh chốt giữa đẩy khớp một chiều `(12)` trượt sang phải gài quay bánh đà `(14)` trên trục khuỷu `(3)` & bạc đỡ `(1)`; hỗ trợ cả **Chu trình đề tự trả** lẫn **Giữ khóa đề thủ công** kèm thanh trượt **`Điện áp Ắc quy (9,6–12,8 V)`**.
+  - **`6B · Đánh lửa Điện tử CDI ⇄ Chia điện 4 Bugi 1–3–4–2` (`Sách cũ Hình 29.2` tr.126, `Cánh Diều H22.2` & `KNTT Hình 20.10` tr.106):** Bổ sung chuyển đổi 1 chạm giữa đánh lửa điện tử không tiếp điểm **CDI** (ma-nhê-tô `WN/WĐK`, điôt `Đ1/Đ2`, tụ `CT`, `SCR ĐĐK`, biến áp `W1/W2`, khóa `(4)` nối mát tắt máy) và đánh lửa ắc quy có **Bộ chia điện 4 cực `(9)`** (cam tiếp điểm 4 vấu `(7)`, tụ `(6)`, điện trở phụ `(3)`, khóa `(4)` nối tắt hỗ trợ đề, chia cao áp tới 4 bugi `XL1–XL4` đúng thứ tự nổ `1–3–4–2`).
+  - **`6C · Xử lí Khí thải Động cơ Luân hồi EGR + DOC & DPF` (`KNTT Mục VI Hình 20.11` tr.107):** Bổ sung trọn vẹn không gian 3D & sơ đồ SVG cho phần VI SGK gồm động cơ Diesel 4 xi-lanh, bầu cắt bổ 2 ngăn **Bộ xúc tác oxi hóa `DOC` (`-94% CO, HC`)** + **Bộ lọc hạt muội gốm `DPF`** (sẫm màu theo `%` muội than, cảnh báo nghẹt ở `≥ 80%` và rực sáng nhiệt cam đỏ ở `615°C` khi bấm **Tái sinh đốt muội DPF**), cùng **Van luân hồi `EGR`** và **Két làm mát khí `EGR`** đứng có cánh tản nhiệt hạ nhiệt khí nạp giảm `NOx`.
+- **Chuẩn hóa Cơ khí – Thủy lực Trạm 3 (`st3_lubrication3d.js`, `KNTT Hình 20.2` tr.100):** Thay lõi bánh răng giả cũ trong bầu lọc tinh `(6)` bằng **lõi giấy lọc xếp nếp 18 cánh hướng kính + ống tâm thép đục lỗ** (chuyển đỏ sẫm khi giả lập tắc lọc mở van nối tắt `5`); thay cổ trục giả bằng cơ cấu **Trục khuỷu – Thanh truyền – Pít-tông tịnh tiến thật** và **Trục cam 4 vấu đỏ `(13)`**, kèm đủ ống xả hồi van an toàn `(4)` về trước bơm.
+- **Nâng cấp UX/UI Giảng dạy xuyên suốt 6 Trạm Chặng 4 (`analysis_panel.js`, `curriculum.js`, `callouts3d.js`, `main.js`, `powertrain3d.js`, `audit_mech_ch4.mjs`, `test_systems.mjs`):**
+  - Sửa lỗi mở nhầm tab ẩn mất nút điều khiển ở Trạm 4 & Trạm 6 (`STEPS` mặc định `diagram`); bọc `#svgSlot` chống giật DOM nút bấm; thay 3 thanh trượt cố định bằng **thanh trượt, lời dẫn `THAO TÁC NGAY`, mốc pha & câu hỏi chẩn đoán khớp 100% ngữ cảnh từng trạm và từng không gian `6A/6B/6C`**; hiển thị thanh chuyển chế độ ngay trong `.vl-guide` ở chế độ `3D` toàn màn hình.
+  - Vượt qua kiểm toán cơ học 3D `audit_mech_ch4.mjs` (`68/68` cảnh 3D), `8/8` bộ test tự động toàn kho và `11/11` ảnh chụp Chrome thực tế đạt `0-clip`, `0-overlap`, `0-svgout`, `Errors: 0`.
+
 ## [2026-12-08] — Nâng cấp Khoa học 4 Mô-đun Trạm 6 (`6A–6D`), Đồng hồ Tablo 9 Biểu tượng Vector & Thanh trượt Ngữ cảnh (`v2026-23`)
 
 ### Changed & Fixed

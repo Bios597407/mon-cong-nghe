@@ -61,7 +61,8 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl-tg{height:30px;padding:0 10px;border-radius:999px;border:1px solid #e2e5ea;background:#fff;font-size:11.6px;font-weight:600;color:#16181d}
 .vl-tg.on{background:#0f172a;border-color:#0f172a;color:#fff}
 .vl-pbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:9px 12px;overflow:auto;background:#fbfbfc;gap:8px}
-.vl-svg{width:100%;height:auto;border-radius:10px;border:1px solid #e2e8f0;background:#fffdf8;display:block}
+.vl-pbody>*{flex-shrink:0}
+.vl-svg{width:100%;height:auto;border-radius:10px;border:1px solid #e2e8f0;background:#fffdf8;display:block;flex-shrink:0}
 .vl-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vl-metrics>div{padding:7px 10px;border-radius:10px;background:#fff;border:1px solid #e2e8f0}
 .vl-metrics small{display:block;font-size:11.5px;font-weight:700;color:#475569}.vl-metrics b{display:block;margin-top:2px;font-size:12.4px}
@@ -71,6 +72,10 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl-tbl th{background:#f1f5f9;font-weight:700;color:#1e293b}
 .vl-mini{height:29px;padding:0 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:11.5px;font-weight:600;color:#1e293b}
 .vl-mini.on{background:#0f172a;color:#fff;border-color:#0f172a}.vl-mini.bad{background:#fef2f2;border-color:#ef4444;color:#b91c1c}
+.vl-modebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border-radius:12px;background:#e2e8f0;border:1px solid #cbd5e1}
+.vl-modebar button{height:31px;padding:0 7px;border:0;border-radius:8px;background:transparent;font-size:11.5px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vl-modebar button:hover:not(.on){background:rgba(255,255,255,.65);color:#0f172a}
+.vl-modebar button.on{background:#0f172a;color:#fff;box-shadow:0 4px 10px -4px rgba(15,23,42,.55)}
 .vl-phases{display:flex;gap:4px;flex-wrap:wrap}
 .vl-phbtn{height:25px;padding:0 8px;border-radius:999px;border:1px solid #dbe2ea;background:#f8fafc;font-size:11.5px;font-weight:700;color:#475569}
 .vl-phbtn.on{background:#fff7ed;border-color:#f97316;color:#c2410c}

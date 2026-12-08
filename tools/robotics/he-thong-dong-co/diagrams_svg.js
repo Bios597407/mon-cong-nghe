@@ -1,6 +1,7 @@
 // Bộ Sơ đồ Nguyên lí Chuẩn 5 Cuốn Sách PDF (viewBox 680x265 rộng rãi, căn lề sạch, 0% tràn khung chữ).
 import {MACHINES_DB} from './systems_db.js';
 import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics} from './thermo_sim.js';
+import {renderStation6DiagramSvg} from './st6_diagrams_svg.js';
 
 export function renderSystemDiagramSvg(S) {
   const mk = '<defs><marker id="arB" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker></defs>';
@@ -169,20 +170,5 @@ export function renderSystemDiagramSvg(S) {
       </g>`}
     </svg>`;
   }
-  const fm = computeFuelAndIgnMetrics(S);
-  return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Khởi động điện Hình 20.8 và Đánh lửa CDI H29.2">
-    <text x="340" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Hình 20.8 &amp; CD H22.3 (Khởi động điện) + CD H22.2 &amp; SC H29.2 (Đánh lửa CDI)</text>
-    <rect x="20" y="36" width="310" height="208" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-    <text x="175" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">KHỞI ĐỘNG: ${S.cranking ? 'ĐANG ĐỀ ĂN KHỚP' : 'ĐÃ TÁCH KHỚP'}</text>
-    <rect x="42" y="118" width="132" height="52" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="108" y="148" text-anchor="middle" font-size="11.5" font-weight="700">(4) Mô-tơ 12V</text>
-    <rect x="42" y="72" width="160" height="32" rx="6" fill="${S.cranking ? '#fde68a' : '#e2e8f0'}" stroke="#b45309"/><text x="122" y="92" text-anchor="middle" font-size="11.5" font-weight="700">(10) Rơ-le + Lò xo (9)</text>
-    <rect x="${S.cranking ? 214 : 184}" y="126" width="38" height="36" rx="5" fill="#fb923c" stroke="#9a3412" stroke-width="2"/><text x="${S.cranking ? 233 : 203}" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">(12)</text>
-    <rect x="258" y="88" width="28" height="112" rx="4" fill="#334155"/><text x="272" y="222" text-anchor="middle" font-size="11.5" font-weight="700">Bánh đà (14)</text>
-    <rect x="350" y="36" width="310" height="208" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
-    <text x="505" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">ĐÁNH LỬA CDI / IC · ${fm.sparkKv} kV (${fm.freqHz} Hz)</text>
-    <circle cx="404" cy="130" r="30" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="404" y="128" text-anchor="middle" font-size="11.5" font-weight="700">WN/ECU</text><text x="404" y="144" text-anchor="middle" font-size="11.5">Nguồn</text>
-    <rect x="448" y="108" width="92" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/><text x="494" y="128" text-anchor="middle" font-size="11.5" font-weight="700">CT+SCR/IC</text><text x="494" y="144" text-anchor="middle" font-size="11.5">Đóng/ngắt</text>
-    <rect x="552" y="100" width="90" height="60" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="597" y="124" text-anchor="middle" font-size="11.5" font-weight="700">W1 → W2</text><text x="597" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">(3) Bugi</text>
-    <text x="505" y="216" text-anchor="middle" font-size="11.5" fill="#7c2d12">${S.killSwitch ? 'Khóa điện nối mát → Ngắt tia lửa!' : 'Tụ CT phóng qua W1 → Cao áp W2 → Bugi'}</text>
-  </svg>`;
+  return renderStation6DiagramSvg(S);
 }

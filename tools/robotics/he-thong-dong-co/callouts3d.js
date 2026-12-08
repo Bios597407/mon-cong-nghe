@@ -1,6 +1,6 @@
 // Dữ liệu Nhãn gióng 3D tinh gọn (5–6 nhãn cốt lõi mỗi trạm, chuẩn số thứ tự SGK) & Thanh Diễn giải Sống.
 import {MACHINES_DB} from './systems_db.js';
-import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics} from './thermo_sim.js';
+import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics, computeStartIgnExhState} from './thermo_sim.js';
 
 const Y0 = 0.026;
 const L = (pos, side, title, sub, part, tone = '') => ({pos, side, title, sub, part, tone});
@@ -60,10 +60,10 @@ export function getStationCallouts(S) {
       items: [
         L([-0.31, Y0 + 0.12, 0.02], 'L', '(8) Két làm mát dầu', `T_ra còn ${lb.outTempC}°C`, 'oil_cooler'),
         L([-0.24, Y0 + 0.22, 0.02], 'L', '(7) Van khống chế', lb.coolerShare > 0.5 ? 'ĐÓNG → Ép qua két' : 'Mở đi thẳng', 'oil_cooler', lb.coolerShare > 0.5 ? 'on' : ''),
-        L([-0.17, Y0 + 0.11, 0.02], 'L', '(5–6) Lọc tinh & Van (5)', lb.bypassFilterOpen ? 'TẮC → MỞ NỐI TẮT!' : 'Lọc sạch dầu', 'oil_filter', lb.bypassFilterOpen ? 'bad' : 'ok'),
+        L([-0.17, Y0 + 0.11, 0.02], 'L', '(5–6) Lọc tinh & Van (5)', lb.bypassFilterOpen ? 'TẮC → MỞ NỐI TẮT!' : 'Lõi giấy xếp nếp sạch', 'oil_filter', lb.bypassFilterOpen ? 'bad' : 'ok'),
         L([-0.06, Y0 + 0.085, 0.02], 'R', '(3–4) Bơm & Van an toàn', lb.reliefPumpOpen ? 'QUÁ ÁP · MỞ XẢ!' : `${lb.pumpBar} bar`, 'oil_pump', lb.reliefPumpOpen ? 'bad' : ''),
         L([-0.06, Y0 + 0.25, 0.02], 'R', '(9–10) Đồng hồ & Đường dầu', `${lb.mainGalleryBar} bar`, 'oil_pump', 'on'),
-        L([0.16, Y0 + 0.06, 0.03], 'R', '(1–2) Các-te & Cổ trục', 'Bể dầu & ổ trục quay', 'oil_pump'),
+        L([0.15, Y0 + 0.09, 0.03], 'R', '(1,2,11) Các-te & Khuỷu', 'Pít-tông, thanh truyền, cam', 'oil_pump'),
       ],
     };
   }
@@ -126,17 +126,65 @@ export function getStationCallouts(S) {
       ],
     };
   }
+  const st6 = computeStartIgnExhState(S);
+  if (st6.mode === 'starter') {
+    return {
+      bannerTitle: `6A · KNTT H20.8 — KHỞI ĐỘNG ĐIỆN 14 CT (${st6.engaged ? 'ĐANG ĐỀ ĂN KHỚP' : 'ĐÃ TÁCH KHỚP'} · ${st6.battV}V)`,
+      bannerDetail: st6.engaged
+        ? 'Khóa (8) đóng → Lõi rơ-le (10) hút TRÁI đóng K–K & Cần chốt giữa (11) đẩy Khớp 1 chiều (12) sang PHẢI quay Bánh đà (14)!'
+        : 'Khóa (8) ngắt → Lò xo (9) đẩy lõi rơ-le về phải mở K–K & rút tách Khớp 1 chiều (12) khỏi vành răng Bánh đà (14).',
+      bannerTone: st6.weakBatt ? 'bad' : st6.engaged ? 'on' : '',
+      items: [
+        L([-0.245, Y0 + 0.088, 0.078], 'L', '(7–8) Ắc quy & Khóa đề', st6.engaged ? `Đóng · ${st6.battV}V ${st6.startAmp}A` : `Chờ · ${st6.battV}V`, 'starter_bendix', st6.weakBatt ? 'bad' : st6.engaged ? 'on' : ''),
+        L([-0.086, Y0 + 0.238, -0.018], 'L', '(9–10) Rơ-le & Đĩa K–K', st6.engaged ? 'Hút trái · Đóng K–K!' : 'Lò xo 9 đẩy mở K–K', 'starter_bendix', st6.engaged ? 'on' : ''),
+        L([-0.030, Y0 + 0.176, -0.018], 'L', '(2,4,6) Động cơ đề DC', st6.engaged ? 'Cổ góp 6 cấp điện quay' : 'Ngắt dòng công suất', 'starter_bendix'),
+        L([0.082, Y0 + 0.206, -0.018], 'R', '(11) Cần gạt chốt giữa', st6.engaged ? 'Đỉnh trái → Chân phải' : 'Rút khớp 12 về trái', 'starter_bendix', st6.engaged ? 'ok' : ''),
+        L([st6.engaged ? 0.165 : 0.112, Y0 + 0.176, -0.018], 'R', '(12) Khớp 1 chiều Bendix', st6.engaged ? 'Ăn khớp vành bánh đà!' : 'Đã tách khỏi bánh đà', 'starter_bendix', st6.engaged ? 'ok' : ''),
+        L([0.168, Y0 + 0.094, -0.018], 'R', '(1,3,14) Bánh đà & Khuỷu', st6.crankRpm > 0 ? `Quay ${st6.crankRpm} v/p` : 'Chờ khởi động', 'starter_bendix'),
+      ],
+    };
+  }
+  if (st6.mode === 'ignition') {
+    if (st6.ignType === 'dist_4') {
+      return {
+        bannerTitle: `6B · KNTT H20.10 — ĐÁNH LỬA ẮC QUY & BỘ CHIA ĐIỆN 4 BUGI (${st6.sparkKv} kV · NỔ XL${st6.firingCyl})`,
+        bannerDetail: 'Cam (7) mở cắt dòng sơ cấp W1 → Cảm ứng W2 cao áp đưa qua Bộ chia điện (9) tới 4 Bugi theo thứ tự nổ 1–3–4–2.',
+        bannerTone: st6.bypassRes ? 'on' : 'ok',
+        items: [
+          L([-0.275, Y0 + 0.08, 0.048], 'L', '(1–2) Ắc quy & Khóa điện', 'Cấp nguồn sơ cấp 12V', 'dist_ign_2010'),
+          L([-0.165, Y0 + 0.065, 0.068], 'L', '(3–4) Điện trở & Khóa đề', st6.bypassRes ? 'Đóng (4) nối tắt R!' : 'Qua R bảo vệ cuộn W1', 'dist_ign_2010', st6.bypassRes ? 'on' : ''),
+          L([-0.155, Y0 + 0.12, -0.035], 'L', '(5) Biến áp đánh lửa', `W1 → W2 (${st6.sparkKv} kV)`, 'dist_ign_2010', 'on'),
+          L([-0.065, Y0 + 0.055, 0.055], 'R', '(6–7) Tụ & Cam tiếp điểm', st6.dwellClosed ? 'Đóng nạp từ thông' : 'Mở cắt dòng sơ cấp!', 'dist_ign_2010'),
+          L([0.028, Y0 + 0.10, -0.015], 'R', '(9) Bộ chia điện 4 cực', 'Chia thứ tự 1–3–4–2', 'dist_ign_2010', 'ok'),
+          L([0.22, Y0 + 0.145, 0.010], 'R', '(11) Dàn 4 Bugi (XL1–4)', `Đang nổ Bugi XL${st6.firingCyl}!`, 'dist_ign_2010', 'on'),
+        ],
+      };
+    }
+    return {
+      bannerTitle: `6B · SÁCH CŨ H29.2 & CD H22.2 — ĐÁNH LỬA ĐIỆN TỬ CDI (${st6.kill ? 'TẮT MÁY' : `${st6.sparkKv} kV · ${st6.freqHz} Hz`})`,
+      bannerDetail: st6.kill ? 'Khóa điện (4) đóng nối mát cuộn nguồn WN → Tụ CT ngừng nạp → Ngắt tia lửa tắt động cơ!' : 'Cuộn WN qua Đ1 nạp đầy tụ CT; đúng cuối kì nén cuộn WĐK kích mở SCR (ĐĐK) phóng CT qua W1 → W2 phóng lửa Bugi!',
+      bannerTone: st6.kill ? 'bad' : 'on',
+      items: [
+        L([-0.23, Y0 + 0.145, 0], 'L', '(1) Ma-nhê-tô WN & WĐK', `Quay ${st6.ignRpm} v/p phát điện`, 'cdi_coil', 'ok'),
+        L([-0.11, Y0 + 0.04, 0.075], 'L', '(4) Khóa điện nối mát', st6.kill ? 'ĐÓNG → TẮT TIA LỬA!' : 'Mở cho động cơ nổ', 'cdi_coil', st6.kill ? 'bad' : ''),
+        L([-0.01, Y0 + 0.095, 0], 'L', 'Hộp CDI (Đ1,Đ2 · CT · SCR)', st6.kill ? 'Ngừng nạp tụ CT' : 'WĐK kích SCR phóng CT', 'cdi_coil', st6.kill ? 'bad' : 'on'),
+        L([0.145, Y0 + 0.115, -0.015], 'R', '(2) Biến áp đánh lửa W1/W2', st6.kill ? '0 kV' : `Cảm ứng ${st6.sparkKv} kV`, 'cdi_coil'),
+        L([0.255, Y0 + 0.15, 0.015], 'R', '(3) Bugi phóng tia lửa', st6.kill ? 'Mất tia lửa điện' : `Tần số ${st6.freqHz} Hz`, 'cdi_coil', st6.kill ? 'bad' : 'on'),
+      ],
+    };
+  }
   return {
-    bannerTitle: `H20.8 & H29.2 · KHỞI ĐỘNG ĐIỆN (${S.cranking ? 'ĐANG ĐỀ' : 'TÁCH KHỚP'}) & ĐÁNH LỬA CDI`,
-    bannerDetail: S.cranking ? 'Khóa (8) đóng → Rơ-le (10) đóng tiếp điểm K và gạt khớp 1 chiều (12) quay bánh đà (14)!' : (S.killSwitch ? 'Khóa điện nối mát cuộn WN → Ngắt tia lửa tắt máy!' : 'Lò xo (9) tách khớp (12); tụ CT phóng qua SCR → Biến áp W1/W2 → Tia lửa 20 kV!'),
-    bannerTone: S.killSwitch ? 'bad' : S.cranking ? 'on' : '',
+    bannerTitle: `6C · KNTT H20.11 — XỬ LÍ KHÍ THẢI EGR (${st6.egrPct}%) + XÚC TÁC DOC & LỌC MUỘI DPF`,
+    bannerDetail: st6.dpfClogged
+      ? 'CẢNH BÁO NGHẸT MUỘI DPF ≥80%: Áp cản đường xả tăng vọt — Bấm [Tái sinh đốt muội DPF] đốt sạch muội ở 615°C!'
+      : `EGR trích khí xả qua két mát về đường nạp giảm −${st6.noxCutPct}% NOx; DOC đốt −${st6.coHcCutPct}% CO/HC; DPF giữ ${st6.pmCutPct}% bụi PM.`,
+    bannerTone: st6.dpfClogged ? 'bad' : st6.regenOn ? 'on' : 'ok',
     items: [
-      L([-0.29, Y0 + 0.10, 0.03], 'L', '(7–8) Ắc quy & Khóa đề', S.cranking ? 'ĐANG CẤP ĐIỆN' : 'Khóa mở', 'starter_bendix', S.cranking ? 'on' : ''),
-      L([-0.14, Y0 + 0.155, 0.02], 'L', '(10–9) Rơ-le & Lò xo', S.cranking ? 'Đóng đĩa K–K' : 'Lò xo đẩy tách về', 'starter_bendix', S.cranking ? 'on' : ''),
-      L([S.cranking ? 0.02 : -0.04, Y0 + 0.086, 0.02], 'L', '(11–12) Càng gạt & Khớp đề', S.cranking ? 'ĂN KHỚP BÁNH ĐÀ!' : 'Đã tách an toàn', 'starter_bendix', S.cranking ? 'ok' : ''),
-      L([0.045, Y0 + 0.16, 0.02], 'R', '(14) Vành răng bánh đà', 'Truyền quay trục khuỷu', 'starter_bendix'),
-      L([0.205, Y0 + 0.06, 0.03], 'R', 'CDI & Biến áp W1/W2', S.killSwitch ? 'NỐI MÁT · TẮT!' : 'CT phóng qua SCR', 'cdi_coil', S.killSwitch ? 'bad' : ''),
-      L([0.32, Y0 + 0.075, 0.02], 'R', 'Bugi phóng tia lửa 20 kV', S.killSwitch ? 'Mất tia lửa' : 'Đánh lửa cuối kì nén', 'cdi_coil', S.killSwitch ? 'bad' : 'on'),
+      L([-0.245, Y0 + 0.16, 0.010], 'L', 'Két làm mát khí EGR', 'Hạ nhiệt khí tuần hoàn', 'egr_doc_dpf_2011', 'ok'),
+      L([-0.045, Y0 + 0.06, 0.025], 'L', 'Van luân hồi khí EGR', `Mở ${st6.egrPct}% → −${st6.noxCutPct}% NOx`, 'egr_doc_dpf_2011', st6.egrPct > 0 ? 'on' : ''),
+      L([-0.01, Y0 + 0.21, -0.01], 'L', 'Động cơ Diesel 4 XL', `Xả ${st6.exhTempC}°C · ${st6.backPressKpa} kPa`, 'egr_doc_dpf_2011'),
+      L([0.148, Y0 + 0.125, 0.015], 'R', 'Bộ xúc tác oxi hóa DOC', `Đốt −${st6.coHcCutPct}% khí CO & HC`, 'egr_doc_dpf_2011', 'ok'),
+      L([0.245, Y0 + 0.072, 0.015], 'R', 'Bộ lọc hạt muội gốm DPF', st6.regenOn ? 'Đang đốt muội 615°C!' : st6.dpfClogged ? `NGHẸT MUỘI ${st6.sootPct}%!` : `Muội ${st6.sootPct}% · −${st6.pmCutPct}% PM`, 'egr_doc_dpf_2011', st6.dpfClogged ? 'bad' : st6.regenOn ? 'on' : 'ok'),
     ],
   };
 }

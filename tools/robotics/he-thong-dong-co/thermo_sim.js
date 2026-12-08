@@ -107,3 +107,33 @@ export function computeFuelAndIgnMetrics(S) {
   const genHz = S.machIdx === 2 ? (S.govOff ? +(54.5 - load * 0.09).toFixed(1) : 50.0) : 50.0;
   return {railBar, pulseMs, afr, cloggedInjector, freqHz, sparkKv, govThrottle, genHz};
 }
+
+export function computeStartIgnExhState(S) {
+  const mode = S.st6Mode === 'ignition' || S.st6Mode === 'exhaust_egr' ? S.st6Mode : 'starter';
+  const p = ((S.prog ?? 0.3) % 1 + 1) % 1;
+  const autoCrank = S.startSeq === 'auto';
+  const engaged = autoCrank ? (p >= 0.16 && p <= 0.62) : !!S.cranking;
+  const battNom = clamp(+(S.battNomV ?? 12.6), 9.6, 12.8), weakBatt = battNom < 10.6;
+  const battV = engaged ? +(battNom - (weakBatt ? 2.4 : 1.8)).toFixed(1) : +battNom.toFixed(1);
+  const startAmp = engaged ? (weakBatt ? 84 : 138) : 0;
+  const crankRpm = engaged ? (weakBatt ? 125 : 260) : (autoCrank && p > 0.62 ? 1150 : 0);
+
+  const ignType = S.ignType === 'dist_4' ? 'dist_4' : 'cdi';
+  const ignRpm = clamp(+(S.rpm ?? 2400), 600, 3800), advDeg = clamp(+(S.advDeg ?? 15), 5, 32);
+  const kill = !!S.killSwitch, bypassRes = !!S.startBoost;
+  const sec = Math.floor(p * 4) % 4, subP = (p * 4) % 1;
+  const firingCyl = [1, 3, 4, 2][sec], dwellClosed = subP < 0.64, sparkFlash = !kill && subP >= 0.64 && subP <= 0.88;
+  const sparkKv = kill ? 0 : (ignType === 'dist_4' ? (bypassRes ? 20.6 : 17.8) : 21.5);
+  const freqHz = +((ignRpm / 60) * (ignType === 'dist_4' ? 2 : 1)).toFixed(1);
+
+  const egrPct = clamp(+(S.egrPct ?? 18), 0, 45), sootPct = clamp(+(S.sootPct ?? 28), 0, 100);
+  const regenOn = !!S.regenOn, dpfClogged = sootPct >= 80 && !regenOn;
+  const noxCutPct = Math.round(egrPct * 1.35), coHcCutPct = 94, pmCutPct = regenOn ? 99 : (dpfClogged ? 74 : 98);
+  const backPressKpa = +(8 + sootPct * 0.36).toFixed(1);
+  const exhTempC = regenOn ? 615 : Math.round(310 + (S.loadPct ?? 65) * 1.8 - egrPct * 1.4);
+  return {
+    mode, autoCrank, engaged, contactClosed: engaged, battNom, weakBatt, battV, startAmp, crankRpm,
+    ignType, ignRpm, advDeg, kill, bypassRes, firingCyl, sec, dwellClosed, sparkFlash, sparkKv, freqHz,
+    egrPct, sootPct, regenOn, dpfClogged, noxCutPct, coHcCutPct, pmCutPct, backPressKpa, exhTempC,
+  };
+}

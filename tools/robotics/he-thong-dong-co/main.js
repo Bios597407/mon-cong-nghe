@@ -4,7 +4,7 @@ import {computeLubeMetrics, computeCoolingMetrics} from './thermo_sim.js';
 import {engAudio} from './engine_audio.js';
 import {createSystemsScene} from './powertrain3d.js';
 import {mountCalloutsOverlay, syncCalloutsOverlay} from './callouts_ui.js';
-import {renderTopBarHtml, renderInspectorHtml, renderSysPanelHtml, updateLiveDom, renderGuideHtml} from './analysis_panel.js';
+import {renderTopBarHtml, renderInspectorHtml, renderSysPanelHtml, updateLiveDom, renderGuideHtml, predKeyOf} from './analysis_panel.js';
 import {STUDIO_CSS} from './studio_css.js';
 import {STEPS, openPrintSystemsSheet, runSelfCheck} from './curriculum.js';
 
@@ -33,6 +33,7 @@ const S = {
   machIdx: 0, govOff: false, engMode: '2t', dieselEps: 18, subCyc: 'cycles',
   oilTemp: 76, filterClog: false, overPress: false, coolMode: 'water', coolTemp: 86, stuckThermostat: false,
   fuelType: 'diesel', swapFilters: false, cranking: false, killSwitch: false,
+  st6Mode: 'starter', startSeq: 'auto', battNomV: 12.6, ignType: 'cdi', startBoost: false, advDeg: 15, egrPct: 18, sootPct: 28, regenOn: false,
   inspKey: null, hist: Array.from({length: 14}, (_, i) => ({p: 3.3 + Math.sin(i * 0.6) * 0.1, t: 85 + Math.cos(i * 0.4) * 1.2})), faultIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {}, pan3d: false, soundOn: true,
   xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('htdc:layout') || 'both'; } catch { return 'both'; } })(),
@@ -51,7 +52,7 @@ function applyLayout() {
 }
 function renderInspector() { const box = $('inspCard'), h = renderInspectorHtml(S.inspKey); box.classList.toggle('on', !!h); box.innerHTML = h; scn.dirty(); }
 function updatePhaseHighlights() {
-  const phs = STATION_PHASES[S.station] || [];
+  const phs = STATION_PHASES[predKeyOf(S)] || [];
   document.querySelectorAll('.vl-phbtn').forEach((el, i) => { const n = phs[i + 1] ? phs[i + 1][0] : 1.01; el.classList.toggle('on', S.prog >= phs[i][0] - 0.04 && S.prog < n - 0.04); });
 }
 function renderTopAndOverlays() {
@@ -59,11 +60,12 @@ function renderTopAndOverlays() {
   $('tabBar').innerHTML = TABS.map(([k, lb2]) => `<button class="vl-tg ${S.tab === k ? 'on' : ''}" data-tab="${k}">${lb2}</button>`).join('');
   renderInspector();
 }
+const curView = () => (S.station === 'ign_start' ? (S.st6Mode || 'starter') : S.station);
 function syncAll() { renderTopAndOverlays(); $('pBody').innerHTML = renderSysPanelHtml(S); $('guide').innerHTML = renderGuideHtml(S, STEPS); updatePhaseHighlights(); scn.dirty(); }
 function goStep(idx) {
   S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step);
   const st = STEPS[S.step]; Object.assign(S, {station: st.station, tab: st.tab, auto: true, inspKey: null});
-  scn.setView(S.station); syncAll();
+  scn.setView(curView()); syncAll();
 }
 
 const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
@@ -75,20 +77,21 @@ const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
 });
 
 const FAULTS = [
-  [{station: 'lube', filterClog: true, tab: 'diagram'}, '🚨 SỰ CỐ: Bầu lọc dầu (6) tắc bẩn! Quan sát Van an toàn lọc (5) tự mở nối tắt cứu trục khuỷu!'],
-  [{station: 'cool', coolMode: 'water', stuckThermostat: true, coolTemp: 96, tab: 'telemetry'}, '🚨 SỰ CỐ: Van hằng nhiệt (4) kẹt đóng ở tải nặng → Nước không ra két (5) gây sôi bọt!'],
-  [{station: 'fuel', fuelType: 'diesel', swapFilters: true, tab: 'diagram'}, '🚨 SỰ CỐ: Lắp ngược Bầu lọc thô ⇄ Lọc tinh trên động cơ Diesel làm kẹt xước Vòi phun!'],
+  [{step: 2, station: 'lube', filterClog: true, tab: 'diagram'}, '🚨 SỰ CỐ: Bầu lọc dầu (6) tắc bẩn! Quan sát Van an toàn lọc (5) tự mở nối tắt cứu trục khuỷu!'],
+  [{step: 3, station: 'cool', coolMode: 'water', stuckThermostat: true, coolTemp: 96, tab: 'diagram'}, '🚨 SỰ CỐ: Van hằng nhiệt (4) kẹt đóng ở tải nặng → Nước không ra két (5) gây sôi bọt!'],
+  [{step: 4, station: 'fuel', fuelType: 'diesel', swapFilters: true, tab: 'diagram'}, '🚨 SỰ CỐ: Lắp ngược Bầu lọc thô ⇄ Lọc tinh trên động cơ Diesel làm kẹt xước Vòi phun!'],
+  [{step: 5, station: 'ign_start', st6Mode: 'exhaust_egr', sootPct: 88, regenOn: false, tab: 'diagram'}, '🚨 SỰ CỐ: Lọc hạt muội DPF nghẹt đầy 88%! Bấm [Tái sinh đốt muội DPF] đốt sạch ở 615°C!'],
 ];
-function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, p, {auto: true}); scn.setView(S.station); engAudio.alarm(); toast(msg, 'bad'); syncAll(); }
+function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, p, {auto: true}); S.visited.add(S.step); scn.setView(curView()); engAudio.alarm(); toast(msg, 'bad'); syncAll(); }
 
 $('vl').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeInsp') { S.inspKey = null; renderInspector(); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
   if (b.dataset.ph !== undefined) { S.prog = +b.dataset.ph; S.auto = false; engAudio.stepDone(); syncAll(); return; }
-  if (b.dataset.st) { S.station = b.dataset.st; S.inspKey = null; scn.setView(S.station); syncAll(); return; }
+  if (b.dataset.st) { S.station = b.dataset.st; S.inspKey = null; scn.setView(curView()); syncAll(); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderSysPanelHtml(S); return; }
-  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('htdc:layout', S.layout); } catch {} applyLayout(); renderTopAndOverlays(); return; }
+  if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('htdc:layout', S.layout); } catch {} applyLayout(); syncAll(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; engAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('htdc:low', S.lowSpec ? '1' : '0'); } catch {} scn.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
@@ -97,24 +100,30 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.cmode) { S.coolMode = S.coolMode === 'air' ? 'water' : 'air'; engAudio.stepDone(); syncAll(); return; }
   if (b.dataset.ct !== undefined) { S.coolMode = 'water'; S.coolTemp = +b.dataset.ct; S.stuckThermostat = false; engAudio.stepDone(); syncAll(); return; }
   if (b.dataset.ft) { S.fuelType = b.dataset.ft; S.swapFilters = false; engAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.s6mode) { S.st6Mode = b.dataset.s6mode; S.inspKey = null; scn.setView(curView()); engAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.sseq) { S.startSeq = 'auto'; S.cranking = false; S.prog = 0.06; S.auto = true; engAudio.starterCrank(); syncAll(); return; }
+  if (b.dataset.igntype) { S.ignType = b.dataset.igntype; engAudio.stepDone(); syncAll(); return; }
   if (b.dataset.a === 'toggle_gov') { S.govOff = !S.govOff; S.machIdx = 2; syncAll(); return; }
   if (b.dataset.a === 'toggle_clog') { S.filterClog = !S.filterClog; if (S.filterClog) engAudio.alarm(); syncAll(); return; }
   if (b.dataset.a === 'toggle_overp') { S.overPress = !S.overPress; if (S.overPress) engAudio.alarm(); syncAll(); return; }
-  if (b.dataset.a === 'reset_all') { Object.assign(S, {filterClog: false, overPress: false, stuckThermostat: false, swapFilters: false, oilTemp: 76, coolTemp: 86}); engAudio.stepDone(); toast('🔧 Đã bảo dưỡng toàn bộ lọc, van hằng nhiệt & dầu mới!', 'ok'); syncAll(); return; }
+  if (b.dataset.a === 'reset_all') { Object.assign(S, {filterClog: false, overPress: false, stuckThermostat: false, swapFilters: false, oilTemp: 76, coolTemp: 86, sootPct: 24, regenOn: false}); engAudio.stepDone(); toast('🔧 Đã bảo dưỡng toàn bộ lọc, van hằng nhiệt & dầu mới!', 'ok'); syncAll(); return; }
   if (b.dataset.a === 'toggle_stuck') { S.stuckThermostat = !S.stuckThermostat; if (S.stuckThermostat) engAudio.alarm(); syncAll(); return; }
   if (b.dataset.a === 'toggle_swap') { S.swapFilters = !S.swapFilters; if (S.swapFilters) engAudio.alarm(); syncAll(); return; }
-  if (b.dataset.a === 'toggle_crank') { S.cranking = !S.cranking; if (S.cranking) engAudio.starterCrank(); syncAll(); return; }
+  if (b.dataset.a === 'toggle_crank') { const hold = S.startSeq !== 'auto' && S.cranking; S.startSeq = 'manual'; S.cranking = !hold; if (S.cranking) engAudio.starterCrank(); syncAll(); return; }
   if (b.dataset.a === 'toggle_kill') { S.killSwitch = !S.killSwitch; syncAll(); return; }
+  if (b.dataset.a === 'toggle_boost') { S.startBoost = !S.startBoost; engAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.a === 'toggle_regen') { S.regenOn = !S.regenOn; if (S.regenOn && S.sootPct > 35) S.sootPct = 24; engAudio.stepDone(); syncAll(); return; }
+  if (b.dataset.a === 'clog_dpf') { S.regenOn = false; S.sootPct = 88; engAudio.alarm(); syncAll(); return; }
   if (b.dataset.a === 'random_fault') { triggerFault(); return; }
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; $('pBody').innerHTML = renderSysPanelHtml(S); return; }
   if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : SYS_QUIZ.length - 1)) % SYS_QUIZ.length; S.qPick = null; $('pBody').innerHTML = renderSysPanelHtml(S); return; }
   if (b.dataset.a === 'print_a4') { openPrintSystemsSheet(S); return; }
   if (b.dataset.z) {
     if (b.dataset.z === 'in') scn.zoom(0.84); else if (b.dataset.z === 'out') scn.zoom(1.18);
-    else if (b.dataset.z === 'fit') scn.setView(S.station); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return;
+    else if (b.dataset.z === 'fit') scn.setView(curView()); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return;
   }
   if (b.dataset.dp !== undefined) {
-    const i = +b.dataset.dp, p = PREDICTIONS[S.station]; S.diagPick[S.station] = i; Object.assign(S, p.setup);
+    const i = +b.dataset.dp, pk = predKeyOf(S), p = PREDICTIONS[pk]; S.diagPick[pk] = i; Object.assign(S, p.setup);
     toast(i === p.ans ? '✅ Chẩn đoán chính xác! Quan sát mô hình 3D kiểm chứng.' : '💡 Hãy quan sát đường đi trên mô hình 3D & sơ đồ SGK!', i === p.ans ? 'ok' : 'bad'); syncAll(); return;
   }
   if (b.id === 'runBtn') { S.auto = !S.auto; $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); return; }
@@ -122,10 +131,12 @@ $('vl').addEventListener('click', (e) => {
 });
 
 $('vl').addEventListener('input', (e) => {
-  const v = +e.target.value, id = e.target.id;
-  if (id === 'slProg') { S.prog = v / 100; S.auto = false; e.target.nextElementSibling.textContent = `${v}%`; updatePhaseHighlights(); if (S.tab === 'diagram') $('pBody').innerHTML = renderSysPanelHtml(S); else updateLiveDom(S); scn.dirty(); return; }
-  if (id === 'slCoolT') { S.coolMode = 'water'; S.coolTemp = v; e.target.nextElementSibling.textContent = `${v}°C`; }
-  if (id === 'slOilT') { S.oilTemp = v; S.loadPct = Math.min(100, Math.max(20, v - 5)); e.target.nextElementSibling.textContent = `${v}°C`; }
+  const v = +e.target.value, id = e.target.id, lbEl = e.target.nextElementSibling;
+  if (id === 'slProg') { S.prog = v / 100; S.auto = false; lbEl.textContent = `${v}%`; updatePhaseHighlights(); updateLiveDom(S); scn.dirty(); return; }
+  if (id === 'slLoad') { S.loadPct = v; lbEl.textContent = `${v}%`; } else if (id === 'slRpm') { S.rpm = v; lbEl.textContent = `${v} v/p`; }
+  else if (id === 'slEps') { S.dieselEps = v; lbEl.textContent = `${v}:1`; } else if (id === 'slCoolT') { S.coolMode = 'water'; S.coolTemp = v; lbEl.textContent = `${v}°C`; }
+  else if (id === 'slOilT') { S.oilTemp = v; lbEl.textContent = `${v}°C`; } else if (id === 'slBattV') { S.battNomV = v; lbEl.textContent = `${v.toFixed(1)}V`; }
+  else if (id === 'slEgr') { S.egrPct = v; lbEl.textContent = `${v}%`; } else if (id === 'slSoot') { S.sootPct = v; if (v >= 80) S.regenOn = false; lbEl.textContent = `${v}%`; }
   renderTopAndOverlays(); $('pBody').innerHTML = renderSysPanelHtml(S); scn.dirty();
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
@@ -138,7 +149,6 @@ gl.addEventListener('pointermove', (e) => {
   if (drag.role === 'prog') {
     S.prog = (((S.prog + (Math.abs(dx) > Math.abs(dy) ? dx : dy) / 180) % 1) + 1) % 1; S.auto = false;
     if (S.station === 'cool') { S.coolMode = 'water'; S.coolTemp = Math.round(45 + S.prog * 60); }
-    if (S.station === 'ign_start') S.cranking = S.prog > 0.45;
     syncAll();
   } else if (drag.pan) scn.pan(dx, dy); else scn.orbit(dx, dy);
   drag.x = e.clientX; drag.y = e.clientY;
@@ -151,7 +161,7 @@ gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => { e.preventDefault(); scn.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
 new ResizeObserver(syncSize).observe($('vlStage'));
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); S.inspKey = null; renderInspector(); scn.setView(S.station); }
+  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); S.inspKey = null; renderInspector(); scn.setView(curView()); }
   if (e.key >= '1' && e.key <= '6') goStep(+e.key - 1);
   if (e.key === ' ') { e.preventDefault(); S.auto = !S.auto; $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
   if (e.key.toLowerCase() === 'f') triggerFault();
@@ -159,7 +169,7 @@ addEventListener('keydown', (e) => {
 
 if (window.BGShell) {
   window.BGShell.mount({id: 'he-thong-dong-co', title: 'Động cơ 2 kì, Diesel & Các hệ thống Động cơ đốt trong', subject: 'Công nghệ 11', variant: 'pho-thong',
-    objectives: ['Trình bày sơ đồ khối hệ thống cơ khí động lực (Bài 15).', 'Phân biệt nguyên lí làm việc động cơ xăng 2 kì (360°) và Diesel 4 kì (720°) (Bài 18).', 'Giải thích cấu tạo, nguyên lí các hệ thống Bôi trơn, Làm mát van hằng nhiệt, Phun xăng EFI – Diesel Common Rail, Khởi động điện & Đánh lửa CDI (Bài 20).'],
+    objectives: ['Trình bày sơ đồ khối hệ thống cơ khí động lực (Bài 15).', 'Phân biệt nguyên lí làm việc động cơ xăng 2 kì (360°) và Diesel 4 kì (720°) (Bài 18).', 'Giải thích cấu tạo, nguyên lí Bôi trơn, Làm mát, EFI – Common Rail, Khởi động điện, Đánh lửa & Khí thải EGR/DOC/DPF (Bài 20).'],
     steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask || null})), go: (i) => goStep(i), end: () => {}});
 }
 
@@ -171,12 +181,12 @@ function loop(now) {
     S.prog = (S.prog + dt * 0.14 * (S.speed || 0.5)) % 1;
     const sl = $('slProg'); if (sl) { sl.value = Math.round(S.prog * 100); sl.nextElementSibling.textContent = `${sl.value}%`; }
     updatePhaseHighlights();
-    if ((sndCool += dt) > 0.55) { sndCool = 0; if (S.station === 'two_diesel') engAudio.pulse2T(); else if (S.station === 'ign_start' && !S.killSwitch) engAudio.sparkSnap(); }
+    if ((sndCool += dt) > 0.55) { sndCool = 0; if (S.station === 'two_diesel') engAudio.pulse2T(); else if (S.station === 'ign_start' && S.st6Mode === 'ignition' && !S.killSwitch) engAudio.sparkSnap(); }
     if ((uiCool += dt) > 0.12) {
       uiCool = 0; const lb = computeLubeMetrics(S), cl = computeCoolingMetrics(S);
       S.hist.push({p: lb.mainGalleryBar + Math.sin(T * 5) * 0.08, t: cl.effectiveTemp + Math.cos(T * 2.4) * 0.7});
       if (S.hist.length > 40) S.hist.shift();
-      if (S.station === 'two_diesel' && S.tab === 'diagram') $('pBody').innerHTML = renderSysPanelHtml(S); else updateLiveDom(S);
+      updateLiveDom(S);
     }
   }
   if (scn.frame(S, T, S.auto)) syncCalloutsOverlay(ov, S, scn.toScreen, gl.getBoundingClientRect());

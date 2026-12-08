@@ -17,7 +17,10 @@ export const STATION_VIEWS = {
   lube: {t: [0, 0.145, 0], az: 11, el: 17, d: 1.32},
   cool: {t: [0, 0.140, 0], az: 11, el: 17, d: 1.30},
   fuel: {t: [0, 0.135, 0], az: 11, el: 17, d: 1.34},
-  ign_start: {t: [0, 0.115, 0], az: 12, el: 18, d: 1.28},
+  ign_start: {t: [0, 0.145, 0], az: 10, el: 18, d: 1.26},
+  starter: {t: [-0.01, 0.148, 0], az: 10, el: 18, d: 1.26},
+  ignition: {t: [0, 0.125, 0], az: 11, el: 19, d: 1.32},
+  exhaust_egr: {t: [0.02, 0.138, 0], az: 10, el: 20, d: 1.48},
 };
 
 export function anchorOf(station) {
@@ -46,7 +49,7 @@ export function buildEngineSystemsWorld() {
   root.add(pwr.group, cyc.group, vlv.group, lub.group, clg.group, ful.group, ign.group);
 
   root.traverse((x) => {
-    if (x.isMesh && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.5) {
+    if (x.isMesh && !x.userData.dynMat && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.5) {
       x.material = x.material.clone(); x.userData.baseEmissive = x.material.emissive.getHex(); x.userData.canHi = true;
     }
   });
@@ -91,7 +94,7 @@ export function buildEngineSystemsWorld() {
     });
     return found ? [(box.min.x + box.max.x) / 2, box.max.y + 0.012, (box.min.z + box.max.z) / 2] : null;
   }
-  return {root, update, partAnchor};
+  return {root, update, partAnchor, stations: {pwr, cyc, vlv, lub, clg, ful, ign}};
 }
 
 export function createSystemsScene(canvas) {
