@@ -28,18 +28,20 @@ export function renderGhostPreview(el, svg, L, sp) {
 
 export function renderCutMark(el, gLines, L, cm) {
   const [x1, y1] = L.map[cm.view](...cm.a), [x2, y2] = L.map[cm.view](...cm.b);
-  // Vết cắt TCVN 7583: nét gạch chấm đậm đỏ, 2 đầu liền đậm; mũi tên thanh mảnh + chữ in đậm đặt ngoài đầu vết cắt.
+  // Kích thước mũi tên/chữ/nét tỉ lệ theo cạnh ngắn của hình chiếu để luôn hài hòa với bố cục (mẫu: chữ ≈ 11%, mũi tên ≈ 18–20% chiều cao hình).
+  const V = Math.max(120, Math.min(L.L, L.H) * L.sk), U = (k, lo, hi) => Math.max(lo, Math.min(hi, V * k));
   const RED = '#dc2626', INK = '#111827', gm = el('g', {class: 'cv-cutmark'}, gLines);
   const dx = x2 - x1, dy = y2 - y1, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
-  el('line', {x1, y1, x2, y2, stroke: RED, 'stroke-width': 2.4, 'stroke-dasharray': '30 7 6 7'}, gm);
-  el('line', {x1, y1, x2: x1 + ux * 22, y2: y1 + uy * 22, stroke: RED, 'stroke-width': 3.6}, gm);
-  el('line', {x1: x2 - ux * 22, y1: y2 - uy * 22, x2, y2, stroke: RED, 'stroke-width': 3.6}, gm);
-  const vx = cm.arrowDir[0], vy = -cm.arrowDir[1], LEN = 34, HL = 11, HW = 5.2;
+  const wCut = U(0.012, 2.2, 4), wEnd = U(0.018, 3.4, 6), endL = U(0.12, 20, 34);
+  el('line', {x1, y1, x2, y2, stroke: RED, 'stroke-width': wCut, 'stroke-dasharray': `${U(0.14, 28, 46)} ${U(0.03, 6, 10)} ${U(0.03, 6, 10)} ${U(0.03, 6, 10)}`}, gm);
+  el('line', {x1, y1, x2: x1 + ux * endL, y2: y1 + uy * endL, stroke: RED, 'stroke-width': wEnd}, gm);
+  el('line', {x1: x2 - ux * endL, y1: y2 - uy * endL, x2, y2, stroke: RED, 'stroke-width': wEnd}, gm);
+  const vx = cm.arrowDir[0], vy = -cm.arrowDir[1], LEN = U(0.2, 34, 58), HL = U(0.08, 12, 20), HW = HL * 0.46, wStem = U(0.016, 2.8, 4.6), fs = U(0.115, 22, 40);
   for (const [px, py, o] of [[x1 + ux * 5, y1 + uy * 5, -1], [x2 - ux * 5, y2 - uy * 5, 1]]) {
     const tx = px - vx * LEN, ty = py - vy * LEN, bx = px - vx * HL, by = py - vy * HL;
-    el('line', {x1: tx, y1: ty, x2: bx, y2: by, stroke: INK, 'stroke-width': 3}, gm);
+    el('line', {x1: tx, y1: ty, x2: bx, y2: by, stroke: INK, 'stroke-width': wStem}, gm);
     el('polygon', {points: `${px},${py} ${bx - vy * HW},${by + vx * HW} ${bx + vy * HW},${by - vx * HW}`, fill: INK}, gm);
-    el('text', {x: tx + o * ux * 17 + o * uy * 0, y: ty + o * uy * 17 + 8, class: 'vlab', fill: INK, 'font-size': 22, 'font-weight': 800, 'text-anchor': 'middle'}, gm).textContent = cm.code;
+    el('text', {x: tx + o * ux * fs * 0.62, y: ty + o * uy * fs * 0.62 + fs * 0.36, class: 'vlab', fill: INK, 'font-size': fs, 'font-weight': 800, 'text-anchor': 'middle'}, gm).textContent = cm.code;
   }
 }
 
