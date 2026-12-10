@@ -28,15 +28,18 @@ export function renderGhostPreview(el, svg, L, sp) {
 
 export function renderCutMark(el, gLines, L, cm) {
   const [x1, y1] = L.map[cm.view](...cm.a), [x2, y2] = L.map[cm.view](...cm.b);
-  const gm = el('g', {class: 'cv-cutmark'}, gLines);
-  el('line', {x1, y1, x2, y2, stroke: '#9a3412', 'stroke-width': 1.12, 'stroke-dasharray': '24 6 4.8 6'}, gm);
+  // Vết cắt TCVN 7583: nét gạch chấm đậm đỏ, 2 đầu liền đậm; mũi tên thanh mảnh + chữ in đậm đặt ngoài đầu vết cắt.
+  const RED = '#dc2626', INK = '#111827', gm = el('g', {class: 'cv-cutmark'}, gLines);
   const dx = x2 - x1, dy = y2 - y1, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
-  el('line', {x1, y1, x2: x1 + ux * 20, y2: y1 + uy * 20, stroke: '#111827', 'stroke-width': 3.8}, gm);
-  el('line', {x1: x2 - ux * 20, y1: y2 - uy * 20, x2, y2, stroke: '#111827', 'stroke-width': 3.8}, gm);
-  const ax = cm.arrowDir[0] * 26, ay = -cm.arrowDir[1] * 26;
-  for (const [px, py] of [[x1 + ux * 8, y1 + uy * 8], [x2 - ux * 8, y2 - uy * 8]]) {
-    el('line', {x1: px - ax, y1: py - ay, x2: px, y2: py, stroke: '#111827', 'stroke-width': 1.4, 'marker-end': 'url(#cv-ar)'}, gm);
-    el('text', {x: px - ax + (ax ? Math.sign(ax) * -11.2 : 11.2), y: py - ay + (ay ? Math.sign(ay) * -7.2 : 4.8), class: 'vlab', fill: '#9a3412', 'text-anchor': 'middle'}, gm).textContent = cm.code;
+  el('line', {x1, y1, x2, y2, stroke: RED, 'stroke-width': 2.4, 'stroke-dasharray': '30 7 6 7'}, gm);
+  el('line', {x1, y1, x2: x1 + ux * 22, y2: y1 + uy * 22, stroke: RED, 'stroke-width': 3.6}, gm);
+  el('line', {x1: x2 - ux * 22, y1: y2 - uy * 22, x2, y2, stroke: RED, 'stroke-width': 3.6}, gm);
+  const vx = cm.arrowDir[0], vy = -cm.arrowDir[1], LEN = 34, HL = 11, HW = 5.2;
+  for (const [px, py, o] of [[x1 + ux * 5, y1 + uy * 5, -1], [x2 - ux * 5, y2 - uy * 5, 1]]) {
+    const tx = px - vx * LEN, ty = py - vy * LEN, bx = px - vx * HL, by = py - vy * HL;
+    el('line', {x1: tx, y1: ty, x2: bx, y2: by, stroke: INK, 'stroke-width': 3}, gm);
+    el('polygon', {points: `${px},${py} ${bx - vy * HW},${by + vx * HW} ${bx + vy * HW},${by - vx * HW}`, fill: INK}, gm);
+    el('text', {x: tx + o * ux * 17 + o * uy * 0, y: ty + o * uy * 17 + 8, class: 'vlab', fill: INK, 'font-size': 22, 'font-weight': 800, 'text-anchor': 'middle'}, gm).textContent = cm.code;
   }
 }
 
