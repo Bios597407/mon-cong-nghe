@@ -52,12 +52,34 @@ export function createLabsSliceCut(ctx) {
     scene.setSection3D({planeKey: S.cut.plane, pos: S.cut.pos, hatch3D: res.hatch3D, contour3D: res.contour3D});
     scene.setDrawings(res.views);
     sheet.set({
-      views: res.views, hatch: res.hatch, cutMark: res.cutMark,
+      views: res.views, hatch: res.hatch, cutMark: res.cutMark ? {...res.cutMark, labelOff: S.cut.labelOff[S.cut.plane]} : null,
       viewLabels: {[S.cut.plane]: `${def.code}–${def.code} · ${res.title}`},
       bb: S.bb, name: `${CAD_BY_ID[S.cadId].name} (${res.title})`, material: 'Thép (gạch 45°)',
       dims: S.dims, guides: S.guides, hidden: true, interactive: false, reveal: S.reveal,
     });
   }
 
-  return {rebuildSlicer, refreshSlicerVisuals, refreshSection};
+  function setCutPos(pos) {
+    S.cut.pos = Math.round(pos);
+    refreshSection();
+    const cr = ctx.$('cutRange');
+    if (cr) {
+      cr.value = Math.round(S.cut.pos);
+      const lb = cr.closest('.cv-sl');
+      if (lb) lb.firstChild.textContent = `${CUT_DEF[S.cut.plane].label} · vị trí ${Math.round(S.cut.pos)} mm `;
+    }
+  }
+
+  function setCutLabelOff(idx, dx, dy) {
+    const clamp = (v) => Math.max(-180, Math.min(180, Math.round(v * 10) / 10));
+    S.cut.labelOff[S.cut.plane][idx] = [clamp(dx), clamp(dy)];
+    refreshSection();
+  }
+
+  function resetCutLabels() {
+    S.cut.labelOff[S.cut.plane] = [[0, 0], [0, 0]];
+    refreshSection();
+  }
+
+  return {rebuildSlicer, refreshSlicerVisuals, refreshSection, setCutPos, setCutLabelOff, resetCutLabels};
 }

@@ -114,6 +114,7 @@ export function createActions(ctx) {
       case 'reconSol': S.recon.solIdx = +arg; ctx.io.applyReconSolution(); break;
       case 'cutP': S.cut.plane = arg; S.cut.pos = 0; ctx.sc.refreshSection(); break;
       case 'cutM': S.cut.mode = arg; ctx.sc.refreshSection(); break;
+      case 'cutResetLab': ctx.sc.resetCutLabels(); break;
       case 'slicePlay': if (!S.slicer.playing && S.slicer.progress >= 0.99) S.slicer.progress = 0.04; S.slicer.playing = !S.slicer.playing; break;
       case 'sliceSheetTg': S.slicer.showSheet = !S.slicer.showSheet; ctx.sc.refreshSlicerVisuals(true); break;
       case 'sliceSrc': S.slicer.source = arg; ctx.sc.rebuildSlicer(); break;

@@ -82,8 +82,8 @@ export function computeSectionResult({prep, R, voxAnalysis, baseViews, bbox, pla
 
   let cutMark = null;
   if (planeKey === 'front') cutMark = {view: 'top', code: 'A', a: [bbox.min[0] - 14, pos], b: [bbox.max[0] + 14, pos], arrowDir: [0, 1]}; // mũi tên hướng LÊN (về phía phần giữ lại phía sau)
-  else if (planeKey === 'top') cutMark = {view: 'front', code: 'B', a: [bbox.min[0] - 14, pos], b: [bbox.max[0] + 14, pos], arrowDir: [0, -1]};
-  else cutMark = {view: 'front', code: 'C', a: [pos, bbox.min[1] - 8], b: [pos, bbox.max[1] + 8], arrowDir: [1, 0]};
+  else if (planeKey === 'top') cutMark = {view: 'front', code: 'B', a: [bbox.min[0] - 18, pos], b: [bbox.max[0] + 14, pos], arrowDir: [0, -1]};
+  else cutMark = {view: 'front', code: 'C', a: [pos, bbox.min[1] - 3], b: [pos, bbox.max[1] + 3], arrowDir: [1, 0]};
 
   const views = {...baseViews, [planeKey]: targetLines};
   return {

@@ -45,8 +45,8 @@ export function createGuideRenderer(ctx) {
       const def = CUT_DEF[S.cut.plane], ax = def.axis, lo = Math.round(S.bb.min[ax] + 2), hi = Math.round(S.bb.max[ax] - 2);
       b = 'Kéo thanh trượt để đưa <b>dao cắt ảo</b> xẻ qua vật thể: phần đặc hiện <b>gạch nghiêng 45°</b> chuẩn TCVN, lỗ khuất bên trong lộ thành <b>nét liền đậm</b>.';
       extra = `<div class="cv-row"><label class="cv-sl">${def.label} · vị trí ${vn(S.cut.pos)} mm <input type="range" id="cutRange" min="${lo}" max="${hi}" step="1" value="${Math.round(S.cut.pos)}"></label></div>`
-        + `<div class="cv-note">Trên tờ A4: <b>${S.cut.mode === 'only' ? 'Mặt cắt' : 'Hình cắt'} ${def.code}–${def.code}</b> cập nhật tức thì kèm ký hiệu vết cắt.</div>`;
-      acts = btn('cutP:front', 'Cắt đứng A–A', S.cut.plane === 'front' ? 'on' : '') + btn('cutP:top', 'Cắt bằng B–B', S.cut.plane === 'top' ? 'on' : '') + btn('cutP:side', 'Cắt cạnh C–C', S.cut.plane === 'side' ? 'on' : '') + btn('cutM:full', 'Hình cắt đầy đủ', S.cut.mode === 'full' ? 'on' : '') + btn('cutM:only', 'Chỉ Mặt cắt rời', S.cut.mode === 'only' ? 'on' : '') + btn('next', 'Sang In 3D →', 'pri');
+        + `<div class="cv-note">Trên tờ A4: kéo trực tiếp <b>nét cắt đỏ</b> để dịch vị trí cắt, hoặc kéo từng chữ <b>${def.code}</b> để chỉnh độ cao/vị trí chữ.</div>`;
+      acts = btn('cutP:front', 'Cắt đứng A–A', S.cut.plane === 'front' ? 'on' : '') + btn('cutP:top', 'Cắt bằng B–B', S.cut.plane === 'top' ? 'on' : '') + btn('cutP:side', 'Cắt cạnh C–C', S.cut.plane === 'side' ? 'on' : '') + btn('cutM:full', 'Hình cắt đầy đủ', S.cut.mode === 'full' ? 'on' : '') + btn('cutM:only', 'Chỉ Mặt cắt rời', S.cut.mode === 'only' ? 'on' : '') + btn('cutResetLab', `↺ Đặt lại chữ ${def.code}`) + btn('next', 'Sang In 3D →', 'pri');
     } else if (st.id === 'in3d') {
       const sd = S.slicer.data, curL = sd ? Math.min(sd.layerCount, Math.floor(S.slicer.progress * sd.layerCount) + 1) : 1;
       b = 'Máy xắt chi tiết thành <b>20 lát cắt ngang (Z-Slicer)</b> đắp thành và ruột ±45°. Bên trái: <b>đầu phun đồng</b>; bên phải: <b>bản đồ 12 lát cắt CT-Scan</b>!';

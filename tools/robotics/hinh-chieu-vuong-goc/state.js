@@ -43,7 +43,7 @@ export function createInitialState() {
     focus: null, sel: null, quiz: null,
     cells: new Set(), tool: 'add', undo: [], hoverCell: null, ch: 0, chs: null, customChallenge: null,
     custom3D: null, recon: {res: null, solIdx: 0, bgImage: null, gridSize: 4, vecMsg: ''},
-    cut: {plane: 'front', pos: 0, mode: 'full'},
+    cut: {plane: 'front', pos: 0, mode: 'full', labelOff: {front: [[0, 0], [0, 0]], top: [[0, 0], [0, 0]], side: [[0, 0], [0, 0]]}},
     teach: {title: 'Bài kiểm tra 15 phút · Hình chiếu vuông góc', school: '', cls: '10A1', type: 'draw', miss: 'top'},
     axoOn: false, axoMode: 'iso', axoHidden: false, axoQuizAns: null,
     mach: {presetId: 'chi-tiet-khoan-vat', stock: {...DEFAULT_STOCK}, ops: PRESET_JOBS[1].ops.map((o) => ({...o})), prep: null},

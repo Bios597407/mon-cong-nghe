@@ -15,6 +15,13 @@ export function bindSheetEvents({svg, st, view, KMAX, W_SVG, toSheet, hitLine, H
       applyView(); return;
     }
     const [X, Y] = toSheet(e);
+    if (st.cutDrag && st.L) {
+      cb.onTip?.(null);
+      const d = st.cutDrag;
+      if (d.kind === 'label') cb.onCutLabelDrag?.(d.idx, d.base[0] + (X - d.startX), d.base[1] + (Y - d.startY));
+      else { const [u, v] = st.L.inv[d.view](X, Y); cb.onCutPosDrag?.(d.isV ? u : v); }
+      return;
+    }
     if (st.drag) {
       cb.onTip?.(null);
       const {g} = H.nearestGrid(X, Y, st.drag.v), f = st.drag.from;
@@ -36,8 +43,21 @@ export function bindSheetEvents({svg, st, view, KMAX, W_SVG, toSheet, hitLine, H
   svg.addEventListener('pointerdown', (e) => {
     cb.onTip?.(null);
     view.ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (view.ptrs.size === 2) { st.drag = null; view.pan = null; const [a, b] = [...view.ptrs.values()]; view.pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, k: view.k}; return; }
+    if (view.ptrs.size === 2) { st.drag = null; st.cutDrag = null; view.pan = null; const [a, b] = [...view.ptrs.values()]; view.pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, k: view.k}; return; }
     const sp = st.spec;
+    if (sp?.cutMark && st.L) {
+      const cutLab = e.target.closest?.('[data-cut-label]'), cutLn = e.target.closest?.('[data-cut-drag]');
+      if (cutLab) {
+        const [X, Y] = toSheet(e), idx = +cutLab.dataset.cutLabel;
+        st.cutDrag = {kind: 'label', idx, startX: X, startY: Y, base: [...(sp.cutMark.labelOff?.[idx] || [0, 0])]};
+        e.__used = true; svg.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      }
+      if (cutLn) {
+        const cm = sp.cutMark;
+        st.cutDrag = {kind: 'line', view: cm.view, isV: Math.abs(cm.b[1] - cm.a[1]) > Math.abs(cm.b[0] - cm.a[0])};
+        e.__used = true; svg.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      }
+    }
     if (sp && (sp.grid || sp.multiGrid) && st.L) {
       const [X, Y] = toSheet(e), {g, d, v} = H.nearestGrid(X, Y), arr = sp.multiGrid ? st.multi[v] : st.draw, si = H.segAt(X, Y, v);
       if (st.tool === 'erase' || (d > 12.8 && si >= 0)) { e.__used = true; if (si >= 0) { arr.splice(si, 1); H.drawStudent(); sp.multiGrid ? cb.onMultiDraw?.(st.multi) : cb.onDraw?.(st.draw); } return; }
@@ -53,6 +73,7 @@ export function bindSheetEvents({svg, st, view, KMAX, W_SVG, toSheet, hitLine, H
   });
   const endPtr = (e) => {
     view.ptrs.delete(e.pointerId); if (view.ptrs.size < 2) view.pinch = null; view.pan = null;
+    if (st.cutDrag) { st.cutDrag = null; return; }
     const d = st.drag; if (!d) return; st.drag = null;
     const sp = st.spec, arr = sp.multiGrid ? st.multi[d.v] : st.draw;
     if (d.moved) { arr.push({u0: d.from[0], v0: d.from[1], u1: d.to[0], v1: d.to[1], t: st.tool}); sp.multiGrid ? cb.onMultiDraw?.(st.multi) : cb.onDraw?.(st.draw); }

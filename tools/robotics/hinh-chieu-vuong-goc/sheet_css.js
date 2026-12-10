@@ -23,7 +23,7 @@ export const SHEET_CSS = `
 .cv-sheet .vlab{font:600 16.8px 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.02em}
 .cv-sheet .cv-dim line{stroke:#334155;stroke-width:1}
 .cv-sheet .cv-dim line.ext{stroke-width:.8}
-.cv-sheet .cv-dim text{font:500 13.6px 'JetBrains Mono',ui-monospace,monospace;fill:#1f2937}
+.cv-sheet .cv-dim text{font:600 22px 'JetBrains Mono',ui-monospace,monospace;fill:#1f2937}
 .cv-sheet .tb{font:500 12.4px 'Be Vietnam Pro',system-ui,sans-serif;fill:#1f2937}
 .cv-sheet .tb.big{font-weight:700;font-size:16px}
 .cv-sheet .gio{stroke:#f97316;stroke-width:1.2;stroke-dasharray:6.4 4}

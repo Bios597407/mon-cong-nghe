@@ -32,17 +32,24 @@ export function renderCutMark(el, gLines, L, cm) {
   const V = Math.max(120, Math.min(L.L, L.H) * L.sk), U = (k, lo, hi) => Math.max(lo, Math.min(hi, V * k));
   const RED = '#dc2626', INK = '#111827', gm = el('g', {class: 'cv-cutmark'}, gLines);
   const dx = x2 - x1, dy = y2 - y1, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
-  const wCut = U(0.012, 2.2, 4), wEnd = U(0.018, 3.4, 6), endL = U(0.12, 20, 34);
+  const wCut = U(0.008, 1.5, 2.4), wEnd = U(0.013, 2.6, 4.0), endL = U(0.12, 20, 34);
   el('line', {x1, y1, x2, y2, stroke: RED, 'stroke-width': wCut, 'stroke-dasharray': `${U(0.14, 28, 46)} ${U(0.03, 6, 10)} ${U(0.03, 6, 10)} ${U(0.03, 6, 10)}`}, gm);
   el('line', {x1, y1, x2: x1 + ux * endL, y2: y1 + uy * endL, stroke: RED, 'stroke-width': wEnd}, gm);
   el('line', {x1: x2 - ux * endL, y1: y2 - uy * endL, x2, y2, stroke: RED, 'stroke-width': wEnd}, gm);
-  const vx = cm.arrowDir[0], vy = -cm.arrowDir[1], LEN = U(0.2, 34, 58), HL = U(0.08, 12, 20), HW = HL * 0.46, wStem = U(0.016, 2.8, 4.6), fs = U(0.115, 22, 40);
-  for (const [px, py, o] of [[x1 + ux * 5, y1 + uy * 5, -1], [x2 - ux * 5, y2 - uy * 5, 1]]) {
+  const vx = cm.arrowDir[0], vy = -cm.arrowDir[1], LEN = U(0.20, 34, 56), HL = U(0.075, 11, 18), HW = HL * 0.44, wStem = U(0.015, 2.5, 4.2), fs = U(0.12, 23, 34);
+  const isV = Math.abs(uy) > 0.5;
+  el('line', {x1, y1, x2, y2, stroke: 'transparent', 'stroke-width': 20, 'data-cut-drag': 'line', style: `cursor:${isV ? 'ew-resize' : 'ns-resize'}`}, gm);
+  [[x1 + ux * 5, y1 + uy * 5, -1], [x2 - ux * 5, y2 - uy * 5, 1]].forEach(([px, py, o], idx) => {
     const tx = px - vx * LEN, ty = py - vy * LEN, bx = px - vx * HL, by = py - vy * HL;
-    el('line', {x1: tx, y1: ty, x2: bx, y2: by, stroke: INK, 'stroke-width': wStem}, gm);
-    el('polygon', {points: `${px},${py} ${bx - vy * HW},${by + vx * HW} ${bx + vy * HW},${by - vx * HW}`, fill: INK}, gm);
-    el('text', {x: tx + o * ux * fs * 0.62, y: ty + o * uy * fs * 0.62 + fs * 0.36, class: 'vlab', fill: INK, 'font-size': fs, 'font-weight': 800, 'text-anchor': 'middle'}, gm).textContent = cm.code;
-  }
+    el('line', {x1: tx, y1: ty, x2: bx, y2: by, stroke: INK, 'stroke-width': wStem, 'data-cut-drag': 'line', style: `cursor:${isV ? 'ew-resize' : 'ns-resize'}`}, gm);
+    el('polygon', {points: `${px},${py} ${bx - vy * HW},${by + vx * HW} ${bx + vy * HW},${by - vx * HW}`, fill: INK, 'data-cut-drag': 'line', style: `cursor:${isV ? 'ew-resize' : 'ns-resize'}`}, gm);
+    const [odx, ody] = cm.labelOff?.[idx] || [0, 0];
+    const lx = (isV ? tx - vx * fs * 0.45 : tx + o * ux * fs * 0.45) + odx;
+    const ly = (isV ? ty + fs * 0.35 : ty + o * uy * fs * 0.45 + fs * 0.35) + ody;
+    const gl = el('g', {'data-cut-label': idx, style: 'cursor:grab'}, gm);
+    el('circle', {cx: lx, cy: ly - fs * 0.32, r: fs * 0.65, fill: 'transparent'}, gl);
+    el('text', {x: lx, y: ly, fill: INK, 'font-family': "'Be Vietnam Pro',system-ui,sans-serif", 'font-size': fs, 'font-weight': 800, 'text-anchor': 'middle'}, gl).textContent = cm.code;
+  });
 }
 
 export function renderAxoInset(el, svg, L, axo) {
@@ -83,14 +90,14 @@ export function renderDimChallenge(el, svg, L, dc) {
         el('line', {x1: x2, y1: y2, x2, y2: yd, stroke: col, 'stroke-width': 0.88}, item);
         el('line', {x1, y1: yd, x2, y2: yd, stroke: col, 'stroke-width': on ? 1.52 : 1.04, 'stroke-dasharray': on ? '' : '6 4'}, item);
         el('line', {x1, y1: yd, x2, y2: yd, stroke: 'transparent', 'stroke-width': 18}, item);
-        el('text', {x: (x1 + x2) / 2, y: yd - 5.2, 'text-anchor': 'middle', 'font-size': 13.6, 'font-weight': 700, fill: col, 'font-family': 'JetBrains Mono,monospace'}, item).textContent = on ? s.val : `+ ${s.val}`;
+        el('text', {x: (x1 + x2) / 2, y: yd - 8.5, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: col, 'font-family': 'JetBrains Mono,monospace'}, item).textContent = on ? s.val : `+ ${s.val}`;
       } else {
         const xd = x1 + off, my = (y1 + y2) / 2;
         el('line', {x1, y1, x2: xd, y2: y1, stroke: col, 'stroke-width': 0.88}, item);
         el('line', {x1: x2, y1: y2, x2: xd, y2, stroke: col, 'stroke-width': 0.88}, item);
         el('line', {x1: xd, y1, x2: xd, y2, stroke: col, 'stroke-width': on ? 1.52 : 1.04, 'stroke-dasharray': on ? '' : '6 4'}, item);
         el('line', {x1: xd, y1, x2: xd, y2, stroke: 'transparent', 'stroke-width': 18}, item);
-        el('text', {x: xd - 5.6, y: my, transform: `rotate(-90 ${xd - 5.6} ${my})`, 'text-anchor': 'middle', 'font-size': 13.6, 'font-weight': 700, fill: col, 'font-family': 'JetBrains Mono,monospace'}, item).textContent = on ? s.val : `+ ${s.val}`;
+        el('text', {x: xd - 9, y: my, transform: `rotate(-90 ${xd - 9} ${my})`, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: col, 'font-family': 'JetBrains Mono,monospace'}, item).textContent = on ? s.val : `+ ${s.val}`;
       }
     } else if (s.kind === 'dia') {
       const [cx, cy] = L.map[s.view](...s.c), rr = s.r * L.sk, dx = rr * 0.707, dy = -rr * 0.707;
@@ -100,7 +107,7 @@ export function renderDimChallenge(el, svg, L, dc) {
       el('line', {x1: lx, y1: ly, x2: lx + 44, y2: ly, stroke: col, 'stroke-width': 1.2}, item);
       el('circle', {cx: lx + 20, cy: ly - 8, r: 20, fill: 'transparent'}, item);
       const txtVal = dc.variantOf?.[s.id] || s.variants[0];
-      el('text', {x: lx + 22, y: ly - 4.8, 'text-anchor': 'middle', 'font-size': 13.6, 'font-weight': 700, fill: col, 'font-family': 'JetBrains Mono,monospace'}, item).textContent = on ? txtVal : '+ Ø?';
+      el('text', {x: lx + 22, y: ly - 7.5, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: col, 'font-family': 'JetBrains Mono,monospace'}, item).textContent = on ? txtVal : '+ Ø?';
     }
   }
 }
@@ -126,7 +133,7 @@ export function renderDims(el, svg, L) {
   const g = el('g', {class: 'cv-dim'}, svg);
   const line = (x1, y1, x2, y2, txt, vert) => {
     el('line', {x1, y1, x2, y2, 'marker-start': 'url(#cv-ar)', 'marker-end': 'url(#cv-ar)'}, g);
-    const t = el('text', vert ? {x: x1 - 6.4, y: (y1 + y2) / 2, transform: `rotate(-90 ${x1 - 6.4} ${(y1 + y2) / 2})`, 'text-anchor': 'middle'} : {x: (x1 + x2) / 2, y: y1 - 5.6, 'text-anchor': 'middle'}, g);
+    const t = el('text', vert ? {x: x1 - 9.5, y: (y1 + y2) / 2, transform: `rotate(-90 ${x1 - 9.5} ${(y1 + y2) / 2})`, 'text-anchor': 'middle'} : {x: (x1 + x2) / 2, y: y1 - 8.5, 'text-anchor': 'middle'}, g);
     t.textContent = txt;
   };
   const ext = (x1, y1, x2, y2) => el('line', {x1, y1, x2, y2, class: 'ext'}, g);

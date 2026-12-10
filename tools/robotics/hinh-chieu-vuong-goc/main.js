@@ -44,6 +44,8 @@ ctx.sheet = createSheet($('sheet'), {
   onZoom: () => { const l = $('zlabA4'); if (l) l.textContent = `${Math.round(ctx.sheet.zoom * 100)}%`; },
   onDraw: () => { if (S.chs) { S.chs.fb = null; S.chs.tutor = null; scene.setTutor(null); scene.highlight3(null); ctx.sheet.setFeedback(null); } },
   onMultiDraw: () => ctx.io.runReconstruct(),
+  onCutPosDrag: (pos) => ctx.sc.setCutPos(pos),
+  onCutLabelDrag: (idx, dx, dy) => ctx.sc.setCutLabelOff(idx, dx, dy),
 });
 
 ctx.ui = createTopbarUI(ctx);
