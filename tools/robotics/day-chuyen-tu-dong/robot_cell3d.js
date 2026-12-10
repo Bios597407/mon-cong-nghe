@@ -130,8 +130,8 @@ export function buildRobotLineRig() {
   const cncRoof = new THREE.Mesh(rbox(0.17, 0.014, 0.10, 0.003), MAT.shell('#e2e8f0')); cncRoof.position.y = 0.242;
   const cncDoor = new THREE.Mesh(rbox(0.135, 0.110, 0.005, 0.001), glassMat); cncDoor.position.set(0, 0.174, 0.046);
   const cncHead = new THREE.Mesh(cylY(0.013, 0.044), MAT.plastic('#eab308')); cncHead.position.set(0, 0.204, 0.004);
-  const sparkRing = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0032, 8, 20), sparkMat);
-  sparkRing.rotation.x = Math.PI / 2; sparkRing.position.set(0, 0.136, 0.004);
+  const spGeo = new THREE.TorusGeometry(0.022, 0.0032, 8, 20, Math.PI * 1.5); spGeo.rotateX(Math.PI / 2);
+  const sparkRing = new THREE.Mesh(spGeo, sparkMat); sparkRing.position.set(0, 0.136, 0.004);
   cnc.add(cncBase, cncChuck, cncBack, cncRoof, cncDoor, cncHead, sparkRing);
 
   // 3. Robot hỗ trợ cấp phôi (-0.108) & Robot chức năng gắp thành phẩm đặt lên AGV (+0.108)
@@ -189,7 +189,7 @@ export function buildRobotLineRig() {
     cncDoor.position.x = doorOpen ? -0.068 : 0;
     cncHead.position.y = cutting ? 0.168 + Math.sin(T * 24) * 0.003 : 0.204;
     cncHead.rotation.y = cutting ? T * 16 : T * 2;
-    sparkRing.visible = cutting; sparkRing.rotation.z = T * 14;
+    sparkRing.visible = cutting; sparkRing.rotation.y = T * 14;
     agv.lidarScan.rotation.y = T * 5.5;
   }
   return {group: root, update};

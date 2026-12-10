@@ -25,8 +25,8 @@ html[data-chieu]{--bg-ink:#000000;--bg-ink2:#141414;--bg-ink3:#262626;--bg-glass
 <meta name="theme-color" content="#FFFFFF">
 <title>Động cơ 2 kì, Diesel & Các hệ thống Động cơ đốt trong · Công nghệ 11</title>
 <meta name="description" content="Phòng thí nghiệm 3D Cơ khí động lực & Động cơ đốt trong (SGK CN11 Chương V–VI, Bài 15–20): Hệ thống cơ khí động lực, Đối sánh 3D Xăng 2 kì (360°) vs Diesel 4 kì (720°), Hệ thống bôi trơn cưỡng bức, Làm mát van hằng nhiệt 3 ngưỡng nhiệt, Nhiên liệu EFI & Diesel, Đánh lửa điện tử CDI và Khởi động điện.">
-<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Động cơ 2 kì, Diesel & Các hệ thống Động cơ đốt trong · Công nghệ 11"><meta property="og:description" content="Phòng thí nghiệm 3D Cơ khí động lực & Động cơ đốt trong (SGK CN11 Chương V–VI, Bài 15–20): Hệ thống cơ khí động lực, Đối sánh 3D Xăng 2 kì (360°) vs Diesel 4 kì (720°), Hệ thống bôi trơn cưỡng bức, Làm mát van hằng nhiệt 3 ngưỡng nhiệt, Nhiên liệu EFI & Diesel, Đánh lửa điện tử CDI và Khởi động điện."><meta property="og:image" content="https://mon-cong-nghe-thpt.netlify.app/design/logo/logo-vtt.png">
-<link rel="canonical" href="https://mon-cong-nghe-thpt.netlify.app/cong-nghe/he-thong-dong-co/">
+<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Động cơ 2 kì, Diesel & Các hệ thống Động cơ đốt trong · Công nghệ 11"><meta property="og:description" content="Phòng thí nghiệm 3D Cơ khí động lực & Động cơ đốt trong (SGK CN11 Chương V–VI, Bài 15–20): Hệ thống cơ khí động lực, Đối sánh 3D Xăng 2 kì (360°) vs Diesel 4 kì (720°), Hệ thống bôi trơn cưỡng bức, Làm mát van hằng nhiệt 3 ngưỡng nhiệt, Nhiên liệu EFI & Diesel, Đánh lửa điện tử CDI và Khởi động điện."><meta property="og:image" content="https://bios597407.github.io/mon-cong-nghe/design/logo/logo-vtt.png">
+<link rel="canonical" href="https://bios597407.github.io/mon-cong-nghe/cong-nghe/he-thong-dong-co/">
 <!--BG-STD:start--><style id="bg-std">/* chuẩn thành phần Bộ môn Công nghệ: đồng bộ MASTER.md */
 body.bgs-on :is(button,.btn,select){font-family:var(--bg-font)}
 body.bgs-on .btn{font-weight:600;letter-spacing:0;text-transform:none}
@@ -35,9 +35,35 @@ body.bgs-on :is(.btn.primary,.btn.pri,.btn.gold,.btn.cta){background:var(--bg-br
 body.bgs-on :is(.btn.on,.btn.dark,.btn[aria-pressed="true"],.chip.on,.chip[aria-pressed="true"],.seg button.on,.sw button.on){background:var(--bg-ink)!important;background-image:none!important;border-color:var(--bg-ink)!important;color:var(--bg-page)!important}
 body.bgs-on :is(input[type=range],input[type=checkbox],input[type=radio]){accent-color:var(--bg-brand)}
 body.bgs-on :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--bg-focus)!important;outline-offset:2px}
+html,body{font-family:var(--bg-font)}
+.bgs-hint{display:none!important}
+.vl-slgrid{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+.vl-slrow{display:flex!important;align-items:center!important;gap:7px!important;white-space:nowrap;min-height:32px;overflow:hidden}
+.vl-slrow span{flex:none;white-space:nowrap}
+.vl-slrow input[type=range]{flex:1 1 56px!important;width:100%!important;min-width:44px!important;margin:0}
+.vl-slrow b{flex:none!important;white-space:nowrap;min-width:54px}
+:is(.vl-tab,.cv-tab,.vl-util,.cv-util,.vl-btn,.vl-zb){min-height:36px}
+:is(.vl-seg button,.vl-tg,.cv-tg,.cv-modebar button){min-height:32px}
+.bg-tb-btn.on{background:#0f172a!important;border-color:#0f172a!important;color:#fff!important}
+html[data-cinema] .vl,html[data-cinema] .cv{grid-template-rows:auto minmax(0,1fr)!important;grid-template-areas:"tabs tabs" "stage paper"!important}
+html[data-cinema] .vl.l-3d,html[data-cinema] .cv.l-3d{grid-template-areas:"tabs" "stage"!important}
+html[data-cinema] .vl.l-a4,html[data-cinema] .cv.l-a4{grid-template-areas:"tabs" "paper"!important}
+html[data-cinema] :is(.vl-guide,.cv-guide){display:none!important}
+@media (min-width:901px) and (max-height:780px){
+  .vl-guide{max-height:none!important;overflow:visible!important;padding:6px 10px!important;gap:6px 10px!important;align-items:center!important}
+  .vl-do{padding:3px 8px!important;margin-bottom:2px!important;font-size:11.5px!important}
+  .vl-gt{font-size:14.5px!important;margin:1px 0!important}
+  .vl-diag{padding:5px 8px!important}
+  .vl-slrow{min-height:26px!important;padding:2px 8px!important}
+  .vl-acts .vl-btn{min-height:32px!important;height:32px!important}
+  html[data-chieu] .vl-dopt,html[data-chieu] .vl-gb{font-size:13px!important;line-height:1.25!important}
+  html[data-chieu] .vl-dopt{padding:3px 7px!important}
+}
+@media (max-width:900px){:is(.vl,.cv){padding-bottom:calc(108px + env(safe-area-inset-bottom))!important}}
 </style><!--BG-STD:end-->
 <style id="bg-vt">@view-transition{navigation:auto}#bgs-load{view-transition-name:bg-bia}::view-transition-group(bg-bia){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
-<script id="bg-vt-js">addEventListener("pageswap",function(e){try{if(!e.viewTransition||!e.activation||!e.activation.entry)return;var n=function(u){return new URL(u,location.href).pathname.replace(/index\.html$/,"")},p=n(e.activation.entry.url);document.querySelectorAll("img").forEach(function(i){if(i.style.viewTransitionName==="bg-bia")i.style.viewTransitionName=""});var as=document.querySelectorAll("a[href]");for(var k=0;k<as.length;k++){if(n(as[k].href)!==p)continue;var c=as[k].closest(".card,article,li")||as[k],im=c.querySelector("img");if(im&&im.getBoundingClientRect().width){im.style.viewTransitionName="bg-bia";break}}}catch(_){}});</script>
+<script id="bg-vt-js">addEventListener("pageswap",function(e){try{if(!e.viewTransition||!e.activation||!e.activation.entry)return;var n=function(u){return new URL(u,location.href).pathname.replace(/index\.html$/,"")},p=n(e.activation.entry.url);document.querySelectorAll("img").forEach(function(i){if(i.style.viewTransitionName==="bg-bia")i.style.viewTransitionName=""});var as=document.querySelectorAll("a[href]");for(var k=0;k<as.length;k++){if(n(as[k].href)!==p)continue;var c=as[k].closest(".card,article,li")||as[k],im=c.querySelector("img");if(im&&im.getBoundingClientRect().width){im.style.viewTransitionName="bg-bia";break}}}catch(_){}});
+(function(){var R=document.documentElement;function syncBtns(){var ch=R.hasAttribute("data-chieu"),cn=R.hasAttribute("data-cinema");document.querySelectorAll("[data-bg-chieu]").forEach(function(b){b.classList.toggle("on",ch);b.setAttribute("aria-pressed",ch?"true":"false")});document.querySelectorAll("[data-bg-cinema]").forEach(function(b){b.classList.toggle("on",cn);b.setAttribute("aria-pressed",cn?"true":"false");b.textContent=cn?"🎬 Hiện bảng dẫn":"🎬 Sân khấu 3D"})}function toggleChieu(){var on=!R.hasAttribute("data-chieu");if(on)R.setAttribute("data-chieu","");else R.removeAttribute("data-chieu");try{localStorage.setItem("bg-chieu",on?"1":"0")}catch(_){}syncBtns();window.dispatchEvent(new Event("resize"))}function toggleCinema(){var on=!R.hasAttribute("data-cinema");if(on)R.setAttribute("data-cinema","");else R.removeAttribute("data-cinema");syncBtns();window.dispatchEvent(new Event("resize"))}function mountBtns(){var host=document.querySelector("#vlTabs .vl-tools")||document.getElementById("ovR");if(!host||host.querySelector("[data-bg-chieu]"))return;var isCv=host.id==="ovR",cls=(isCv?"cv-util":"vl-util")+" bg-tb-btn",ref=host.querySelector("#helpBtn,.help");var b1=document.createElement("button");b1.type="button";b1.className=cls;b1.setAttribute("data-bg-chieu","");b1.title="Chế độ Máy chiếu lớp học chữ to 125% (Phím M)";b1.textContent="🖥️ Máy chiếu";b1.addEventListener("click",function(e){e.stopPropagation();toggleChieu()});var b2=document.createElement("button");b2.type="button";b2.className=cls;b2.setAttribute("data-bg-cinema","");b2.title="Phóng rộng Sân khấu 3D & Sơ đồ, thu gọn bảng hướng dẫn (Phím G)";b2.textContent="🎬 Sân khấu 3D";b2.addEventListener("click",function(e){e.stopPropagation();toggleCinema()});if(ref){host.insertBefore(b1,ref);host.insertBefore(b2,ref)}else{host.appendChild(b1);host.appendChild(b2)}syncBtns()}function boot(){mountBtns();["vlTabs","ovR"].forEach(function(id){var el=document.getElementById(id);if(el&&!el._bgObs){el._bgObs=1;new MutationObserver(mountBtns).observe(el,{childList:true})}});syncBtns()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();setTimeout(boot,350);addEventListener("keydown",function(e){var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||e.ctrlKey||e.metaKey||e.altKey)return;var k=(e.key||"").toLowerCase();if(k==="m")toggleChieu();else if(k==="g")toggleCinema()})})();</script>
 </head>
 <body>
 <div id="app"></div>
@@ -5090,11 +5116,12 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
   .vl.l-3d{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "stage" "guide"}.vl.l-3d .vl-paper{display:none}
   .vl.l-a4{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "paper" "guide"}.vl.l-a4 .vl-stage{display:none}
 }
-@media (min-width:1000px) and (max-height:780px){
-  .vl{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr) 334px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tabs tabs tabs" "stage paper guide"}
-  .vl.l-3d{grid-template-columns:minmax(0,1fr) 334px;grid-template-areas:"tabs tabs" "stage guide"}
-  .vl.l-a4{grid-template-columns:minmax(0,1fr) 334px;grid-template-areas:"tabs tabs" "paper guide"}
-  .vl-guide{max-height:none;grid-template-columns:minmax(0,1fr);align-content:start;padding:10px 12px}
+@media (min-width:901px) and (max-height:780px){
+  .vl{gap:6px;padding:6px 10px 8px}
+  .vl-stage{min-height:220px}
+  .vl-guide{max-height:212px;padding:7px 12px;gap:8px 12px;align-items:center}
+  .vl-gb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+  .vl-dopt{padding:4px 7px;font-size:11.5px}
 }
 @media (max-width:900px){
   html,body{overflow:auto!important}.vl{position:relative;top:auto;bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 54svh auto auto;grid-template-areas:"tabs" "stage" "paper" "guide";padding:calc(var(--bg-bar,48px) + 8px) 10px calc(84px + env(safe-area-inset-bottom))}

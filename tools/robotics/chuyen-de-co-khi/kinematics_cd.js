@@ -110,7 +110,7 @@ export function computeCncState(S) {
   const vcMmin = (Math.PI * Math.max(16, latheXdiaMm) * nRpm) / 1000;
   const cutting = !blk.rapid && latheZmm <= 0.5 && latheXdiaMm < 47.5;
   const coolantOn = S.coolantOn !== false && activeIdx >= 1 && activeIdx <= 7;
-  const feedPerRev = blk.fRev || +(feedRate / nRpm).toFixed(2);
+  const feedPerRev = S.latheFeedRev ?? (blk.fRev || +(feedRate / nRpm).toFixed(2));
   // Tính bán kính thực tế (mm) của 40 lát phôi tròn xoay dọc Z ∈ [-72..0 mm] sau các lượt dao tiện đi qua!
   const zPass1 = fIdx <= 2 ? 2 : fIdx < 3 ? 2 + (-68 - 2) * (fIdx - 2) : -68;
   const zPass2 = fIdx <= 5 ? 2 : fIdx < 6 ? 1 + (-34 - 1) * (fIdx - 5) : -34;

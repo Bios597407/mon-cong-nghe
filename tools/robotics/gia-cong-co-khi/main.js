@@ -75,7 +75,7 @@ function renderGuide() {
       <div class="vl-dopts">${pred.options.map((op, i) => `<button class="vl-dopt ${pick === i ? (i === pred.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${['A', 'B', 'C'][i]}. ${op}</button>`).join('')}</div>
       ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
     <div class="vl-ctrls">
-      <label class="vl-slrow">Hành trình <input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b>${Math.round(S.prog * 100)}%</b></label>
+      <label class="vl-slrow"><span>Hành trình</span><input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b>${Math.round(S.prog * 100)}%</b></label>
       ${renderStationSliders(S)}
       <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy 3D'}</button>
         <button class="vl-btn" data-a="cycle_spd" title="Đổi tốc độ tua chậm">⏱ ×${S.speed || 1}</button>

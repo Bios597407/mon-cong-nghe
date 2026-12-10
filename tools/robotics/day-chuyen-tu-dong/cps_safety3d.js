@@ -25,6 +25,8 @@ export function buildCpsSafetyRigs() {
   const sensorBeacon = new THREE.Mesh(cylY(0.009, 0.036), okLed); sensorBeacon.position.set(-0.105, 0.086, 0.035);
   const twinPad = new THREE.Mesh(rbox(0.18, 0.042, 0.15, 0.004), holoWire); twinPad.position.set(0.175, 0.047, -0.02);
   const twinArm = buildRobotArm('#06b6d4', 0.92, holoMat); twinArm.group.position.set(0.175, 0.068, -0.02); setDrag(twinArm.group);
+  const scanGeo = new THREE.TorusGeometry(0.068, 0.0018, 8, 28); scanGeo.rotateX(Math.PI / 2);
+  const holoScanRing = new THREE.Mesh(scanGeo, holoMat); holoScanRing.position.set(0.175, 0.145, -0.02); gCps.add(holoScanRing);
 
   // Cầu truyền thông 2 chiều: Hạt xanh IIoT (Thực → Ảo) & Hạt hồng Lệnh điều khiển AI (Ảo → Thực)
   const iiotPkts = Array.from({length: 4}, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0068, 10, 10), holoMat); gCps.add(m); return m; });
@@ -87,6 +89,8 @@ export function buildCpsSafetyRigs() {
         twinArm.pose(a1, a2, a3, -0.4, 0.7); // Đồng bộ Digital Twin 1:1!
       }
       twinArm.group.traverse((x) => { if (x.isMesh) x.material = fault ? holoWarn : holoMat; });
+      holoScanRing.material = fault ? holoWarn : holoMat;
+      holoScanRing.position.y = 0.075 + 0.16 * (0.5 + 0.5 * Math.sin(T * 2.4));
       iiotPkts.forEach((pk, i) => {
         const u = (T * 0.65 + i * 0.25) % 1;
         pk.position.set(-0.13 + u * 0.26, 0.150 + Math.sin(u * Math.PI) * 0.042, -0.02);

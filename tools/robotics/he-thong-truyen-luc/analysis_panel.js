@@ -3,6 +3,7 @@ import {STATION_PHASES, LAYOUT_MODES, GEAR_SPECS, PART_INFO, PREDICTIONS, DRV_QU
 import {computeClutchState, computeGearboxState, computeCardanState, computeDiffState, computeVehicleMetrics} from './kinematics_sim.js';
 import {renderDrivetrainSvg} from './diagrams_svg.js';
 import {getContextDoNow} from './curriculum.js';
+import {renderDiffMediaCard} from './diff_media_ui.js';
 
 const SHORT_TAB = ['Bố trí Ô tô', 'Ly hợp', 'Hộp số', 'Các-đăng', 'Vi sai', 'Thử tải & BD'];
 
@@ -49,7 +50,7 @@ export function renderStationControlsHtml(S, compact = false) {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">`
       + [['straight', '⬆️ Đi thẳng'], ['left', '↖️ Rẽ Trái'], ['right', '↗️ Rẽ Phải'], ['slip', '❄️ Sa lầy 1 bánh']].map(([k, l]) => `<button class="vl-mini ${S.diffMode === k ? (k === 'slip' && !S.diffLock ? 'bad' : 'on') : ''}" data-dmode="${k}">${l}</button>`).join('')
       + `<button class="vl-mini ${S.diffLock ? 'on' : ''}" data-a="toggle_lock">${S.diffLock ? '🔒 Khóa Vi sai: BẬT' : '🔓 Khóa Vi sai: Tắt'}</button>`
-      + (compact ? `<button class="vl-mini on" data-a="open_diff_vid">🎬 Video 12s</button>` : '') + `</div>`;
+      + (compact ? `<button class="vl-mini on" data-a="open_diff_vid">🎞️ GIF / Video 3D</button>` : '') + `</div>`;
   }
   const isAt = S.opsMode === 'auto';
   const mbar = `<div class="vl-modebar" role="tablist"><button class="${!isAt ? 'on' : ''}" data-opsmode="manual">🕹️ 6A · Số sàn (H22.7a)</button><button class="${isAt ? 'on' : ''}" data-opsmode="auto">⚡ 6B · Tự động (H22.7b)</button></div>`;
@@ -103,11 +104,7 @@ export function renderDrvPanelHtml(S) {
       + `<div><small>VI SAI (nL + nR = 2·n_vỏ)</small><b id="lvDiff" class="mono">L=${Math.round(df.leftRpm)} | R=${Math.round(df.rightRpm)} v/p</b></div>`
       + `<div><small>TOÀN TUYẾN &amp; CÔNG SUẤT</small><b id="lvVeh" class="mono">${vm.wheelTorqueNm} N·m · ${vm.speedKmh} km/h</b></div></div>`;
   }
-  const diffVid = S.station === 'differential'
-    ? `<div style="margin-top:4px;padding:7px 9px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1">`
-      + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px"><b style="font-size:12px;color:#0f172a">🎬 Video 3D Thuyết minh Vi sai (12s · 60 / 40 / 80 v/p)</b><button class="vl-mini on" data-a="open_diff_vid">⛶ Chiếu lớn</button></div>`
-      + `<video controls playsinline preload="auto" src="./bo-vi-sai-3d-12s.mp4#t=0.5" style="width:100%;max-height:132px;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;object-fit:contain"></video></div>`
-    : '';
+  const diffVid = S.station === 'differential' ? renderDiffMediaCard(S) : '';
   return `<div id="svgSlot">${renderDrivetrainSvg(S)}</div>${renderStationControlsHtml(S)}${diffVid}`;
 }
 
@@ -137,7 +134,7 @@ export function renderGuideHtml(S, STEPS) {
     const act = Object.entries(patch).every(([k, v]) => S[k] === v);
     return `<button class="vl-phbtn ${act ? 'on' : ''}" data-phidx="${idx}">${lb}</button>`;
   }).join('');
-  const vidBtn = S.station === 'differential' ? `<button class="vl-phbtn on" data-a="open_diff_vid" style="background:#0f172a;color:#fff;border-color:#0f172a">🎬 Video Vi sai 12s</button>` : '';
+  const vidBtn = S.station === 'differential' ? `<button class="vl-phbtn on" data-a="open_diff_vid" style="background:#0f172a;color:#fff;border-color:#0f172a">🎞️ GIF 10s / Video 12s</button>` : '';
   const subBar = S.layout === '3d'
     ? `<div style="margin-top:6px">${renderStationControlsHtml(S, true)}</div>`
     : `<div class="vl-phases" style="margin-top:5px">${phs}${vidBtn}</div>`;

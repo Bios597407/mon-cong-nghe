@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {STATIONS, PART_INFO, TOOL_ANGLES, WELD_JOINTS, FLANGE_STEPS, DEFECT_CASES, PREDICTIONS, computeCutting, PROC_QUIZ} from './process_db.js';
 import {shopAudio} from './shop_audio.js';
 import {buildShop, anchorOf} from './shop3d.js';
+import {runShopMechanical3DAudit} from './audit_mech_shop.mjs';
 import {getShopCallouts} from './callouts3d.js';
 import {renderShopPanelHtml} from './blueprint_panel.js';
 import {STEPS, runSelfCheck} from './curriculum.js';
@@ -54,30 +55,12 @@ test('Đầy đủ Sơ đồ Hình 17.2b (Phôi/Phoi), Hình 8.10 (Dao phay đĩ
   assert.ok(vCast.includes('Hình 8.2') && vCast.includes('Khuôn đúc'));
 });
 
-test('Cơ khí 3D: Không dùng TorusKnot, Dao tiện Mặt bích tiến dọc thật & Bước 7–8 khoan tuần tự đủ 4 lỗ', () => {
+test('Cơ khí 3D: Không dùng TorusKnot, Kiểm toán Box3 chạm bệ 0,026 m, 0 Euler X+Z & Quy trình Mặt bích 8 bước', () => {
   const mSrc = fs.readFileSync(path.join(HERE, 'machines3d.js'), 'utf8');
   assert.ok(!mSrc.includes('TorusKnotGeometry'), 'Đã thay TorusKnot bằng rãnh xoắn thật makeTwistDrillGeo');
   const shop = buildShop();
-  const flGrp = shop.root.children.find((g) => g.children.some((c) => c.userData.part === 'mat_bich'));
-  const latheTool = flGrp.children.find((c) => c.userData.part === 'dao_gia_cong');
-  const drillHead = flGrp.children.find((c) => c.userData.part === 'mui_khoan');
-  shop.update({station: 'flange', compareMode: false, defectId: 'none', prog: 0.1, rpm: 800, sd: 0.6, sng: 0, depth: 2, weldIdx: 0, fStep: 2}, 1.0);
-  const xStart = latheTool.position.x;
-  shop.update({station: 'flange', compareMode: false, defectId: 'none', prog: 0.9, rpm: 800, sd: 0.6, sng: 0, depth: 2, weldIdx: 0, fStep: 2}, 1.2);
-  assert.ok(latheTool.position.x < xStart - 0.01, 'Bước 2 dao vai phải tịnh tiến dọc sang trái theo prog');
-  shop.update({station: 'flange', compareMode: false, defectId: 'none', prog: 0.5, rpm: 800, sd: 0.6, sng: 0, depth: 2, weldIdx: 0, fStep: 4}, 1.2);
-  assert.ok(latheTool.position.x > 0.015, 'Bước 4 dao đầu cong phải ở mặt đầu phải chứ không đâm vào mâm cặp trái');
-  // Kiểm tra vật liệu Đúc nguội không làm xám mối Hàn
-  shop.update({station: 'casting', compareMode: false, defectId: 'none', prog: 0.9, rpm: 800, sd: 0.5, sng: 0, depth: 2, weldIdx: 0, fStep: 0}, 1.0);
-  shop.update({station: 'welding', compareMode: false, defectId: 'none', prog: 0.6, rpm: 800, sd: 0.5, sng: 0, depth: 2, amp: 150, weldIdx: 1, fStep: 0}, 1.2);
-  const wGrp = shop.root.children.find((g) => g.children.some((c) => c.userData.part === 'mo_han'));
-  assert.ok(wGrp.children.some((c) => c.isMesh && c.material.emissiveIntensity > 1.0), 'Mối hàn phải giữ ánh lửa đỏ cam độc lập với Đúc');
-  const holePositions = new Set();
-  for (const p of [0.1, 0.35, 0.6, 0.85]) {
-    shop.update({station: 'flange', compareMode: false, defectId: 'none', prog: p, rpm: 800, sd: 0.6, sng: 0, depth: 2, weldIdx: 0, fStep: 8}, 1.0);
-    holePositions.add(`${drillHead.position.x.toFixed(3)},${drillHead.position.z.toFixed(3)}`);
-  }
-  assert.equal(holePositions.size, 4, 'Bước 8 mũi khoan bậc phải chạy qua đủ 4 lỗ trên vòng Ø75');
+  runShopMechanical3DAudit(shop);
+  assert.equal(anchorOf('turning', false).length, 3);
 });
 
 test('6 câu hỏi Kỹ sư, runSelfCheck() & giới hạn ≤ 200 dòng mọi file nguồn', () => {
@@ -88,7 +71,7 @@ test('6 câu hỏi Kỹ sư, runSelfCheck() & giới hạn ≤ 200 dòng mọi f
   for (const f of fs.readdirSync(HERE).filter((x) => /\.(js|mjs)$/.test(x))) {
     const src = fs.readFileSync(path.join(HERE, f), 'utf8'), lines = src.split(/\r?\n/).length;
     assert.ok(lines <= 200, `${f} vượt 200 dòng (${lines})`);
-    const small = [...src.matchAll(/font-size[:="']+\s*([0-9.]+)/g)].filter((m) => parseFloat(m[1]) < 11.5);
+    const small = [...src.matchAll(/(?:font-size|font)\s*[:=]["']?\s*([0-9.]+)\s*(?:px)?/g)].filter((m) => parseFloat(m[1]) < 11.5);
     assert.equal(small.length, 0, `${f} có font-size < 11.5px`);
   }
 });

@@ -68,7 +68,8 @@ export function buildTurningRig() {
   const post = new THREE.Mesh(rbox(0.044, 0.042, 0.044, 0.004), MAT.dark()); post.position.set(0, -0.022, 0.064);
   const shank = new THREE.Mesh(rbox(0.013, 0.013, 0.052, 0.0015), MAT.steel()); shank.position.set(0, -0.006, 0.038);
   const tip = new THREE.Mesh(makeWedgeTipGeo(), tipMat);
-  const spark = new THREE.Mesh(new THREE.TorusGeometry(0.0065, 0.0018, 7, 14, Math.PI * 1.4), hot);
+  const sparkGeo = new THREE.TorusGeometry(0.0065, 0.0018, 7, 14, Math.PI * 1.4); sparkGeo.rotateY(Math.PI / 4);
+  const spark = new THREE.Mesh(sparkGeo, hot);
   car.add(post, shank, tip, spark); setDrag(car);
   g.add(tag(bed, 'be_may'), tag(hs, 'hop_toc_do'), tag(tsGrp, 'u_dong'), tag(chuck, 'mam_cap'), tag(car, 'ban_ga_dao'));
   let lastKey = '';
@@ -101,14 +102,17 @@ function makeMillingBlock(p, depth) {
 
 export function buildMillingRig() {
   const g = new THREE.Group(), c45 = MAT.steel(), tipMat = new THREE.MeshStandardMaterial({color: '#eab308', metalness: 0.7, roughness: 0.25});
-  const col = new THREE.Mesh(rbox(0.11, 0.30, 0.12, 0.005), MAT.anod('#424d5c')); col.position.set(0, 0.175, -0.10);
+  const col = new THREE.Mesh(rbox(0.11, 0.30, 0.12, 0.005), MAT.anod('#424d5c')); col.position.set(0, 0.176, -0.10);
   const knee = new THREE.Mesh(rbox(0.15, 0.052, 0.16, 0.004), MAT.anod('#384250')); knee.position.set(0, 0.052, -0.01);
   const head = new THREE.Mesh(rbox(0.10, 0.095, 0.15, 0.005), MAT.dark()); head.position.set(0, 0.295, -0.02);
   const cutter = new THREE.Group(); cutter.position.set(0, 0.195, 0.02);
   const arbor = new THREE.Mesh(cylY(0.015, 0.085, 0.002), MAT.steel()); arbor.position.y = 0.02;
   const body = new THREE.Mesh(cylY(0.032, 0.026, 0.002), MAT.dark()); body.position.y = -0.016;
   const teeth = new THREE.Mesh(alongY(ringOf(8, () => { const b = rbox(0.008, 0.012, 0.014, 0.001); b.translate(0, 0.029, 0); return b; })), tipMat);
-  teeth.position.y = -0.025; cutter.add(arbor, body, teeth);
+  const sparkMat = new THREE.MeshStandardMaterial({color: '#ff6b1a', emissive: '#e8490f', emissiveIntensity: 1.5});
+  const mSparkGeo = new THREE.TorusGeometry(0.033, 0.0018, 6, 18, Math.PI * 1.35); mSparkGeo.rotateX(Math.PI / 2);
+  const millSpark = new THREE.Mesh(mSparkGeo, sparkMat); millSpark.position.y = -0.026; millSpark.visible = false;
+  teeth.position.y = -0.025; cutter.add(arbor, body, teeth, millSpark);
   const tbl = new THREE.Group(); tbl.position.set(0, 0.085, 0.02);
   const top = new THREE.Mesh(rbox(0.32, 0.022, 0.14, 0.004), MAT.steel());
   const viseBase = new THREE.Mesh(rbox(0.185, 0.008, 0.108, 0.002), MAT.dark()); viseBase.position.y = 0.014;
@@ -127,12 +131,13 @@ export function buildMillingRig() {
     if (k !== lastKey) { lastKey = k; const m = makeMillingBlock(p, S.depth); blk.geometry.dispose(); blk.geometry = m.geo; cutTop = m.cutTop; }
     tbl.position.x = 0.08 - p * 0.16;
     cutter.position.y = 0.085 + 0.018 + cutTop + 0.031;
+    millSpark.visible = p > 0.02 && p < 0.98 && S.depth > 0.2;
   }};
 }
 
 export function buildDrillingRig() {
   const g = new THREE.Group(), c45 = MAT.steel(), tipMat = new THREE.MeshStandardMaterial({color: '#eab308', metalness: 0.65, roughness: 0.28});
-  const base = new THREE.Mesh(rbox(0.24, 0.022, 0.22, 0.004), MAT.anod('#3f4a59')); base.position.set(0, 0.035, -0.02);
+  const base = new THREE.Mesh(rbox(0.24, 0.022, 0.22, 0.004), MAT.anod('#3f4a59')); base.position.set(0, 0.037, -0.02);
   const col = new THREE.Mesh(cylY(0.022, 0.34, 0.003), MAT.steel()); col.position.set(0, 0.205, -0.10);
   const head = new THREE.Mesh(rbox(0.10, 0.09, 0.17, 0.005), MAT.dark()); head.position.set(0, 0.325, -0.04);
   const tbl = new THREE.Mesh(rbox(0.22, 0.024, 0.16, 0.004), MAT.anod('#485363')); tbl.position.set(0, 0.095, 0.01);
@@ -152,13 +157,17 @@ export function buildDrillingRig() {
   const shank = new THREE.Mesh(cylY(0.006, 0.088, 0.001), MAT.steel()); shank.position.y = -0.024;
   const flutes = new THREE.Mesh(makeTwistDrillGeo(0.013, 0.076, 2.2), tipMat); flutes.position.y = -0.030;
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0128, 0.011, 20), tipMat); tip.rotation.x = Math.PI; tip.position.y = -0.0735;
+  const chipMat = new THREE.MeshStandardMaterial({color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.9});
+  const chipGeo = new THREE.TorusGeometry(0.0155, 0.0016, 6, 16, Math.PI * 1.5); chipGeo.rotateX(Math.PI / 2);
+  const drillChip = new THREE.Mesh(chipGeo, chipMat); drillChip.position.set(0, 0.1525, 0.01); drillChip.visible = false;
   spindle.add(chuck, shank, flutes, tip); setDrag(spindle);
-  g.add(tag(base, 'be_may'), col, head, tag(wheel, 'tay_quay'), tblArm, tbl, vj1, vj2, tag(work, 'phoi_khoan'), hole, tag(spindle, 'mui_khoan'));
+  g.add(tag(base, 'be_may'), col, head, tag(wheel, 'tay_quay'), tblArm, tbl, vj1, vj2, tag(work, 'phoi_khoan'), hole, tag(spindle, 'mui_khoan'), drillChip);
   return {group: g, update(S, T) {
     const spin = T * (S.rpm / 60) * 0.65, p = S.prog;
     spindle.rotation.y = -spin * 1.4; spindle.position.y = 0.256 - p * 0.072; wheel.rotation.x = -p * 3.0;
     const tipY = spindle.position.y - 0.079, pen = Math.max(0, Math.min(0.044, 0.151 - tipY));
     hole.visible = pen > 0.001;
+    drillChip.visible = pen > 0.002 && p < 0.98; drillChip.rotation.y = -spin * 1.4;
     if (hole.visible) { hole.scale.y = Math.max(0.03, pen / 0.044); hole.position.y = 0.151 - pen / 2 + 0.0005; }
   }};
 }

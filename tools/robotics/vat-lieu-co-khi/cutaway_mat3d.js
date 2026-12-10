@@ -67,8 +67,9 @@ export function attachMatCutaways(rigRoot) {
   const coil = makeHelix(0.028, 0.0022, 3.2, 0.012, heaterMat); coil.position.set(0.012, 0.084, 0);
   const probe = new THREE.Mesh(cylY(0.0025, 0.068), steel); probe.position.set(-0.022, 0.148, 0);
   const probeTip = new THREE.Mesh(new THREE.SphereGeometry(0.004, 8, 8), gold); probeTip.position.set(-0.022, 0.114, 0);
-  const rimCut = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.0018, 6, 24, Math.PI * 1.4), cutRed);
-  rimCut.rotation.x = Math.PI / 2; rimCut.rotation.z = Math.PI * 0.3; rimCut.position.set(0.012, 0.195, 0);
+  const rimGeo = new THREE.TorusGeometry(0.048, 0.0018, 6, 24, Math.PI * 1.4);
+  rimGeo.rotateZ(Math.PI * 0.3); rimGeo.rotateX(Math.PI / 2);
+  const rimCut = new THREE.Mesh(rimGeo, cutRed); rimCut.position.set(0.012, 0.195, 0);
   heatGrp.add(coil, probe, probeTip, rimCut);
   tagCut(heatGrp, 'den_kho', null, true);
   stSmart.add(heatGrp);

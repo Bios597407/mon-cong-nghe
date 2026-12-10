@@ -45,7 +45,9 @@ export function buildFlowLineRig() {
   const wheelMark = new THREE.Mesh(rbox(0.050, 0.003, 0.004, 0.0005), dark); wheelMark.position.y = 0.018;
   grWheel.add(wheelBody, wheelMark);
   const grShaft = new THREE.Mesh(cylY(0.0065, 0.056), steel); grShaft.position.set(0, 0.162, 0.056);
-  grinder.add(grCol, grArm, grWheel, grShaft);
+  const grSparkGeo = new THREE.TorusGeometry(0.024, 0.0018, 6, 18, Math.PI * 1.4); grSparkGeo.rotateX(Math.PI / 2);
+  const grindSpark = new THREE.Mesh(grSparkGeo, heatMat); grindSpark.position.set(0, 0.115, 0.056); grindSpark.visible = false;
+  grinder.add(grCol, grArm, grWheel, grShaft, grindSpark);
 
   // Bước 3 (x = -0.015): Buồng tôi cảm ứng cao tần KHUNG VÒM CHỮ U RỖNG LÒNG (nhìn rõ 2 vòng đồng cảm ứng!)
   const furnace = new THREE.Group(); furnace.position.set(-0.015, 0, 0);
@@ -84,8 +86,9 @@ export function buildFlowLineRig() {
   const bRight = new THREE.Mesh(rbox(0.004, 0.042, 0.064, 0.001), boxMat); bRight.position.set(0.029, 0.022, 0);
   packBox.add(bBot, bBack, bFront, bRight);
 
+  const partMat = alu.clone(); partMat.emissive = new THREE.Color('#ea580c'); partMat.emissiveIntensity = 0;
   const partItem = new THREE.Group(); partItem.position.set(-0.24, 0.104, 0);
-  const partBody = new THREE.Mesh(cylY(0.0155, 0.024), alu);
+  const partBody = new THREE.Mesh(cylY(0.0155, 0.024), partMat);
   const fittedRing = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0048, 10, 24), MAT.plastic('#16a34a'));
   fittedRing.rotation.x = Math.PI / 2; fittedRing.position.y = 0.006; fittedRing.visible = false;
   partItem.add(partBody, fittedRing); setDrag(partItem);
@@ -95,7 +98,10 @@ export function buildFlowLineRig() {
   function update(S, T) {
     const p = S.prog || 0, reject = (S.tolMm || 0.02) > 0.05;
     grWheel.rotation.y = T * 14; // Quay đúng quanh trục thẳng đứng chuẩn Hình 11.4!
+    grindSpark.visible = p > 0.16 && p < 0.29; grindSpark.rotation.y = -T * 18;
     coil1.material.emissiveIntensity = 0.9 + 0.45 * Math.sin(T * 8);
+    const heatK = p >= 0.38 && p <= 0.62 ? Math.sin(Math.min(1, (p - 0.38) / 0.24) * Math.PI) : 0;
+    partMat.emissiveIntensity = heatK * 1.15;
     qcLamp.material = reject ? badLed : okLed;
 
     if (reject && p > 0.67) {

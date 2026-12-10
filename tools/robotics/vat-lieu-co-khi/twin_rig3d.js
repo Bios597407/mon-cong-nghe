@@ -51,9 +51,13 @@ export function createRigUnit(label) {
   ramGrp.add(ramBlock, ramRod); setDrag(ramGrp, 'prog');
   const billet = new THREE.Mesh(cylY(0.028, 0.068, 0.003), sampleMat); billet.position.y = 0.130;
   const shards = Array.from({length: 6}, (_, i) => {
-    const sh = new THREE.Mesh(rbox(0.021, 0.017, 0.020, 0.002), fracMat); sh.userData.ang = (i / 6) * Math.PI * 2; sh.visible = false; stForge.add(sh); return sh;
+    const shG = rbox(0.021, 0.017, 0.020, 0.002); shG.rotateX(i * 0.55); shG.rotateZ(i * 0.35);
+    const sh = new THREE.Mesh(shG, fracMat); sh.userData.ang = (i / 6) * Math.PI * 2; sh.visible = false; stForge.add(sh); return sh;
   });
-  stForge.add(tag(anvil, 'de_ren'), frameF, tag(guideHead, 'bua_ren'), tag(ramGrp, 'bua_ren'), billet);
+  const forgeGlowGeo = new THREE.TorusGeometry(0.036, 0.0024, 8, 24); forgeGlowGeo.rotateX(Math.PI / 2);
+  const forgeGlowMat = new THREE.MeshStandardMaterial({color: '#f97316', emissive: '#ea580c', emissiveIntensity: 1.5, transparent: true, opacity: 0.78});
+  const forgeGlow = new THREE.Mesh(forgeGlowGeo, forgeGlowMat); forgeGlow.position.set(0, 0.0975, 0); forgeGlow.visible = false;
+  stForge.add(tag(anvil, 'de_ren'), frameF, tag(guideHead, 'bua_ren'), tag(ramGrp, 'bua_ren'), billet, forgeGlow);
 
   // === 3. Hòm khuôn cát cắt bổ RỖNG LÒNG (không Z-fighting) & Tia rót rơi THẲNG ĐỨNG theo trọng lực! ===
   const stCast = new THREE.Group(); root.add(stCast);
@@ -145,7 +149,9 @@ export function createRigUnit(label) {
       const h = 0.068 * (1 - fs.flatRatio), rs = 1 / Math.sqrt(Math.max(0.35, 1 - fs.flatRatio));
       billet.visible = !fs.shattered; billet.scale.set(rs, Math.max(0.25, 1 - fs.flatRatio), rs); billet.position.y = 0.096 + h / 2;
       ramGrp.position.y = 0.096 + (fs.shattered ? 0.022 : h) + 0.027 + (S.prog > 0.01 && S.prog < 0.98 ? (1 - strike) * 0.068 : 0.075);
-      shards.forEach((sh, i) => { sh.visible = fs.shattered; const r = 0.026 + S.prog * 0.048; sh.position.set(Math.cos(sh.userData.ang) * r, 0.105, Math.sin(sh.userData.ang) * r); sh.rotation.set(i * 0.7, i * 1.1, S.prog * 3); });
+      shards.forEach((sh) => { sh.visible = fs.shattered; const r = 0.026 + S.prog * 0.048; sh.position.set(Math.cos(sh.userData.ang) * r, 0.105, Math.sin(sh.userData.ang) * r); sh.rotation.y = sh.userData.ang + S.prog * 3; });
+      forgeGlow.visible = S.prog > 0.02 && S.prog < 0.98 && !fs.shattered;
+      if (forgeGlow.visible) { forgeGlow.scale.setScalar(0.88 + strike * 0.32); forgeGlowMat.opacity = 0.35 + strike * 0.55; }
     } else if (S.station === 'cast') {
       const cs = castState(mat, S.prog, S.tempC);
       ladlePivot.rotation.z = -Math.min(0.82, S.prog * 1.15);

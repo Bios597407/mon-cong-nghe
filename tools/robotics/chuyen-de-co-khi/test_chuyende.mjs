@@ -8,7 +8,7 @@ import {computeProjectState, computeCncState, computePrint3dState} from './kinem
 import {cdAudio} from './cd_audio.js';
 import {buildChuyenDeWorld} from './chuyende3d.js';
 import {getCdCallouts} from './callouts3d.js';
-import {renderCdPanelHtml, renderInspectorHtml, updateLiveDom} from './analysis_panel.js';
+import {renderCdPanelHtml, renderInspectorHtml, renderGuideHtml, updateLiveDom} from './analysis_panel.js';
 import {STEPS, runSelfCheck} from './curriculum.js';
 import {runMechanical3DAudit} from './audit_mech_cd.mjs';
 
@@ -45,6 +45,8 @@ test('Đồng bộ 1:1 tuyệt đối giữa Số liệu 3D Callouts và Sơ đ�
   }
   const latheHtml = renderCdPanelHtml({station: 'cd2_cnc', cncMode: 'lathe_revolve', prog: 0.55, tab: 'diagram'});
   assert.ok(latheHtml.includes('G-CODE TIỆN 2 TRỤC (X–Z') && latheHtml.includes('G95') && !/Y=-?[0-9]/.test(latheHtml), 'Màn hình Tiện CNC 2B phải hiển thị G-code Tiện X–Z G95, cấm chứa tọa độ Y');
+  const latheGuide = renderGuideHtml({station: 'cd2_cnc', cncMode: 'lathe_revolve', prog: 0.55, step: 3, diagPick: {}}, STEPS);
+  assert.ok(latheGuide.includes('Tiện trụ Ø36') && latheGuide.includes('mm/vg') && !latheGuide.includes('Thay dao ATC'), 'Chế độ Tiện 2B phải hiển thị mốc pha & thanh chạy dao G95 riêng, không lẫn Phay ATC');
 });
 
 test('Toàn bộ 8 cấu hình Sơ đồ SVG (gồm cả H4.2a & H4.2b) + Băng ghi Telemetry hợp lệ 100% (chữ ≥ 11,5px, 0 thẻ HTML trong SVG)', () => {

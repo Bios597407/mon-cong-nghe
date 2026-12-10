@@ -13,8 +13,8 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="Trường THPT Võ Trường Toản · Phòng Thí nghiệm Công nghệ 3D">
 <meta property="og:description" content="9 phòng thí nghiệm 3D tương tác độc lập offline — Bộ môn Công nghệ GDPT 2018.">
-<meta property="og:image" content="https://mon-cong-nghe-thpt.netlify.app/design/logo/logo-vtt.png">
-<link rel="canonical" href="https://mon-cong-nghe-thpt.netlify.app/">
+<meta property="og:image" content="https://bios597407.github.io/mon-cong-nghe/design/logo/logo-vtt.png">
+<link rel="canonical" href="https://bios597407.github.io/mon-cong-nghe/">
 <link rel="stylesheet" href="./design-system/mon-cong-nghe/tokens.css">
 <script>
 (function(){try{if(localStorage.getItem('bg-chieu')==='1')document.documentElement.setAttribute('data-chieu','')}catch(e){}if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(function(){});})();
@@ -221,6 +221,7 @@ h1{
 
 .card-meta{
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
   gap:8px;
@@ -336,6 +337,7 @@ footer a:hover{text-decoration:underline}
   .proj-btn{width:100%;justify-content:center}
   .search-wrap{max-width:none;width:100%}
 }
+html[data-chieu] .grid{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
 html[data-chieu] .card{border:1.5px solid #475569;box-shadow:none}
 html[data-chieu] .body p,html[data-chieu] .sub,html[data-chieu] footer{color:#0f172a}
 html[data-chieu] .tag{border-color:#64748b;background:#fff;color:#000}
@@ -535,7 +537,7 @@ html[data-chieu] .tag{border-color:#64748b;background:#fff;color:#000}
       </div>
     </article>
 
-    <article class="card" data-cat="dong-luc">
+    <article class="card" data-cat="dong-luc" data-kw="o to he thong truyen luc fr ff rr 4wd ev xe may ly hop hop so 3 truc dong toc g1 g3 cac dang then hoa bo vi sai 3d gif 10s video 12s khoa tcs bai 21 22">
       <div class="card-meta">
         <span class="grade">Công nghệ 11 · Cơ khí động lực</span>
         <span class="stage-code">Chu trình 720° · 4 kì</span>
@@ -576,7 +578,7 @@ html[data-chieu] .tag{border-color:#64748b;background:#fff;color:#000}
       </div>
     </article>
 
-    <article class="card" data-cat="dong-luc">
+    <article class="card" data-cat="dong-luc" data-kw="o to he thong truyen luc fr ff rr 4wd ev xe may ly hop hop so 3 truc dong toc g1 g3 cac dang then hoa bo vi sai 3d gif 10s video 12s khoa tcs bai 21 22">
       <div class="card-meta">
         <span class="grade">Công nghệ 11 · Cơ khí động lực</span>
         <span class="stage-code">Chặng 4 · Bài 15–20</span>
@@ -618,7 +620,7 @@ html[data-chieu] .tag{border-color:#64748b;background:#fff;color:#000}
       </div>
     </article>
 
-    <article class="card" data-cat="dong-luc">
+    <article class="card" data-cat="dong-luc" data-kw="o to he thong truyen luc fr ff rr 4wd ev xe may ly hop hop so 3 truc dong toc g1 g3 cac dang then hoa bo vi sai 3d gif 10s video 12s khoa tcs bai 21 22">
       <div class="card-meta">
         <span class="grade">Công nghệ 11 · Cơ khí động lực</span>
         <span class="stage-code">Chặng 5 · Bài 21–22</span>
@@ -652,7 +654,7 @@ html[data-chieu] .tag{border-color:#64748b;background:#fff;color:#000}
           <span class="tag">FR · FF · 4WD · EV</span>
           <span class="tag">Ly hợp &amp; Đồng tốc G1–G3</span>
           <span class="tag">Các-đăng then hoa</span>
-          <span class="tag">Vi sai &amp; Khóa TCS</span>
+          <a class="tag" href="./cong-nghe/he-thong-truyen-luc/index.html?tram=vi-sai">🎞️ Vi sai 3D (GIF 10s &amp; Video)</a>
         </div>
         <a class="btn" href="./cong-nghe/he-thong-truyen-luc/index.html">
           <span>Mở bài Hệ thống Truyền lực</span>

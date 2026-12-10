@@ -139,30 +139,30 @@ function renderQuizA4Tab(S) {
 export function renderStationSliders(S) {
   if (S.compareMode || S.station === 'turning') {
     return `<div class="vl-slgrid">
-      <label class="vl-slrow">n <input type="range" id="slRpm" min="200" max="1800" step="50" value="${Math.round(S.rpm)}"><b>${Math.round(S.rpm)}v</b></label>
-      <label class="vl-slrow">Sâu t <input type="range" id="slDepth" min="5" max="50" value="${Math.round(S.depth * 10)}"><b>${S.depth.toFixed(1)}mm</b></label>
-      <label class="vl-slrow">Dọc Sd <input type="range" id="slSd" min="0" max="180" value="${Math.round(S.sd * 100)}"><b>${S.sd.toFixed(1)}</b></label>
-      <label class="vl-slrow">Ngang Sng <input type="range" id="slSng" min="0" max="180" value="${Math.round(S.sng * 100)}"><b>${S.sng.toFixed(1)}</b></label></div>`;
+      <label class="vl-slrow"><span>Tốc độ n</span><input type="range" id="slRpm" min="200" max="1800" step="50" value="${Math.round(S.rpm)}"><b>${Math.round(S.rpm)} vg/ph</b></label>
+      <label class="vl-slrow"><span>Sâu cắt t</span><input type="range" id="slDepth" min="5" max="50" value="${Math.round(S.depth * 10)}"><b>${S.depth.toFixed(1).replace('.', ',')} mm</b></label>
+      <label class="vl-slrow"><span>Dọc Sd</span><input type="range" id="slSd" min="0" max="180" value="${Math.round(S.sd * 100)}"><b>${S.sd.toFixed(1).replace('.', ',')}</b></label>
+      <label class="vl-slrow"><span>Ngang Sng</span><input type="range" id="slSng" min="0" max="180" value="${Math.round(S.sng * 100)}"><b>${S.sng.toFixed(1).replace('.', ',')}</b></label></div>`;
   }
   if (S.station === 'milling') {
     return `<div class="vl-slgrid">
-      <label class="vl-slrow">Dao n <input type="range" id="slRpm" min="200" max="1800" step="50" value="${Math.round(S.rpm)}"><b>${Math.round(S.rpm)}v</b></label>
-      <label class="vl-slrow">Sâu t <input type="range" id="slDepth" min="5" max="50" value="${Math.round(S.depth * 10)}"><b>${S.depth.toFixed(1)}mm</b></label></div>
-      <label class="vl-slrow">Bàn tiến S <input type="range" id="slSd" min="10" max="180" value="${Math.round(S.sd * 100)}"><b>${computeCutting(S).feedMmin.toFixed(2)}m/p</b></label>`;
+      <label class="vl-slrow"><span>Dao n</span><input type="range" id="slRpm" min="200" max="1800" step="50" value="${Math.round(S.rpm)}"><b>${Math.round(S.rpm)} vg/ph</b></label>
+      <label class="vl-slrow"><span>Sâu cắt t</span><input type="range" id="slDepth" min="5" max="50" value="${Math.round(S.depth * 10)}"><b>${S.depth.toFixed(1).replace('.', ',')} mm</b></label></div>
+      <label class="vl-slrow"><span>Bàn tiến S</span><input type="range" id="slSd" min="10" max="180" value="${Math.round(S.sd * 100)}"><b>${computeCutting(S).feedMmin.toFixed(2).replace('.', ',')} m/ph</b></label>`;
   }
   if (S.station === 'drilling') {
-    return `<label class="vl-slrow">Tốc độ n <input type="range" id="slRpm" min="200" max="1800" step="50" value="${Math.round(S.rpm)}"><b>${Math.round(S.rpm)} vg/p</b></label>
-      <label class="vl-slrow">Chạy dao S <input type="range" id="slSd" min="5" max="160" value="${Math.round(S.sd * 100)}"><b>${S.sd.toFixed(2)} mm/vg</b></label>`;
+    return `<label class="vl-slrow"><span>Tốc độ n</span><input type="range" id="slRpm" min="200" max="1800" step="50" value="${Math.round(S.rpm)}"><b>${Math.round(S.rpm)} vg/ph</b></label>
+      <label class="vl-slrow"><span>Chạy dao S</span><input type="range" id="slSd" min="5" max="160" value="${Math.round(S.sd * 100)}"><b>${S.sd.toFixed(2).replace('.', ',')} mm/vg</b></label>`;
   }
   if (S.station === 'casting') {
     return `<div class="vl-slgrid">${[['0.08', '1·Đóng khuôn'], ['0.45', '2·Rót gang'], ['0.76', '3·Đông đặc'], ['0.96', '4·Dỡ khuôn']].map(([p, lb]) => `<button class="vl-mini" data-cprog="${p}">${lb}</button>`).join('')}</div>`;
   }
   if (S.station === 'welding') {
-    return `<label class="vl-slrow">Dòng hàn I <input type="range" id="slAmp" min="80" max="250" step="5" value="${S.amp}"><b>${S.amp} A</b></label>
+    return `<label class="vl-slrow"><span>Dòng hàn I</span><input type="range" id="slAmp" min="80" max="250" step="5" value="${S.amp}"><b>${S.amp} A</b></label>
       <div style="display:flex;gap:4px;flex-wrap:wrap">${['1·Chồng', '2·Giáp', '3·Chữ T', '4·Góc', '5·Mép'].map((lb, i) => `<button class="vl-mini ${S.weldIdx === i ? 'pri' : ''}" data-weld="${i}">${lb}</button>`).join('')}</div>`;
   }
   return `<div style="display:flex;gap:5px;align-items:center"><button class="vl-mini" data-a="fl_prev">‹ Bước trước</button><b style="font-size:12px;flex:1;text-align:center">Bước ${S.fStep}/8</b><button class="vl-mini" data-a="fl_next">Bước tiếp ›</button></div>
-    <label class="vl-slrow">Tốc độ n <input type="range" id="slRpm" min="200" max="1800" step="50" value="${Math.round(S.rpm)}"><b>${Math.round(S.rpm)} vg/p</b></label>`;
+    <label class="vl-slrow"><span>Tốc độ n</span><input type="range" id="slRpm" min="200" max="1800" step="50" value="${Math.round(S.rpm)}"><b>${Math.round(S.rpm)} vg/ph</b></label>`;
 }
 
 export function renderShopPanelHtml(S) {

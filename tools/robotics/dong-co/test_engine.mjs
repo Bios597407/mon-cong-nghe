@@ -62,9 +62,11 @@ suite('5. Mọi file nguồn <= 200 dòng, cỡ chữ >= 11,5px, runEngineSelfCh
     const small = [...s.matchAll(/font-size[=:]\s*["']?([\d.]+)/g)].filter((m) => parseFloat(m[1]) < 11.5);
     assert.equal(small.length, 0, `File ${f} có chữ < 11.5px: ${small.map((x) => x[0])}`);
   }
+  const mods = ['wave_audio.js', 'studio_css.js', 'callouts3d.js', 'engine_stage.js', 'engine_panel.js', 'charts_hud.js'];
+  for (const m of mods) assert.ok(fs.existsSync(path.join(HERE, m)), `Thiếu mô-đun ${m}`);
   const htmlPath = path.join(REPO, 'cong-nghe', 'dong-co-4-ki', 'index.html');
   const html = fs.readFileSync(htmlPath, 'utf8');
-  assert.ok(html.includes('<!--BG-TOKENS:start-->') && html.includes('<!--BG-STD:start-->') && html.includes('aria-label') && html.includes('bg-chieu') && html.includes('pause'));
+  assert.ok(html.includes('<!--BG-TOKENS:start-->') && html.includes('<!--BG-STD:start-->') && html.includes('aria-label') && html.includes('bg-chieu') && html.includes('pause') && html.includes('vl-stage'));
 });
 
 console.log(`=== KẾT QUẢ: ${passed}/5 BỘ TEST & KIỂM TOÁN 3D ĐỘNG CƠ 4 KÌ ĐẠT 100% ===`);

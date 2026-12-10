@@ -95,21 +95,21 @@ export function updateLiveDom(S) {
 function renderContextControls(S) {
   if (S.station === 'cd1_project') {
     if ((S.projMode || 'hyd_arm') !== 'sanitizer_pedal') {
-      return `<label class="vl-slrow">Tỉ số D₂/D₁ <input type="range" id="slRatio" min="100" max="200" step="5" value="${Math.round((S.cylRatio ?? 1.4) * 100)}"><b class="mono">${vn(S.cylRatio ?? 1.4, 2)}×</b></label>
-        <label class="vl-slrow">Lực tay F₁ <input type="range" id="slF1" min="8" max="45" value="${Math.round(S.handForceN ?? 18)}"><b class="mono">${Math.round(S.handForceN ?? 18)} N</b></label>`;
+      return `<label class="vl-slrow"><span>Tỉ số D₂/D₁</span><input type="range" id="slRatio" min="100" max="200" step="5" value="${Math.round((S.cylRatio ?? 1.4) * 100)}"><b class="mono">${vn(S.cylRatio ?? 1.4, 2)}×</b></label>
+        <label class="vl-slrow"><span>Lực tay F₁</span><input type="range" id="slF1" min="8" max="45" value="${Math.round(S.handForceN ?? 18)}"><b class="mono">${Math.round(S.handForceN ?? 18)} N</b></label>`;
     }
-    return `<label class="vl-slrow">Nhấn bàn đạp <input type="range" id="slPedal" min="0" max="100" value="${Math.round(S.pedalPct ?? 75)}"><b class="mono">${Math.round(S.pedalPct ?? 75)}%</b></label>
+    return `<label class="vl-slrow"><span>Nhấn bàn đạp</span><input type="range" id="slPedal" min="0" max="100" value="${Math.round(S.pedalPct ?? 75)}"><b class="mono">${Math.round(S.pedalPct ?? 75)}%</b></label>
       <div style="display:flex;gap:5px"><button class="vl-mini ${S.pedalLink !== 'lever' ? 'on' : ''}" data-plink="direct">Trực tiếp H4.2b</button><button class="vl-mini ${S.pedalLink === 'lever' ? 'on' : ''}" data-plink="lever">Đòn bẩy đôi H4.2a</button></div>`;
   }
   if (S.station === 'cd2_cnc') {
-    return `<label class="vl-slrow">Trục chính n <input type="range" id="slRpm" min="800" max="5600" step="100" value="${Math.round(S.spindleRpm ?? 2400)}"><b class="mono">${Math.round(S.spindleRpm ?? 2400)}v</b></label>
-      <div style="display:flex;gap:5px;align-items:center"><label class="vl-slrow" style="flex:1">Tiến dao F <input type="range" id="slFeed" min="100" max="800" step="20" value="${Math.round(S.feedMmMin ?? 360)}"><b class="mono">${Math.round(S.feedMmMin ?? 360)}</b></label>
-      <button class="vl-mini ${S.coolantOn !== false ? 'on' : ''}" data-a="toggle_cool">💧 M08</button></div>`;
+    const fRow = S.cncMode === 'lathe_revolve'
+      ? `<label class="vl-slrow" style="flex:1"><span>Tiến dao f (G95)</span><input type="range" id="slLatheF" min="8" max="35" step="1" value="${Math.round((S.latheFeedRev ?? 0.18) * 100)}"><b class="mono">${vn(S.latheFeedRev ?? 0.18, 2)} mm/vg</b></label>`
+      : `<label class="vl-slrow" style="flex:1"><span>Tiến dao F</span><input type="range" id="slFeed" min="100" max="800" step="20" value="${Math.round(S.feedMmMin ?? 360)}"><b class="mono">${Math.round(S.feedMmMin ?? 360)} mm/ph</b></label>`;
+    return `<label class="vl-slrow"><span>Trục chính n</span><input type="range" id="slRpm" min="800" max="5600" step="100" value="${Math.round(S.spindleRpm ?? 2400)}"><b class="mono">${Math.round(S.spindleRpm ?? 2400)} vg/ph</b></label>
+      <div style="display:flex;gap:5px;align-items:center">${fRow}<button class="vl-mini ${S.coolantOn !== false ? 'on' : ''}" data-a="toggle_cool">💧 M08</button></div>`;
   }
-  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
-    <label class="vl-slrow">Lớp Δh <input type="range" id="slLayerH" min="5" max="40" step="5" value="${Math.round((S.layerHmm ?? 0.20) * 100)}"><b class="mono">${vn(S.layerHmm ?? 0.20, 2)}</b></label>
-    <label class="vl-slrow">Infill <input type="range" id="slInfill" min="20" max="100" step="10" value="${Math.round(S.infillPct ?? 40)}"><b class="mono">${Math.round(S.infillPct ?? 40)}%</b></label></div>
-    <label class="vl-slrow">Tốc độ quét <input type="range" id="slPrSpd" min="20" max="120" step="5" value="${Math.round(S.printSpeed ?? 55)}"><b class="mono">${Math.round(S.printSpeed ?? 55)}mm/s</b></label>`;
+  return `<label class="vl-slrow"><span>Lớp Δh / Infill</span><input type="range" id="slInfill" min="20" max="100" step="10" value="${Math.round(S.infillPct ?? 40)}"><b class="mono">${vn(S.layerHmm ?? 0.20, 2)} · ${Math.round(S.infillPct ?? 40)}%</b></label>
+    <label class="vl-slrow"><span>Tốc độ quét</span><input type="range" id="slPrSpd" min="20" max="120" step="5" value="${Math.round(S.printSpeed ?? 55)}"><b class="mono">${Math.round(S.printSpeed ?? 55)} mm/s</b></label>`;
 }
 
 export function renderTopBarHtml(S, steps) {
@@ -123,7 +123,7 @@ export function renderTopBarHtml(S, steps) {
 
 export function renderGuideHtml(S, steps) {
   const st = steps[S.step], mKey = getActiveModeKey(S), pred = PREDICTIONS[mKey] || PREDICTIONS[S.station];
-  const pick = S.diagPick[mKey], phs = STATION_PHASES[S.station] || [];
+  const pick = S.diagPick[mKey], phs = STATION_PHASES[mKey] || STATION_PHASES[S.station] || [];
   const progPct = Math.max(0, Math.min(100, Math.round((S.prog || 0) * 100)));
   return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h2 class="vl-gt">${st.title}</h2><p class="vl-gb">${st.body}</p></div>
     <div class="vl-diag"><div class="vl-diag-q">${pred.prompt}</div>
@@ -131,7 +131,7 @@ export function renderGuideHtml(S, steps) {
       ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
     <div class="vl-ctrls">
       <div class="vl-phases">${phs.map(([lb], i) => `<button class="vl-phbtn" data-phidx="${i}">${lb}</button>`).join('')}</div>
-      <label class="vl-slrow">Tiến trình <input type="range" id="slProg" min="0" max="100" value="${progPct}"><b class="mono">${progPct}%</b></label>
+      <label class="vl-slrow"><span>Tiến trình</span><input type="range" id="slProg" min="0" max="100" value="${progPct}"><b class="mono">${progPct}%</b></label>
       ${renderContextControls(S)}
       <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy 3D'}</button>
         <button class="vl-btn" data-a="cycle_spd" title="Đổi tốc độ tua chậm">⏱ ×${+(S.speed || 1).toFixed(2)}</button>

@@ -140,9 +140,16 @@ for (const f of fs.readdirSync(HERE)) {
   const lines = fs.readFileSync(path.join(HERE, f), 'utf8').split(/\r?\n/).length;
   assert.ok(lines <= 200, `File ${f} vượt giới hạn 200 dòng: ${lines} dòng`);
 }
+const gifOut = path.join(REPO, 'cong-nghe', 'he-thong-truyen-luc', 'bo-vi-sai-3d-10s.gif');
+const mp4Out = path.join(REPO, 'cong-nghe', 'he-thong-truyen-luc', 'bo-vi-sai-3d-12s.mp4');
+assert.ok(fs.existsSync(gifOut) && fs.statSync(gifOut).size > 5_000_000, 'Thiếu bo-vi-sai-3d-10s.gif');
+assert.ok(fs.existsSync(mp4Out) && fs.statSync(mp4Out).size > 2_000_000, 'Thiếu bo-vi-sai-3d-12s.mp4');
+const diffGifHtml = renderDrvPanelHtml({step: 4, station: 'differential', tab: 'diagram', diffMode: 'left', diffMedia: 'gif', rpm: 2200, loadPct: 60, clutchPct: 0, cardanDeg: 14, gradePct: 12, prog: 0.35, gear: '2', diagPick: {}, hist: []});
+const diffMp4Html = renderDrvPanelHtml({step: 4, station: 'differential', tab: 'diagram', diffMode: 'left', diffMedia: 'mp4', rpm: 2200, loadPct: 60, clutchPct: 0, cardanDeg: 14, gradePct: 12, prog: 0.35, gear: '2', diagPick: {}, hist: []});
+assert.ok(diffGifHtml.includes('bo-vi-sai-3d-10s.gif') && diffMp4Html.includes('bo-vi-sai-3d-12s.mp4'));
 const outHtml = path.join(REPO, 'cong-nghe', 'he-thong-truyen-luc', 'index.html');
 assert.ok(fs.existsSync(outHtml), 'Chưa xuất bản cong-nghe/he-thong-truyen-luc/index.html');
 const html = fs.readFileSync(outHtml, 'utf8');
-assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026d') && html.includes('favicon.ico?v=vtt2026') && html.includes('https://mon-cong-nghe-thpt.netlify.app/cong-nghe/he-thong-truyen-luc/'));
+assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026d') && html.includes('favicon.ico?v=vtt2026') && html.includes('https://bios597407.github.io/mon-cong-nghe/cong-nghe/he-thong-truyen-luc/'));
 console.log('  ✓ Cỡ chữ ≥ 11.5px, mọi file ≤ 200 dòng, runSelfCheck() 6/6 & Gói HTML đạt chuẩn MASTER.md');
 console.log('\nKẾT QUẢ: 5/5 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 5 (v2026-25) ĐẠT 100%');

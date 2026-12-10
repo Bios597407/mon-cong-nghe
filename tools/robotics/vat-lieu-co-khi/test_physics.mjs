@@ -9,6 +9,7 @@ import {STATION_PHASES, PART_INFO, PREDICTIONS, CHALLENGES, CLASSROOM_CASES} fro
 import {tensileState, buildStressCurve, forgeState, castState, corrosionState, smartBendState, probeMystery, evaluateChoice} from './physics.js';
 import {MYSTERY_POOL, audio, createMysteryCase, runMysteryProbe, checkMysteryGuess} from './forensics_audio.js';
 import {buildLab, anchorOf} from './lab3d.js';
+import {runMaterialMechanical3DAudit} from './audit_mech_mat.mjs';
 import {getMaterialCallouts} from './callouts3d.js';
 import {renderAnalysisHtml, renderInspectorHtml, updateLiveMatDom} from './analysis_panel.js';
 import {STEPS, runSelfCheck} from './curriculum.js';
@@ -83,39 +84,9 @@ test('Đầy đủ 6 Tab: Đồ thị 2 chấm A/B + Auto-Scale 80 MPa, Cây ph�
   }
 });
 
-test('Kiểm toán Hình học 3D Box3 = 0,000 mm: 0 khe hở mẫu kéo, Tia rót thẳng đứng, Không nhiễm đen ngọn lửa & Kệ 12 mẫu', () => {
+test('Kiểm toán Hình học 3D Box3 = 0,000 mm: 5 trạm, 0 khe hở mẫu kéo, Không nhiễm đen ngọn lửa & Kệ 12 mẫu', () => {
   const lab = buildLab();
-  // 1. Mẫu kéo khi chưa đứt (cao_su p=0.9): neckB.max.y === neckT.min.y khít 0,000 mm!
-  lab.update({matId: 'cao_su', compareId: 'thep_c45', twin: false, mystery: false, station: 'tensile', prog: 0.9, tempC: 25}, 1.0);
-  lab.root.updateMatrixWorld(true);
-  const stT = lab.root.children[2].children[0];
-  const bNB = new THREE.Box3().setFromObject(stT.children[6]), bNT = new THREE.Box3().setFromObject(stT.children[7]);
-  assert.ok(Math.abs(bNB.max.y - bNT.min.y) < 1e-5, `Mẫu kéo chưa đứt bị hở khe: ${Math.abs(bNB.max.y - bNT.min.y)}`);
-
-  // 2. Sau khi Gang đứt (p=0.4 vs p=0.9): chiều cao neckB không đổi!
-  lab.update({matId: 'gang_xam', twin: false, station: 'tensile', prog: 0.4, tempC: 25}, 1.0);
-  lab.root.updateMatrixWorld(true);
-  const hBroken1 = new THREE.Box3().setFromObject(stT.children[6]).getSize(new THREE.Vector3()).y;
-  lab.update({matId: 'gang_xam', twin: false, station: 'tensile', prog: 0.9, tempC: 25}, 1.0);
-  lab.root.updateMatrixWorld(true);
-  const hBroken2 = new THREE.Box3().setFromObject(stT.children[6]).getSize(new THREE.Vector3()).y;
-  assert.ok(Math.abs(hBroken1 - hBroken2) < 1e-6, 'Nửa mẫu đã đứt không được tự dãn dài thêm');
-
-  // 3. Chống nhiễm màu đen #231f1e từ Nhựa nhiệt rắn sang Ngọn lửa đèn khò Trạm 5!
-  lab.update({matId: 'nhua_nhiet_ran', twin: false, station: 'cast', prog: 0.85, tempC: 260}, 1.0);
-  lab.update({matId: 'nitinol', twin: false, station: 'smart', prog: 0.6, tempC: 72}, 1.0);
-  const flameMesh = lab.root.children[2].children[4].children[7]; // flame
-  assert.equal(flameMesh.material.color.getHexString(), 'ff6a1a', 'Ngọn lửa đèn khò phải luôn đỏ cam #ff6a1a');
-
-  // 4. Mọi trạm 1..5 & Kệ 12 mẫu đều chạm khít mặt bàn y = 0.0280 m (sai số < 0,5 mm)!
-  const bTray = new THREE.Box3().setFromObject(lab.root.children[1]);
-  assert.ok(Math.abs(bTray.min.y - 0.028) < 0.001 && bTray.min.x > -0.40 && bTray.max.x < 0.40);
-  for (const [idx, st] of ['tensile', 'forge', 'cast', 'corrode', 'smart'].entries()) {
-    lab.update({matId: 'thep_c45', compareId: 'hop_kim_dong', twin: true, mystery: false, station: st, prog: 0.5, tempC: 65, inspKey: 'de_ren'}, 1.0);
-    lab.root.updateMatrixWorld(true);
-    const bSt = new THREE.Box3().setFromObject(lab.root.children[2].children[idx]);
-    assert.ok(Math.abs(bSt.min.y - 0.028) < 0.001, `Trạm ${st} lệch mặt bàn 0.0280 m: min.y=${bSt.min.y.toFixed(5)}`);
-  }
+  runMaterialMechanical3DAudit(lab);
   assert.equal(anchorOf('tensile', 'hop_kim_dong', true).length, 3);
 });
 
@@ -126,7 +97,7 @@ test('8 bài toán Kỹ sư, runSelfCheck(), giới hạn nghiêm ngặt ≤ 200
   for (const f of fs.readdirSync(HERE).filter((x) => /\.(js|mjs)$/.test(x))) {
     const src = fs.readFileSync(path.join(HERE, f), 'utf8'), lines = src.split(/\r?\n/).length;
     assert.ok(lines <= 200, `${f} vượt 200 dòng (${lines})`);
-    const small = [...src.matchAll(/font-size[:="']+\s*([0-9.]+)/g)].filter((m) => parseFloat(m[1]) < 11.5);
+    const small = [...src.matchAll(/(?:font-size|font)\s*[:=]["']?\s*([0-9.]+)\s*(?:px)?/g)].filter((m) => parseFloat(m[1]) < 11.5);
     assert.equal(small.length, 0, `${f} có font-size < 11.5px`);
   }
   assert.ok(fs.existsSync(OUT_HTML));

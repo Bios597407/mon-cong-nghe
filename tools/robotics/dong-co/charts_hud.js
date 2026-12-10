@@ -114,3 +114,74 @@ export function createPVIndicator(svg, W, H, colors) {
     },
   };
 }
+
+export function createValvePressureHud(svg, W, H, colors) {
+  svg.innerHTML = '';
+  const pad = {l: 10, r: 10, t: 20, b: 18};
+  const gw = W - pad.l - pad.r;
+  const gh = H - pad.t - pad.b;
+  const xAt = (deg) => pad.l + (deg / 720) * gw;
+  const yLift = (v) => pad.t + gh - v * gh * 0.62;
+  const yPres = (pNorm) => pad.t + gh - Math.min(1, pNorm) * gh * 0.78;
+
+  const bg = svgEl('rect', {x: 0, y: 0, width: W, height: H, rx: 4, fill: colors.chart, stroke: colors.line});
+  svg.appendChild(bg);
+  for (let i = 1; i < 4; i++) {
+    const x = xAt(i * 180).toFixed(1);
+    svg.appendChild(svgEl('line', {x1: x, y1: pad.t, x2: x, y2: pad.t + gh, stroke: colors.line, 'stroke-dasharray': '3,3'}));
+  }
+  const labels = [['Nạp', 90], ['Nén', 270], ['Nổ', 450], ['Thải', 630]];
+  for (const [txt, deg] of labels) {
+    const t = svgEl('text', {
+      x: xAt(deg).toFixed(1), y: H - 5, 'text-anchor': 'middle',
+      'font-size': '11.5', 'font-weight': '600', fill: '#475569', 'font-family': 'Be Vietnam Pro,system-ui,sans-serif',
+    });
+    t.textContent = txt;
+    svg.appendChild(t);
+  }
+  const pIn = svgEl('path', {d: 'M0 0', fill: 'none', stroke: '#2563eb', 'stroke-width': '1.8'});
+  const pEx = svgEl('path', {d: 'M0 0', fill: 'none', stroke: '#e3562a', 'stroke-width': '1.8'});
+  const pGas = svgEl('path', {d: 'M0 0', fill: 'none', stroke: '#b45309', 'stroke-width': '2'});
+  const cur = svgEl('line', {x1: pad.l, y1: pad.t, x2: pad.l, y2: pad.t + gh, stroke: '#18202c', 'stroke-width': '1.5'});
+  const dot = svgEl('circle', {cx: pad.l, cy: pad.t + gh, r: 4, fill: '#b45309', stroke: '#fff', 'stroke-width': '1.5'});
+  const leg = svgEl('text', {
+    x: W - 8, y: 13, 'text-anchor': 'end', 'font-size': '11.5', 'font-weight': '700',
+    fill: '#475569', 'font-family': 'Be Vietnam Pro,system-ui,sans-serif',
+  });
+  leg.textContent = 'Nạp · Thải · Áp suất';
+  svg.append(pIn, pEx, pGas, cur, dot, leg);
+
+  let key = '';
+  return {
+    update(psi, real, eps, spark, knock, pressureFn, liftInFn, liftExFn) {
+      const k = `${real}-${eps.toFixed(1)}-${spark}-${knock}`;
+      if (k !== key) {
+        key = k;
+        let dI = '', dE = '', dP = '', maxP = 1;
+        const pts = [];
+        for (let a = 0; a <= 720; a += 12) {
+          const p = pressureFn(a);
+          if (p > maxP) maxP = p;
+          pts.push([a, liftInFn(a, real), liftExFn(a, real), p]);
+        }
+        pts.forEach(([a, li, le, p], idx) => {
+          const cmd = idx ? 'L' : 'M';
+          const x = xAt(a).toFixed(1);
+          dI += `${cmd}${x},${yLift(li).toFixed(1)}`;
+          dE += `${cmd}${x},${yLift(le).toFixed(1)}`;
+          dP += `${cmd}${x},${yPres(p / maxP).toFixed(1)}`;
+        });
+        pIn.setAttribute('d', dI);
+        pEx.setAttribute('d', dE);
+        pGas.setAttribute('d', dP);
+      }
+      const x = xAt(((psi % 720) + 720) % 720).toFixed(1);
+      cur.setAttribute('x1', x);
+      cur.setAttribute('x2', x);
+      let maxP = 1;
+      for (let a = 340; a <= 420; a += 10) maxP = Math.max(maxP, pressureFn(a));
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', yPres(pressureFn(psi) / maxP).toFixed(1));
+    },
+  };
+}

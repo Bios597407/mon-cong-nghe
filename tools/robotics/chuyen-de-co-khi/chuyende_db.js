@@ -12,11 +12,35 @@ export const STATION_PHASES = {
     ['Tay quay xoay 54°', {projMode: 'hyd_arm', prog: 0.80}],
     ['Sát khuẩn H4.2a/b', {projMode: 'sanitizer_pedal', pedalPct: 88}],
   ],
+  hyd_arm: [
+    ['Hạ & Mở ngàm', {projMode: 'hyd_arm', prog: 0.12}],
+    ['Khép bánh răng gắp', {projMode: 'hyd_arm', prog: 0.42}],
+    ['Tay quay xoay 54°', {projMode: 'hyd_arm', prog: 0.80}],
+    ['Chuyển sang 1B', {projMode: 'sanitizer_pedal', pedalPct: 88}],
+  ],
+  sanitizer_pedal: [
+    ['Chờ (Lò xo đóng)', {projMode: 'sanitizer_pedal', pedalPct: 0}],
+    ['Bắt đầu ép vòi', {projMode: 'sanitizer_pedal', pedalPct: 55}],
+    ['Phun sát khuẩn', {projMode: 'sanitizer_pedal', pedalPct: 90}],
+    ['Đòn bẩy đôi H4.2a', {projMode: 'sanitizer_pedal', pedalLink: 'lever', pedalPct: 88}],
+  ],
   cd2_cnc: [
     ['N10–20 Thay dao ATC', {cncMode: 'mill_3axis', prog: 0.14}],
     ['N40–60 Phay bậc rãnh', {cncMode: 'mill_3axis', prog: 0.52}],
     ['N70 Phay cung G02', {cncMode: 'mill_3axis', prog: 0.80}],
     ['Tiện trục bậc X–Z', {cncMode: 'lathe_revolve', prog: 0.64}],
+  ],
+  mill_3axis: [
+    ['N10–20 Thay dao ATC', {cncMode: 'mill_3axis', prog: 0.14}],
+    ['N40–50 Phay rãnh X', {cncMode: 'mill_3axis', prog: 0.52}],
+    ['N60–70 Phay cung G02', {cncMode: 'mill_3axis', prog: 0.80}],
+    ['N80 Rút dao M30', {cncMode: 'mill_3axis', prog: 0.98}],
+  ],
+  lathe_revolve: [
+    ['N10–20 Gốc W & G95', {cncMode: 'lathe_revolve', prog: 0.12}],
+    ['N30–40 Tiện trụ Ø36', {cncMode: 'lathe_revolve', prog: 0.42}],
+    ['N60–70 Tiện bậc Ø24', {cncMode: 'lathe_revolve', prog: 0.84}],
+    ['N80 Chích rãnh M30', {cncMode: 'lathe_revolve', prog: 0.98}],
   ],
   cd3_print3d: [
     ['3A · Đùn sợi FDM', {printMode: 'fdm', prog: 0.58}],

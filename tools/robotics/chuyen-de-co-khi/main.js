@@ -99,7 +99,7 @@ $('vl').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeInsp') { S.inspKey = null; renderInspector(); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
-  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); S.auto = false; scn.setView(getActiveModeKey(S)); cdAudio.click(); syncAll(); } return; }
+  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[getActiveModeKey(S)] || STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); S.auto = false; scn.setView(getActiveModeKey(S)); cdAudio.click(); syncAll(); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderCdPanelHtml(S); return; }
   if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('cd11:layout', S.layout); } catch {} applyLayout(); syncAll(); return; }
   if (b.dataset.a === 'cycle_spd') { S.speed = S.speed === 1 ? 0.5 : S.speed === 0.5 ? 0.25 : 1; $('guide').innerHTML = renderGuideHtml(S, STEPS); return; }
@@ -135,7 +135,7 @@ $('vl').addEventListener('input', (e) => {
   else if (id === 'slF1') S.handForceN = v;
   else if (id === 'slPedal') { S.pedalPct = v; S.auto = false; if (v > 65) cdAudio.pedalSpray(); }
   else if (id === 'slRpm') S.spindleRpm = v;
-  else if (id === 'slFeed') S.feedMmMin = v;
+  else if (id === 'slFeed') S.feedMmMin = v; else if (id === 'slLatheF') S.latheFeedRev = v / 100;
   else if (id === 'slLayerH') S.layerHmm = v / 100;
   else if (id === 'slInfill') S.infillPct = v;
   else if (id === 'slPrSpd') S.printSpeed = v;

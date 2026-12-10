@@ -6,20 +6,20 @@ export const CALLOUT_CSS = `
 .vl-banner.on{border-color:#f97316;background:rgba(255,247,237,.95)}.vl-banner.on b{color:#c2410c}
 .vl-banner.bad{border-color:#ef4444;background:rgba(254,242,242,.96)}.vl-banner.bad b,.vl-banner.bad span{color:#991b1b}
 .vl-call-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-.vl-call{position:absolute;z-index:4;text-align:left;padding:3px 7px;border-radius:7px;border:.5px solid rgba(15,23,42,.16);background:rgba(255,255,255,.92);backdrop-filter:blur(6px);box-shadow:0 2px 8px -4px rgba(15,23,42,.28);max-width:192px}
+.vl-call{position:absolute;z-index:4;text-align:left;padding:3px 7px;border-radius:7px;border:.5px solid rgba(15,23,42,.16);background:rgba(255,255,255,.92);backdrop-filter:blur(6px);box-shadow:0 2px 8px -4px rgba(15,23,42,.28);max-width:214px}
 .vl-call:hover{border-color:#0284c7;background:#fff}
-.vl-call b{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:176px}
+.vl-call b{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:198px}
 .vl-call b i{width:5px;height:5px;border-radius:50%;background:#475569;flex:none}
-.vl-call .s{display:block;font-size:11.5px;color:#64748b;padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:176px}
+.vl-call .s{display:block;font-size:11.5px;color:#64748b;padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:198px}
 .vl-call.on{border-color:#ea580c}.vl-call.on b i{background:#ea580c}.vl-call.on .s{color:#c2410c;font-weight:600}
 .vl-call.ok{border-color:#16a34a}.vl-call.ok b i{background:#16a34a}.vl-call.ok .s{color:#15803d;font-weight:600}
 .vl-call.bad{border-color:#dc2626;background:rgba(254,242,242,.96)}.vl-call.bad b i{background:#dc2626}.vl-call.bad b,.vl-call.bad .s{color:#b91c1c;font-weight:700}
 .vl-call.hi{outline:2px solid #0284c7;outline-offset:1px}
-.vl-stage.compact-call .vl-call{max-width:144px;padding:2px 6px}
-.vl-stage.compact-call .vl-call b,.vl-stage.compact-call .vl-call .s{max-width:130px}
+.vl-stage.compact-call .vl-call{max-width:162px;padding:2px 6px}
+.vl-stage.compact-call .vl-call b,.vl-stage.compact-call .vl-call .s{max-width:148px}
 .vl-stbar{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;flex-wrap:nowrap;z-index:5;pointer-events:auto;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
 .vl-stbar::-webkit-scrollbar{display:none}
-.vl-stbar .vl-chip{height:28px;padding:0 8px;border-radius:999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);font-weight:600;font-size:11.5px;color:#16181d;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
+.vl-stbar .vl-chip{height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);font-weight:600;font-size:11.5px;color:#16181d;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
 .vl-stbar .vl-chip.on{background:#0f172a;color:#fff;border-color:#0f172a}
 .vl-insp{z-index:6!important}.vl-zc{z-index:6!important}.vl-toast{z-index:7!important;top:62px!important}
 html[data-chieu] .vl-banner b{font-size:13.5px}html[data-chieu] .vl-banner span,html[data-chieu] .vl-call b,html[data-chieu] .vl-call .s{font-size:12.5px}

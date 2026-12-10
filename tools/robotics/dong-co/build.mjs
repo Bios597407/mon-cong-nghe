@@ -66,9 +66,9 @@ ${tokens}
 <meta name="theme-color" content="#FFFFFF">
 <title>${meta.title} · Bộ môn Công nghệ</title>
 <meta name="description" content="${meta.description}">
-<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:image" content="https://mon-cong-nghe-thpt.netlify.app/thu-vien/covers/dong-co.webp">
+<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:image" content="https://bios597407.github.io/mon-cong-nghe/thu-vien/covers/dong-co.webp">
 <meta property="og:title" content="${meta.title}"><meta property="og:description" content="${meta.description}">
-<link rel="canonical" href="https://mon-cong-nghe-thpt.netlify.app/cong-nghe/dong-co-4-ki/">
+<link rel="canonical" href="https://bios597407.github.io/mon-cong-nghe/cong-nghe/dong-co-4-ki/">
 ${stdCss}
 ${vtCss}
 ${vtJs}

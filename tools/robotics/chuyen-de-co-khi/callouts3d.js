@@ -52,9 +52,9 @@ export function getCdCallouts(S) {
       bannerTitle: `CHUYÊN ĐỀ 2B · MÁY TIỆN CNC 2 TRỤC X–Z & ĐẦU REVOLVE (${c.blk.n}: ${c.blk.cmd})`,
       bannerDetail: `Tọa độ tiện X–Z (G95): Đường kính X = Ø${vn(c.latheXdiaMm, 1)} mm · Dọc trục Z = ${vn(c.latheZmm, 1)} mm | Vc = ${vn(c.vcMmin, 1)} m/ph`,
       items: [
-        {pos: [-0.155, 0.20, 0.02], side: 'L', title: '(2,3) Ụ trước, Mâm cặp & Ụ động', sub: `Kẹp 3 chấu · ${c.nRpm} vg/ph`, tone: 'on', part: 'mam_cap_tien'},
-        {pos: [0.02, 0.12, -0.06], side: 'L', title: '(1) Thân băng nghiêng 35° (H7.2)', sub: '2 sống trượt Z & vít me Encoder', tone: '', part: 'than_bang_nghieng'},
-        {pos: [-0.02, 0.22, -0.04], side: 'R', title: '(4,6) Bàn X–Z & Đầu Revolve', sub: `Dao tiện #${c.turretSlot} chạm khít phôi`, tone: c.cutting ? 'on' : 'ok', part: 'dau_revolve_6'},
+        {pos: [-0.155, 0.20, 0.02], side: 'L', title: '(2,3) Mâm cặp & Ụ động', sub: `Kẹp 3 chấu · ${c.nRpm} vg/ph`, tone: 'on', part: 'mam_cap_tien'},
+        {pos: [0.02, 0.12, -0.06], side: 'L', title: '(1) Băng nghiêng 35° (H7.2)', sub: '2 sống trượt Z & vít me', tone: '', part: 'than_bang_nghieng'},
+        {pos: [-0.02, 0.22, -0.04], side: 'R', title: '(4,6) Bàn X–Z & Đầu dao', sub: `Dao tiện #${c.turretSlot} chạm khít phôi`, tone: c.cutting ? 'on' : 'ok', part: 'dau_revolve_6'},
         {pos: [0.25, 0.22, 0.13], side: 'R', title: '(5) Bảng điều khiển Tiện X–Z', sub: `Chạy dao F = ${vn(c.feedPerRev, 2)} mm/vg`, tone: 'ok', part: 'bang_dieu_khien'},
       ],
     };

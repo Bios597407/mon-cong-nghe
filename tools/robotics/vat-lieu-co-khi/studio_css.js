@@ -95,11 +95,12 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
   .vl.l-3d{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "stage" "guide"}.vl.l-3d .vl-paper{display:none}
   .vl.l-a4{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "paper" "guide"}.vl.l-a4 .vl-stage{display:none}
 }
-@media (min-width:1000px) and (max-height:780px){
-  .vl{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tabs tabs tabs" "stage paper guide"}
-  .vl.l-3d{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"tabs tabs" "stage guide"}
-  .vl.l-a4{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"tabs tabs" "paper guide"}
-  .vl-guide{max-height:none;grid-template-columns:minmax(0,1fr);align-content:start;padding:10px 12px}
+@media (min-width:901px) and (max-height:780px){
+  .vl{gap:6px;padding:6px 10px 8px}
+  .vl-stage{min-height:220px}
+  .vl-guide{max-height:212px;padding:7px 12px;gap:8px 12px;align-items:center}
+  .vl-gb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+  .vl-dopt{padding:4px 7px;font-size:11.5px}
 }
 @media (max-width:900px){
   html,body{overflow:auto!important}.vl{position:relative;top:auto;bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 54svh auto auto;grid-template-areas:"tabs" "stage" "paper" "guide";padding:calc(var(--bg-bar,48px) + 8px) 10px calc(84px + env(safe-area-inset-bottom))}

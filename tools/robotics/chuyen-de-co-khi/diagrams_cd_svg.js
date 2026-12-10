@@ -9,7 +9,7 @@ export function renderCdDiagramSvg(S) {
     const p = computeProjectState(S);
     if (p.mode !== 'sanitizer_pedal') {
       const w1 = 56, w2 = Math.round(56 * p.ratioD);
-      const dh1 = Math.round(p.liftU * 48), h1 = 94 - dh1, h2 = Math.round(48 + (dh1 * w1) / w2);
+      const dh1 = Math.round(p.liftU * 40), h1 = 84 - dh1, h2 = Math.round(42 + (dh1 * w1) / w2);
       const x2Mid = 264 + Math.round(w2 / 2);
       return `<svg class="vl-svg" viewBox="0 0 680 315" aria-label="Sơ đồ Nguyên lí Thủy lực Pascal Hình 4.1 & Tay gắp Hình 4.2-4.4">
         <defs><marker id="pArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#0284c7"/></marker></defs>
@@ -23,20 +23,20 @@ export function renderCdDiagramSvg(S) {
         <line x1="420" y1="52" x2="454" y2="52" stroke="#0284c7" stroke-width="2.2" marker-end="url(#pArr)"/>
         <rect x="458" y="36" width="202" height="32" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
         <text x="559" y="57" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">3. Xi-lanh chấp hành (A₂)</text>
-        <rect x="64" y="138" width="${w1}" height="118" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
-        <rect x="66" y="${254 - h1}" width="${w1 - 4}" height="${h1}" fill="#38bdf8" opacity="0.68"/>
-        <rect x="66" y="${245 - h1}" width="${w1 - 4}" height="9" fill="#0f172a"/><rect x="88" y="${192 - h1}" width="8" height="53" fill="#64748b"/>
-        <rect x="78" y="${186 - h1}" width="28" height="7" rx="2" fill="#0284c7"/>
-        <text x="92" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">F₁ = ${p.F1} N ↓ (D₁=${p.D1}mm)</text>
-        <text x="92" y="107" text-anchor="middle" font-size="11.5" fill="#0369a1">s₁ = ${vn(p.s1LiftMm, 1)} mm</text>
-        <rect x="${64 + w1}" y="236" width="${200 - w1}" height="16" fill="#38bdf8" opacity="0.68" stroke="#334155" stroke-width="1.6"/>
-        <rect x="264" y="138" width="${w2}" height="118" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
-        <rect x="266" y="${254 - h2}" width="${w2 - 4}" height="${h2}" fill="#fb923c" opacity="0.74"/>
-        <rect x="266" y="${245 - h2}" width="${w2 - 4}" height="9" fill="#0f172a"/>
-        <rect x="${x2Mid - 5}" y="${198 - h2}" width="10" height="47" fill="#64748b"/>
-        <rect x="${x2Mid - 22}" y="${190 - h2}" width="44" height="8" rx="2" fill="#ea580c"/>
-        <text x="${x2Mid}" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">↑ F₂ = ${vn(p.F2, 1)} N (D₂=${vn(p.D2, 1)}mm)</text>
-        <text x="${x2Mid}" y="107" text-anchor="middle" font-size="11.5" fill="#c2410c">s₂ = ${vn(p.s2LiftMm, 1)} mm</text>
+        <rect x="64" y="146" width="${w1}" height="112" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+        <rect x="66" y="${256 - h1}" width="${w1 - 4}" height="${h1}" fill="#38bdf8" opacity="0.68"/>
+        <rect x="66" y="${247 - h1}" width="${w1 - 4}" height="9" fill="#0f172a"/><rect x="88" y="${221 - h1}" width="8" height="26" fill="#64748b"/>
+        <rect x="78" y="${215 - h1}" width="28" height="7" rx="2" fill="#0284c7"/>
+        <text x="92" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">F₁ = ${p.F1} N ↓ (D₁=${p.D1}mm)</text>
+        <text x="92" y="101" text-anchor="middle" font-size="11.5" fill="#0369a1">s₁ = ${vn(p.s1LiftMm, 1)} mm</text>
+        <rect x="${64 + w1}" y="238" width="${200 - w1}" height="16" fill="#38bdf8" opacity="0.68" stroke="#334155" stroke-width="1.6"/>
+        <rect x="264" y="146" width="${w2}" height="112" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+        <rect x="266" y="${256 - h2}" width="${w2 - 4}" height="${h2}" fill="#fb923c" opacity="0.74"/>
+        <rect x="266" y="${247 - h2}" width="${w2 - 4}" height="9" fill="#0f172a"/>
+        <rect x="${x2Mid - 5}" y="${221 - h2}" width="10" height="26" fill="#64748b"/>
+        <rect x="${x2Mid - 22}" y="${215 - h2}" width="44" height="8" rx="2" fill="#ea580c"/>
+        <text x="${x2Mid}" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">↑ F₂ = ${vn(p.F2, 1)} N (D₂=${vn(p.D2, 1)}mm)</text>
+        <text x="${x2Mid}" y="101" text-anchor="middle" font-size="11.5" fill="#c2410c">s₂ = ${vn(p.s2LiftMm, 1)} mm</text>
         <text x="200" y="286" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Áp suất p = ${vn(p.pKpa, 1)} kPa · Thể tích A₁s₁ = A₂s₂ = ${vn(p.volSlaveMm3 / 1000, 2)} cm³</text>
         <rect x="404" y="88" width="258" height="206" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
         <text x="418" y="112" font-size="12" font-weight="700" fill="#0f172a">Chuẩn cơ khí Hình 4.2–4.4:</text>

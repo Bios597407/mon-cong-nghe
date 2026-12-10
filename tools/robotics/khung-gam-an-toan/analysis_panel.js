@@ -88,7 +88,7 @@ export function renderStationSlidersHtml(S) {
   const row = (label, id, min, max, step, val, txt, bad = false) => `<div class="vl-slrow"><span>${label}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b class="mono" style="${bad ? 'color:#dc2626' : ''}">${txt}</b></div>`;
   if (S.station === 'wheel_tire') {
     const tMm = +(S.treadMm ?? 7.2);
-    return row('Áp suất lốp', 'slTire', 1.4, 3.0, 0.05, S.tireBar, `${(+S.tireBar).toFixed(2)} b`, S.tireBar < 1.85) + row('Độ sâu gai (TWI)', 'slTread', 1.0, 8.0, 0.2, tMm, `${tMm.toFixed(1)} mm`, tMm <= 1.65);
+    return row('Áp suất lốp', 'slTire', 1.4, 3.0, 0.05, S.tireBar, `${(+S.tireBar).toFixed(2).replace('.', ',')} bar`, S.tireBar < 1.85) + row('Độ sâu gai (TWI)', 'slTread', 1.0, 8.0, 0.2, tMm, `${tMm.toFixed(1).replace('.', ',')} mm`, tMm <= 1.65);
   }
   if (S.station === 'suspension') {
     const pPct = Math.round(((S.prog ?? 0.25) % 1) * 100);
@@ -103,12 +103,12 @@ export function renderStationSlidersHtml(S) {
       return row('Tốc độ thử phanh', 'slSpeed', 40, 100, 5, S.speedKmh, `${S.speedKmh} km/h`) + row('Tiến trình sa bàn', 'slProg', 0, 100, 1, pPct, `${pPct}%`);
     }
     const bar = +(S.airTankBar ?? 8.4);
-    return row('Bàn đạp phanh khí', 'slBrake', 0, 100, 1, S.brakePct, `${S.brakePct}%`) + row('Áp suất bình khí', 'slAirBar', 5.0, 10.0, 0.2, bar, `${bar.toFixed(1)} b`);
+    return row('Bàn đạp phanh khí', 'slBrake', 0, 100, 1, S.brakePct, `${S.brakePct}%`) + row('Áp suất bình khí', 'slAirBar', 5.0, 10.0, 0.2, bar, `${bar.toFixed(1).replace('.', ',')} bar`);
   }
   const es = computeElecSafetyState(S);
   if (es.mode === 'bendix_supply') {
     return row('Tua máy (Khi nổ ON)', 'slEngRpm', 800, 3600, 100, es.engRpm, `${es.engRpm} v/p`)
-      + row('Điện áp Ắc quy nghỉ', 'slBattNom', 9.6, 12.8, 0.2, es.battNom, `${es.battNom.toFixed(1)} V`, es.weakBatt);
+      + row('Điện áp Ắc quy nghỉ', 'slBattNom', 9.6, 12.8, 0.2, es.battNom, `${es.battNom.toFixed(1).replace('.', ',')} V`, es.weakBatt);
   }
   if (es.mode === 'ext_lights') return row('Độ tối đường (Ngày→Đêm)', 'slNight', 0, 100, 5, es.nightPct, `${es.nightPct}%`);
   if (es.mode === 'cockpit_srs') {

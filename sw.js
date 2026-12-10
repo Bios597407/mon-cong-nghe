@@ -1,11 +1,14 @@
 // Service Worker Offline 100% — Học liệu Mô phỏng 3D Trường THPT Võ Trường Toản
-const CACHE = 'vtt-cong-nghe-v2026-29';
+const CACHE = 'vtt-cong-nghe-v2026-30';
 const CORE = [
   './',
   './index.html',
+  './dieu-khien/index.html',
   './favicon.ico?v=vtt2026',
   './design/logo/logo-vtt.png?v=vtt2026',
   './design/logo/favicon-32.png?v=vtt2026',
+  './design/logo/apple-touch-icon.png?v=vtt2026',
+  './design/logo/mark.png',
   './design-system/mon-cong-nghe/tokens.css',
   './shell/dist/bg-shell.min.js?v=vtt2026d',
   './shell/vendor/qrcode.js',
@@ -23,9 +26,22 @@ const CORE = [
   './design/fonts/jetbrains-mono-latin-600-normal.woff2',
   './design/fonts/jetbrains-mono-vietnamese-600-normal.woff2',
 ];
+const EXTRA_LABS = [
+  './cong-nghe/hinh-chieu-vuong-goc/index.html',
+  './cong-nghe/vat-lieu-co-khi/index.html',
+  './cong-nghe/gia-cong-co-khi/index.html',
+  './cong-nghe/day-chuyen-tu-dong/index.html',
+  './cong-nghe/dong-co-4-ki/index.html',
+  './cong-nghe/he-thong-dong-co/index.html',
+  './cong-nghe/he-thong-truyen-luc/index.html',
+  './cong-nghe/he-thong-truyen-luc/bo-vi-sai-3d-10s.gif',
+  './cong-nghe/he-thong-truyen-luc/bo-vi-sai-3d-12s.mp4',
+  './cong-nghe/khung-gam-an-toan/index.html',
+  './cong-nghe/chuyen-de-co-khi/index.html',
+];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).catch(() => {}).then(() => Promise.all(EXTRA_LABS.map((u) => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -55,12 +71,12 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('message', (e) => {
   const d = e.data || {}, port = e.ports && e.ports[0];
   const dir = String(d.dir || '').replace(/^\/+/, '').replace(/\/?$/, '/');
+  const urls = [new URL('./' + dir + 'index.html', self.registration.scope).href];
+  if (dir === 'cong-nghe/he-thong-truyen-luc/') urls.push(new URL('./cong-nghe/he-thong-truyen-luc/bo-vi-sai-3d-10s.gif', self.registration.scope).href, new URL('./cong-nghe/he-thong-truyen-luc/bo-vi-sai-3d-12s.mp4', self.registration.scope).href);
   if (d.t === 'goi' && port) {
-    const url = new URL('./' + dir + 'index.html', self.registration.scope).href;
-    caches.open(CACHE).then((c) => c.match(url)).then((hit) => port.postMessage({n: 1, con: hit ? 0 : 1, bytes: 820000}));
+    caches.open(CACHE).then((c) => Promise.all(urls.map((u) => c.match(u)))).then((hits) => port.postMessage({n: urls.length, con: hits.filter((x) => !x).length, bytes: dir === 'cong-nghe/he-thong-truyen-luc/' ? 12650000 : 820000}));
   } else if (d.t === 'luu' && port) {
-    const url = new URL('./' + dir + 'index.html', self.registration.scope).href;
-    caches.open(CACHE).then((c) => c.add(url)).then(() => port.postMessage({xong: true, done: 1, n: 1, loi: 0})).catch(() => port.postMessage({xong: true, done: 0, n: 1, loi: 1}));
+    caches.open(CACHE).then((c) => Promise.all(urls.map((u) => c.add(u)))).then(() => port.postMessage({xong: true, done: urls.length, n: urls.length, loi: 0})).catch(() => port.postMessage({xong: true, done: 0, n: urls.length, loi: 1}));
   } else if (d.t === 'prefetch' && Array.isArray(d.urls)) {
     caches.open(CACHE).then((c) => Promise.all(d.urls.map((u) => c.add(u).catch(() => {}))));
   }

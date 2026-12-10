@@ -9,6 +9,7 @@ import {renderTopBarHtml, renderInspectorHtml, renderDrvPanelHtml, updateLiveDom
 import {renderDrivetrainSvg} from './diagrams_svg.js';
 import {STUDIO_CSS} from './studio_css.js';
 import {STEPS, openPrintDrivetrainSheet, runSelfCheck} from './curriculum.js';
+import {renderModalsHtml, syncDiffModalDom} from './diff_media_ui.js';
 
 const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
 const TABS = [['diagram', '📐 Sơ đồ chuẩn 5 sách'], ['telemetry', '📈 Băng ghi Vi sai – Tốc độ'], ['quiz_a4', '🖨️ Kỹ sư & Phiếu A4']];
@@ -25,19 +26,13 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   </section>
   <section class="vl-paper vl-card" aria-label="Sơ đồ nguyên lí & Băng ghi thông số"><div class="vl-ph"><h3>Hồ sơ Nguyên lí &amp; Chẩn đoán</h3><div id="tabBar" style="display:flex;gap:4px;flex-wrap:wrap"></div></div><div class="vl-pbody" id="pBody"></div></section>
   <section class="vl-guide vl-card" id="guide"></section>
-</div>
-<div class="vl-modal" id="helpModal"><div class="vl-mcard"><h3>Hướng dẫn Thực hành Hệ thống Truyền lực 3D</h3>
-  <p style="font-size:14px;line-height:1.6;color:#334155">• <b>Nhãn gióng 3D</b>: Bấm trực tiếp vào thẻ tên hoặc chi tiết cơ khí cắt dọc để xem giải phẫu và mã hình chuẩn 5 sách SGK.<br>• <b>Thao tác nhanh</b>: Kéo trực tiếp bàn đạp ly hợp / trục then hoa trên 3D; bấm <b>🔪 Nhìn xuyên</b> để quan sát đồng tốc G1–G3 và bánh răng hành tinh vi sai bên trong.<br>• <b>Phím tắt</b>: <b>1–6</b> đổi trạm · <b>Space</b> dừng/chạy · <b>F</b> tung sự cố bắt bệnh · <b>Esc</b> góc chuẩn.</p>
-  <button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>
-<div class="vl-modal" id="vidModal"><div class="vl-mcard" style="max-width:860px;width:94vw"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><h3 style="margin:0">🎬 Video 3D Nguyên lí Bộ Vi sai (12 giây · Thuyết minh tiếng Việt)</h3><button class="vl-btn" id="closeVid">Đóng (Esc)</button></div>
-  <video id="diffVidEl" controls playsinline preload="metadata" src="./bo-vi-sai-3d-12s.mp4" style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#0f172a;display:block"></video>
-  <p style="margin:8px 0 0;font-size:12.5px;color:#475569">0–3s Truyền chuyển động · 3–6s Xe chạy thẳng (60/60 v/p) · 6–10s Vào cua trái (Vỏ 60 · Trái 40 · Phải 80 v/p, hành tinh tự quay) · 10–12s Ra khỏi cua.</p></div></div>`;
+</div>${renderModalsHtml()}`;
 
 const S = {
   step: 0, station: 'overview', prog: 0.12, auto: true, speed: 0.5, rpm: 2200, loadPct: 60,
   layoutMode: 'fr', lowRange: false, clutchPct: 0, wornDisc: false,
   gear: '2', gbMode: '3shaft', grindWarn: false, opsMode: 'manual', atGear: 'D', brakeHold: false,
-  cardanDeg: 14, bumpOn: false, badPhase: false, diffMode: 'straight', diffLock: false, gradePct: 12,
+  cardanDeg: 14, bumpOn: false, badPhase: false, diffMode: 'straight', diffLock: false, diffMedia: 'gif', gradePct: 12,
   inspKey: null, hist: Array.from({length: 14}, () => ({l: 220, r: 220})), faultIdx: 0, qIdx: 0, qPick: null, tab: 'diagram', diagPick: {},
   pan3d: false, soundOn: true, xrayOn: false, labelsOn: true,
   layout: (() => { try { return localStorage.getItem('httl:layout') || 'both'; } catch { return 'both'; } })(),
@@ -117,7 +112,8 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
   if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : DRV_QUIZ.length - 1)) % DRV_QUIZ.length; S.qPick = null; $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
   if (b.dataset.a === 'print_a4') { openPrintDrivetrainSheet(S); return; }
-  if (b.dataset.a === 'open_diff_vid') { $('vidModal').classList.add('on'); const v = $('diffVidEl'); if (v) { v.currentTime = 0; v.play().catch(() => {}); } return; }
+  if (b.dataset.dmedia) { S.diffMedia = b.dataset.dmedia; syncDiffModalDom(S, b.dataset.dmedia === 'mp4'); $('pBody').innerHTML = renderDrvPanelHtml(S); return; }
+  if (b.dataset.a === 'open_diff_vid') { $('vidModal').classList.add('on'); syncDiffModalDom(S, S.diffMedia === 'mp4'); return; }
   if (b.dataset.z) {
     if (b.dataset.z === 'in') scn.zoom(0.84); else if (b.dataset.z === 'out') scn.zoom(1.18);
     else if (b.dataset.z === 'fit') scn.setView(S.station); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return;
@@ -144,7 +140,7 @@ $('vl').addEventListener('input', (e) => {
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
 const closeVid = () => { $('vidModal').classList.remove('on'); const v = $('diffVidEl'); if (v) v.pause(); };
 $('closeVid').onclick = closeVid;
-$('vidModal').addEventListener('click', (e) => { if (e.target === $('vidModal')) closeVid(); });
+$('vidModal').addEventListener('click', (e) => { if (e.target === $('vidModal')) closeVid(); else { const dm = e.target.closest('[data-dmedia]')?.dataset.dmedia; if (dm) { S.diffMedia = dm; syncDiffModalDom(S, dm === 'mp4'); $('pBody').innerHTML = renderDrvPanelHtml(S); } } });
 
 const gl = $('gl'); let drag = null;
 gl.addEventListener('pointerdown', (e) => { gl.setPointerCapture(e.pointerId); const h = scn.pick(e.clientX, e.clientY); drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: S.pan3d || e.button === 2 || e.shiftKey, role: h?.dragRole || null, part: h?.part || ''}; gl.classList.add('drag'); });
@@ -173,7 +169,8 @@ if (window.BGShell) {
     steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask || null})), go: (i) => goStep(i), end: () => {}});
 }
 
-applyLayout(); syncAll();
+const qs = new URLSearchParams(location.search);
+applyLayout(); if (qs.get('tram') === 'vi-sai') goStep(4); else syncAll();
 let lastT = performance.now(), uiCool = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const T = now / 1000;
@@ -190,4 +187,4 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-if (new URLSearchParams(location.search).has('kiemthu')) { const r = runSelfCheck(); window.__KIEMTHU = r; toast(`KIỂM THỬ CHẶNG 5: ${r.pass}/${r.total} ĐẠT`, 'ok'); }
+if (qs.has('kiemthu')) { const r = runSelfCheck(); window.__KIEMTHU = r; toast(`KIỂM THỬ CHẶNG 5: ${r.pass}/${r.total} ĐẠT`, 'ok'); }

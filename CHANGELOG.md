@@ -2,6 +2,20 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-10] — Hoàn tất Chuỗi Đại tu 4 Đợt Toàn Hệ thống 9 Phòng Lab 3D (`v2026-30`)
+
+### Changed & Added
+- **Đợt 1 — Chuẩn hóa Shell, Phím & Tương thích Máy chiếu Lớp học `1280×720` (`tools/robotics/kit/shell_blocks.html`, `callouts_ui.js`, `index.html`, `dieu-khien/index.html`, `chuyen-de-co-khi/index.html`, `sw.js`: `vtt-cong-nghe-v2026-30`):**
+  - Tinh chỉnh responsive thanh điều hướng `.bgs-bar`, `.vl-tabs`, `.vl-call` trên toàn bộ 9 phòng Lab để 0% bị tràn ngang hay che chữ khi trình chiếu `1280×720`; bổ sung trang điều hướng nhanh `/chuyen-de-co-khi/`.
+- **Đợt 2 — Đại tu Split-Studio Phòng Lab số 5: Động cơ xăng 4 kì (`tools/robotics/dong-co/`):**
+  - Chuẩn hóa bố cục Split-Studio đồng bộ toàn hệ thống (`engine_stage.js`, `engine_panel.js`, `callouts3d.js`, `studio_css.js`, `wave_audio.js`, `charts_hud.js`, `main.js`), khóa cứng mọi module `≤ 200` dòng và nâng cấp trải nghiệm quay tay `0–720°` / tắt bugi / tháo lắp 15 cụm.
+- **Đợt 3 — Tái kiến trúc Modular 49 Module & Bản vẽ `1188×840` Lab 1: Hình chiếu vuông góc (`tools/robotics/hinh-chieu-vuong-goc/`):**
+  - Chia tách 100% các file lớn cũ thành **49 module** gọn sạch `≤ 194` dòng; nâng cấp SVG bản vẽ 2D lên `viewBox="0 0 1188 840"` (`×4` độ phân giải nét, chữ `≥ 11.5px`) kèm Ghost Preview Bước 1–2; khắc phục triệt để chồng chéo nhãn `.cv-ov` / `#pin3d` tại `1280×720`; bổ sung `audit_mech_proj.mjs` và xác thực `86/86` `?kiemthu=1`.
+- **Đợt 4 — Phủ kín `9/9` Kiểm toán Cơ học 3D (`audit_mech_*.mjs`), Hiệu ứng 3D Cắt gọt / Hàn / Nhiệt / Hologram & Tích hợp `bo-vi-sai-3d-10s.gif`:**
+  - Bổ sung 3 module kiểm toán độc lập `audit_mech_mat.mjs` (Lab 2), `audit_mech_shop.mjs` (Lab 3) và `audit_mech_auto.mjs` (Lab 4), hoàn thiện **9/9 phòng Lab** có kiểm toán hình học 3D cưỡng chế (`Box3.min.y === 0,0000 m`, `0` xung đột Euler `X+Z`/`Z+X`, khớp động học thực tế).
+  - Khử xung đột Euler `rimCut`/`shards` (Lab 2) và `sparkRing` CNC (Lab 4); bổ sung hiệu ứng 3D xung nhiệt búa rèn (`forgeGlow`), tia lửa phay/phoi xoắn khoan/chùm 6 tia lửa hồ quang hàn (Lab 3), tia lửa mài + nung đỏ phôi tôi cao tần & vòng quét Hologram Digital Twin (Lab 4).
+  - Tích hợp `cong-nghe/he-thong-truyen-luc/bo-vi-sai-3d-10s.gif` (`7.29 MB`, `960×540`, `24fps` lặp mượt `60/40/80 v/p`) qua `diff_media_ui.js` (chuyển đổi 1 chạm `GIF 10s ⇄ Video 12s`, hỗ trợ chiếu lớn Modal & deep-link `?tram=vi-sai` từ trang chủ, lưu đệm Offline 100% trong `sw.js`).
+
 ## [2026-12-08] — Đại tu Chuẩn Kỹ thuật 25 Hạng mục Phòng Lab số 9: Chuyên đề Học tập Công nghệ 11 (`v2026-29`)
 
 ### Changed & Fixed

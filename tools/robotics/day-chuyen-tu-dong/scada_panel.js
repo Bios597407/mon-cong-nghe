@@ -117,24 +117,24 @@ function renderQuizA4Tab(S) {
 export function renderStationControls(S) {
   if (S.compareMode) {
     return `<div style="display:flex;gap:4px;flex-wrap:wrap">${['Mã A·1 mẫu', 'Mã B·4 mẫu', 'Mã C·8 mẫu'].map((lb, i) => `<button class="vl-mini ${S.prodIdx === i ? 'pri' : ''}" data-prod="${i}">${lb}</button>`).join('')}</div>
-      <label class="vl-slrow">Lô hàng <input type="range" id="slLotG" min="200" max="20000" step="200" value="${S.lotSize ?? 2500}"><b class="mono">${(S.lotSize ?? 2500).toLocaleString('vi-VN')}</b></label>`;
+      <label class="vl-slrow"><span>Lô hàng</span><input type="range" id="slLotG" min="200" max="20000" step="200" value="${S.lotSize ?? 2500}"><b class="mono">${(S.lotSize ?? 2500).toLocaleString('vi-VN')}</b></label>`;
   }
   if (S.station === 'cam') {
     return `<div style="display:flex;gap:4px;flex-wrap:wrap">${CAM_PROFILES.map((c, i) => `<button class="vl-mini ${S.camIdx === i ? 'pri' : ''}" data-cam="${i}">${i === 3 ? '✨ Tự thiết kế' : esc(c.name)}</button>`).join('')}</div>
-      ${S.camIdx === 3 ? `<div class="vl-slgrid"><label class="vl-slrow">H <input type="range" id="slCLiftG" min="8" max="24" value="${Math.round(S.customLift ?? 19)}"><b class="mono">${Math.round(S.customLift ?? 19)}mm</b></label>
-        <label class="vl-slrow">Φ <input type="range" id="slCSpanG" min="110" max="310" value="${Math.round(S.customSpan ?? 200)}"><b class="mono">${Math.round(S.customSpan ?? 200)}°</b></label></div>`
-        : `<label class="vl-slrow">Tốc độ cam <input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`}`;
+      ${S.camIdx === 3 ? `<div class="vl-slgrid"><label class="vl-slrow"><span>Hành trình H</span><input type="range" id="slCLiftG" min="8" max="24" value="${Math.round(S.customLift ?? 19)}"><b class="mono">${Math.round(S.customLift ?? 19)} mm</b></label>
+        <label class="vl-slrow"><span>Góc Φ</span><input type="range" id="slCSpanG" min="110" max="310" value="${Math.round(S.customSpan ?? 200)}"><b class="mono">${Math.round(S.customSpan ?? 200)}°</b></label></div>`
+        : `<label class="vl-slrow"><span>Tốc độ cam</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`}`;
   }
   if (S.station === 'robot_line') {
     return `<div style="display:flex;gap:4px;flex-wrap:wrap">${['Mã A·Trục bậc', 'Mã B·Mặt bích', 'Mã C·Vỏ hộp'].map((lb, i) => `<button class="vl-mini ${S.prodIdx === i ? 'pri' : ''}" data-prod="${i}">${lb}</button>`).join('')}</div>
-      <label class="vl-slrow">Nhịp Robot <input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`;
+      <label class="vl-slrow"><span>Nhịp Robot</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`;
   }
   if (S.station === 'prod_flow') {
-    return `<label class="vl-slrow">Sai số phôi <input type="range" id="slTol" min="1" max="35" value="${Math.round(S.tolMm * 100)}"><b class="mono">±${S.tolMm.toFixed(2)}mm</b></label>
-      <label class="vl-slrow">Nhịp băng <input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`;
+    return `<label class="vl-slrow"><span>Sai số phôi</span><input type="range" id="slTol" min="1" max="35" value="${Math.round(S.tolMm * 100)}"><b class="mono">±${S.tolMm.toFixed(2).replace('.', ',')} mm</b></label>
+      <label class="vl-slrow"><span>Nhịp băng</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`;
   }
   if (S.station === 'cps_40') {
-    return `<label class="vl-slrow">Độ mòn dao <input type="range" id="slWear" min="5" max="98" value="${Math.round(S.wear)}"><b class="mono">${Math.round(S.wear)}%</b></label>
+    return `<label class="vl-slrow"><span>Độ mòn dao</span><input type="range" id="slWear" min="5" max="98" value="${Math.round(S.wear)}"><b class="mono">${Math.round(S.wear)}%</b></label>
       <div style="display:flex;gap:4px"><button class="vl-mini ${S.dryRunTwin ? 'pri' : ''}" data-a="toggle_dryrun">🧪 Thử Ảo CPS</button><button class="vl-mini ${S.faultM1 ? 'pri' : ''}" data-a="toggle_fault">${S.faultM1 ? '🚨 Khôi phục M1' : '⚡ Báo lỗi M1'}</button></div>`;
   }
   const cut = typeof S.workerX === 'number' ? S.workerX <= 0.112 : !!S.intrude;
@@ -163,7 +163,7 @@ export function renderGuideHtml(S, steps) {
       ${pick !== undefined ? `<div style="margin-top:4px;font-size:11.5px;font-weight:600;color:${pick === pred.ans ? '#15803d' : '#b91c1c'}">${pred.conclusion}</div>` : ''}</div>
     <div class="vl-ctrls">
       <div class="vl-phases">${phs.map(([pv, lb]) => `<button class="vl-phbtn" data-ph="${pv}">${lb}</button>`).join('')}</div>
-      <label class="vl-slrow">Chu kì <input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b class="mono">${Math.round(S.prog * 100)}%</b></label>
+      <label class="vl-slrow"><span>Chu kì</span><input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b class="mono">${Math.round(S.prog * 100)}%</b></label>
       ${renderStationControls(S)}
       <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy tự động'}</button>
         <button class="vl-btn" data-a="cycle_spd" title="Đổi tốc độ tua chậm">⏱ ×${+(S.speed || 1).toFixed(2)}</button>
