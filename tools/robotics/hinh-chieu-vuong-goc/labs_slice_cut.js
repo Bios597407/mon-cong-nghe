@@ -70,14 +70,18 @@ export function createLabsSliceCut(ctx) {
     }
   }
 
+  const saveCutLabels = () => { try { localStorage.setItem('cvg:cut-labels:v1', JSON.stringify(S.cut.labelOff)); } catch {} };
+
   function setCutLabelOff(idx, dx, dy) {
     const clamp = (v) => Math.max(-180, Math.min(180, Math.round(v * 10) / 10));
     S.cut.labelOff[S.cut.plane][idx] = [clamp(dx), clamp(dy)];
+    saveCutLabels();
     refreshSection();
   }
 
   function resetCutLabels() {
     S.cut.labelOff[S.cut.plane] = [[0, 0], [0, 0]];
+    saveCutLabels();
     refreshSection();
   }
 

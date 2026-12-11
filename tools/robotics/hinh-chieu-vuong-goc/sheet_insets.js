@@ -48,7 +48,7 @@ export function renderCutMark(el, gLines, L, cm) {
     const ly = (isV ? ty + fs * 0.35 : ty + o * uy * fs * 0.45 + fs * 0.35) + ody;
     const gl = el('g', {'data-cut-label': idx, style: 'cursor:grab'}, gm);
     el('circle', {cx: lx, cy: ly - fs * 0.32, r: fs * 0.65, fill: 'transparent'}, gl);
-    el('text', {x: lx, y: ly, fill: INK, 'font-family': "'Be Vietnam Pro',system-ui,sans-serif", 'font-size': fs, 'font-weight': 800, 'text-anchor': 'middle'}, gl).textContent = cm.code;
+    el('text', {x: lx, y: ly, fill: INK, 'font-family': "'Be Vietnam Pro',system-ui,sans-serif", 'font-size': fs, 'font-weight': 800, 'text-anchor': 'middle', 'paint-order': 'stroke', stroke: '#fffdf8', 'stroke-width': 5, 'stroke-linejoin': 'round'}, gl).textContent = cm.code;
   });
 }
 
