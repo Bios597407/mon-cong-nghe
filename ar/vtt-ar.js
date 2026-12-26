@@ -146,7 +146,8 @@ html[data-ar] .vl-zb{width:44px!important;height:44px!important}
     start = el('div', {class: 'ar-sheet', role: 'dialog', 'aria-label': 'Lớp học AR'}, `<div class="ar-in">
       <h2>Lớp học AR</h2>
       <p>Mô hình 3D hiện trên hình camera. Thầy cô và học sinh điều khiển bằng tay, giọng nói hoặc gõ lệnh.</p>
-      <div class="ar-row"><button type="button" class="ar-btn pri" data-ar="cam">Bật camera</button><button type="button" class="ar-btn" data-ar="nocam">Vào không cần camera</button><button type="button" class="ar-btn" data-ar="flip" hidden>Đổi camera trước/sau</button><button type="button" class="ar-btn" data-ar="camoff" hidden>Tắt camera</button><button type="button" class="ar-btn" data-ar="closestart">Đóng</button></div>
+      ${slug === 'dong-co-4-ki' ? '<div class="ar-row"><button type="button" class="ar-btn pri" data-ar="camtay">Cầm động cơ bằng tay</button></div><p>Trang riêng, toàn màn hình: tự tay quay trục khuỷu, bung ráp, rút bugi. Hoặc dùng AR ngay trên bài này:</p>' : ''}
+      <div class="ar-row"><button type="button" class="ar-btn${slug === 'dong-co-4-ki' ? '' : ' pri'}" data-ar="cam">Bật camera</button><button type="button" class="ar-btn" data-ar="nocam">Vào không cần camera</button><button type="button" class="ar-btn" data-ar="flip" hidden>Đổi camera trước/sau</button><button type="button" class="ar-btn" data-ar="camoff" hidden>Tắt camera</button><button type="button" class="ar-btn" data-ar="closestart">Đóng</button></div>
       <p class="ar-err" id="arErr" hidden></p>
       <ul class="ar-tay">
         <li><b>Chụm ngón cái và ngón trỏ</b>Bấm nút, chọn chi tiết. Chụm rồi kéo để xoay hình hoặc kéo thanh trượt.</li>
@@ -187,7 +188,8 @@ html[data-ar] .vl-zb{width:44px!important;height:44px!important}
     const l = e.target.closest && e.target.closest('[data-lab]'); if (l && rooms.contains(l)) { goLab(l.dataset.lab); return; }
     const b = e.target.closest && e.target.closest('[data-ar]'); if (!b || b === R) return;
     const a = b.dataset.ar, cur = R.getAttribute('data-ar-panel');
-    if (a === 'guide' || a === 'paper') panel(cur === a ? null : a);
+    if (a === 'camtay') location.href = ROOT + 'cong-nghe/dong-co-4-ki/ar/index.html';
+    else if (a === 'guide' || a === 'paper') panel(cur === a ? null : a);
     else if (a === 'cam') startCam(); else if (a === 'nocam') enter();
     else if (a === 'flip') { cam.facing = cam.facing === 'user' ? 'environment' : 'user'; startCam(); }
     else if (a === 'camoff') { stopCam(); enter(); }

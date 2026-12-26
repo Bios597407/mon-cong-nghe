@@ -1,5 +1,5 @@
 // Service Worker Offline 100% — Học liệu Mô phỏng 3D Trường THPT Võ Trường Toản
-const CACHE = 'vtt-cong-nghe-v2026-32';
+const CACHE = 'vtt-cong-nghe-v2026-33';
 const CORE = [
   './',
   './index.html',
@@ -33,6 +33,7 @@ const EXTRA_LABS = [
   './cong-nghe/gia-cong-co-khi/index.html',
   './cong-nghe/day-chuyen-tu-dong/index.html',
   './cong-nghe/dong-co-4-ki/index.html',
+  './cong-nghe/dong-co-4-ki/ar/index.html',
   './cong-nghe/he-thong-dong-co/index.html',
   './cong-nghe/he-thong-truyen-luc/index.html',
   './cong-nghe/he-thong-truyen-luc/bo-vi-sai-3d-10s.gif',

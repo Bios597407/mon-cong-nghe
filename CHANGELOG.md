@@ -2,6 +2,15 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-27] — Cầm động cơ bằng tay (`v2026-33`, nhánh thử)
+
+### Added
+- **`cong-nghe/dong-co-4-ki/ar/`**: trang toàn màn hình, động cơ trong suốt nổi trên hình camera. Nắm tay để xoay, chụm núm vàng để quay trục khuỷu, chụm chỗ trống kéo ngang để bung ráp bảy cụm, chụm bugi kéo ra để thấy máy dừng. Có giọng nói, chuột và cảm ứng.
+- Nguồn: `tools/robotics/dong-co/ar/` (đóng gói `build.mjs`, kiểm thử `test_cam_tay.mjs`).
+
+### Changed
+- `ar/vtt-ar.js`: riêng bài Động cơ xăng 4 kì có thêm nút "Cầm động cơ bằng tay".
+
 ## [2026-12-26] — Lớp học AR cho cả 9 phòng Lab (`v2026-32`)
 
 ### Added
