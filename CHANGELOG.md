@@ -2,6 +2,16 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-26] — Lớp học AR cho cả 9 phòng Lab (`v2026-32`)
+
+### Added
+- **`ar/vtt-ar.js`**: lớp AR dùng chung, mở bằng nút "Lớp học AR" hoặc `?ar`. Mô hình 3D hiện trên hình camera; điều khiển bằng tay (chụm để bấm và kéo, nắm tay để xoay, hai tay để thu phóng), giọng nói tiếng Việt hoặc gõ lệnh; có chế độ không cần camera và chế độ Đố lớp.
+- **`ar/hands/`**: MediaPipe Hands 0.4 lưu ngay trong kho, chỉ tải khi bật camera; hình camera không gửi đi đâu.
+- `index.html`: nút "Lớp học AR" trên từng thẻ bài.
+
+### Changed
+- `tools/robotics/kit/stage.js`: nền và sàn lưới trong suốt khi bật camera (`data-ar-cam`), chế độ thường giữ nguyên.
+
 ## [2026-12-10] — Hoàn tất Chuỗi Đại tu 4 Đợt Toàn Hệ thống 9 Phòng Lab 3D (`v2026-30`)
 
 ### Changed & Added
