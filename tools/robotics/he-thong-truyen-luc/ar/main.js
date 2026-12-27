@@ -5,7 +5,10 @@ import {hieu} from './loi_noi.js';
 import {CAU, BANG, PHUT} from './kich_ban.js';
 
 const D = document, $ = (i) => D.getElementById(i), W = window, canvas = $('cv'), lop = $('lop'), g = lop.getContext('2d');
-const canh = dungCanh(canvas), CAM = '#ffb02e';
+const CAM = '#ffb02e'; let canh;
+try { canh = dungCanh(canvas); } catch (e) { // máy tắt đồ hoạ 3D: nói rõ cách bật, không để trang đứng im
+  $('loi').textContent = 'Trình duyệt này chưa bật đồ hoạ 3D (WebGL). Mở bằng Chrome hoặc Edge, vào Cài đặt, mục Hệ thống, bật “Sử dụng tính năng tăng tốc đồ hoạ”, rồi mở lại trang.'; $('batcam').disabled = $('khongcam').disabled = true; throw e;
+}
 const B = {c: 0, hien: false, moc: null, qua: 0}; let gio = 0, hetNhac = 0, hetNghe = 0, gb = null, daSang = 0;
 const cau = () => CAU[B.c];
 const noi = (t, giay = 4, vang = false) => { $('nhac').textContent = t; $('nhac').hidden = !t; $('nhac').classList.toggle('vang', vang); hetNhac = gio + giay; };
