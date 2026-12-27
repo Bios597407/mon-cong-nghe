@@ -109,7 +109,7 @@ export function getShopCallouts(S) {
       L([0, 0.115, 0], 'R', 'Đồ gá & Mặt bích C45', S.defectId === 'wrong_tap_drill' ? 'SAI MŨI KHOAN MỒI!' : fl.setup, 'mat_bich', S.defectId !== 'none' ? 'bad' : 'ok'),
     ] : [
       L([-0.19, 0.165, 0], 'L', 'Ụ trục chính cắt dọc', 'Truyền quay bánh răng tới mâm cặp', 'hop_toc_do'),
-      L([-0.04, 0.165, 0], 'L', 'Mâm cặp · ' + fl.setup, S.defectId === 'unclamp_early' ? 'LỆCH TÂM ĐẢO 2,8mm!' : 'Giữ chuẩn đồng tâm 1 lần gá', 'mam_cap', S.defectId === 'unclamp_early' ? 'bad' : 'ok'),
+      L([-0.04, 0.165, 0], 'L', 'Mâm cặp · ' + fl.setup, S.defectId === 'unclamp_early' && fl.step >= 4 ? 'ĐẢO 2,8 mm (vẽ phóng to)' : fl.step >= 4 ? 'Đã rà đồng tâm sau khi đảo đầu' : 'Giữ nguyên gá qua Bước 1–2–3', 'mam_cap', S.defectId === 'unclamp_early' && fl.step >= 4 ? 'bad' : 'ok'),
       L([0.05, 0.165, 0.04], 'R', `${fl.tool}`, S.defectId === 'wrong_tool_step5' ? 'ĐỂ LẠI GỜ THỪA R4!' : fl.fig, 'dao_gia_cong', S.defectId === 'wrong_tool_step5' ? 'bad' : 'on'),
     ],
   };

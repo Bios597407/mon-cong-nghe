@@ -142,11 +142,13 @@ export function computeAirAbsState(S) {
   const muAbs = wet ? 0.54 : 0.78;
   const stopDistLock = +((v * v) / (2 * muNoAbs * 9.81)).toFixed(1);
   const stopDistAbs = +((v * v) / (2 * muAbs * 9.81)).toFixed(1);
-  const pulseHz = absOn && pct > 25 ? 15 : 0;
-  const slipPct = pct < 15 ? 2 : (absOn ? 18 : 100);
+  // Bánh chỉ bị hãm cứng khi lực phanh vượt lực bám: đường ướt sớm hơn đường khô (ngưỡng minh hoạ).
+  const lockPct = wet ? 35 : 60, overGrip = pct > lockPct;
+  const pulseHz = absOn && overGrip ? 15 : 0;
+  const slipPct = overGrip ? (absOn ? 18 : 100) : Math.round(1 + (pct / lockPct) * 9);
   const yawLossNoAbs = wet ? 28 : 10;
-  const yawLossDeg = !absOn && pct > 35 ? yawLossNoAbs : 0;
-  return {pct, absOn, wet, tankBar: +tankBar.toFixed(1), chamberBar, sCamDeg, shoeSpreadMm, speedKmh, stopDistLock, stopDistAbs, pulseHz, slipPct, yawLossNoAbs, yawLossDeg};
+  const yawLossDeg = !absOn && overGrip ? yawLossNoAbs : 0;
+  return {pct, absOn, wet, tankBar: +tankBar.toFixed(1), chamberBar, sCamDeg, shoeSpreadMm, speedKmh, stopDistLock, stopDistAbs, pulseHz, lockPct, slipPct, yawLossNoAbs, yawLossDeg};
 }
 
 export function computeElecSafetyState(S) {
@@ -167,7 +169,7 @@ export function computeElecSafetyState(S) {
   const beam = S.lightBeam || (S.lightsOn === false ? 'off' : 'low');
   const lightsOn = beam !== 'off', fogOn = !!S.fogOn, hazardOn = !!S.hazardOn, brakeLightOn = !!S.brakeLightOn;
   const nightPct = clamp(+(S.nightPct ?? 80), 0, 100);
-  const beamRangeM = beam === 'high' ? 100 : beam === 'low' ? 35 : (fogOn ? 18 : 0);
+  const beamRangeM = beam === 'high' ? 100 : beam === 'low' ? 50 : (fogOn ? 18 : 0);
   const seatbeltOn = S.seatbeltOn !== false, crashTest = !!S.crashTest;
   const impactKmh = clamp(+(S.impactKmh ?? 50), 20, 70);
   const crashMs = clamp(+(S.crashMs ?? 56), 0, 120);

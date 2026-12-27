@@ -27,7 +27,7 @@ export function tensileState(mat, epsCmd, tempC = 25) {
   }
   if (mat.shapeMemory && tempC < mat.Af && e < 0.085) {
     const t = clamp((e - ey) / Math.max(1e-4, 0.085 - ey), 0, 1);
-    return {eps: e, effEps: e, dispPct: e * 100, sigma: sy * (1 + 0.08 * t), neck: 0.03 * t, broken: false, phase: 'Giả đàn hồi Martensite (đun >55 °C sẽ co về gốc)'};
+    return {eps: e, effEps: e, dispPct: e * 100, sigma: sy * (1 + 0.08 * t), neck: 0.03 * t, broken: false, phase: 'Martensite đổi hướng, dây biến dạng (đun >55 °C sẽ về hình gốc)'};
   }
   const t = clamp((e - ey) / Math.max(1e-4, mat.epsBreak - ey), 0, 1);
   if (mat.brittle > 0.6) {
@@ -56,7 +56,7 @@ export function forgeState(mat, progress, tempC = 25) {
     return {flatRatio: clamp(p * 0.03, 0, 0.025), cracked, shattered,
       verdict: shattered ? 'VỠ VỤN GIÒN! Tính giòn cao — cấm gia công rèn/dập (SGK tr.22, 24, 28).' : cracked ? 'Xuất hiện vết nứt giòn ngay nhát đầu!' : 'Chuẩn bị đập thử trên đe.'};
   }
-  const flatRatio = clamp(p * mat.forgeability * 0.46 * (mat.conductive && tempC >= 500 ? 1.25 : 1), 0, 0.52);
+  const flatRatio = clamp(p * mat.forgeability * 0.46 * (mat.conductive && !mat.polymerMatrix && tempC >= 500 ? 1.25 : 1), 0, 0.52);
   return {flatRatio, cracked: false, shattered: false,
     verdict: flatRatio > 0.22 ? `Mẫu chùn dẹt đều ${(flatRatio * 100).toFixed(0)}%, không nứt — khả năng biến dạng dẻo tốt!` : 'Đang đập thử biến dạng dẻo trên đe.'};
 }
@@ -66,7 +66,7 @@ export function castState(mat, progress, tempC = 25) {
   if (mat.thermoplastic) {
     const fill = clamp(p * 0.94, 0, 0.94);
     return {fill, shrink: 0.04, ok: true, recyclable: true, charred: false,
-      defect: p > 0.45 ? `Nhựa nhiệt dẻo: chảy mềm ở ~${Math.max(185, Math.round(tempC))} °C điền khuôn 94% — TÁI CHẾ ĐƯỢC (SGK tr.26)!` : 'Gia nhiệt làm chảy mềm hạt nhựa nhiệt dẻo...'};
+      defect: p > 0.45 ? `Nhựa nhiệt dẻo: chảy mềm ở ~${Math.max(220, Math.round(tempC))} °C điền khuôn 94% — TÁI CHẾ ĐƯỢC (SGK tr.26)!` : 'Gia nhiệt làm chảy mềm hạt nhựa nhiệt dẻo...'};
   }
   if (mat.thermoset || mat.isRubber) {
     const ch = p > 0.38 || tempC > 235;
@@ -83,7 +83,7 @@ export function corrosionState(mat, progress, tempC = 25) {
   const hours = clamp(progress, 0, 1) * 720, accel = 1 + clamp((tempC - 25) / 80, 0, 1.2);
   const rust = clamp(clamp(1 - mat.corrosionRes, 0, 1) * Math.pow(hours / 720, 0.68) * accel, 0, 1);
   const massLossPct = +(rust * 14.5).toFixed(1);
-  const status = rust < 0.06 ? 'Bề mặt sáng nguyên vẹn — chống oxi hóa & ăn mòn tốt!' : rust < 0.35 ? 'Bắt đầu xỉn màu oxi hóa nhẹ.' : `Bị gỉ nặng trong acid/muối (hao hụt ~${massLossPct}% tiết diện)!`;
+  const status = rust < 0.06 ? 'Bề mặt sáng nguyên vẹn — chống oxi hóa & ăn mòn tốt!' : rust < 0.35 ? 'Bắt đầu xỉn màu oxi hóa nhẹ.' : `Bị gỉ nặng trong acid/muối (số minh hoạ của mô hình: hao ~${massLossPct}% tiết diện)!`;
   return {hours: Math.round(hours), rust, massLossPct, status};
 }
 
@@ -94,7 +94,7 @@ export function smartBendState(mat, bendCmd, tempC) {
       note: tempC > 55 ? 'Rào cản nhiệt FGM 10 mm: chịu lửa 2000 °C (chênh 1000 °C) không cong, KHÔNG bong tách lớp (SGK tr.32)!' : 'Chuyển tiếp liên tục Gốm → Kim loại không mặt phân cách.'};
   }
   if (mat.brittle > 0.6 && b > 0.38) return {angleDeg: 22, snapped: true, recovered: false, kRec: 0, note: 'Gãy đôi giòn khi uốn vượt biến dạng cho phép (SGK tr.24, 28)!'};
-  if (mat.thermoplastic) return {angleDeg: b * 66, snapped: false, recovered: false, kRec: 0, note: tempC > 140 ? 'Quá 140 °C nhựa nhiệt dẻo chảy mềm rũ xuống!' : 'Uốn cong ở nhiệt độ phòng.'};
+  if (mat.thermoplastic) return {angleDeg: b * 66, snapped: false, recovered: false, kRec: 0, note: tempC > 215 ? 'Quá 215 °C nhựa nhiệt dẻo chảy mềm rũ xuống!' : 'Uốn cong ở nhiệt độ phòng.'};
   if (mat.isRubber) return {angleDeg: b * 72 * 0.15, snapped: false, recovered: true, kRec: 1, note: 'Cao su tự bật đàn hồi về thẳng ngay khi buông tay uốn!'};
   if (mat.shapeMemory) {
     const kRec = smooth((tempC - 42) / (mat.Af + 8 - 42)), angleDeg = b * 65 * (1 - 0.99 * kRec), recovered = b > 0.15 && kRec > 0.85;
@@ -108,13 +108,13 @@ export function smartBendState(mat, bendCmd, tempC) {
 /** Phòng Giám định Mù: 4 dụng cụ đo manh mối khách quan — KHÔNG BAO GIỜ lộ tên mẫu! */
 export function probeMystery(mat, tool) {
   if (tool === 'magnet') return {label: 'Nam châm từ tính', positive: mat.magnetic, text: mat.magnetic ? 'HÚT MẠNH! Có từ tính (hợp kim nền Sắt Ferit/Martensit).' : 'KHÔNG HÚT! Không có từ tính sắt từ.'};
-  if (tool === 'led') return {label: 'Mạch thử dẫn điện LED', positive: mat.conductive, text: mat.conductive ? 'ĐÈN LED SÁNG RỰC! Vật liệu dẫn điện tốt.' : 'ĐÈN TẮT! Vật liệu cách điện hoàn toàn.'};
+  if (tool === 'led') return {label: 'Mạch thử dẫn điện LED', positive: mat.conductive, text: mat.polymerMatrix ? 'ĐÈN LED SÁNG YẾU! Có dẫn điện nhưng kém kim loại nhiều.' : mat.conductive ? 'ĐÈN LED SÁNG RỰC! Vật liệu dẫn điện tốt.' : 'ĐÈN TẮT! Vật liệu cách điện hoàn toàn.'};
   if (tool === 'scale') {
     const grp = mat.rho < 2.0 ? 'Nhóm siêu nhẹ (0,9÷2,0 g/cm³)' : mat.rho < 3.5 ? 'Kim loại nhẹ (~2,7 g/cm³)' : mat.rho > 8.2 ? 'Hợp kim rất nặng (>8,3 g/cm³)' : 'Nhóm tỉ trọng trung bình–nặng';
     return {label: 'Cân khối lượng riêng ρ', positive: mat.rho < 3, text: `Đo được ρ = ${mat.rho.toFixed(2).replace('.', ',')} g/cm³ → ${grp}.`};
   }
   const snd = mat.soundTone === 'ring' ? 'tiếng KENG thanh vang' : mat.soundTone === 'dull' ? 'tiếng CỘC đục ngắn & dễ vỡ giòn' : 'tiếng BỘP êm';
-  const extra = mat.shapeMemory ? ' Uốn lạnh rồi nhúng nước nóng >55 °C tự duỗi thẳng 100%!' : mat.thermoset ? ' Nung 250 °C không chảy lại mà sẫm đen.' : mat.thermoplastic ? ' Nung ~185 °C chảy mềm tái chế được.' : mat.isRubber ? ' Kéo giãn tới ~750% thả ra tự co về 0.' : mat.isFgm ? ' Một mặt chịu lửa 2000 °C không bong lớp.' : mat.isNano ? ' Độ cứng bề mặt siêu cao ~15000 HV.' : ` Độ cứng đo được: ${mat.hardness}.`;
+  const extra = mat.shapeMemory ? ' Uốn lạnh rồi nhúng nước nóng >55 °C tự duỗi thẳng 100%!' : mat.thermoset ? ' Nung 250 °C không chảy lại mà sẫm đen.' : mat.thermoplastic ? ' Nung ~220 °C chảy mềm tái chế được.' : mat.isRubber ? ' Kéo giãn tới ~750% thả ra tự co về 0.' : mat.isFgm ? ' Một mặt chịu lửa 2000 °C không bong lớp.' : mat.isNano ? ' Độ cứng lớp phủ rất cao, ~1400 HV.' : ` Độ cứng đo được: ${mat.hardness}.`;
   return {label: 'Thử Búa đập, Độ cứng & Nhiệt', positive: mat.brittle < 0.5, text: `Gõ búa nghe ${snd}.${extra}`};
 }
 

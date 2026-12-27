@@ -151,7 +151,7 @@ export function runMechanical3DAudit(world) {
   assert.ok(fTopSt.x < fTopOn.x - 0.015 && fBotSt.x > fBotOn.x + 0.015, 'Trạm 6A: Cần gạt (5) không xoay ngược chiều quanh chốt giữa!');
   assert.ok(Math.abs(b6.bendixAssy.position.x - b6.xFly) < 0.006 && (b6.xFly - pinOn) > 0.04, 'Trạm 6A: Khớp Bendix không ăn khớp/tách chuẩn Bánh đà!');
 
-  // 10) TRẠM 6B (CD H26.3): Đèn Cốt chúc xuống vạch 35 m & ngắn hơn Đèn Pha 100 m; Đường đêm đổi độ tối thực!
+  // 10) TRẠM 6B (CD H26.3): Đèn Cốt chúc xuống vạch 50 m & ngắn hơn Đèn Pha 100 m; Đường đêm đổi độ tối thực!
   const l6 = s6B.group.userData;
   world.update({station: 'elec_safety', elecMode: 'ext_lights', lightBeam: 'low', nightPct: 10}, 1.0);
   const lowLen = l6.cones[0].scale.x, lowTilt = l6.cones[0].rotation.z, lumDay = l6.asphaltMat.color.r;

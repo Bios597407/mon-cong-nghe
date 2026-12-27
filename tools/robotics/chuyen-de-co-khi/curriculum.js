@@ -22,7 +22,7 @@ export const STEPS = [
   {badge: '4', label: 'Tiện CNC Revolve', station: 'cd2_cnc', cncMode: 'lathe_revolve', tab: 'diagram',
     title: 'Chuyên đề 2B (Cánh Diều Bài 5–8): Máy Tiện CNC 2 trục X–Z Băng nghiêng & Đầu Revolve',
     body: 'Chương trình tiện X–Z (G95 mm/vòng, không có trục Y): mâm cặp 3 chấu quay phôi; bàn dao trên băng nghiêng 35° mang đầu Revolve 8 dao tiện bóc phôi Ø48 → Ø36 → Ø24 mm.',
-    doNow: 'Bấm các dòng N30, N40, N60, N70, N80 trên bảng G-code Tiện X–Z để xem đầu Revolve xoay đổi dao tiện trục bậc!',
+    doNow: 'Bấm các dòng N40, N60, N70, N90, N100 trên bảng G-code Tiện X–Z để xem đầu Revolve xoay đổi dao tiện trục bậc!',
     ask: 'Vì sao chương trình G-code của máy tiện CNC 2 trục chỉ có tọa độ X (đường kính) và Z (chiều dài dọc trục) mà không có trục Y?'},
   {badge: '5', label: 'In 3D FDM & SLA', station: 'cd3_print3d', printMode: 'fdm', tab: 'diagram',
     title: 'Chuyên đề 3A–3B (Bài 8–12): Đùn sợi FDM (Cổng trục X–Y, Infill %) & Quang hoá SLA (Dao gạt, Galvo)',
@@ -31,9 +31,9 @@ export const STEPS = [
     ask: 'Thông số Tỉ lệ điền đầy (Infill Density %) trong phần mềm cắt lớp Slicer ảnh hưởng thế nào đến lõi vật thể và thời gian in?'},
   {badge: '6', label: 'Thiêu kết SLS & A4', station: 'cd3_print3d', printMode: 'sls', tab: 'diagram',
     title: 'Chuyên đề 3C (Bài 9–12): Thiêu kết Bột SLS Hai Xi-lanh Kín & Hồ sơ Kỹ sư Chuyên đề A4',
-    body: 'Xi-lanh cấp bột (2,3) đẩy lên, trục rải (6) vừa lăn ngang vừa tự quay tròn cán bột sang xi-lanh chi tiết (12,13) hạ xuống; gương Galvo 45° lái tia Laser thiêu kết không cần support.',
+    body: 'Xi-lanh cấp bột (2,3) đẩy lên, trục rải (6) vừa lăn ngang vừa tự quay tròn cán bột sang xi-lanh chi tiết (12,13) hạ xuống; gương Galvo 45° lái tia Laser thiêu kết bột nhựa, không cần support.',
     doNow: 'Quan sát Trục rải bột (6) quay cán bột giữa 2 xi-lanh kín, sau đó mở tab Kỹ sư & Phiếu A4 hoàn thành 8 câu hỏi!',
-    ask: 'Vì sao chi tiết in trong buồng bột kín của máy SLS không cần in thêm cột kết cấu đỡ (support) cho các phần vách nhô?'},
+    ask: 'Vì sao chi tiết nhựa in trong buồng bột kín của máy SLS không cần in thêm cột kết cấu đỡ (support) cho các phần vách nhô?'},
 ];
 
 export function openPrintCdSheet(S) {
@@ -48,7 +48,7 @@ export function openPrintCdSheet(S) {
     <tr><td><b>CĐ1: Dự án Cơ khí</b></td><td>Tỉ số D₂/D₁ = ${p.ratioD.toFixed(2)} (D₂=${p.D2}mm) · F₁=${p.F1}N → F₂=${p.F2.toFixed(1)}N · Đạp ${p.pedalDropMm.toFixed(1)} mm</td><td>Định luật Pascal A₁s₁ = A₂s₂, Thanh răng H4.2 &amp; Đòn bẩy H4.2a/b</td></tr>
     <tr><td><b>CĐ2: CAD/CAM–CNC</b></td><td>Lệnh ${c.blk.n} (${c.blk.cmd}) · n = ${c.nRpm} vg/ph · Vc = ${c.vcMmin.toFixed(1)} m/ph</td><td>Vòng phản hồi kín Encoder, Phay 3 trục ATC &amp; Tiện X–Z Revolve</td></tr>
     <tr><td><b>CĐ3: Công nghệ In 3D</b></td><td>Chế độ ${pr.mode.toUpperCase()} · Δh = ${pr.layerHmm.toFixed(2)} mm · Infill ${pr.infillPct}% · Lớp ${pr.curLayer}/16 (~${pr.estMin} ph)</td><td>Cắt lớp Slicer (Wall + Infill) bồi đắp FDM / SLA / SLS</td></tr></table>
-    <p><b>Câu hỏi tự luận:</b> So sánh hệ tọa độ G-code giữa Phay CNC 3 trục với Tiện CNC 2 trục, và giải thích vì sao SLS không cần cột kết cấu đỡ như FDM/SLA.</p>
+    <p><b>Câu hỏi tự luận:</b> So sánh hệ tọa độ G-code giữa Phay CNC 3 trục với Tiện CNC 2 trục, và giải thích vì sao SLS bột nhựa không cần cột kết cấu đỡ như FDM/SLA.</p>
     <div style="height:140px;border:1px dashed #64748b;border-radius:8px;margin-top:8px"></div>
     <script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
   w.document.close();
@@ -56,9 +56,9 @@ export function openPrintCdSheet(S) {
 
 export function runSelfCheck() {
   const checks = [
-    ['Đủ 3 Chuyên đề (7 máy 3D độc lập), ≥19 Thẻ Giải phẫu, G-code Phay & Tiện X–Z riêng (0% trục Y trong Tiện)', Object.keys(STATIONS).length === 3 && Object.keys(PART_INFO).length >= 19 && GCODE_MILL.length === 8 && GCODE_LATHE.length === 8 && GCODE_LATHE.every((g) => !/\bY[-0-9.]/.test(g.cmd)) && CD_QUIZ.length === 8],
+    ['Đủ 3 Chuyên đề (7 máy 3D độc lập), ≥19 Thẻ Giải phẫu, G-code Phay & Tiện X–Z riêng (0% trục Y trong Tiện)', Object.keys(STATIONS).length === 3 && Object.keys(PART_INFO).length >= 19 && GCODE_MILL.length === 8 && GCODE_LATHE.length === 12 && GCODE_LATHE.every((g) => !/\bY[-0-9.]/.test(g.cmd)) && CD_QUIZ.length === 8],
     ['Pascal A₁·s₁ === A₂·s₂ & Tay quay – con trượt giữ nguyên chiều dài thanh truyền L₈ === 68,000 mm', (() => { const p = computeProjectState({cylRatio: 1.6, handForceN: 20, prog: 0.62}); return Math.abs(p.volMasterMm3 - p.volSlaveMm3) < 1e-6 && Math.abs(Math.hypot(p.crankX - p.sliderX, p.crankZ - 0.048) - 0.068) < 1e-7; })()],
-    ['Nội suy Phay G01/G02 bóc rãnh & Tiện X–Z bóc phôi 40 lát Ø48 → Ø36 → Ø24 mm chuẩn xác', (() => { const m = computeCncState({cncMode: 'mill_3axis', prog: 0.7}); const l = computeCncState({cncMode: 'lathe_revolve', prog: 0.9}); return m.cutFrac > 0.5 && l.yMm === null && l.sliceRadiiMm[35] === 12 && l.sliceRadiiMm[10] === 18; })()],
+    ['Nội suy Phay G01/G03 bóc rãnh & Tiện X–Z bóc phôi 40 lát Ø48 → Ø36 → Ø24 mm chuẩn xác', (() => { const m = computeCncState({cncMode: 'mill_3axis', prog: 0.7}); const l = computeCncState({cncMode: 'lathe_revolve', prog: 0.9}); return m.cutFrac > 0.5 && l.yMm === null && l.sliceRadiiMm[35] === 12 && l.sliceRadiiMm[10] === 18; })()],
     ['Cắt lớp In 3D 16 lớp có chu trình phủ lớp SLA/SLS & biến thiên mật độ Infill %', computePrint3dState({printMode: 'sla', prog: 0.251}).recoating && !computePrint3dState({printMode: 'sls', prog: 0.5}).needSupport],
     ['Cả 6/6 chặng có câu hỏi ask & kết xuất đủ 7 chế độ SVG hợp lệ', STEPS.length === 6 && STEPS.every((s) => !!s.ask) && renderCdPanelHtml({station: 'cd2_cnc', cncMode: 'lathe_revolve', tab: 'diagram', prog: 0.5}).includes('X–Z')],
   ];

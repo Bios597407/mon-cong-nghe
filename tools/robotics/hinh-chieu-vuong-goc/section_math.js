@@ -1,4 +1,4 @@
-// Toán học thiết diện mặt cắt TCVN 7583-1 / ISO 128: sinh đường gạch 45° và đường bao Marching Squares.
+// Toán học thiết diện mặt cắt TCVN 8-50 / ISO 128: sinh đường gạch 45° và đường bao Marching Squares.
 export const CUT_DEF = {
   front: {code: 'A', label: 'Cắt đứng A–A', targetView: 'front', markView: 'top', axis: 2, keepSign: -1},
   top:   {code: 'B', label: 'Cắt bằng B–B', targetView: 'top',   markView: 'front', axis: 1, keepSign: -1},

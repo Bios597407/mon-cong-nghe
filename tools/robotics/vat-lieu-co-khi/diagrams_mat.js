@@ -112,7 +112,7 @@ export function renderMicroTab(S, mat) {
     const isRub = mat.microType === 'rubber_elastomer', amp = Math.max(4, 28 * (1 - Math.min(1, p * 2.0)));
     inner = [110, 165, 220].map((y) => `<path d="M56 ${y} C106 ${y - amp}, 146 ${y + amp}, 174 ${y} C202 ${y - amp}, 232 ${y + amp}, 272 ${y}" stroke="${isRub ? '#16a34a' : '#0891b2'}" stroke-width="4" fill="none"/>`).join('')
       + (isRub ? `<circle cx="146" cy="138" r="5" fill="#eab308"/><circle cx="202" cy="192" r="5" fill="#eab308"/>` : '');
-    mechNote = isRub ? 'Cầu lưu huỳnh giữ các cuộn cao phân tử giãn 700–800% rồi tự co đàn hồi về gốc!' : (T > 165 ? 'Nóng >165 °C: các mạch thẳng trượt rời chảy mềm → TÁI CHẾ ĐƯỢC!' : 'Các mạch cao phân tử thẳng lặp lại, cách điện, nhẹ.');
+    mechNote = isRub ? 'Cầu lưu huỳnh giữ các cuộn cao phân tử giãn 700–800% rồi tự co đàn hồi về gốc!' : (T > 215 ? 'Nóng >215 °C: các mạch thẳng trượt rời chảy mềm → TÁI CHẾ ĐƯỢC!' : 'Các mạch cao phân tử thẳng lặp lại, cách điện, nhẹ.');
   } else if (mat.microType === 'thermoset_net') {
     const ch = T > 235;
     inner = Array.from({length: 4}, (_, r) => `<line x1="64" y1="${92 + r * 52}" x2="264" y2="${92 + r * 52}" stroke="${ch ? '#1c1917' : '#92400e'}" stroke-width="4"/>`).join('')
@@ -120,10 +120,10 @@ export function renderMicroTab(S, mat) {
     mechNote = ch ? 'Quá nhiệt >235 °C: mạng khâu không gian KHÔNG chảy lỏng mà phân hủy hóa than!' : 'Mạng khâu không gian 3D cứng giòn, không thể nóng chảy tái sinh (SGK tr.27).';
   } else if (mat.microType === 'cnt_hex') {
     inner = Array.from({length: 15}, (_, i) => { const x = 78 + (i % 5) * 42, y = 108 + Math.floor(i / 5) * 52; return `<polygon points="${x},${y - 16} ${x + 14},${y - 8} ${x + 14},${y + 8} ${x},${y + 16} ${x - 14},${y + 8} ${x - 14},${y - 8}" fill="none" stroke="#4f46e5" stroke-width="2.2"/><circle cx="${x}" cy="${y - 16}" r="3" fill="#ea580c"/>`; }).join('');
-    mechNote = 'Mạng lục giác cỡ nanômét (10⁻⁹ m — Hình 6.2) siêu nhẹ – siêu bền, độ cứng phủ ~15000 HV.';
+    mechNote = 'Mạng lục giác cỡ nanômét (10⁻⁹ m — Hình 6.2) siêu nhẹ – siêu bền, lớp phủ nano WC cứng ~1400 HV.';
   } else if (mat.microType === 'carbon_fiber') {
     inner = [96, 134, 172, 210, 244].map((y) => `<rect x="52" y="${y - 8}" width="224" height="16" rx="4" fill="#1e293b"/><line x1="56" y1="${y - 2}" x2="272" y2="${y - 2}" stroke="#94a3b8" stroke-width="2"/>`).join('');
-    mechNote = 'Sợi cốt chịu kéo siêu cao liên kết trong nền polymer cách điện.';
+    mechNote = 'Sợi carbon chịu kéo siêu cao (có dẫn điện) liên kết trong nền polymer (cách điện).';
   } else if (mat.microType === 'fgm_gradient') {
     inner = `<defs><linearGradient id="fgmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs><rect x="52" y="74" width="224" height="196" rx="10" fill="url(#fgmG)"/>`
       + Array.from({length: 18}, (_, i) => `<circle cx="${74 + (i % 6) * 36}" cy="${98 + Math.floor(i / 6) * 64}" r="${12 - Math.floor(i / 6) * 3}" fill="${i < 6 ? '#fff' : '#475569'}" opacity="0.7"/>`).join('');

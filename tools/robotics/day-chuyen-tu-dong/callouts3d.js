@@ -9,7 +9,7 @@ export function getAutoCallouts(S) {
     return {
       station: S.station, hideStOn: true,
       bannerTitle: `ĐỐI SÁNH CỨNG (CAM) vs MỀM (ROBOT–CNC–AGV) · LÔ ${m.lot.toLocaleString('vi-VN')} SP`,
-      bannerDetail: `Cam cứng: ${m.hardCostM} tr.đ (đổi mẫu ~${prd.camChangeMin} ph) | CNC–Robot mềm: ${m.softCostM} tr.đ (đổi mẫu ${prd.cncChangeMin} ph)`,
+      bannerDetail: `Cam cứng: ${m.hardCostM} tr.đ (làm lại cam ~${prd.camChangeMin} ph) | CNC–Robot mềm: ${m.softCostM} tr.đ (nạp chương trình ${prd.cncChangeMin} ph)`,
       bannerTone: m.softCostM < m.hardCostM ? 'ok' : 'on',
       items: [
         L([-0.235, 0.230, 0.006], 'L', 'Lò xo & Cần lắc Cam', `s = ${m.liftNow} / ${m.effLiftMm} mm`, 'lo_xo_cam', 'on'),
@@ -58,8 +58,8 @@ export function getAutoCallouts(S) {
       bannerDetail: rej ? 'CẢNH BÁO: Vượt ±0,05 mm → Cổng Laser QC kích hoạt Xy-lanh khí nén gạt phế phẩm!' : 'Đạt chuẩn ±0,05 mm → Chi tiết đi thẳng qua Trạm Lắp lẫn hoàn toàn vào Thùng đóng gói!',
       bannerTone: rej ? 'bad' : 'ok',
       items: [
-        L([-0.13, 0.180, -0.02], 'L', '(2) Máy mài phẳng H11.4', 'Đá mài mặt đầu tốc độ cao', 'da_mai'),
-        L([-0.015, 0.135, 0], 'L', '(3) Buồng tôi cao tần', 'Tôi bề mặt tăng độ cứng', 'lo_nhiet', 'on'),
+        L([-0.13, 0.135, 0], 'L', '(2) Buồng tôi cao tần', 'Tôi bề mặt tăng độ cứng', 'lo_nhiet', 'on'),
+        L([-0.015, 0.180, -0.02], 'L', '(3) Máy mài phẳng H11.4', 'Mài tinh sau tôi, khử biến dạng', 'da_mai'),
         L([0.095, 0.155, -0.04], 'R', '(4) Cổng Laser & Xy-lanh', rej ? 'GẠT PHẾ PHẨM!' : `Đạt ±${S.tolMm.toFixed(2)}mm`, 'cong_qc', rej ? 'bad' : 'ok'),
         L([0.195, 0.168, 0], 'R', '(5) Trạm Lắp lẫn hoàn toàn', 'Tự động ghép bạc chuẩn', 'cum_lap_lan'),
       ],
@@ -83,12 +83,12 @@ export function getAutoCallouts(S) {
   return {
     station: S.station,
     bannerTitle: `TRẠM 5 · AN TOÀN LAO ĐỘNG & BẢO VỆ MÔI TRƯỜNG (AQI ${m.aqi})`,
-    bannerDetail: cutBeam && S.guardOn ? 'DỪNG KHẨN CẤP 0,02s! Công nhân đã cắt chùm rèm quang 6 tia!' : 'Nắm kéo Công nhân cắt qua rèm 6 tia quang để thử E-Stop; soi tháp lọc khí cắt dọc!',
+    bannerDetail: cutBeam && S.guardOn ? 'ĐÃ RA LỆNH DỪNG (rèm phản hồi ~0,02 s)! Công nhân đã cắt chùm rèm quang 6 tia!' : 'Nắm kéo Công nhân cắt qua rèm 6 tia quang để thử E-Stop; soi tháp lọc khí cắt dọc!',
     bannerTone: !S.guardOn || !S.filterOn || !S.ppeOn || cutBeam ? 'bad' : 'ok',
     items: [
       L([-0.20, 0.175, -0.02], 'L', 'Tháp lọc CO/NO cắt 252°', S.filterOn ? `Lọc sạch 2 tầng · AQI ${m.aqi}` : 'TẮT LỌC → KHÍ ĐỘC!', 'hut_bui', S.filterOn ? 'ok' : 'bad'),
       L([-0.045, 0.170, -0.02], 'L', 'Robot đang gia công', cutBeam && S.guardOn ? 'ĐÃ KHÓA DỪNG AN TOÀN' : 'Đang hoạt động', 'robot_chuc_nang', cutBeam ? 'ok' : 'on'),
-      L([0.095, 0.120, 0], 'R', 'Rèm quang 6 tia hồng ngoại', S.guardOn ? (cutBeam ? 'CẮT TIA → DỪNG ROBOT!' : 'Trực sẵn sàng 0,02s') : 'ĐANG TẮT HÀNG RÀO!', 'rao_quang', !S.guardOn || cutBeam ? 'bad' : 'ok'),
+      L([0.095, 0.120, 0], 'R', 'Rèm quang 6 tia hồng ngoại', S.guardOn ? (cutBeam ? 'CẮT TIA → DỪNG ROBOT!' : 'Trực, phản hồi ~0,02 s') : 'ĐANG TẮT HÀNG RÀO!', 'rao_quang', !S.guardOn || cutBeam ? 'bad' : 'ok'),
       L([S.workerX || 0.185, 0.125, 0.015], 'R', 'Công nhân PPE (Kéo thả)', S.ppeOn ? 'Đủ mũ & kính bảo hộ' : 'THIẾU BẢO HỘ PPE!', 'cong_nhan', S.ppeOn ? '' : 'bad'),
     ],
   };

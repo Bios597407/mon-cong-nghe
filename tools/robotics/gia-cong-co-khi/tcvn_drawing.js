@@ -8,12 +8,13 @@ export function renderBlueprintTab(S) {
   const st = FLANGE_STEPS[S.fStep] || FLANGE_STEPS[0], df = DEFECT_CASES[S.defectId || 'none'];
   const hi = (arr) => (arr.includes(st.step) ? '#e3562a' : '#16181d'), hw = (arr) => (arr.includes(st.step) ? 3.4 : 1.9);
   const x0 = 108, y0 = 158, sc = 2.0, xM = x0 + st.lenLeft * sc, xR = xM + st.lenRight * sc;
-  const rL = st.dLeft, rR = st.dRight, offY = S.defectId === 'unclamp_early' ? -6 : 0;
-  const chL = st.chamfLeft ? 3.5 : 0, chS = st.chamfStep && rL > rR ? 3.5 : 0, chR = st.chamfRight ? 3.5 : 0;
+  const rL = st.dLeft, rR = st.dRight, lech = S.defectId === 'unclamp_early' && st.step >= 5 ? 6 : 0; // gá lần 2 kẹp lệch: vành Ø100 lệch, cổ Ø50 vẫn đúng tâm máy
+  const chL = st.chamfLeft ? 3.5 : 0, chS = st.chamfStep && rL > rR ? 3.5 : 0, chR = st.chamfRight || st.step === 3 ? 3.5 : 0;
   const yHT = y0 - 75, yHB = y0 + 75, cbW = 18;
-  const hatchPoly = `M${x0} ${y0} V${y0 - rL + chL} L${x0 + chL} ${y0 - rL} H${xM - chS} L${xM} ${y0 - rL + chS} V${y0 - rR} H${xR - chR} L${xR} ${y0 - rR + chR} V${y0} Z`;
-  const topEdge = `M${x0} ${y0} V${y0 - rL + chL} L${x0 + chL} ${y0 - rL} H${xM - chS} L${xM} ${y0 - rL + chS} V${y0 - rR} H${xR - chR} L${xR} ${y0 - rR + chR} V${y0}`;
-  const botEdge = `M${x0} ${y0} V${y0 + rL - chL} L${x0 + chL} ${y0 + rL} H${xM - chS} L${xM} ${y0 + rL - chS} V${y0 + rR} H${xR - chR} L${xR} ${y0 + rR - chR} V${y0}`;
+  const yT = y0 - rL - lech, yB = y0 + rL - lech;
+  const hatchPoly = `M${x0} ${y0} V${yT + chL} L${x0 + chL} ${yT} H${xM - chS} L${xM} ${yT + chS} V${y0 - rR} H${xR - chR} L${xR} ${y0 - rR + chR} V${y0} Z`;
+  const topEdge = `M${x0} ${y0} V${yT + chL} L${x0 + chL} ${yT} H${xM - chS} L${xM} ${yT + chS} V${y0 - rR} H${xR - chR} L${xR} ${y0 - rR + chR} V${y0}`;
+  const botEdge = `M${x0} ${y0} V${yB - chL} L${x0 + chL} ${yB} H${xM - chS} L${xM} ${yB - chS} V${y0 + rR} H${xR - chR} L${xR} ${y0 + rR - chR} V${y0}`;
 
   let holeCutSvg = '';
   if (st.holes > 0) {
@@ -45,10 +46,11 @@ export function renderBlueprintTab(S) {
     <text x="14" y="19" font-size="12.2" font-weight="700" fill="#16181d">Bản vẽ TCVN Mặt bích (Hình 9.2 · Hình cắt một nửa &amp; PPCG1) · Bấm lên nét vẽ để nhảy Bước 1→8!</text>
     <rect x="105.5" y="53" width="90" height="210" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="5 4"/>
     <text x="14" y="42" font-size="11.5" fill="#64748b">Phôi Ø105×45</text>
-    <g transform="translate(0,${offY})"><path d="${hatchPoly}" fill="url(#tcvnHatch)" stroke="none"/>${holeCutSvg}<path d="${topEdge}" fill="none" stroke="#16181d" stroke-width="1.9"/></g>
+    <g><path d="${hatchPoly}" fill="url(#tcvnHatch)" stroke="none"/>${holeCutSvg}<path d="${topEdge}" fill="none" stroke="#16181d" stroke-width="1.9"/></g>
     <path d="${botEdge}" fill="none" stroke="#16181d" stroke-width="1.9"/>
     ${rL > rR ? `<line x1="${xM}" y1="${y0}" x2="${xM}" y2="${y0 + rL - chS}" stroke="${hi([5])}" stroke-width="${hw([5])}"/>` : ''}
-    ${chL > 0 ? `<line x1="${x0 + chL}" y1="${y0}" x2="${x0 + chL}" y2="${y0 + rL}" stroke="${hi([3])}" stroke-width="${st.step === 3 ? 2.8 : 1}"/>` : ''}
+    ${chL > 0 ? `<line x1="${x0 + chL}" y1="${y0}" x2="${x0 + chL}" y2="${y0 + rL}" stroke="#16181d" stroke-width="1"/>` : ''}
+    ${st.step === 3 ? `<line x1="${xR - chR}" y1="${y0}" x2="${xR - chR}" y2="${y0 + rR}" stroke="#e3562a" stroke-width="2.8"/>` : ''}
     ${st.step === 1 ? `<line x1="${x0}" y1="${y0 - rL}" x2="${x0}" y2="${y0 + rL}" stroke="#e3562a" stroke-width="3.4"/>` : ''}
     ${st.step === 2 ? `<line x1="${x0}" y1="${y0 - rL}" x2="${xM}" y2="${y0 - rL}" stroke="#e3562a" stroke-width="3.4"/>` : ''}
     ${st.step === 4 ? `<line x1="${xR}" y1="${y0 - rR}" x2="${xR}" y2="${y0 + rR}" stroke="#e3562a" stroke-width="3.4"/>` : ''}
@@ -73,11 +75,11 @@ export function renderBlueprintTab(S) {
     </g>
     <line x1="${x0}" y1="41" x2="${x0 + cbW}" y2="41" stroke="#16181d" stroke-width="1.05" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="${x0 + 9}" y="37" text-anchor="middle" font-size="11.5" font-weight="700">9</text>
     <line x1="74" y1="${yHT - 14}" x2="74" y2="${yHT + 14}" stroke="#16181d" stroke-width="1.05" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="68" y="${yHT + 4}" text-anchor="end" font-size="11.5" font-weight="700">Ø14</text>
-    <line x1="220" y1="${y0 - rR}" x2="220" y2="${y0 + rR}" stroke="#16181d" stroke-width="1.05" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="225" y="${y0 - 4}" font-size="11.5" font-weight="700" fill="#2563eb">Ø${st.dSmall}</text>
+    <line x1="220" y1="${y0 - rR}" x2="220" y2="${y0 + rR}" stroke="#16181d" stroke-width="1.05" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="225" y="${y0 - 4}" font-size="11.5" font-weight="700" fill="#2563eb">Ø${st.dRight}</text>
     <line x1="${x0}" y1="280" x2="${xM}" y2="280" stroke="#16181d" stroke-width="1.05" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="${(x0 + xM) / 2}" y="276" text-anchor="middle" font-size="11.5" font-weight="700">${vnDim(st.lenLeft)}</text>
     <line x1="${x0}" y1="302" x2="${xR}" y2="302" stroke="#16181d" stroke-width="1.05" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="${(x0 + xR) / 2}" y="298" text-anchor="middle" font-size="11.5" font-weight="700">${vnDim(st.lenTotal)}</text>
-    <path d="M58 256 H86 L${x0 + 1} ${y0 + rL - 1}" fill="none" stroke="#16181d" stroke-width="1" marker-end="url(#arr)" style="cursor:pointer" data-fstep="3"/><text x="58" y="252" font-size="11.5" font-weight="700">1×45°</text>
-    <circle cx="${cx}" cy="${y0}" r="${rOut}" fill="none" stroke="${hi([2])}" stroke-width="${hw([2])}" style="cursor:pointer" data-fstep="2"/>
+    <path d="M58 256 H86 L${st.step === 3 ? xR - 2 : x0 + 1} ${st.step === 3 ? y0 + rR - 1 : y0 + rL - 1}" fill="none" stroke="#16181d" stroke-width="1" marker-end="url(#arr)" style="cursor:pointer" data-fstep="3"/><text x="58" y="252" font-size="11.5" font-weight="700">1×45°</text>
+    <circle cx="${cx}" cy="${y0 - lech}" r="${rOut}" fill="none" stroke="${hi([2])}" stroke-width="${hw([2])}" style="cursor:pointer" data-fstep="2"/>
     <circle cx="${cx}" cy="${y0}" r="${rBoss}" fill="none" stroke="${hi([5])}" stroke-width="1.6" stroke-dasharray="${st.dSmall < st.dBig ? '7 4' : ''}" style="cursor:pointer" data-fstep="5"/>
     <circle cx="${cx}" cy="${y0}" r="${rP}" fill="none" stroke="#b45309" stroke-width="1" stroke-dasharray="11 3 2 3"/>
     <line x1="${cx}" y1="52" x2="${cx}" y2="264" stroke="#0f172a" stroke-width="0.9" stroke-dasharray="14 4 2 4"/>

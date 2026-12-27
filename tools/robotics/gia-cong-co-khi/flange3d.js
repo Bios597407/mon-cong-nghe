@@ -7,6 +7,7 @@ import {makeTwistDrillGeo} from './machines3d.js';
 import {makeCutHousing, makeGear} from '../kit/cad_cut.js';
 
 const MM = 0.00115;
+const LECH = 0.0065; // độ lệch khi gá lần 2 kẹp lệch, vẽ phóng đại khoảng 4 lần cho dễ thấy
 const cylX = (r, l, f = 0.001, seg = 24) => alongX(roundCyl(r, -l / 2, l / 2, f, f, seg));
 const cylY = (r, h, f = 0.001, seg = 24) => alongY(roundCyl(r, -h / 2, h / 2, f, f, seg));
 const setDrag = (o, role = 'prog') => { o.traverse((x) => { x.userData.dragRole = role; }); return o; };
@@ -34,7 +35,14 @@ function makeFlangeLatheGeo(st, df, p) {
     if (cRight) pts.push(new THREE.Vector2(rR, xR - ch), new THREE.Vector2(rR - ch, xR)); else pts.push(new THREE.Vector2(rR, xR));
     pts.push(new THREE.Vector2(0, xR));
   }
-  const geo = new THREE.LatheGeometry(pts, 36); geo.rotateZ(-Math.PI / 2); return geo;
+  const geo = new THREE.LatheGeometry(pts, 36); geo.rotateZ(-Math.PI / 2);
+  // Gá lần 2 kẹp lệch: dao cắt cổ Ø50 đồng tâm trục máy, còn vành Ø100 lệch. Dời phần cổ đã tiện về đúng tâm máy.
+  if (df === 'unclamp_early' && st.step >= 5) {
+    const a = geo.attributes.position;
+    for (let i = 0; i < a.count; i++) if (a.getX(i) > -1e-6 && Math.hypot(a.getY(i), a.getZ(i)) <= rR + 1e-6) a.setY(i, a.getY(i) - LECH);
+    a.needsUpdate = true;
+  }
+  return geo;
 }
 
 // Vành nằm ngang trên mặt XZ (rotateX(-π/2)): lỗ i tại (+cos(a)*rP, y, +sin(a)*rP) đồng pha 100% với mũi khoan!
@@ -104,7 +112,7 @@ export function buildFlangeRig() {
       const qp = Math.round(p * 25) / 25, lKey = `${st.step}|${df}|${qp}`;
       if (lKey !== lastLKey) { lastLKey = lKey; flLatheMesh.geometry.dispose(); flLatheMesh.geometry = makeFlangeLatheGeo(st, df, qp); }
       flLatheMesh.material = df === 'no_allowance' && st.step < 2 ? rawSkin : c45;
-      const wob = df === 'unclamp_early' && st.step >= 2 ? 0.0065 : 0;
+      const wob = df === 'unclamp_early' && st.step >= 4 ? LECH : 0;
       flLatheWrap.rotation.set(spin, 0, 0); flLatheWrap.position.set(0.004, 0.165 + Math.cos(spin) * wob, Math.sin(spin) * wob);
       flChuck.position.set(0.004 - st.lenLeft * MM - 0.005, 0.165, 0); flChuck.rotation.x = spin;
       hsStand.position.x = flChuck.position.x - 0.062; hsGear.rotation.x = spin;

@@ -102,9 +102,9 @@ export function renderCdDiagramSvg(S) {
     const subStr = isMill
       ? `Vc = ${vn(c.vcMmin, 1)} m/ph · Tiến dao F = ${c.feedRate} mm/ph`
       : `Vc = ${vn(c.vcMmin, 1)} m/ph · G95 F = ${vn(c.feedPerRev, 2)} mm/vg · Dao #${c.turretSlot}`;
-    return `<svg class="vl-svg" viewBox="0 0 680 322" aria-label="Sơ đồ cấu trúc vòng kín máy CNC & Chương trình G-code">
+    return `<svg class="vl-svg" viewBox="0 0 680 ${c.progList.length > 8 ? 376 : 322}" aria-label="Sơ đồ cấu trúc vòng kín máy CNC & Chương trình G-code">
       <defs><marker id="cArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#1e293b"/></marker></defs>
-      <rect width="680" height="322" fill="#fffdf8"/>
+      <rect width="680" height="${c.progList.length > 8 ? 376 : 322}" fill="#fffdf8"/>
       <text x="16" y="22" font-size="13" font-weight="700">Vòng Phản hồi Kín MCU (KNTT H6.2 · CD H6.3) &amp; G-code ${isMill ? 'Phay 3 trục X–Y–Z' : 'Tiện 2 trục X–Z'}</text>
       <rect x="82" y="34" width="132" height="28" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
       <text x="148" y="53" text-anchor="middle" font-size="11.5" font-weight="700">Thiết bị đầu vào</text>
@@ -129,11 +129,11 @@ export function renderCdDiagramSvg(S) {
       <path d="M327 190 V132 H252" fill="none" stroke="#7e22ce" stroke-width="1.8" marker-end="url(#cArr)"/>
       <text x="196" y="264" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">${coordStr}</text>
       <text x="196" y="288" text-anchor="middle" font-size="11.5" fill="#334155">${subStr}</text>
-      <rect x="388" y="36" width="278" height="270" rx="10" fill="#0f172a" stroke="#334155"/>
+      <rect x="388" y="36" width="278" height="${c.progList.length > 8 ? 326 : 270}" rx="10" fill="#0f172a" stroke="#334155"/>
       <text x="400" y="58" font-size="11.5" font-weight="700" fill="#38bdf8">${isMill ? 'G-CODE PHAY 3 TRỤC (X–Y–Z · ATC):' : 'G-CODE TIỆN 2 TRỤC (X–Z · REVOLVE):'}</text>
-      ${c.progList.map((g, i) => `<g data-gline="${i}" style="cursor:pointer">
-        <rect x="396" y="${68 + i * 28}" width="262" height="24" rx="5" fill="${i === c.activeIdx ? '#1d4ed8' : '#1e293b'}"/>
-        <text x="405" y="${84 + i * 28}" font-size="11.5" font-weight="${i === c.activeIdx ? '700' : '500'}" fill="${i === c.activeIdx ? '#fef08a' : '#e2e8f0'}">${g.n} ${esc(g.cmd)}</text>
+      ${c.progList.map((g, i, L, dy = L.length > 8 ? 24 : 28) => `<g data-gline="${i}" style="cursor:pointer">
+        <rect x="396" y="${68 + i * dy}" width="262" height="${dy - 4}" rx="5" fill="${i === c.activeIdx ? '#1d4ed8' : '#1e293b'}"/>
+        <text x="405" y="${68 + i * dy + dy / 2 + 2}" font-size="11.5" font-weight="${i === c.activeIdx ? '700' : '500'}" fill="${i === c.activeIdx ? '#fef08a' : '#e2e8f0'}">${g.n} ${esc(g.cmd)}</text>
       </g>`).join('')}
     </svg>`;
   }
@@ -164,7 +164,7 @@ export function renderCdDiagramSvg(S) {
     <rect x="20" y="110" width="640" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
     <text x="36" y="136" font-size="11.5" font-weight="700" fill="${tag[2]}">${tag[0]}: ${tag[1]}</text>
     <text x="36" y="160" font-size="11.5" fill="#334155">• Quy trình số (CD H9.9): CAD 3D → Tệp lưới .STL (H8.12) → Cắt lớp Slicer (.gcode)</text>
-    <text x="36" y="184" font-size="11.5" fill="#334155">• Kết cấu đỡ (KNTT H8.13): ${pr.needSupport ? 'CẦN cột đỡ cho phần nhô > 45°' : 'KHÔNG cần cột đỡ — bột nền buồng kín tự đỡ!'}</text>
+    <text x="36" y="184" font-size="11.5" fill="#334155">• Kết cấu đỡ (KNTT H8.13): ${pr.needSupport ? 'CẦN cột đỡ cho phần nhô > 45°' : 'KHÔNG cần cột đỡ (bột nhựa tự đỡ)'}</text>
     <text x="36" y="208" font-size="11.5" fill="#334155">• Pha lớp ${pr.curLayer}: ${pr.recoating ? 'Đang gạt/cán phủ lớp vật liệu phẳng mới (Laser ngắt)' : pr.scanningWall ? 'Đang quét Đường viền ngoài (Wall)' : 'Đang quét Lưới điền đầy (Infill)'}</text>
     ${Array.from({length: 16}, (_, i) => `<rect x="${36 + i * 21}" y="232" width="17" height="20" rx="3" fill="${i < pr.curLayer ? tag[2] : '#e2e8f0'}"/>`).join('')}
     <text x="382" y="247" font-size="11.5" font-weight="700" fill="#0f172a">Lớp ${pr.curLayer}/16 (${vn(pr.builtHmm, 1)} mm)</text>

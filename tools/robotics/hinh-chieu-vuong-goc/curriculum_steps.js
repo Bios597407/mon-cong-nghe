@@ -1,4 +1,4 @@
-// Khung chương trình 19 bước, 7 chặng của bài Phương pháp hình chiếu vuông góc (Công nghệ 10 · TCVN 7583).
+// Khung chương trình 19 bước, 7 chặng của bài Phương pháp hình chiếu vuông góc (Công nghệ 10 · TCVN 7582-2).
 export const VK = ['front', 'top', 'side'];
 export const DIR = {front: 'A · từ trước tới', top: 'B · từ trên xuống', side: 'C · từ trái sang'};
 export const DIRP = {front: 'theo hướng A (từ trước tới)', top: 'theo hướng B (từ trên xuống)', side: 'theo hướng C (từ trái sang)'};

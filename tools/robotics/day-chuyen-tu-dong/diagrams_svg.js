@@ -1,5 +1,5 @@
 // Hệ thống Sơ đồ Kỹ thuật & Đồ thị động chuẩn 100% PDF gốc Chương IV: Đồ thị Cam, Điểm hòa vốn, Chu trình 5 pha, H11.2, H13.2–13.3 & H14.3a/b/c (Font >= 11.5px).
-import {CAM_PROFILES, evalCamLift, computeFactoryMetrics} from './automation_db.js';
+import {CAM_PROFILES, evalCamLift, computeFactoryMetrics, flowStage} from './automation_db.js';
 
 const vn = (v, n = 1) => (Number.isFinite(v) ? v.toFixed(n).replace('.', ',') : '—');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -8,11 +8,11 @@ export function renderDiagramTab(S) {
   const m = computeFactoryMetrics(S), p = S.prog || 0;
   if (S.compareMode) {
     const xLot = 68 + ((m.lot - 200) / 19800) * 260;
-    const yFn = (cost) => Math.max(58, Math.min(228, 228 - ((cost - 80) / 460) * 165));
-    const h0 = 95 + m.batches * 28 + 200 * 0.012, h1 = 95 + m.batches * 28 + 20000 * 0.012;
-    const s0 = 165 + m.batches * 0.8 + 200 * 0.016, s1 = 165 + m.batches * 0.8 + 20000 * 0.016;
-    const softWins = m.softCostM < m.hardCostM;
-    return `<svg class="vl-svg" viewBox="0 0 680 315" aria-label="Đồ thị Kinh tế Đối sánh Tự động Cứng và Tự động Mềm">
+    const yFn = (cost) => Math.max(58, Math.min(228, 228 - ((cost - 80) / 700) * 165));
+    const h0 = 120 + m.batches * 45 + 200 * 0.010, h1 = 120 + m.batches * 45 + 20000 * 0.010;
+    const s0 = 140 + m.batches * 2 + 200 * 0.030, s1 = 140 + m.batches * 2 + 20000 * 0.030;
+    const softWins = m.softCostM < m.hardCostM, hoa = Math.abs(m.softCostM - m.hardCostM) < 1;
+    return `<svg class="vl-svg" viewBox="0 0 680 315" aria-label="Đồ thị Kinh tế Đối sánh Tự động Cứng và Tự động Mềm, số liệu giả định">
       <rect width="680" height="315" fill="#fffdf8"/>
       <text x="16" y="23" font-size="13" font-weight="700">Bài toán Kinh tế – Kỹ thuật: Tự động Cứng (Cam) vs Tự động Mềm (Robot–CNC)</text>
       <line x1="68" y1="228" x2="346" y2="228" stroke="#334155" stroke-width="1.5"/><line x1="68" y1="54" x2="68" y2="236" stroke="#334155" stroke-width="1.5"/>
@@ -26,17 +26,17 @@ export function renderDiagramTab(S) {
       <text x="68" y="295" font-size="11.5" font-weight="700" fill="#2563eb">— Robot–CNC mềm: ${vn(m.softCostM, 1)} tr.đ</text>
       <rect x="372" y="46" width="292" height="252" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
       <text x="386" y="70" font-size="12" font-weight="700" fill="#0f172a">Kết luận Kỹ sư trưởng:</text>
-      <text x="386" y="94" font-size="11.5" font-weight="700" fill="${softWins ? '#1d4ed8' : '#c2410c'}">${softWins ? '✓ CHỌN DÂY CHUYỀN TỰ ĐỘNG MỀM' : '✓ CHỌN DÂY CHUYỀN TỰ ĐỘNG CỨNG'}</text>
+      <text x="386" y="94" font-size="11.5" font-weight="700" fill="${softWins ? '#1d4ed8' : '#c2410c'}">${hoa ? '= HOÀ VỐN: HAI CÁCH NGANG NHAU' : softWins ? '✓ CHỌN DÂY CHUYỀN TỰ ĐỘNG MỀM' : '✓ CHỌN DÂY CHUYỀN TỰ ĐỘNG CỨNG'}</text>
       <text x="386" y="118" font-size="11.5" fill="#334155">• Đổi mẫu Cam cứng: ~${m.prod.camChangeMin} phút/lần</text>
-      <text x="386" y="138" font-size="11.5" fill="#334155">• Đổi mẫu CNC–Robot: ${vn(m.prod.cncChangeMin, 1)} phút/lần</text>
+      <text x="386" y="138" font-size="11.5" fill="#334155">• Nạp chương trình: ${vn(m.prod.cncChangeMin, 1)} phút (chưa kể đồ gá)</text>
       <line x1="386" y1="154" x2="648" y2="154" stroke="#e2e8f0"/>
-      <text x="386" y="176" font-size="11.5" fill="#475569">• Đổi nhiều mẫu / loạt vừa &amp; nhỏ:</text>
-      <text x="394" y="196" font-size="11.5" font-weight="700" fill="#2563eb">Tự động Mềm thắng tuyệt đối!</text>
-      <text x="386" y="220" font-size="11.5" fill="#475569">• 1 chi tiết cố định sản lượng lớn:</text>
-      <text x="394" y="240" font-size="11.5" font-weight="700" fill="#ea580c">Tự động Cứng hạ giá thành rẻ nhất!</text>
-      <text x="386" y="274" font-size="11.5" font-weight="700" fill="#15803d">Kéo thanh Lô hàng bên dưới để kiểm chứng!</text>
+      <text x="386" y="176" font-size="11.5" fill="#475569">• Dưới điểm hoà vốn (nhiều mẫu, loạt nhỏ):</text>
+      <text x="394" y="196" font-size="11.5" font-weight="700" fill="#2563eb">Tự động Mềm có lợi hơn</text>
+      <text x="386" y="220" font-size="11.5" fill="#475569">• Trên điểm hoà vốn (1 mẫu, loạt lớn):</text>
+      <text x="394" y="240" font-size="11.5" font-weight="700" fill="#ea580c">Tự động Cứng có lợi hơn</text>
+      <text x="386" y="274" font-size="11.5" font-weight="700" fill="#15803d">Điểm hoà vốn: N ≈ ${m.breakEvenLot.toLocaleString('vi-VN')} sp (số giả định)</text>
     </svg><div class="vl-metrics"><div><small>CHI PHÍ DỰ TÍNH (${m.lot.toLocaleString('vi-VN')} SP)</small><b>Cứng ${vn(m.hardCostM, 1)} tr · Mềm ${vn(m.softCostM, 1)} tr</b></div>
-      <div class="hi"><small>PHƯƠNG ÁN TỐI ƯU</small><b>${softWins ? 'Tự động Mềm (Linh hoạt cao)' : 'Tự động Cứng (Loạt lớn 1 mẫu)'}</b></div></div>`;
+      <div class="hi"><small>PHƯƠNG ÁN TỐI ƯU</small><b>${hoa ? 'Ngang nhau (đúng điểm hoà vốn)' : softWins ? 'Tự động Mềm (dưới điểm hoà vốn)' : 'Tự động Cứng (trên điểm hoà vốn)'}</b></div></div>`;
   }
   if (S.station === 'cam') {
     const prof = CAM_PROFILES[S.camIdx || 0] || CAM_PROFILES[0];
@@ -75,7 +75,7 @@ export function renderDiagramTab(S) {
   }
   if (S.station === 'prod_flow') {
     // Khớp 100% nguyên bản Hình 11.2 SGK tr.54 với toàn bộ chữ >= 11.5px rõ nét.
-    const rej = !m.interchangeable, stg = Math.min(4, Math.floor(p * 5));
+    const rej = !m.interchangeable, stg = flowStage(p);
     const rows = [
       [62, '1. Công nghệ chế tạo phôi (đúc, rèn, dập, hàn,...)', '#fed7aa', true, 126],
       [126, '2. Gia công tạo hình (tiện, phay, mài H11.4,...)', '#bae6fd', true, 190],
@@ -165,9 +165,9 @@ export function renderDiagramTab(S) {
       <rect x="20" y="198" width="640" height="88" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
       <text x="36" y="220" font-size="12" font-weight="700" fill="#1e293b">Tương tác trực tiếp trên 3D: Nắm kéo Công nhân cắt qua Rèm 6 tia hồng ngoại!</text>
       <text x="36" y="244" font-size="11.5" fill="#334155">• <tspan font-weight="700">Khí thải:</tspan> bụi oxide kim loại, khí CO, NO → Chụp hút &amp; tháp hấp thụ xanh</text>
-      <text x="36" y="266" font-size="11.5" fill="#334155">• <tspan font-weight="700">An toàn Robot:</tspan> Rèm cảm biến quang tự ngắt E-Stop trong 0,02s + Mũ &amp; mặt nạ PPE</text>
+      <text x="36" y="266" font-size="11.5" fill="#334155">• <tspan font-weight="700">An toàn Robot:</tspan> Rèm quang ra lệnh dừng ~0,02 s, đặt đủ xa để Robot kịp dừng + Mũ &amp; mặt nạ PPE</text>
     </svg><div class="vl-metrics"><div><small>CHẤT LƯỢNG KHÔNG KHÍ XƯỞNG</small><b class="mono" style="color:${S.filterOn ? '#15803d' : '#b91c1c'}">${S.filterOn ? 'Đã lọc sạch (AQI 28)' : 'Ô NHIỄM CO/NO (AQI 188)!'}</b></div>
-      <div class="hi"><small>RÈM CẢM BIẾN QUANG 6 TIA</small><b style="color:${m.unsafe ? '#b91c1c' : '#15803d'}">${S.guardOn && cut ? 'ĐÃ CẮT TIA → KHÓA DỪNG ROBOT!' : m.unsafe ? 'CẢNH BÁO MẤT AN TOÀN!' : 'An toàn tuyệt đối · Đủ PPE'}</b></div></div>`;
+      <div class="hi"><small>RÈM CẢM BIẾN QUANG 6 TIA</small><b style="color:${m.unsafe ? '#b91c1c' : '#15803d'}">${S.guardOn && cut ? 'ĐÃ CẮT TIA → KHÓA DỪNG ROBOT!' : m.unsafe ? 'CẢNH BÁO MẤT AN TOÀN!' : 'Đủ rèm, lọc khí, PPE'}</b></div></div>`;
   }
   const phIdx = p < 0.20 ? 0 : p < 0.38 ? 1 : p < 0.62 ? 2 : p < 0.82 ? 3 : 4;
   return `<svg class="vl-svg" data-robph="${phIdx}" viewBox="0 0 680 300" aria-label="Sơ đồ Chu trình 5 pha Dây chuyền tự động mềm có Robot">
@@ -187,6 +187,6 @@ export function renderDiagramTab(S) {
     <rect x="14" y="168" width="648" height="48" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
     <text id="robPhaseTxt" x="338" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Chương trình G-code: ${esc(m.prod.name)} · Pha hiện tại: ${phIdx + 1}/5 · Năng suất ${m.throughput} sp/h</text>
     <text x="338" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Quan sát phôi xám thô biến thành chi tiết sáng bóng sau khi phay trong buồng CNC!</text>
-  </svg><div class="vl-metrics"><div><small>THỜI GIAN CHUYỂN ĐỔI MẪU</small><b class="mono">0,5 phút (Cam cứng: ${m.prod.camChangeMin} phút)</b></div>
+  </svg><div class="vl-metrics"><div><small>NẠP CHƯƠNG TRÌNH MẪU MỚI</small><b class="mono">~0,5 phút, chưa kể đồ gá (Làm lại cam: ~${m.prod.camChangeMin} phút)</b></div>
     <div class="hi"><small>ĐỘ CHÍNH XÁC KẸP IK</small><b>Khớp tâm hàm kẹp TCP = 0,000 mm</b></div></div>`;
 }

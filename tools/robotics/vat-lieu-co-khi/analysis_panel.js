@@ -41,13 +41,14 @@ function renderRadarTab(S, mat) {
     ['Giới hạn nhiệt', thermStr(mat), thermStr(cmp)],
     ['Bền kéo σbk / Nén σbn', `${mat.sigmaU} / ${mat.sigmaComp} MPa`, `${cmp.sigmaU} / ${cmp.sigmaComp} MPa`],
     ['Độ cứng (SGK tr.75)', mat.hardness, cmp.hardness],
-    ['Từ tính / Dẫn điện', `${mat.magnetic ? 'Hút' : 'Không'} / ${mat.conductive ? 'Dẫn' : 'Cách'}`, `${cmp.magnetic ? 'Hút' : 'Không'} / ${cmp.conductive ? 'Dẫn' : 'Cách'}`],
+    ['Từ tính / Dẫn điện', `${mat.magnetic ? 'Hút' : 'Không'} / ${mat.polymerMatrix ? 'Dẫn yếu' : mat.conductive ? 'Dẫn' : 'Cách'}`, `${cmp.magnetic ? 'Hút' : 'Không'} / ${cmp.polymerMatrix ? 'Dẫn yếu' : cmp.conductive ? 'Dẫn' : 'Cách'}`],
   ];
   return `<svg class="vl-svg" viewBox="0 0 600 332">${rings}${spokes}${poly(cmp, cmp.curveColor, 0.08, true)}${poly(mat, colA, 0.24, false)}
     <foreignObject x="322" y="12" width="268" height="310"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 11.6px/1.36 'Be Vietnam Pro',sans-serif;color:#1e293b">
       <div style="margin-bottom:5px;font-weight:700"><span style="color:${colA}">■ ${esc(lbA)}</span> vs <span style="color:${cmp.curveColor}">┈ ${esc(cmp.short)}</span></div>
       <table style="width:100%;border-collapse:collapse">${rows.map(([k, a, b]) => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:5px 0;color:#475569">${k}</td><td style="padding:5px 4px;font-weight:700;text-align:right;color:${colA}">${esc(a)}</td><td style="padding:5px 0;text-align:right;color:${cmp.curveColor}">${esc(b)}</td></tr>`).join('')}</table>
     </div></foreignObject></svg>
+    <div style="font-size:11.6px;color:#475569;margin:2px 0 6px">Năm trục trên hình là điểm so sánh minh hoạ từ 0 đến 100, không phải số đo. Bảng bên phải là giá trị tiêu biểu, thực tế thay đổi theo mác và cách xử lí.</div>
     <div class="vl-cmpbar"><span>Chọn Mẫu B đối sánh:</span>${MATERIALS.map((m) => `<button class="vl-mini ${S.compareId === m.id ? 'on' : ''}" data-cmp="${m.id}">${esc(m.short)}</button>`).join('')}</div>`;
 }
 

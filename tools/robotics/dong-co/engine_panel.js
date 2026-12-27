@@ -28,8 +28,8 @@ export const ENGINE_STEPS = [
     ask: {q: 'Pít-tông đi từ ĐCT xuống ĐCD hết bao nhiêu độ quay trục khuỷu?', o: ['90°', '180°', '360°'], a: 1, msg: 'Đúng! Mỗi hành trình dài S = 2r ứng với nửa vòng (180°) trục khuỷu.'}},
   {t: 'Bước 3 · Kì 3 sinh công & tỉ số truyền 2:1', d: 'Quan sát xích cam 2:1: trục khuỷu quay 720° (2 vòng) mới cho trục cam quay 360° (1 vòng), duy nhất kì 3 cháy–dãn nở sinh công.',
     ask: {q: 'Vì sao trục cam chỉ quay với tốc độ bằng 1/2 trục khuỷu?', o: ['Mỗi chu trình 4 kì dài 720° nhưng mỗi xupáp chỉ mở 1 lần', 'Để tăng áp suất nén gấp đôi', 'Để bánh đà nhẹ hơn'], a: 0, msg: 'Chính xác! Chu trình 4 kì = 2 vòng khuỷu (720°), 1 vòng cam (360°).'}},
-  {t: 'Bước 4 · Pha phối khí thực tế & kích nổ', d: 'Bật "Pha thực tế" để thấy xupáp mở sớm – đóng muộn; bật "Kích nổ" hoặc tăng ε để quan sát hoà khí tự bùng cháy hại máy.',
-    ask: {q: 'Khi tắt bugi hoặc kích nổ sớm trước ĐCT, điều gì xảy ra ở buồng cháy?', o: ['Áp suất giảm bằng 0', 'Công chu trình giảm mạnh / va đập áp suất hại pít-tông', 'Tốc độ tăng gấp đôi'], a: 1, msg: 'Chuẩn! Mất tia lửa làm mất công sinh ra; kích nổ gây xung lực va đập phá đầu pít-tông.'}},
+  {t: 'Bước 4 · Pha phối khí thực tế & kích nổ', d: 'Bật "Pha thực tế" để thấy xupáp mở sớm – đóng muộn; bật "Kích nổ" hoặc tăng ε để quan sát phần hoà khí chưa cháy tự bốc cháy, gây va đập hại máy.',
+    ask: {q: 'Nếu bugi không đánh lửa, hoặc nếu có kích nổ, thì chu trình bị ảnh hưởng thế nào?', o: ['Áp suất giảm bằng 0', 'Không đánh lửa thì mất công sinh ra; kích nổ thì áp suất va đập, hại pít-tông', 'Tốc độ tăng gấp đôi'], a: 1, msg: 'Chuẩn! Mất tia lửa thì hoà khí không cháy, không sinh công. Kích nổ là phần hoà khí ở xa bugi tự bốc cháy gần như cùng lúc, sinh sóng áp suất va đập vào đầu pít-tông.'}},
   {t: 'Bước 5 · 7 hệ thống & lắp ráp 15 chi tiết', d: 'Chuyển sang tab "7 Hệ thống" để cô lập từng hệ thống, hoặc bấm "Lắp ráp 15 chi tiết" ở thanh trên cùng để tự tay tháo/lắp động cơ.', ask: null},
   {t: 'Bước 6 · Kiểm tra nhanh cuối bài', d: 'Chuyển sang tab "Câu hỏi & In A4" để học sinh trả lời nhanh hoặc in phiếu học tập.', ask: null},
 ];
@@ -40,7 +40,7 @@ export const ENGINE_SYS = [
   ['fuel', 'Cung cấp nhiên liệu & khí', 'Bầu lọc gió, bộ chế hoà khí, cổ hút – xả'],
   ['ign', 'Hệ thống đánh lửa', 'Bô-bin, dây cao áp, bugi đánh lửa cuối kì nén'],
   ['cool', 'Hệ thống làm mát', 'Cánh tản nhiệt xi lanh & nắp máy bằng gió'],
-  ['lube', 'Hệ thống bôi trơn', 'Bôi trơn vung té từ đáy các-te theo vòng tua'],
+  ['lube', 'Hệ thống bôi trơn', 'Mô hình minh hoạ vung té; xe thật có bơm dầu kết hợp vung té'],
   ['start', 'Hệ thống khởi động điện', 'Mô-tơ đề, bánh răng trung gian & vành đề'],
 ];
 
@@ -111,7 +111,7 @@ export function renderPaperShellHtml(S, vn, vnInt) {
       <div class="eng-kpi"><span>Đánh lửa bugi</span><strong id="hudSpk">Đang chờ</strong></div>
       <div class="eng-kpi"><span>Công chu trình W</span><strong id="hudW">0 J</strong></div>
       <div class="eng-kpi"><span>Công suất · p_tb</span><strong id="hudPow">0 kW</strong></div>
-      <div class="eng-kpi"><span>Hiệu suất Otto η</span><strong id="hudEta">${Math.round((1 - 1 / Math.pow(S.eps, 0.35)) * 100)} %</strong></div>
+      <div class="eng-kpi"><span>Hiệu suất Otto η</span><strong id="hudEta">${Math.round((1 - 1 / Math.pow(S.eps, 0.4)) * 100)} %</strong></div>
     </div>
   </div>
 </div>

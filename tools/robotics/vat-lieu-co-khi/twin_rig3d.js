@@ -128,9 +128,9 @@ export function createRigUnit(label) {
   function update(matId, S, T = 0) {
     const mat = BY_ID[matId] || MATERIALS[0], masked = !!(S.mystery && !S.mCase?.solved);
     sampleMat.color.set(masked ? '#7c8591' : mat.color);
-    sampleMat.metalness = masked ? 0.45 : (mat.conductive ? 0.75 : 0.08);
+    sampleMat.metalness = masked ? 0.45 : (mat.conductive && !mat.polymerMatrix ? 0.75 : 0.08);
     sampleMat.roughness = masked ? 0.55 : (mat.isRubber ? 0.88 : 0.44);
-    sampleMat.emissive.set('#d9480f'); sampleMat.emissiveIntensity = !masked && mat.conductive && S.tempC > 450 ? Math.min(0.65, (S.tempC - 450) / 700) : 0;
+    sampleMat.emissive.set('#d9480f'); sampleMat.emissiveIntensity = !masked && mat.conductive && !mat.polymerMatrix && S.tempC > 450 ? Math.min(0.65, (S.tempC - 450) / 700) : 0;
     fracMat.color.set(masked ? '#64748b' : mat.fractureColor);
     for (const [k, g] of Object.entries(STATIONS)) g.visible = S.station === k;
 
@@ -164,7 +164,7 @@ export function createRigUnit(label) {
     } else if (S.station === 'corrode') {
       const cr = corrosionState(mat, S.prog, S.tempC);
       baseCol.set(masked ? '#7c8591' : mat.color); plateMat.color.copy(baseCol).lerp(rustCol, cr.rust);
-      plateMat.roughness = 0.42 + cr.rust * 0.52; plateMat.metalness = (mat.conductive ? 0.75 : 0.08) * (1 - cr.rust * 0.85);
+      plateMat.roughness = 0.42 + cr.rust * 0.52; plateMat.metalness = (mat.conductive && !mat.polymerMatrix ? 0.75 : 0.08) * (1 - cr.rust * 0.85);
       mist.forEach((d, i) => { const u = (T * 0.7 + d.userData.seed) % 1; d.visible = S.prog > 0.02; d.position.set(Math.sin(i * 2.1 + T) * 0.06, 0.225 - u * 0.14, Math.cos(i * 1.7) * 0.036); });
     } else {
       const sm = smartBendState(mat, S.prog, S.tempC), per = (-sm.angleDeg * D2R) / segs.length;

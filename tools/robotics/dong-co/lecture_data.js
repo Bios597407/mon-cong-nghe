@@ -7,16 +7,16 @@ export const SYSMAP = {sys_crank: 'crank', sys_valve: 'valve', sys_fuel: 'fuel',
 export function makeLiveRows(S, vn, vnInt) {
   return {
     khuyu: [['Bán kính quay r', '27,8 mm (S / 2)'], ['Góc trục khuỷu', () => `${vnInt(S.psi)}° / 720°`], ['Tốc độ', () => (S.stalled ? 'máy đã dừng' : `${vnInt(S.rpm)} vòng/phút`)]],
-    truyen: [['Chiều dài tâm l', '100 mm (giả định)'], ['Thìa múc dầu', 'Bôi trơn vung té đáy các-te'], ['Góc trục khuỷu', () => `${vnInt(S.psi)}°`]],
+    truyen: [['Chiều dài tâm l', '100 mm (giả định)'], ['Thìa múc dầu', 'mô hình minh hoạ cách vung té'], ['Góc trục khuỷu', () => `${vnInt(S.psi)}°`]],
     pitong: [['Đường kính D', '50,0 mm (Honda)'], ['Cách ĐCT', () => `${vn(fromTDC(S.psi) * 1000, 1)} mm`], ['Kì đang chạy', () => STROKES[strokeIdx(S.psi)].t.split(' · ').pop()]],
     xilanh: [['Hành trình S', '55,6 mm (Honda)'], ['Thể tích công tác', '109,2 cm³']],
     xupap: [['Xupap nạp', () => (liftIn(S.psi, S.real) > 0.01 ? `mở ${vn(liftIn(S.psi, S.real) * E.lift * 1000, 1)} mm` : 'đóng')], ['Xupap thải', () => (liftEx(S.psi, S.real) > 0.01 ? `mở ${vn(liftEx(S.psi, S.real) * E.lift * 1000, 1)} mm` : 'đóng')], ['Độ nâng lớn nhất', '5,5 mm']],
-    como: [['Tỉ số đòn cò mổ', '1 : 1 (đồng phẳng vấu cam)'], ['Khe hở đuôi xupap', '0,0 mm tiếp xúc chuẩn']],
+    como: [['Tỉ số đòn cò mổ', '1 : 1 (đồng phẳng vấu cam)'], ['Khe hở nhiệt đuôi xupap', 'phải có khi máy nguội, chỉnh bằng thước lá theo sổ tay của hãng (mô hình không vẽ khe này)']],
     nap: [['Tỉ số nén ε', () => `${vn(S.eps, 1)} : 1`]],
     cam: [['Góc trục cam', () => `${vnInt(S.psi / 2)}° / 360°`], ['Tỉ số truyền xích', '2 : 1']],
     bugi: [['Trạng thái', () => (!S.spark ? 'đã tắt' : S.psi % 720 >= 350 && S.psi % 720 < 364 ? 'đang phóng tia lửa' : 'chờ cuối kì nén')]],
     khoidong: [['Truyền động đề', 'Mô-tơ → BR trung gian → Vành đề trục khuỷu']],
-    dau: [['Nguyên lí bôi trơn', 'Vung té dầu các-te theo vòng tua (Bài 20)']],
+    dau: [['Nguyên lí bôi trơn', 'Mô hình minh hoạ vung té (Bài 20); xe thật dùng bơm dầu kết hợp vung té']],
     cacte: [['Dung tích xi lanh', '109,2 cm³ (Honda)']],
   };
 }
@@ -35,7 +35,7 @@ export function makeEngineViews(YC, DECK) {
 export const CAP = [
   {k: 'ĐỘNG CƠ ĐỐT TRONG', t: 'Nhiên liệu cháy ngay bên trong xi lanh', b: 'Động cơ đốt trong đốt nhiên liệu ngay trong xi lanh và biến nhiệt năng thành cơ năng làm quay trục khuỷu. Động cơ xe Wave Alpha 110: xăng, 4 kì, 1 xi lanh, làm mát bằng không khí (thông số của Honda Việt Nam).', e: 'Nhiệt năng của nhiên liệu → cơ năng trên trục khuỷu',
     ask: {q: 'Động cơ xe Wave Alpha 110 thuộc loại nào?', o: ['Diesel, 2 kì, làm mát bằng nước', 'Xăng, 4 kì, 1 xi lanh, làm mát bằng không khí', 'Xăng, 2 kì, 2 xi lanh'], a: 1, e: 'Honda công bố: động cơ 4 kì, 1 xi lanh, làm mát bằng không khí, dùng xăng.'}},
-  {k: 'CẤU TẠO', t: 'Hai cơ cấu và các hệ thống', b: 'Động cơ xăng gồm cơ cấu trục khuỷu – thanh truyền, cơ cấu phân phối khí, và các hệ thống: cung cấp nhiên liệu và không khí, đánh lửa, làm mát, bôi trơn vung té, khởi động điện. Bấm từng nút ở bảng 06 để cô lập từng hệ thống.', e: 'Thân máy, nắp máy · 2 cơ cấu · 5 hệ thống'},
+  {k: 'CẤU TẠO', t: 'Hai cơ cấu và các hệ thống', b: 'Động cơ xăng gồm cơ cấu trục khuỷu – thanh truyền, cơ cấu phân phối khí, và các hệ thống: cung cấp nhiên liệu và không khí, đánh lửa, làm mát, bôi trơn, khởi động điện. Bấm từng nút ở bảng 06 để cô lập từng hệ thống.', e: 'Thân máy, nắp máy · 2 cơ cấu · 5 hệ thống'},
   {k: 'ĐIỂM CHẾT VÀ HÀNH TRÌNH', t: 'Pít-tông đổi chiều ở hai điểm chết', b: 'Pít-tông chạy lên xuống giữa điểm chết trên (ĐCT) và điểm chết dưới (ĐCD). Quãng giữa hai điểm chết là hành trình S = 2r. Mỗi hành trình, trục khuỷu quay nửa vòng (180°).', e: 'S = 2r = 2 × 27,8 = 55,6 mm',
     ask: {q: 'Pít-tông đi một hành trình từ ĐCT xuống ĐCD thì trục khuỷu quay bao nhiêu?', o: ['Một vòng (360°)', 'Nửa vòng (180°)', 'Một phần tư vòng (90°)'], a: 1, e: 'Mỗi hành trình ứng với nửa vòng quay trục khuỷu, S = 2r.'}},
   {k: 'KÌ 1 · NẠP', t: 'Hoà khí được hút vào xi lanh', b: 'Pít-tông đi từ ĐCT xuống ĐCD. Vấu cam nạp ép cò mổ đẩy xupap nạp mở, xupap thải đóng. Thể tích xi lanh tăng, áp suất giảm, hoà khí (hạt xanh) được hút vào.', e: 'ĐCT → ĐCD · nạp mở, thải đóng · 0° → 180°'},
