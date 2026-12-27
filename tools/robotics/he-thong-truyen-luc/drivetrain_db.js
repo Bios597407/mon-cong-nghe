@@ -27,12 +27,12 @@ export const LAYOUT_MODES = [
 ];
 
 export const GEAR_SPECS = {
-  N: {label: 'Số N (Trung gian)', ratio: 0, ratio2: 0, zDrive: 0, zDriven: 0, synchro: 'G1–G2–G3 ở giữa', path: 'Ngắt lâu dài trục (I) và trục (III) khi nổ máy dừng đỗ', path2: 'Ngắt truyền lực giữa Trục sơ cấp (2) và Trục thứ cấp (3)'},
+  N: {label: 'Số N (Trung gian)', ratio: 0, ratio2: 0, zDrive: 0, zDriven: 0, synchro: 'G1, G2 ở giữa · BR lùi (11) tách ra', path: 'Ngắt lâu dài trục (I) và trục (III) khi nổ máy dừng đỗ', path2: 'Ngắt truyền lực giữa Trục sơ cấp (2) và Trục thứ cấp (3)'},
   '1': {label: 'Số 1 (Khởi hành/Dốc)', ratio: +(24 / 14 * 26 / 12).toFixed(2), ratio2: 3.00, zDrive: 12, zDriven: 26, synchro: 'G1 → Phải khóa BR (1)', path: 'I → (4–5) → II → (8–1) → G1 → III (H24.4)', path2: 'Trục (2) → Cặp số 1 (9–27) → Đồng tốc → Trục (3) → Vi sai FF'},
   '2': {label: 'Số 2 (Tăng tốc)', ratio: +(24 / 14 * 22 / 16).toFixed(2), ratio2: 2.00, zDrive: 16, zDriven: 22, synchro: 'G1 → Trái khóa BR (2)', path: 'I → (4–5) → II → (7–2) → G1 → III (H24.5)', path2: 'Trục (2) → Cặp số 2 (12–24) → Đồng tốc → Trục (3) → Vi sai FF'},
   '3': {label: 'Số 3 (Trung bình)', ratio: +(24 / 14 * 18 / 20).toFixed(2), ratio2: 1.40, zDrive: 20, zDriven: 18, synchro: 'G2 → Phải khóa BR (3)', path: 'I → (4–5) → II → (6–3) → G2 → III (H24.6)', path2: 'Trục (2) → Cặp số 3 (15–21) → Đồng tốc → Trục (3) → Vi sai FF'},
   '4': {label: 'Số 4 (Truyền thẳng)', ratio: 1.00, ratio2: 1.00, zDrive: 14, zDriven: 14, synchro: 'G2 → Trái nối thẳng (4)', path: 'I → BR (4) → G2 → III (H24.7 · Không qua trục II!)', path2: 'Trục (2) → Cặp số 4 (18–18) → Đồng tốc → Trục (3) → Vi sai FF'},
-  R: {label: 'Số R (Số lùi đảo chiều)', ratio: -+(24 / 14 * 18 / 10).toFixed(2), ratio2: -3.10, zDrive: 10, zIdler: 10, zDriven: 18, synchro: 'G3 → Trái gài BR lùi (11)', path: 'I → (4–5) → II → (9) → BR lùi (11) → (10) → III (H24.8)', path2: 'Trục (2) → BR trung gian lùi → Trục (3) đảo chiều → Vi sai FF'},
+  R: {label: 'Số R (Số lùi đảo chiều)', ratio: -+(24 / 14 * 18 / 10).toFixed(2), ratio2: -+(28 / 9).toFixed(2), zDrive: 10, zIdler: 10, zDriven: 18, synchro: 'G3 → Trái: đẩy BR lùi (11) vào giữa (9) và (10)', path: 'I → (4–5) → II → (9) → BR lùi (11) → (10) → III (H24.8)', path2: 'Trục (2) → BR trung gian lùi (9–14–28) → Trục (3) đảo chiều → Vi sai FF'},
 };
 
 export const PART_INFO = {

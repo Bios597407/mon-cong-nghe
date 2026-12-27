@@ -45,15 +45,15 @@ export function getStationCallouts(S) {
       items: [
         L([-0.195, Y0 + 0.212, 0.01], 'L', 'Bàn đạp & Xilanh chính', `Bình dầu & Lò xo · ${cl.pct}%`, 'clutch_pedal_6'),
         L([-0.082, Y0 + 0.226, 0.01], 'L', '(1) Bánh đà động cơ', `${S.rpm} v/p · Vỏ bắt bu-lông`, 'flywheel_1'),
-        L([-0.056, Y0 + 0.088, 0.02], 'L', '(2) Đĩa ma sát', S.wornDisc ? `MÒN TRƯỢT · ${cl.discTempC}°C` : `Then hoa · ${cl.outRpm} v/p`, 'clutch_disc_2', S.wornDisc ? 'bad' : cl.engageK > 0.8 ? 'ok' : 'on'),
-        L([-0.015, Y0 + 0.212, 0.01], 'R', '(3–4) Đĩa ép & Lò xo ép', `Khe mở: ${cl.gapMm} mm`, 'pressure_plate_3', hot ? 'on' : ''),
+        L([-0.060, Y0 + 0.088, 0.02], 'L', '(2) Đĩa ma sát', S.wornDisc ? `MÒN TRƯỢT · ${cl.discTempC}°C` : `Then hoa · ${cl.outRpm} v/p`, 'clutch_disc_2', S.wornDisc ? 'bad' : cl.engageK > 0.8 ? 'ok' : 'on'),
+        L([-0.015, Y0 + 0.212, 0.01], 'R', '(3–4) Đĩa ép & Lò xo ép', `Đĩa ép lùi: ${String(cl.gapMm).replace('.', ',')} mm`, 'pressure_plate_3', hot ? 'on' : ''),
         L([0.115, Y0 + 0.145, 0.02], 'R', '(5) Trục li hợp', `Ra hộp số: ${cl.outRpm} v/p`, 'clutch_disc_2', cl.engageK > 0.8 ? 'ok' : ''),
-        L([0.052, Y0 + 0.095, 0.02], 'R', '(6) Vòng bi tì & Càng mở', cl.pct > 15 ? 'Xilanh dưới đẩy tách đĩa' : 'Nhả khe tự do', 'release_bearing_5', cl.pct > 75 ? 'on' : ''),
+        L([0.052, Y0 + 0.095, 0.02], 'R', '(6) Vòng bi tì & Càng mở', cl.pct > 15 ? 'Xilanh dưới đẩy tách đĩa' : 'Có khe tự do', 'release_bearing_5', cl.pct > 75 ? 'on' : ''),
       ],
     };
   }
   if (S.station === 'gearbox') {
-    const badR = !!S.grindWarn;
+    const badR = !!S.grindWarn, cat = cl.engageK < 0.02, vaoTxt = cat ? (gb.gear === 'N' ? 'Li hợp cắt: dừng dần' : 'Li hợp cắt: bánh xe kéo quay') : `n₁ = ${gb.inRpm} v/p`, raTxt = cat && gb.gear !== 'N' ? 'Quay theo đà xe' : gb.gear === 'N' ? 'Không được kéo' : `n₃ = ${gb.outRpm} v/p (${gb.isReverse ? 'LÙI' : 'Thuận'})`;
     return {
       station: 'gearbox', extraChips, bannerTitle: `${gb.mode2 ? '3B · HỘP SỐ 2 TRỤC FF (H22.5)' : '3A · HỘP SỐ 3 TRỤC (H22.4/H24.3)'} · ${gb.spec.label} (i = ${gb.ratio})`,
       bannerDetail: gb.pathText, bannerTone: badR ? 'bad' : gb.isDirect ? 'ok' : 'on', inspKey: S.inspKey,
@@ -61,15 +61,15 @@ export function getStationCallouts(S) {
         ? [
           L([-0.125, Y0 + 0.175, 0.02], 'L', 'Trục sơ cấp (2)', `Vào: ${gb.inRpm} v/p`, 'transaxle_ff'),
           L([-0.055, Y0 + 0.110, 0.02], 'L', 'Trục thứ cấp & Đồng tốc', `Ra: ${gb.outRpm} v/p (i=${gb.ratio})`, 'output_shaft_3', 'ok'),
-          L([0.148, Y0 + 0.110, 0.02], 'R', 'Cặp TLC song song (4–5)', 'Bánh răng trụ đồng trục', 'transaxle_ff', 'on'),
+          L([0.148, Y0 + 0.110, 0.02], 'R', 'Cặp TLC song song (4–5)', 'Bánh răng trụ, hai trục song song', 'transaxle_ff', 'on'),
           L([0.105, Y0 + 0.062, 0.04], 'R', 'Vi sai & Bán trục (6–7)', 'Truyền thẳng cầu trước FF', 'transaxle_ff', 'ok'),
         ]
         : [
-          L([-0.16, Y0 + 0.165, 0.02], 'L', '(I) Sơ cấp & BR (4)', `n₁ = ${gb.inRpm} v/p`, 'input_shaft_1'),
-          L([-0.05, Y0 + 0.088, 0.02], 'L', '(II) Trung gian (5–9)', gb.isDirect ? 'Không tải (Số 4)' : `n_II = ${gb.layRpm} v/p`, 'layshaft_2', gb.isDirect ? '' : 'on'),
-          L([0.02, Y0 + 0.255, 0.01], 'R', 'Cần số & Đồng tốc', gb.spec.synchro, 'synchro_g12', badR ? 'bad' : 'ok'),
-          L([0.07, Y0 + 0.165, 0.02], 'R', '(III) Trục thứ cấp', `n₃ = ${gb.outRpm} v/p (${gb.isReverse ? 'LÙI' : 'Thuận'})`, 'output_shaft_3', gb.isReverse ? 'bad' : 'ok'),
-          L([0.165, Y0 + 0.118, -0.020], 'R', '(IV) BR lùi (11)', gb.isReverse ? 'ĐANG ĐẢO CHIỀU!' : 'Chờ tách ngoài', 'reverse_idler_11', gb.isReverse ? 'on' : ''),
+          L([-0.16, Y0 + 0.165, 0.02], 'L', '(I) Sơ cấp & BR (4)', vaoTxt, 'input_shaft_1'),
+          L([-0.05, Y0 + 0.088, 0.02], 'L', '(II) Trung gian (5–9)', gb.isDirect ? 'Quay không tải (Số 4)' : cat ? 'Luôn khớp với trục (I)' : `n_II = ${gb.layRpm} v/p`, 'layshaft_2', gb.isDirect ? '' : 'on'),
+          L([0.02, Y0 + 0.300, 0.01], 'R', 'Cần số & Đồng tốc', gb.spec.synchro, 'synchro_g12', badR ? 'bad' : 'ok'),
+          L([0.07, Y0 + 0.165, 0.02], 'R', '(III) Trục thứ cấp', raTxt, 'output_shaft_3', gb.isReverse ? 'bad' : 'ok'),
+          L([0.162, Y0 + 0.118, 0.040], 'R', '(IV) BR lùi (11)', gb.isReverse ? 'Khớp cả (9) và (10): ĐẢO CHIỀU' : 'Tách khỏi (9) và (10)', 'reverse_idler_11', gb.isReverse ? 'on' : ''),
         ],
     };
   }

@@ -74,7 +74,7 @@ export function renderDrivetrainSvg(S) {
       <text x="340" y="246" text-anchor="middle" font-size="11.5" fill="#475569">Vỏ hộp số/cầu đúc gang – hợp kim nhôm (tạo mẫu thử in 3D SLS CĐ CD H10.6a)</text></svg>`;
   }
   if (S.station === 'clutch') {
-    const gap = Math.round(cl.gapMm * 5), sh = Math.round(cl.pct * 0.16);
+    const gap = cl.gapMm * 4, sh = Math.round(cl.pct * 0.16), xv = 368 - (cl.pct <= 12 ? (cl.pct / 12) * 3 : 3 + gap * 2 * 1.7), sl = (368 - xv) * 0.95; // gap: khe mỗi bên đĩa ma sát; xv: mép trái vòng bi tì
     return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Ly hợp H22.3 SGK KNTT">
       <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.3 (tr.116) &amp; Cánh Diều H24.2 — Li hợp ma sát 1 đĩa ô tô con (${cl.pct}% bàn đạp · ${cl.discTempC}°C)</text>
       <path d="M56 54 H90 M64 54 L72 44 M76 54 L84 44" stroke="#334155" stroke-width="2.5"/>
@@ -84,23 +84,23 @@ export function renderDrivetrainSvg(S) {
       <rect x="114" y="88" width="66" height="24" rx="3" fill="#fef3c7" stroke="#334155" stroke-width="2"/><rect x="132" y="58" width="28" height="26" rx="3" fill="#fef9c3" stroke="#64748b" stroke-width="1.6"/>
       <line x1="146" y1="84" x2="146" y2="88" stroke="#334155" stroke-width="3"/><path d="M132 100 H176" stroke="#ca8a04" stroke-width="4" stroke-dasharray="4 2"/>
       <path d="M172 112 V206 H298" fill="none" stroke="#64748b" stroke-width="3.5"/>
-      <rect x="298" y="194" width="62" height="24" rx="3" fill="#fef3c7" stroke="#334155" stroke-width="2"/><path d="M304 206 H342" stroke="#ca8a04" stroke-width="4" stroke-dasharray="4 2"/>
+      <rect x="298" y="194" width="62" height="24" rx="3" fill="#fef3c7" stroke="#334155" stroke-width="2"/><path d="M304 206 H${322 + sl}" stroke="#ca8a04" stroke-width="4" stroke-dasharray="4 2"/><rect x="${322 + sl}" y="197" width="6" height="18" fill="#334155"/>
       <text x="235" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">Dẫn động thủy lực (${cl.pct}%)</text>
       <rect x="242" y="54" width="24" height="132" rx="3" fill="#334155"/><text x="226" y="45" text-anchor="end" font-size="11.5" font-weight="700">1. Bánh đà</text>
-      <rect x="${270 + gap}" y="66" width="12" height="108" rx="2" fill="${S.wornDisc ? '#ef4444' : '#d97706'}"/><text x="284" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">2. Đĩa ma sát</text>
+      <rect x="${266 + gap}" y="66" width="12" height="108" rx="2" fill="${S.wornDisc ? '#ef4444' : '#d97706'}"/><text x="284" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">2. Đĩa ma sát</text>
       <path d="M266 56 H356 V104 M266 184 H356 V136" fill="none" stroke="#64748b" stroke-width="3.5"/>
-      <rect x="${288 + gap * 2}" y="68" width="20" height="38" rx="2" fill="#93c5fd" stroke="#334155" stroke-width="1.6"/>
-      <rect x="${288 + gap * 2}" y="134" width="20" height="38" rx="2" fill="#93c5fd" stroke="#334155" stroke-width="1.6"/><text x="344" y="45" text-anchor="start" font-size="11.5" font-weight="700">3. Đĩa ép</text>
-      <path d="M${310 + gap * 2} 82 H352 M${310 + gap * 2} 158 H352" stroke="#ea580c" stroke-width="5" stroke-dasharray="5 3"/>
-      <path d="M${308 + gap * 2} 74 L${368 - sh} 108 M${308 + gap * 2} 166 L${368 - sh} 132" stroke="#ca8a04" stroke-width="3.2"/>
-      <text x="412" y="72" font-size="11.5" font-weight="700" fill="#c2410c">4. Lò xo ép xoắn thẳng</text>
+      <rect x="${278 + gap * 2}" y="68" width="20" height="38" rx="2" fill="#93c5fd" stroke="#334155" stroke-width="1.6"/>
+      <rect x="${278 + gap * 2}" y="134" width="20" height="38" rx="2" fill="#93c5fd" stroke="#334155" stroke-width="1.6"/><text x="344" y="45" text-anchor="start" font-size="11.5" font-weight="700">3. Đĩa ép</text>
+      <path d="M${299 + gap * 2} 94 H354 M${299 + gap * 2} 146 H354" stroke="#ea580c" stroke-width="5" stroke-dasharray="5 3"/>
+      <path d="M${298 + gap * 2} 74 H${306 + gap * 2} L${xv} 110 M${298 + gap * 2} 166 H${306 + gap * 2} L${xv} 130" fill="none" stroke="#ca8a04" stroke-width="3.4"/><path d="M329 56 V87 M329 184 V153" stroke="#64748b" stroke-width="2.6"/><circle cx="329" cy="87.3" r="3.6" fill="#0f172a"/><circle cx="329" cy="152.7" r="3.6" fill="#0f172a"/>
+      <text x="412" y="72" font-size="11.5" font-weight="700" fill="#c2410c">4. Lò xo ép · Đòn mở tựa trên vỏ</text>
       <rect x="228" y="114" width="252" height="12" rx="2" fill="#64748b"/>
       ${cl.engageK > 0.1 ? `<path d="M236 120 H472" stroke="#fde047" stroke-width="3" stroke-dasharray="7 5"/>` : ''}
       <text x="488" y="124" font-size="11.5" font-weight="700" fill="#0f172a">5. Trục li hợp (${cl.outRpm} v/p)</text>
-      <rect x="${368 - sh}" y="103" width="20" height="34" rx="3" fill="#0284c7"/><text x="456" y="98" font-size="11.5" font-weight="700" fill="#0369a1">6. Vòng bi tì</text>
-      <line x1="${360 + sh}" y1="206" x2="${398 + sh}" y2="206" stroke="#334155" stroke-width="3.5"/>
-      <line x1="${398 + sh}" y1="206" x2="${378 - sh}" y2="120" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/>
-      <circle cx="389" cy="164" r="4.5" fill="#eab308" stroke="#334155" stroke-width="1.5"/><path d="M393 164 H410 M402 156 L410 164 L402 172" fill="none" stroke="#475569" stroke-width="2"/>
+      <rect x="${xv}" y="103" width="20" height="34" rx="3" fill="#0284c7"/><text x="456" y="98" font-size="11.5" font-weight="700" fill="#0369a1">6. Vòng bi tì</text>
+      <line x1="${326 + sl}" y1="206" x2="${398 + sl}" y2="206" stroke="#334155" stroke-width="3.5"/>
+      <line x1="${398 + sl}" y1="206" x2="${xv + 10}" y2="120" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="389" cy="164" r="4.5" fill="#eab308" stroke="#334155" stroke-width="1.5"/>
       <text x="340" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="${S.wornDisc ? '#b91c1c' : '#1e293b'}">${cl.stateText}</text></svg>`;
   }
   if (S.station === 'gearbox') {
@@ -110,37 +110,31 @@ export function renderDrivetrainSvg(S) {
       const g34x = gb.gear === '3' ? 308 : gb.gear === '4' ? 348 : 328;
       return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Hộp số 2 trục Hình 22.5">
         <text x="340" y="22" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">KNTT H22.5 — Hộp số 2 trục cầu trước FF liền Truyền lực chính &amp; Vi sai · ${gb.spec.label}</text>
-        <line x1="44" y1="98" x2="424" y2="98" stroke="#0f172a" stroke-width="4"/><line x1="106" y1="158" x2="478" y2="158" stroke="#1e40af" stroke-width="4"/>
-        ${[130, 210, 290, 370].map((x, i) => `<rect x="${x}" y="${86 - i * 3}" width="16" height="${24 + i * 6}" fill="${aPair === i ? '#ea580c' : '#d97706'}"/><rect x="${x}" y="${138 + i * 3}" width="16" height="${40 - i * 6}" fill="${aPair === i ? '#ea580c' : '#64748b'}"/>`).join('')}
+        <line x1="44" y1="98" x2="424" y2="98" stroke="#0f172a" stroke-width="4"/><line x1="52" y1="158" x2="478" y2="158" stroke="#1e40af" stroke-width="4"/>
+        ${[[130, 9, 27], [210, 12, 24], [290, 15, 21], [370, 18, 18]].map(([x, a, b], i) => { const h = 60 / 36; return `<rect x="${x}" y="${98 - a * h}" width="16" height="${2 * a * h}" fill="${aPair === i ? '#ea580c' : '#d97706'}" stroke="#fffdf8"/><rect x="${x}" y="${158 - b * h}" width="16" height="${2 * b * h}" fill="${aPair === i ? '#ea580c' : '#64748b'}" stroke="#fffdf8"/>`; }).join('')}
+        <rect x="62" y="86" width="14" height="24" fill="${gb.gear === 'R' ? '#dc2626' : '#d97706'}" stroke="#fffdf8"/><rect x="62" y="120" width="14" height="76" fill="${gb.gear === 'R' ? '#dc2626' : '#64748b'}"/><rect x="${gb.gear === 'R' ? 62 : 82}" y="90" width="14" height="38" fill="#dc2626" fill-opacity="0.8" stroke="#7f1d1d"/><text x="69" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">R (9–14–28)</text>
         <rect x="${g12x}" y="149" width="22" height="18" rx="3" fill="#16a34a"/><rect x="${g34x}" y="149" width="22" height="18" rx="3" fill="#16a34a"/>
         ${node(32, 40, 166, 40, '#fef3c7', '#d97706', '1–2. Trục sơ cấp', `${gb.inRpm} v/p`)}
-        ${node(214, 192, 182, 40, '#dbeafe', '#2563eb', '3. Trục thứ cấp', `${gb.outRpm} v/p (i=${gb.ratio})`)}
-        ${node(486, 120, 174, 68, '#dcfce7', '#16a34a', '4–7. TLC &amp; Vi sai FF', 'Song song đồng trục X')}
+        ${node(404, 198, 182, 40, '#dbeafe', '#2563eb', '3. Trục thứ cấp', `${gb.outRpm} v/p (i=${gb.ratio})`)}
+        ${node(486, 116, 174, 68, '#dcfce7', '#16a34a', '4–7. TLC &amp; Vi sai FF', 'Bánh răng trụ, trục song song')}
         <text x="340" y="250" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${gb.pathText}</text></svg>`;
     }
-    const colOf = (k) => (gb.gear === k ? '#ea580c' : '#94a3b8');
-    return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Hộp số 3 trục Hình 24.3">
+    const colOf = (k) => (gb.gear === k ? '#ea580c' : '#94a3b8'), Y1 = 100, Y2 = 176; // cách nhau 76 px, mỗi răng 1 px bán kính × 2
+    const br = (x, y, z, col, nhan, dy) => `<rect x="${x - 8}" y="${y - z}" width="16" height="${z * 2}" rx="1.5" fill="${col}" stroke="#fffdf8" stroke-width="1"/><text x="${x}" y="${y + dy}" text-anchor="middle" font-size="11.5" font-weight="700">${nhan}</text>`;
+    const ong = (x, lech, ten) => `<rect x="${x + lech - 13}" y="${Y1 - 11}" width="26" height="22" rx="4" fill="#16a34a"/><text x="${x + lech}" y="${Y1 + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${ten}</text>`;
+    const xl = gb.gear === 'R' ? 526 : 556, duongLui = gb.gear === 'R';
+    return `<svg class="vl-svg" viewBox="0 0 680 270" role="img" aria-label="Sơ đồ Hộp số 3 trục Hình 24.3">
       <text x="340" y="20" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Cánh Diều H24.3b &amp; KNTT H22.4 — Hộp số 3 trục · ${gb.spec.label} (i = ${gb.ratio})</text>
-      <line x1="56" y1="88" x2="178" y2="88" stroke="#0f172a" stroke-width="4"/><line x1="186" y1="88" x2="620" y2="88" stroke="#0f172a" stroke-width="4"/>
-      <line x1="110" y1="188" x2="544" y2="188" stroke="#475569" stroke-width="4"/>
-      <text x="34" y="92" font-size="12" font-weight="700">(I)</text><text x="632" y="92" font-size="12" font-weight="700">(III)</text><text x="82" y="192" font-size="12" font-weight="700">(II)</text>
-      <rect x="132" y="66" width="16" height="44" fill="#d97706"/><rect x="128" y="156" width="24" height="64" fill="#64748b"/>
-      <text x="140" y="56" text-anchor="middle" font-size="11.5" font-weight="700">4</text><text x="140" y="234" text-anchor="middle" font-size="11.5">5</text>
-      <rect x="234" y="60" width="16" height="56" fill="${colOf('3')}"/><rect x="232" y="162" width="20" height="52" fill="${colOf('3')}"/>
-      <text x="242" y="52" text-anchor="middle" font-size="11.5" font-weight="700">3 (1,54)</text><text x="242" y="234" text-anchor="middle" font-size="11.5">6</text>
-      <rect x="330" y="54" width="16" height="68" fill="${colOf('2')}"/><rect x="330" y="168" width="16" height="40" fill="${colOf('2')}"/>
-      <text x="338" y="46" text-anchor="middle" font-size="11.5" font-weight="700">2 (2,36)</text><text x="338" y="234" text-anchor="middle" font-size="11.5">7</text>
-      <rect x="424" y="48" width="16" height="80" fill="${colOf('1')}"/><rect x="424" y="172" width="16" height="32" fill="${colOf('1')}"/>
-      <text x="432" y="40" text-anchor="middle" font-size="11.5" font-weight="700">1 (3,71)</text><text x="432" y="234" text-anchor="middle" font-size="11.5">8</text>
-      <rect x="518" y="50" width="16" height="76" fill="${colOf('R')}"/><rect x="${gb.gear === 'R' ? 520 : 536}" y="132" width="14" height="32" fill="#dc2626"/><rect x="518" y="174" width="16" height="28" fill="${colOf('R')}"/>
-      <text x="556" y="152" font-size="11.5" font-weight="700" fill="#dc2626">11 (Lùi)</text>
-      <rect x="${gb.gear === '4' ? 156 : gb.gear === '3' ? 206 : 182}" y="78" width="24" height="20" rx="4" fill="#16a34a"/>
-      <rect x="${gb.gear === '2' ? 354 : gb.gear === '1' ? 398 : 376}" y="78" width="24" height="20" rx="4" fill="#16a34a"/>
-      <rect x="${gb.gear === 'R' ? 492 : 472}" y="78" width="22" height="20" rx="4" fill="#dc2626"/>
-      <text x="194" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">G2</text>
-      <text x="388" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">G1</text>
-      <text x="486" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">G3</text>
-      <text x="340" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">${gb.pathText} → n₃ = ${gb.outRpm} v/p</text></svg>`;
+      <line x1="56" y1="${Y1}" x2="150" y2="${Y1}" stroke="#0f172a" stroke-width="4"/><line x1="160" y1="${Y1}" x2="620" y2="${Y1}" stroke="#0f172a" stroke-width="4"/>
+      <line x1="110" y1="${Y2}" x2="560" y2="${Y2}" stroke="#475569" stroke-width="4"/>
+      <text x="34" y="${Y1 + 4}" font-size="12" font-weight="700">(I)</text><text x="630" y="${Y1 + 4}" font-size="12" font-weight="700">(III)</text><text x="80" y="${Y2 + 4}" font-size="12" font-weight="700">(II)</text>
+      ${br(140, Y1, 28, '#d97706', '4', -34)}${br(140, Y2, 48, '#64748b', '5', 62)}${br(242, Y1, 36, colOf('3'), '3 (1,54)', -42)}${br(242, Y2, 40, colOf('3'), '6', 54)}
+      ${br(338, Y1, 44, colOf('2'), '2 (2,36)', -50)}${br(338, Y2, 32, colOf('2'), '7', 46)}${br(432, Y1, 52, colOf('1'), '1 (3,71)', -58)}${br(432, Y2, 24, colOf('1'), '8', 38)}
+      ${br(526, Y1, 36, colOf('R'), '10', -42)}${br(526, Y2, 20, colOf('R'), '9', 34)}
+      <rect x="${xl - 8}" y="128" width="16" height="40" rx="1.5" fill="#dc2626" fill-opacity="${duongLui ? 0.92 : 0.75}" stroke="#7f1d1d" stroke-width="1.4"/><line x1="500" y1="148" x2="586" y2="148" stroke="#7f1d1d" stroke-width="1.6"/>
+      <text x="592" y="144" font-size="11.5" font-weight="700" fill="#dc2626">11 (lùi)</text><text x="592" y="159" font-size="11.5" fill="#7f1d1d">${duongLui ? 'đã vào khớp' : 'đang tách ra'}</text>
+      ${ong(191, gb.gear === '4' ? -30 : gb.gear === '3' ? 30 : 0, 'G2')}${ong(385, gb.gear === '2' ? -26 : gb.gear === '1' ? 26 : 0, 'G1')}
+      <text x="340" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">${gb.pathText} → n₃ = ${cl.engageK < 0.02 && gb.gear !== 'N' ? 'theo đà xe' : `${gb.outRpm} v/p`}</text></svg>`;
   }
   if (S.station === 'cardan') {
     const dy = Math.round(cd.betaDeg * 2.2);

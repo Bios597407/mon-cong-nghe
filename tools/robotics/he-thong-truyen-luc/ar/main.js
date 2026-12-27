@@ -1,5 +1,5 @@
 import {dungCanh} from './canh.js';
-import {HopSo, HaiTay, HANG} from './hop_so.js';
+import {HopSo, HaiTay, COT, KHUNG} from './hop_so.js';
 import {dungCamera} from './camera_tay.js';
 import {hieu} from './loi_noi.js';
 import {CAU, BANG, PHUT} from './kich_ban.js';
@@ -17,7 +17,8 @@ const nghe = (t, chot) => { $('nghe').textContent = t; $('nghe').hidden = !t; he
 /* ---------- Hộp số ---------- */
 const hop = new HopSo((k, so) => {
   if (k === 'kep') noi(cam.C.bat ? 'Cần số chưa đi được vì chưa đạp li hợp. Chụm tay kia lại để đạp, hoặc nói “đạp côn”.' : 'Cần số chưa đi được vì chưa đạp li hợp. Bấm nút Đạp li hợp trước.', 4, true);
-  else if (k === 'vao') { daSang = gio; if (hetNhac) { hetNhac = 0; $('nhac').hidden = true; } if (so === 'R') noi('Trên xe thật, xe phải dừng hẳn mới được vào số lùi.', 4); }
+  else if (k === 'phanh') noi(so === 'R' ? 'Xe còn đang chạy tới. Đang phanh cho xe dừng hẳn rồi mới vào số lùi.' : 'Xe còn đang chạy lùi. Đang phanh cho xe dừng hẳn rồi mới vào số tiến.', 3, true);
+  else if (k === 'vao') { daSang = gio; if (hetNhac) { hetNhac = 0; $('nhac').hidden = true; } }
 });
 const ht = new HaiTay(hop, {num: canh.num, rNum: canh.rNum, xoay: canh.xoay, giua: () => innerWidth / 2, hienKhe: () => hienKhe()});
 const denSo = (so) => { ht.boHet(); hop.tuDong(so); };
@@ -38,7 +39,7 @@ function veCau() {
   $('bang').hidden = !q.bang; if (q.bang) $('bang').innerHTML = `<table><thead><tr>${['Tay số', 'Tỉ số truyền', 'Trục ra, vòng/phút', 'Chiều quay'].map((t) => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${BANG.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((o) => `<td>${da ? boc(o) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   history.replaceState(null, '', '#cau' + (B.c + 1)); cho();
 }
-function den(c) { B.c = Math.max(0, Math.min(CAU.length - 1, c)); B.hien = false; if (!cau().bang) denSo('N'); veCau(); }
+function den(c) { B.c = Math.max(0, Math.min(CAU.length - 1, c)); B.hien = false; if (!cau().bang) { denSo('N'); if (hop.ra < -25) hop.phanh = true; } veCau(); } // đang chạy lùi mà sang câu khác: phanh dừng xe trước
 function dapAn() { if (B.hien) return; B.hien = true; if (cau().den) denSo(cau().den); veCau(); }
 const tiep = () => { if (B.c < CAU.length - 1) den(B.c + 1); }, lui = () => (B.hien ? den(B.c) : den(B.c - 1)), buocToi = () => (B.hien ? tiep() : dapAn());
 $('hda').onclick = dapAn; $('ct').onclick = tiep; $('clui').onclick = lui;
@@ -50,11 +51,11 @@ let kPx = Math.min(W.devicePixelRatio || 1, 2);
 function cho() {
   const d = $('duoi').offsetHeight, t = $('tren').offsetHeight, hep = innerWidth < 760; D.documentElement.style.setProperty('--d', d + 'px'); D.documentElement.style.setProperty('--t', t + 'px');
   if (hep) {
-    const da = B.hien && !cau().bang, b = d + (da ? 212 : 150), L = Math.min(66, innerWidth * 0.165), Ly = 44, cao = 2 * (Ly + L * 0.42), tr = t + 84; khePhu = da || innerHeight - tr - cao - b < 170;
+    const da = B.hien && !cau().bang, b = d + (da ? 212 : 176), L = Math.min(62, innerWidth * 0.16), Ly = 42, cao = 2 * (Ly + L * KHUNG.ry), tr = t + 84; khePhu = da || innerHeight - tr - cao - b < 170;
     hop.khe = {x: innerWidth / 2, y: tr + cao / 2, L, Ly}; Object.assign(canh.le, {l: 8, r: 8, t: khePhu ? t + 128 : tr + cao + 4, b});
   } else {
-    const o = $('phai').getBoundingClientRect(), tr = (o.height ? o.bottom : t + 245) + 12, con = innerHeight - d - 12 - tr, L = Math.max(58, Math.min(innerWidth * 0.076, innerHeight * 0.134, con / 2.48)), Ly = L * 0.82; khePhu = false;
-    const x = innerWidth * 0.86 - L; hop.khe = {x, y: tr + con / 2, L, Ly}; Object.assign(canh.le, {l: Math.max(220, innerWidth * 0.172), r: innerWidth - (x - L * 1.68 - 6), t: t + innerHeight * 0.05, b: d + 20});
+    const o = $('phai').getBoundingClientRect(), tr = (o.height ? o.bottom : t + 245) + 12, con = innerHeight - d - 12 - tr, L = Math.max(58, Math.min(innerWidth * 0.076, innerHeight * 0.134, con / (2 * (0.82 + KHUNG.ry)))), Ly = L * 0.82; khePhu = false;
+    const x = innerWidth * 0.86 - L; hop.khe = {x, y: tr + con / 2, L, Ly}; Object.assign(canh.le, {l: Math.max(220, innerWidth * 0.172), r: innerWidth - (x - L * KHUNG.rx - 6), t: t + innerHeight * 0.05, b: d + 20});
   }
 }
 function co() { canh.khung(innerWidth, innerHeight, kPx); const k = Math.min(W.devicePixelRatio || 1, 2); lop.width = innerWidth * k; lop.height = innerHeight * k; g.setTransform(k, 0, 0, k, 0, 0); cho(); }
@@ -103,19 +104,20 @@ function chu(t, x, y, can = 'center', c = '#fff', cs = 0) { g.font = `700 ${cs |
 const vong = (p, r, m, w) => { g.strokeStyle = m; g.lineWidth = w; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke(); };
 function net(ds, m, w, vien = true) { for (const [s, k] of vien ? [['#111c26', w + 5], [m, w]] : [[m, w]]) { g.strokeStyle = s; g.lineWidth = k; g.beginPath(); ds.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p.x, p.y)); g.stroke(); } }
 function veKhe(now) { // bảng khe số đứng yên, núm vàng là chỗ cần đang đứng
-  const c = hop.khe, L = c.L, Ly = c.Ly, P = (x, y) => ({x: c.x + x * L, y: c.y + y * Ly}), mo = hop.catHet, cam = hop.cam, ben = hop.dx < 0 ? 0 : 1, dich = cam && mo && Math.abs(hop.dx) > 0.35 ? HANG[hop.hang][ben] : null;
-  g.globalAlpha = 0.78; g.fillStyle = '#0c141b'; g.beginPath(); g.roundRect(c.x - L * 1.68, c.y - Ly - L * 0.42, L * 3.36, Ly * 2 + L * 0.84, L * 0.2); g.fill(); g.globalAlpha = 1;
-  const m = mo ? '#fff' : '#8b979f', w = Math.max(5, L * 0.12); g.strokeStyle = m; g.lineWidth = w; g.beginPath(); g.moveTo(P(0, -1).x, P(0, -1).y); g.lineTo(P(0, 1).x, P(0, 1).y); HANG.forEach((h, i) => h.forEach((s, j) => { if (s) { g.moveTo(P(0, i - 1).x, P(0, i - 1).y); g.lineTo(P(j ? 1 : -1, i - 1).x, P(0, i - 1).y); } })); g.stroke();
-  HANG.forEach((h, i) => h.forEach((s, j) => { if (s) { const p = P(j ? 1.46 : -1.46, i - 1); chu(s, p.x, p.y, 'center', hop.so === s || dich === s ? CAM : m, Math.max(18, L * 0.42)); } }));
-  if (dich) { const y = hop.hang - 1; net([P(0, y), P(ben ? 1 : -1, y)], CAM, w, false); }
+  const c = hop.khe, L = c.L, Ly = c.Ly, P = (x, y) => ({x: c.x + x * L, y: c.y + y * Ly}), mo = hop.catHet, cam = hop.cam, ben = hop.dy < 0 ? 0 : 1, dich = cam && mo && Math.abs(hop.dy) > 0.35 ? COT[hop.cot][ben] : null;
+  g.globalAlpha = 0.78; g.fillStyle = '#0c141b'; g.beginPath(); g.roundRect(c.x - L * KHUNG.rx, c.y - Ly - L * KHUNG.ry, L * KHUNG.rx * 2, (Ly + L * KHUNG.ry) * 2, L * 0.2); g.fill(); g.globalAlpha = 1;
+  const m = mo ? '#fff' : '#8b979f', w = Math.max(5, L * 0.12); g.strokeStyle = m; g.lineWidth = w; g.beginPath(); g.moveTo(P(-1, 0).x, P(-1, 0).y); g.lineTo(P(1, 0).x, P(1, 0).y); COT.forEach((h, i) => h.forEach((s, j) => { if (s) { g.moveTo(P(i - 1, 0).x, P(i - 1, 0).y); g.lineTo(P(i - 1, j ? 1 : -1).x, P(i - 1, j ? 1 : -1).y); } })); g.stroke();
+  COT.forEach((h, i) => h.forEach((s, j) => { if (s) { const p = P(i - 1, j ? 1 : -1); chu(s, p.x, p.y + (j ? 1 : -1) * L * 0.52, 'center', hop.so === s || dich === s ? CAM : m, Math.max(18, L * 0.4)); } }));
+  if (dich) net([P(hop.cot - 1, 0), P(hop.cot - 1, ben ? 1 : -1)], CAM, w, false);
   const q = P(hop.x, hop.y), r = Math.max(13, L * 0.23); g.fillStyle = CAM; g.beginPath(); g.arc(q.x, q.y, r, 0, 7); g.fill(); vong(q, r, '#111c26', 3); if (cam) vong(q, r * 1.35, CAM, 4); else { const k = (now / 1400) % 1; g.globalAlpha = 1 - k; vong(q, r * (1 + k * 0.8), '#fff', 2.5); g.globalAlpha = 1; }
   return q;
 }
 let vachChay = 0;
 function veLop(now, dt) {
   g.clearRect(0, 0, innerWidth, innerHeight); g.lineCap = g.lineJoin = 'round'; if (cau().bang) return veTay();
+  { const l = canh.liHop(), mo = hop.catHet, dong = hop.con <= 0.12; chu(mo ? 'Li hợp cắt' : dong ? 'Li hợp đóng' : 'Li hợp đang trượt', l.p.x, l.p.y, 'center', mo ? CAM : '#fff'); }
   const n = canh.num(), r = Math.max(15, Math.min(innerWidth, innerHeight) * 0.026), cc = hop.cam;
-  if (B.hien && hop.so !== 'N') { const ds = canh.duong(hop.so); net(ds, CAM, 5); vachChay += dt * (1 - hop.con) * 60; g.setLineDash([4, 22]); g.lineDashOffset = -vachChay; net(ds, '#fff', 5, false); g.setLineDash([]); const [a, b] = ds.slice(-2), t = Math.atan2(b.y - a.y, b.x - a.x), l = 15; net([{x: b.x - l * Math.cos(t - 0.7), y: b.y - l * Math.sin(t - 0.7)}, b, {x: b.x - l * Math.cos(t + 0.7), y: b.y - l * Math.sin(t + 0.7)}], CAM, 5); }
+  if (B.hien && hop.so !== 'N' && !hop.catHet) { const ds = canh.duong(hop.so); net(ds, CAM, 5); vachChay += dt * (1 - hop.con) * 60; g.setLineDash([4, 22]); g.lineDashOffset = -vachChay; net(ds, '#fff', 5, false); g.setLineDash([]); const [a, b] = ds.slice(-2), t = Math.atan2(b.y - a.y, b.x - a.x), l = 15; net([{x: b.x - l * Math.cos(t - 0.7), y: b.y - l * Math.sin(t - 0.7)}, b, {x: b.x - l * Math.cos(t + 0.7), y: b.y - l * Math.sin(t + 0.7)}], CAM, 5); }
   if (B.hien && cau().lui && hop.so === 'R') { const p = canh.idler(), y = innerHeight - canh.le.b - (innerWidth < 760 ? 16 : 4); net([p, {x: p.x, y}], '#fff', 3); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 5, 0, 7); g.fill(); chu('Bánh răng trung gian', Math.min(p.x, innerWidth - 110), y + 12, 'center', CAM); }
   vong(n, r, cc ? CAM : '#fff', cc ? 4 : 2.5); chu('Cần số', n.x + r + 10, n.y, 'left'); if (!hienKhe()) return veTay();
   const v = [...ht.viec.values()].find((q) => q.k === 'can'), m = hop.num(); veKhe(now); if (v && cc && Math.hypot(v.x - m.x, v.y - m.y) > hop.khe.L * 0.5) { g.setLineDash([4, 9]); net([v, m], CAM, 3, false); g.setLineDash([]); }
@@ -135,9 +137,9 @@ function veTay() {
 const soVn = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, ' '), ti = (v) => v.toFixed(1).replace('.', ',');
 const dat = (i, t) => { if ($(i).innerHTML !== t) $(i).innerHTML = t; };
 function veBang() {
-  const da = B.hien, ngat = hop.so === 'N' || hop.con >= 0.78, ra = ngat ? 0 : Math.abs(gb.outRpm);
-  dat('ten', !da || hop.so !== 'R' ? 'Trục ra' : 'Trục ra, quay ngược'); dat('ra', !da ? '?' : ngat ? 'Không được kéo' : `${soVn(Math.round(ra / 10) * 10)} <small>vòng/phút</small>`); $('ora').classList.toggle('toi', da); $('ra').classList.toggle('chu', da && ngat);
-  const i = Math.abs(gb.ratio); $('ti').hidden = !da || hop.so === 'N' || cau().bang; if (!$('ti').hidden) { dat('td', hop.so === '4' ? 'Bằng động cơ' : `Giảm ${ti(i)} lần`); dat('mm', hop.so === '4' ? 'Giữ nguyên' : `Tăng ${ti(i)} lần`); }
+  const da = B.hien, ngat = hop.so === 'N' || hop.con >= 0.78, troi = ngat && Math.abs(gb.ra) > 25, ra = Math.abs(gb.ra) > 0.985 * Math.abs(gb.outRpm) ? Math.abs(gb.outRpm) : Math.abs(gb.ra);
+  dat('ten', !da || hop.so !== 'R' ? 'Trục ra' : 'Trục ra, quay ngược'); dat('ra', !da ? '?' : troi ? 'Quay theo đà xe' : ngat ? 'Không được kéo' : `${soVn(Math.round(ra / 10) * 10)} <small>vòng/phút</small>`); $('ora').classList.toggle('toi', da); $('ra').classList.toggle('chu', da && ngat);
+  const i = Math.abs(gb.ratio); $('ti').hidden = !da || ngat || cau().bang; if (!$('ti').hidden) { dat('td', hop.so === '4' ? 'Bằng động cơ' : `Giảm ${ti(i)} lần`); dat('mm', hop.so === '4' ? 'Giữ nguyên' : `Tăng ${ti(i)} lần`); }
   for (const b of $('so').children) b.setAttribute('aria-pressed', b.dataset.so === hop.so); const d = hop.giu.size > 0; $('dap').classList.toggle('on', d); $('dap').textContent = d ? 'Đang đạp li hợp' : 'Đạp li hợp'; $('dap').setAttribute('aria-pressed', d);
   const tay = cam.C.bat, giuCan = !!hop.cam; let t;
   if (cau().bang) t = ''; else if (tay && !cam.theo.ds.length) t = 'Giơ hai bàn tay lên trước camera'; else if (d && hop.so !== 'N' && gio - daSang < 6 && !hop.auto) t = tay ? 'Đã vào số. Mở tay trái ra để nối li hợp' : khoa ? 'Đã vào số. Bấm lại nút để nhả li hợp' : 'Đã vào số. Nhả li hợp ra';

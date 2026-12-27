@@ -2,6 +2,19 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-27] — Dựng lại hộp số và li hợp cho đúng nguyên lí, đợt 2 (`v2026-39`, nhánh thử)
+
+### Fixed
+- **Hộp số 3 trục**: bánh răng thân khai cùng một mô-đun, răng lọt đúng rãnh; bỏ ống gài đồng tốc giả ở số lùi, G3 chỉ đẩy bánh răng (11) vào giữa (9) và (10); bánh răng (10) lắp cố định trên trục III. Cần số đẩy thanh trượt, càng gạt rồi mới tới ống gài.
+- **Hộp số 2 trục**: thêm cặp số lùi 9–14–28, ống gài khoá đúng bánh răng, đường truyền đi đúng theo từng số.
+- **Li hợp**: nhả bàn đạp thì ba mặt áp khít; đạp hết thì đĩa ma sát hở đều hai bên. Đòn mở tựa trên vỏ, vòng bi tì đẩy đầu trong. Đĩa ép lùi khoảng 2 mm (trước ghi 3,2 mm).
+- **Đạp li hợp**: trục ra không đứng khựng mà quay theo đà xe.
+- **Gạt số bằng hai tay**: khe số chữ H (1–2, 3–4, R) thay cho khe thẳng; đang chạy tới thì phải dừng xe mới vào được số lùi; có li hợp cắt dọc nối liền hộp số.
+- Sơ đồ 2D của li hợp, hộp số 3 trục và 2 trục vẽ lại khớp với cảnh 3D.
+
+### Added
+- Bộ đo cơ khí cho li hợp và hộp số: độ lún răng, tỉ số đo từ góc quay, khe hở li hợp, va chạm càng gạt với bánh răng; có phép đối chứng.
+
 ## [2026-12-27] — Sửa chữ, số, đáp án sai về kĩ thuật, đợt 1 (`v2026-38`, nhánh thử)
 
 ### Fixed

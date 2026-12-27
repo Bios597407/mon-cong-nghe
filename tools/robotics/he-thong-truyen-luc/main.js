@@ -18,7 +18,7 @@ const $ = (id) => document.getElementById(id);
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <nav class="vl-tabs" id="vlTabs" aria-label="Các chặng bài học"></nav>
   <section class="vl-stage vl-card" id="vlStage" aria-label="Phòng thí nghiệm Hệ thống Truyền lực 3D">
-    <canvas id="gl" role="img" tabindex="0" aria-label="Mô phỏng 3D cắt dọc Hệ thống Truyền lực Ô tô: FR, FF, 4WD, EV, Xe máy, Ly hợp ma sát 1 đĩa, Hộp số sàn 3 trục 4 cấp + số lùi đồng tốc, Các-đăng chữ thập & Khớp trượt then hoa, Truyền lực chính & Bộ Vi sai."></canvas>
+    <canvas id="gl" role="img" tabindex="0" aria-label="Mô phỏng 3D cắt dọc Hệ thống Truyền lực Ô tô: FR, FF, 4WD, EV, Xe máy, Ly hợp ma sát 1 đĩa, Hộp số sàn 3 trục 4 cấp + số lùi, Các-đăng chữ thập & Khớp trượt then hoa, Truyền lực chính & Bộ Vi sai."></canvas>
     <aside class="vl-insp" id="inspCard" aria-live="polite"></aside>
     <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (−)">−</button>
       <button class="vl-zb" data-z="fit" title="Góc chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>

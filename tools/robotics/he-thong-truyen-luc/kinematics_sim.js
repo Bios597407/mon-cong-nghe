@@ -11,14 +11,14 @@ export function computeClutchState(S) {
   // Hành trình tự do 0..12%, vùng rà bán côn 12..78%, cắt hoàn toàn >= 78%
   const rawEngage = pct <= 12 ? 1.0 : pct >= 78 ? 0.0 : +(1 - (pct - 12) / 66).toFixed(3);
   const engageK = worn ? +(rawEngage * (pct < 50 ? 0.62 : 0.72)).toFixed(3) : rawEngage;
-  const gapMm = pct <= 12 ? 0 : +(((pct - 12) / 88) * 3.2).toFixed(2);
+  const gapMm = pct <= 12 ? 0 : +(((pct - 12) / 88) * 2.0).toFixed(2);
   const activeSlip = (pct > 12 && pct < 78) || (worn && rawEngage > 0.2);
   const slipPct = activeSlip ? Math.round((1 - engageK) * (worn ? 52 : 70) + (load * 0.22)) : (pct >= 78 ? 0 : 0);
   const discTempC = Math.round(68 + (worn ? 125 : 0) + (activeSlip ? 60 + slipPct * 1.4 : 0) + (load * 0.15));
   const outRpm = Math.round(rpm * engageK);
   let stateText = 'Đóng hoàn toàn: Lò xo ép (4) kẹp cứng đĩa ma sát (2) · Truyền 100% mô-men';
-  if (worn && rawEngage > 0.25) stateText = '🚨 Mòn đĩa ma sát (2): Đóng hết bàn đạp nhưng vẫn bị trượt, nhiệt cao & tụt lực kéo!';
-  else if (pct >= 78) stateText = `Mở ngắt hoàn toàn (Khe hở ${gapMm} mm): Tách đĩa ma sát khỏi bánh đà để sang số / dừng xe`;
+  if (worn && rawEngage > 0.25) stateText = '🚨 Mòn đĩa ma sát (2): Đã nhả hết bàn đạp mà đĩa vẫn trượt, nhiệt cao & tụt lực kéo!';
+  else if (pct >= 78) stateText = `Mở ngắt hoàn toàn (đĩa ép lùi ${String(gapMm).replace('.', ',')} mm, hình vẽ phóng to): Tách đĩa ma sát khỏi bánh đà để sang số / dừng xe`;
   else if (pct > 12) stateText = `Đang rà bán côn (${Math.round(engageK * 100)}%): Đĩa ma sát trượt êm dịu tăng nhiệt ${discTempC}°C`;
   return {pct, engageK, gapMm, slipPct, discTempC, outRpm, activeSlip, stateText};
 }
@@ -47,6 +47,20 @@ export function computeGearboxState(S) {
 }
 
 /** Phương trình động học chuẩn xác khớp Các-đăng (0 nhảy nhánh): tan(θ_mid)=tan(θ1)/cos(β); đúng pha triệt tiêu 0,000 rad. */
+/**
+ * Tốc độ quay thật của trục vào (I) và trục ra (III) theo thời gian, đơn vị vòng/phút, dương là chiều tiến.
+ * k: mức đóng li hợp (0 cắt hẳn, 1 đóng hẳn); i: tỉ số truyền có dấu, 0 là số N; phanh: đang đạp phanh.
+ * Đã vào số thì hai trục khoá với nhau (vao = ra·i). Li hợp cắt thì trục ra vẫn quay theo đà bánh xe và kéo trục vào quay theo.
+ */
+export function buocTruc(q, {rpm = 2000, k = 1, i = 0, phanh = false}, dt = 0) {
+  if (!q.coDau) { q.coDau = true; const n = k > 0.02 ? rpm : 0; q.vao = n; q.ra = i ? n / i : 0; return q; }
+  const nhan = (tau) => Math.exp(-dt / tau), keo = (v, dich, tau) => dich + (v - dich) * nhan(tau);
+  if (phanh) q.ra *= nhan(0.28); else if (i && k > 0.02) q.ra = keo(q.ra, rpm / i, 0.35 / k); else q.ra *= nhan(7);
+  if (Math.abs(q.ra) < 3 && !(i && k > 0.02)) q.ra = 0;
+  if (i) q.vao = q.ra * i; else if (k > 0.02) q.vao = keo(q.vao, rpm, 0.12 / k); else q.vao = keo(q.vao, 0, 0.9);
+  if (Math.abs(q.vao) < 3) q.vao = 0; return q;
+}
+
 export function computeCardanAngles(thetaIn, betaRad, badPhase = false) {
   const cB = Math.max(0.35, Math.cos(betaRad)), k = (1 - cB) / (1 + cB);
   const mid = thetaIn + Math.atan2(k * Math.sin(2 * thetaIn), 1 - k * Math.cos(2 * thetaIn));

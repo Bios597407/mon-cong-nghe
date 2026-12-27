@@ -14,7 +14,7 @@ const D2R = Math.PI / 180;
 export const STATION_VIEWS = {
   overview: {t: [0, 0.115, 0], az: 16, el: 22, d: 1.24},
   clutch: {t: [-0.04, 0.136, 0.01], az: 8, el: 15, d: 1.20},
-  gearbox: {t: [0, 0.135, 0], az: 10, el: 16, d: 1.18},
+  gearbox: {t: [0, 0.172, 0], az: 10, el: 16, d: 1.34},
   cardan: {t: [0, 0.135, 0], az: 10, el: 16, d: 1.18},
   differential: {t: [0.015, 0.172, 0.02], az: 26, el: 16, d: 1.24},
   dyno_ops: {t: [-0.03, 0.115, 0], az: 15, el: 20, d: 1.32},
@@ -84,7 +84,7 @@ export function buildDrivetrainWorld() {
 
 export function createDrivetrainScene(canvas) {
   const st = createStage({canvas, extent: 0.58, grid: 0.02, fade: 2.6, fov: 28});
-  const world = buildDrivetrainWorld(); st.scene.add(world.root);
+  const world = buildDrivetrainWorld(), hs = world.stations.st3.group; hs.userData.muot = true; st.scene.add(world.root); // cần số đi theo khe, không nhảy cóc
   const cam = {...STATION_VIEWS.overview, t: [...STATION_VIEWS.overview.t]};
   let goal = null, need = 3, size = {w: 0, h: 0}, lowSpec = false;
   const dirty = () => { need = Math.max(need, 3); };
@@ -128,7 +128,7 @@ export function createDrivetrainScene(canvas) {
       need = 2;
     }
     if (!anim && need <= 0) return false;
-    need--; world.update(S, T, dt);
+    need--; world.update(S, T, dt); if (hs.visible && hs.userData.dangGat) need = 2;
     const asp = size.h > 10 ? size.w / size.h : 1.35;
     const fitD = cam.d * (asp < 1.25 ? Math.min(1.52, 1.26 / Math.max(0.7, asp)) : 1);
     st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: fitD, sx: 0, sy: 0}, new THREE.Vector3(0, 0.13, 0));
