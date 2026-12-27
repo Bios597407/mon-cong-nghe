@@ -2,6 +2,15 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-27] — Gạt số bằng hai tay, bản làm thử (`v2026-35`, nhánh thử)
+
+### Added
+- **`cong-nghe/he-thong-truyen-luc/ar/`**: chặng Hộp số của Bài 22. Tay trái chụm là đạp li hợp, tay phải cầm cần số kéo theo khe N, 1, 2, 3, 4, R; chưa đạp li hợp thì cần không đi. Có 3 câu hỏi và bảng chốt, đáp án ẩn cho tới khi bấm. Dùng được bằng nút, chuột, bàn phím, giọng nói và cảm ứng.
+- Nguồn: `tools/robotics/he-thong-truyen-luc/ar/` (đóng gói `build.mjs`, kiểm thử `test_hop_so.mjs`).
+
+### Changed
+- `ar/vtt-ar.js`: bài Hệ thống truyền lực có thêm nút "Gạt số bằng hai tay".
+
 ## [2026-12-27] — Tiết dạy 5 pha cho bài Động cơ xăng 4 kì (`v2026-34`, nhánh thử)
 
 ### Added
