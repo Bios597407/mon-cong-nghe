@@ -17,18 +17,25 @@ export class HopSo {
   bao() { if (this.t - this.kepLuc > 1.2) { this.kepLuc = this.t; this.tin('kep'); } }
   // Máy tự làm đủ ba bước: đạp, gạt, nhả (hiện đáp án, ra lệnh bằng giọng nói)
   tuDong(so) { this.cam = null; if (so === this.so) return; this.auto = {so, b: 0, t: 0}; this.dap('auto'); }
-  // L: quãng tay đi từ giữa tới hết một số (px)
-  bat(p, L) { const [x, y] = VITRI[this.so]; this.auto = null; this.dap('auto', false); this.cam = {L, ax: p.x - x * L, ay: p.y - y * L * 0.85}; this.hang = y + 1; }
+  /* Bảng khe số đứng yên trên màn hình: khe = {x, y, L, Ly} do trang đặt, không bao giờ chạy theo tay; chỉ núm vàng chạy trong khe.
+     Chụm trúng núm: núm bám đúng dưới ngón tay. Chụm ở xa: núm đi theo quãng tay kéo (xa = true). */
+  khung() { return this.khe || this.cam?.k; }
+  num() { const k = this.khung(); return k && {x: k.x + this.x * k.L, y: k.y + this.y * k.Ly}; }
+  bat(p, L = 80) {
+    const [x, y] = VITRI[this.so], k = this.khe || {x: p.x - x * L, y: p.y - y * L * 0.85, L, Ly: L * 0.85}, ox = k.x + x * k.L - p.x, oy = k.y + y * k.Ly - p.y;
+    this.auto = null; this.dap('auto', false); this.cam = {k, ox, oy, xa: Math.hypot(ox, oy) > k.L * 0.6}; this.hang = y + 1;
+  }
   keo(p) {
-    const c = this.cam; if (!c) return; const L = c.L, Ly = L * 0.85, vt = VITRI[this.so];
-    let u = (p.x - c.ax) / L, v = (p.y - c.ay) / Ly;
+    const c = this.cam; if (!c) return; const k = this.khung(), L = k.L, Ly = k.Ly, vt = VITRI[this.so];
+    if (!c.xa) { c.ox *= 0.75; c.oy *= 0.75; }
+    let u = (p.x + c.ox - k.x) / L, v = (p.y + c.oy - k.y) / Ly;
     if (!this.catHet) { // răng còn chịu lực: cần chỉ nhúc nhích
       const du = u - vt[0], dv = v - vt[1]; this.dx = vt[0] + 0.12 * Math.tanh(du); this.dy = vt[1] + 0.12 * Math.tanh(dv);
       if (Math.hypot(du, dv) > 0.5) this.bao(); return;
     }
-    // tay đi quá đà thì dời gốc theo, để kéo ngược lại là cần đi ngay
-    if (Math.abs(u) > 1.15) { const s = Math.sign(u) * 1.15; c.ax = p.x - s * L; u = s; } if (Math.abs(v) > 1.2) { const s = Math.sign(v) * 1.2; c.ay = p.y - s * Ly; v = s; }
-    if (this.so !== 'N' && Math.abs(u) > 0.5 && Math.sign(u) === vt[0]) { c.ay = p.y - vt[1] * Ly; this.hang = vt[1] + 1; this.dx = kep(u, -1, 1); this.dy = vt[1]; return; } // đang trong số: chỉ đi dọc khe
+    // kéo từ xa mà tay đi quá đà: bù phần thừa vào khoảng cách tay tới núm, để kéo ngược lại là núm đi ngay. Bảng vẫn đứng yên.
+    if (c.xa) { const a = kep(u, -1.15, 1.15), b = kep(v, -1.2, 1.2); c.ox += (a - u) * L; c.oy += (b - v) * Ly; u = a; v = b; }
+    if (this.so !== 'N' && Math.abs(u) > 0.5 && Math.sign(u) === vt[0]) { if (c.xa) c.oy += (vt[1] - v) * Ly; this.hang = vt[1] + 1; this.dx = kep(u, -1, 1); this.dy = vt[1]; return; } // đang trong số: chỉ đi dọc khe
     const h = this.hang; this.hang = v < (h === 0 ? -0.4 : -0.55) ? 0 : v > (h === 2 ? 0.4 : 0.55) ? 2 : 1;
     const ben = u < 0 ? 0 : 1, so = HANG[this.hang][ben]; if (!so) u = Math.max(u, -0.3);
     if (so && Math.abs(u) > 0.72) this.dat(so); else this.dat('N');
@@ -66,10 +73,10 @@ export class HaiTay {
     }
   }
   chon(t, p) {
-    const n = this.m.num(), r = Math.max(this.m.rNum(), t.p ? palmOf(t.p) * 0.9 : 0), con = this.co('con') !== null, can = this.co('can') !== null;
-    if (!can && dist(n, p) < r) return 'can'; if (t.chuot) return this.co('xoay') === null ? 'xoay' : null;
+    const n = this.m.num(), r = Math.max(this.m.rNum(), t.p ? palmOf(t.p) * 0.9 : 0), k = this.hop.khe, trong = k && this.m.hienKhe?.() !== false && Math.abs(p.x - k.x) < k.L * 1.55 && Math.abs(p.y - k.y) < k.Ly + k.L * 0.42, con = this.co('con') !== null, can = this.co('can') !== null;
+    if (!can && (trong || dist(n, p) < r)) return 'can'; if (t.chuot) return this.co('xoay') === null ? 'xoay' : null;
     if (t.dang === 'nam' && !con && !can) return 'xoay';
     if (con) return can ? null : 'can'; if (can) return 'con';
-    return p.x < n.x - r * 0.3 ? 'con' : 'can';
+    return p.x < (this.m.giua?.() ?? n.x - r * 0.3) ? 'con' : 'can';
   }
 }

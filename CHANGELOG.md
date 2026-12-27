@@ -2,6 +2,11 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-27] — Bảng khe số đứng yên (`v2026-36`, nhánh thử)
+
+### Fixed
+- **`cong-nghe/he-thong-truyen-luc/ar/`**: bảng khe số trước đây mọc ra ở chỗ chụm tay và trôi theo tay, khó gạt trúng. Nay bảng đứng yên một chỗ, cỡ không đổi, luôn hiện sẵn bên phải hộp số (điện thoại: phía trên hộp số); chỉ núm vàng chạy trong khe.
+
 ## [2026-12-27] — Gạt số bằng hai tay, bản làm thử (`v2026-35`, nhánh thử)
 
 ### Added

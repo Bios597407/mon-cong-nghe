@@ -19,7 +19,7 @@ const hop = new HopSo((k, so) => {
   if (k === 'kep') noi(cam.C.bat ? 'Cần số chưa đi được vì chưa đạp li hợp. Chụm tay kia lại để đạp, hoặc nói “đạp côn”.' : 'Cần số chưa đi được vì chưa đạp li hợp. Bấm nút Đạp li hợp trước.', 4, true);
   else if (k === 'vao') { daSang = gio; if (hetNhac) { hetNhac = 0; $('nhac').hidden = true; } if (so === 'R') noi('Trên xe thật, xe phải dừng hẳn mới được vào số lùi.', 4); }
 });
-const ht = new HaiTay(hop, {num: canh.num, rNum: canh.rNum, xoay: canh.xoay});
+const ht = new HaiTay(hop, {num: canh.num, rNum: canh.rNum, xoay: canh.xoay, giua: () => innerWidth / 2, hienKhe: () => hienKhe()});
 const denSo = (so) => { ht.boHet(); hop.tuDong(so); };
 // Li hợp bằng nút: giữ thì đạp, chạm nhanh thì khoá để rảnh tay gạt số
 let khoa = false, tuLuc = 0, dangKhoa = false; const datKhoa = (v) => { khoa = v; hop.dap('khoa', v); };
@@ -44,10 +44,18 @@ const tiep = () => { if (B.c < CAU.length - 1) den(B.c + 1); }, lui = () => (B.h
 $('hda').onclick = dapAn; $('ct').onclick = tiep; $('clui').onclick = lui;
 
 /* ---------- Kích thước, chỗ đặt mô hình ---------- */
+// Bảng khe số có chỗ đứng riêng. Máy tính: bên phải, dưới các ô số. Điện thoại: phía trên hộp số; máy thấp quá thì chỉ hiện lúc đạp li hợp hoặc cầm cần.
+let khePhu = false; const hienKhe = () => !cau().bang && (!khePhu || !!hop.cam || hop.giu.size > 0);
 let kPx = Math.min(W.devicePixelRatio || 1, 2);
 function cho() {
   const d = $('duoi').offsetHeight, t = $('tren').offsetHeight, hep = innerWidth < 760; D.documentElement.style.setProperty('--d', d + 'px'); D.documentElement.style.setProperty('--t', t + 'px');
-  if (hep) Object.assign(canh.le, {l: 8, r: 8, t: t + 128, b: d + (B.hien && !cau().bang ? 212 : 150)}); else Object.assign(canh.le, {l: Math.max(230, innerWidth * 0.19), r: Math.max(250, innerWidth * 0.2), t: t + innerHeight * 0.17, b: d + 26});
+  if (hep) {
+    const da = B.hien && !cau().bang, b = d + (da ? 212 : 150), L = Math.min(66, innerWidth * 0.165), Ly = 44, cao = 2 * (Ly + L * 0.42), tr = t + 84; khePhu = da || innerHeight - tr - cao - b < 170;
+    hop.khe = {x: innerWidth / 2, y: tr + cao / 2, L, Ly}; Object.assign(canh.le, {l: 8, r: 8, t: khePhu ? t + 128 : tr + cao + 4, b});
+  } else {
+    const o = $('phai').getBoundingClientRect(), tr = (o.height ? o.bottom : t + 245) + 12, con = innerHeight - d - 12 - tr, L = Math.max(58, Math.min(innerWidth * 0.076, innerHeight * 0.134, con / 2.48)), Ly = L * 0.82; khePhu = false;
+    const x = innerWidth * 0.86 - L; hop.khe = {x, y: tr + con / 2, L, Ly}; Object.assign(canh.le, {l: Math.max(220, innerWidth * 0.172), r: innerWidth - (x - L * 1.68 - 6), t: t + innerHeight * 0.05, b: d + 20});
+  }
 }
 function co() { canh.khung(innerWidth, innerHeight, kPx); const k = Math.min(W.devicePixelRatio || 1, 2); lop.width = innerWidth * k; lop.height = innerHeight * k; g.setTransform(k, 0, 0, k, 0, 0); cho(); }
 addEventListener('resize', co);
@@ -62,7 +70,7 @@ $('batcam').onclick = batCam; $('khongcam').onclick = batDau; $('tcam').onclick 
 /* ---------- Chuột và cảm ứng ---------- */
 const tro = new Map(), diem = (e) => ({x: e.clientX, y: e.clientY});
 canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); tro.set(e.pointerId, {id: 'c' + e.pointerId, dang: 'chum', chuot: true, sanSang: true, chum: diem(e), long: diem(e)}); });
-canvas.addEventListener('pointermove', (e) => { const t = tro.get(e.pointerId); if (t) t.chum = t.long = diem(e); else if (e.pointerType === 'mouse') { const n = canh.num(); canvas.style.cursor = Math.hypot(n.x - e.clientX, n.y - e.clientY) < canh.rNum() ? 'grab' : ''; } });
+canvas.addEventListener('pointermove', (e) => { const t = tro.get(e.pointerId); if (t) t.chum = t.long = diem(e); else if (e.pointerType === 'mouse') { const p = diem(e), gan = (n) => Math.hypot(n.x - p.x, n.y - p.y) < canh.rNum(); canvas.style.cursor = gan(canh.num()) || hienKhe() && gan(hop.num()) ? 'grab' : ''; } });
 for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, (e) => tro.delete(e.pointerId)); canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- Giọng nói, bàn phím ---------- */
@@ -94,12 +102,14 @@ const XUONG = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14,
 function chu(t, x, y, can = 'center', c = '#fff', cs = 0) { g.font = `700 ${cs || Math.max(14, Math.min(24, innerWidth * 0.0135))}px "Be Vietnam Pro",system-ui,sans-serif`; g.textAlign = can; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = 'rgba(8,14,20,.85)'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); }
 const vong = (p, r, m, w) => { g.strokeStyle = m; g.lineWidth = w; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke(); };
 function net(ds, m, w, vien = true) { for (const [s, k] of vien ? [['#111c26', w + 5], [m, w]] : [[m, w]]) { g.strokeStyle = s; g.lineWidth = k; g.beginPath(); ds.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p.x, p.y)); g.stroke(); } }
-function veKhe(c) { // sơ đồ khe số nằm ngay dưới bàn tay, chấm vàng là chỗ cần đang đứng
-  const L = c.L, Ly = L * 0.85, P = (x, y) => ({x: c.ax + x * L, y: c.ay + y * Ly}), mo = hop.catHet;
-  g.globalAlpha = 0.34; g.fillStyle = '#0c141b'; g.beginPath(); g.roundRect(c.ax - L * 1.55, c.ay - Ly - L * 0.5, L * 3.1, Ly * 2 + L, L * 0.3); g.fill(); g.globalAlpha = 1;
+function veKhe(now) { // bảng khe số đứng yên, núm vàng là chỗ cần đang đứng
+  const c = hop.khe, L = c.L, Ly = c.Ly, P = (x, y) => ({x: c.x + x * L, y: c.y + y * Ly}), mo = hop.catHet, cam = hop.cam, ben = hop.dx < 0 ? 0 : 1, dich = cam && mo && Math.abs(hop.dx) > 0.35 ? HANG[hop.hang][ben] : null;
+  g.globalAlpha = 0.78; g.fillStyle = '#0c141b'; g.beginPath(); g.roundRect(c.x - L * 1.68, c.y - Ly - L * 0.42, L * 3.36, Ly * 2 + L * 0.84, L * 0.2); g.fill(); g.globalAlpha = 1;
   const m = mo ? '#fff' : '#8b979f', w = Math.max(5, L * 0.12); g.strokeStyle = m; g.lineWidth = w; g.beginPath(); g.moveTo(P(0, -1).x, P(0, -1).y); g.lineTo(P(0, 1).x, P(0, 1).y); HANG.forEach((h, i) => h.forEach((s, j) => { if (s) { g.moveTo(P(0, i - 1).x, P(0, i - 1).y); g.lineTo(P(j ? 1 : -1, i - 1).x, P(0, i - 1).y); } })); g.stroke();
-  HANG.forEach((h, i) => h.forEach((s, j) => { if (s) { const p = P(j ? 1.3 : -1.3, i - 1); chu(s, p.x, p.y, 'center', hop.so === s ? CAM : m, Math.max(16, L * 0.38)); } }));
-  const q = P(hop.x, hop.y); g.fillStyle = CAM; g.beginPath(); g.arc(q.x, q.y, Math.max(9, L * 0.17), 0, 7); g.fill(); vong(q, Math.max(9, L * 0.17), '#111c26', 2.5);
+  HANG.forEach((h, i) => h.forEach((s, j) => { if (s) { const p = P(j ? 1.46 : -1.46, i - 1); chu(s, p.x, p.y, 'center', hop.so === s || dich === s ? CAM : m, Math.max(18, L * 0.42)); } }));
+  if (dich) { const y = hop.hang - 1; net([P(0, y), P(ben ? 1 : -1, y)], CAM, w, false); }
+  const q = P(hop.x, hop.y), r = Math.max(13, L * 0.23); g.fillStyle = CAM; g.beginPath(); g.arc(q.x, q.y, r, 0, 7); g.fill(); vong(q, r, '#111c26', 3); if (cam) vong(q, r * 1.35, CAM, 4); else { const k = (now / 1400) % 1; g.globalAlpha = 1 - k; vong(q, r * (1 + k * 0.8), '#fff', 2.5); g.globalAlpha = 1; }
+  return q;
 }
 let vachChay = 0;
 function veLop(now, dt) {
@@ -107,8 +117,8 @@ function veLop(now, dt) {
   const n = canh.num(), r = Math.max(15, Math.min(innerWidth, innerHeight) * 0.026), cc = hop.cam;
   if (B.hien && hop.so !== 'N') { const ds = canh.duong(hop.so); net(ds, CAM, 5); vachChay += dt * (1 - hop.con) * 60; g.setLineDash([4, 22]); g.lineDashOffset = -vachChay; net(ds, '#fff', 5, false); g.setLineDash([]); const [a, b] = ds.slice(-2), t = Math.atan2(b.y - a.y, b.x - a.x), l = 15; net([{x: b.x - l * Math.cos(t - 0.7), y: b.y - l * Math.sin(t - 0.7)}, b, {x: b.x - l * Math.cos(t + 0.7), y: b.y - l * Math.sin(t + 0.7)}], CAM, 5); }
   if (B.hien && cau().lui && hop.so === 'R') { const p = canh.idler(), y = innerHeight - canh.le.b - (innerWidth < 760 ? 16 : 4); net([p, {x: p.x, y}], '#fff', 3); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 5, 0, 7); g.fill(); chu('Bánh răng trung gian', Math.min(p.x, innerWidth - 110), y + 12, 'center', CAM); }
-  if (!cc) { vong(n, r, '#fff', 2.5); const k = (now / 1400) % 1; g.globalAlpha = 1 - k; vong(n, r * (1 + k * 0.9), '#fff', 2.5); g.globalAlpha = 1; chu('Cần số', n.x + r + 10, n.y, 'left'); }
-  else { const v = [...ht.viec.values()].find((q) => q.k === 'can'); if (v && !v.chuot && Math.hypot(v.x - n.x, v.y - n.y) > r * 1.5) { g.setLineDash([4, 9]); net([v, n], CAM, 3, false); g.setLineDash([]); } veKhe(cc); vong(n, r * 1.15, CAM, 4); }
+  vong(n, r, cc ? CAM : '#fff', cc ? 4 : 2.5); chu('Cần số', n.x + r + 10, n.y, 'left'); if (!hienKhe()) return veTay();
+  const v = [...ht.viec.values()].find((q) => q.k === 'can'), m = hop.num(); if (v && cc && Math.hypot(v.x - m.x, v.y - m.y) > hop.khe.L * 0.5) { g.setLineDash([4, 9]); net([v, m], CAM, 3, false); g.setLineDash([]); } veKhe(now);
   veTay();
 }
 function veTay() {
