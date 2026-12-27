@@ -82,27 +82,30 @@ export function dungCanh(canvas) {
   const S = {psi: 40, spark: true, real: false, eps: 9, gasK: 1, rpm: 0};
   const N = {yaw: 24, pitch: 10, zoom: 1, px: 0, py: 0, bung: 0, vo: 'trong', hien: 0};  // trạng thái nhìn
   const keo = {}; // độ dời của cụm đang cầm, theo hệ toạ độ động cơ
-  let W = 1280, H = 720, pr = 1;
+  let W = 1280, H = 720, pr = 1, le = null, soi = null, coNum = true; const camS = cam.clone();
   const v = new V3(), q = new THREE.Quaternion(), bx = new THREE.Box3(), by = new THREE.Box3();
   const doc = () => W / H < 0.95; // màn hình dọc thì bung dọc
   const caoM = 2 * 3.4 * Math.tan(Math.PI / 12);
 
   function khung(w, h, dpr) { W = w; H = h; pr = dpr; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   const tyLe = () => { // vừa khung lúc ráp và lúc bung
-    const rongM = caoM * W / H, e = mem(N.bung), a = Math.min(caoM * 0.60 / 0.37, rongM * 0.88 / 0.40), b = doc() ? Math.min(caoM * 0.55 / 0.86, rongM * 0.8 / 0.2) : Math.min(rongM * 0.88 / 0.86, caoM * 0.55 / 0.24);
+    // le: phần màn hình bị thanh và bảng của tiết dạy chiếm; động cơ chỉ dùng phần còn lại
+    const f = le ? Math.max(0.2, (H - le.t - le.b) / H) : 1, fx = le ? (W - le.l - le.r) / W : 1, day = le ? 0.80 : 0.60;
+    const rongM = caoM * W / H * fx, cM = caoM * f, e = mem(N.bung), a = Math.min(cM * day / 0.37, rongM * 0.88 / 0.40), b = doc() ? Math.min(cM * (le ? 0.86 : 0.55) / 0.86, rongM * 0.8 / 0.2) : Math.min(rongM * 0.88 / 0.86, cM * 0.55 / 0.24);
     return (a + (b - a) * e) * N.zoom * Math.max(0.001, mem(N.hien));
   };
   function capNhat() {
     const k = N.bung, ex = k > 0.004;
     datVo(ex ? 'trong' : N.vo);
-    G.update(S); G.hideFx(k > 0.02); if (k < 0.03) { if (!tay.parent) G.parts.crank.add(tay); } else tay.removeFromParent(); for (const o of noiCum) o.visible = k < 0.03;
+    G.update(S); G.hideFx(k > 0.02); if (k < 0.03 && coNum) { if (!tay.parent) G.parts.crank.add(tay); } else tay.removeFromParent(); for (const o of noiCum) o.visible = k < 0.03;
     for (const c of CUM) { const e = mem((k - c.tre * 0.9) / (1 - 0.27)); for (const id of c.tv) { const u = G.UNIT[id]; u.position.set(0, c.di * e, 0); u.quaternion.identity(); } }
     for (const id of PHU) {
       const u = G.UNIT[id], e = mem(k / 0.42), d = HUONG[id]; u.visible = e < 0.99; u.position.set(d[0] * e, d[1] * e, d[2] * e);
       if (KINH[id]) KINH[id].uniforms.a.value = (id === 'cacte' || id === 'napday' ? 1 : 0.75) * (1 - e);
     }
     const e = mem(k), tl = tyLe(), quayNghieng = doc() ? 0 : -Math.PI / 2 * e;
-    xoayG.position.set(N.px * caoM, N.py * caoM + caoM * (0.03 + (doc() ? 0.055 : 0.02) * e), 0); xoayG.scale.setScalar(tl);
+    if (le) xoayG.position.set((N.px + (le.l - le.r) / 2 / H) * caoM, (N.py + (le.b - le.t) / 2 / H + 0.012 * (1 - e)) * caoM, 0);
+    else xoayG.position.set(N.px * caoM, N.py * caoM + caoM * (0.03 + (doc() ? 0.055 : 0.02) * e), 0); xoayG.scale.setScalar(tl);
     xoayG.rotation.set(N.pitch * Math.PI / 180, N.yaw * Math.PI / 180, 0, 'XYZ');
     nghieng.rotation.z = quayNghieng; G.root.position.y = -(TAMY + ((doc() ? 0.290 : 0.250) - TAMY) * e);
     xoayG.updateMatrixWorld(true);
@@ -139,5 +142,13 @@ export function dungCanh(canvas) {
   const dauBugi = () => { const o = G.parts.plug; o.updateWorldMatrix(true, false); return ra2d(o.localToWorld(new V3(0, 0.036, 0))); };
   const chanBugi = () => { const o = G.parts.plug; o.updateWorldMatrix(true, false); return ra2d(o.localToWorld(new V3(0, 0, 0))); };
   const buongChay = () => ra2d(G.root.localToWorld(new V3(0, DECK, 0)));
-  return {S, N, keo, khung, capNhat, ve: () => renderer.render(scene, cam), khungCum, dich, tamKhuyu, gocTay, numTay, dauBugi, chanBugi, buongChay, toMau, MAU, renderer, G, doc, kep, ra2d, kinhThuoc: () => [W, H, pr], xoayG};
+  // Khung soi buồng cháy: vẽ thêm một lần, phóng to đúng vùng buồng cháy
+  function ve() {
+    renderer.setClearColor(0, 0); renderer.render(scene, cam); if (!soi || N.bung > 0.02) return;
+    const c = ra2d(G.root.localToWorld(new V3(0, DECK - 0.020, 0))), z = soi.h / (0.122 * xoayG.scale.x / pxM()), y = H - soi.y - soi.h;
+    camS.copy(cam); camS.setViewOffset(W, H, c.x - soi.w / z / 2, c.y - soi.h / z / 2, soi.w / z, soi.h / z);
+    renderer.setScissorTest(true); renderer.setScissor(soi.x, y, soi.w, soi.h); renderer.setViewport(soi.x, y, soi.w, soi.h); renderer.setClearColor('#dfe6ea', 1); renderer.render(scene, camS);
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+  }
+  return {S, N, keo, khung, capNhat, ve, V3, dat: (o) => { le = o.le || null; soi = o.soi || null; }, le: () => le || {t: 0, b: 0, l: 0, r: 0}, hienNum: (v) => { coNum = v; }, khungCum, dich, tamKhuyu, gocTay, numTay, dauBugi, chanBugi, buongChay, toMau, MAU, renderer, G, doc, kep, ra2d, kinhThuoc: () => [W, H, pr], xoayG};
 }

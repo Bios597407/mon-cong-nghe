@@ -41,6 +41,6 @@ export class ThaoTac {
     const h = m.trung(p); this.tro = null;
     if (h === 'tayquay') { this.viec = {k: 'quay', ...chung}; m.batQuay(p); }
     else if (h) { this.viec = {k: 'cam', ten: h, ...chung}; m.batCum(h, p); }
-    else { this.viec = {k: t.chuot ? 'xoay' : 'bung', x0: p.x, song: false, ...chung}; m.tro(null); }
+    else { this.viec = {k: t.chuot ? 'xoay' : m.duoc && !m.duoc('bung') ? 'cho' : 'bung', x0: p.x, song: false, ...chung}; m.tro(null); }
   }
 }

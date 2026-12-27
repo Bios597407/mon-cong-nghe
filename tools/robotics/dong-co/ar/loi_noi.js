@@ -5,6 +5,11 @@ const co = (q, r) => new RegExp('(^| )(' + r + ')( |$)').test(q);
 export function hieu(raw) {
   const q = boDau(raw); if (!q || q.split(' ').length > 9) return null;
   let m;
+  // Lệnh của tiết dạy
+  if ((m = q.match(/(?:^| )pha (?:thu )?(\d|mot|hai|ba|bon|tu|nam|nhat)(?: |$)/))) { const n = +m[1] || {...SO, nam: 5}[m[1]]; if (n >= 1 && n <= 5) return ['pha', n]; }
+  if (co(q, 'dap an|cau tra loi')) return ['dapan'];
+  if (co(q, 'cau tiep|cau sau|cau ke tiep|tiep theo|cau tiep theo')) return ['tiep'];
+  if (co(q, 'cau truoc|lui lai')) return ['lui'];
   if (co(q, 'rut|thao') && co(q, 'bugi|bu gi|bu ghi|buji')) return ['rutbugi'];
   if (co(q, 'lap|gan|cam|tra') && co(q, 'bugi|bu gi|bu ghi|buji')) return ['lapbugi'];
   if (co(q, 'cat doi|cat doc|mat cat|cat ra|cat dong co|cat may')) return ['vo', 'cat'];

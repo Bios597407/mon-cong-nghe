@@ -18,7 +18,8 @@ export function dungMay(canh, bao) {
   const hoc = (id) => { if (!T.daHoc.has(id)) { T.daHoc.add(id); bao.hoc(T.daHoc.size, CUM.length); } };
 
   const M = {
-    T, xong,
+    T, xong, cho: null, // cho: trong tiết dạy, mỗi pha chỉ mở động tác của pha đó
+    duoc: (k) => !M.cho || !!M.cho[k],
     rong: () => canh.kinhThuoc()[0],
     mucBung: () => N.bung,
     // Đang chỉ trúng cái gì: tay quay, bugi (khi ráp) hoặc một cụm (khi đã bung)
@@ -26,9 +27,9 @@ export function dungMay(canh, bao) {
       if (N.hien < 0.9) return null;
       if (N.bung < 0.03) {
         const n = canh.numTay(), b = canh.dauBugi(), dn = Math.hypot(n.x - p.x, n.y - p.y), db = Math.hypot(b.x - p.x, b.y - p.y), r = bk();
-        if (dn < r && dn <= db) return 'tayquay'; if (db < r) return 'bugi'; return null;
+        if (M.duoc('quay') && dn < r && (dn <= db || !M.duoc('bugi'))) return 'tayquay'; if (M.duoc('bugi') && db < r) return 'bugi'; return null;
       }
-      if (N.bung < 0.7) return null;
+      if (N.bung < 0.7 || !M.duoc('cum')) return null;
       let tot = null, bd = 1.25;
       for (const c of CUM) { const k = canh.khungCum(c.id), d = Math.max(Math.abs(p.x - k.x) / Math.max(k.w / 2, 26), Math.abs(p.y - k.y) / Math.max(k.h / 2, 26)); if (d < bd) { bd = d; tot = c.id; } }
       return tot;

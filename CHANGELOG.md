@@ -2,6 +2,13 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-27] — Tiết dạy 5 pha cho bài Động cơ xăng 4 kì (`v2026-34`, nhánh thử)
+
+### Added
+- **`cong-nghe/dong-co-4-ki/ar/`**: chế độ "Dạy cả tiết, 5 pha" (45 phút, 21 câu hỏi, đồng hồ từng pha). Trình tự đoán, quan sát, trả lời, chốt: chưa bấm Hiện đáp án thì máy không lộ tên kì. Mỗi pha chỉ mở động tác của pha đó.
+- Chỉ ngón trỏ giữ 1 giây để hiện tên hoặc chọn ô, khung soi buồng cháy, vòng góc trục khuỷu 720°, viền hai đĩa xích cam, bảng chốt bốn kì. Điều khiển được bằng bút trình chiếu và giọng nói.
+- Nội dung nằm riêng ở `tools/robotics/dong-co/ar/kich_ban.js`; trình tự ở `tiet_day.js`.
+
 ## [2026-12-27] — Cầm động cơ bằng tay (`v2026-33`, nhánh thử)
 
 ### Added

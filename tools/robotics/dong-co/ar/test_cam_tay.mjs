@@ -1,5 +1,5 @@
 // Kiểm thử phần tính toán: node tools/robotics/dong-co/ar/test_cam_tay.mjs
-import assert from 'node:assert'; import {dang, TheoTay, SoiXa, NGUONG} from './cu_chi.js'; import {hieu} from './loi_noi.js';
+import assert from 'node:assert'; import {dang, TheoTay, SoiXa, NGUONG} from './cu_chi.js'; import {hieu} from './loi_noi.js'; import {PHA, BANG} from './kich_ban.js';
 // Bàn tay giả: cỡ s (cổ tay tới gốc ngón giữa), nghiêng a độ
 export function tay(kieu, cx, cy, s = 90, a = 0, khe = 0.15) {
   const goc = [[-0.45, 0.72], [-0.32, 1], [0, 1.02], [0.28, 0.95], [0.5, 0.82]], P = Array(21); P[0] = [0, 0];
@@ -24,9 +24,10 @@ if (process.argv[1]?.endsWith('test_cam_tay.mjs')) {
   T('tay rung nhẹ được lọc, tay đi nhanh thì bám sát', () => { const tt = new TheoTay(); let t = 1000, mx = 0; for (let i = 0; i < 60; i++, t += 33) { tt.nhan([tay('xoe', 400 + (i % 2 ? 3 : -3), 300)], t); if (i > 20) mx = Math.max(mx, Math.abs(tt.ds[0].chum.x - 400)); } assert.ok(mx < 1.6, 'rung còn ' + mx); for (let i = 0; i < 20; i++, t += 33) tt.nhan([tay('xoe', 400 + i * 25, 300)], t); assert.ok(875 - tt.ds[0].chum.x < 45, 'trễ ' + (875 - tt.ds[0].chum.x)); });
   T('không thấy tay thì lần lượt soi vùng phóng to, thấy thì giữ vùng', () => { const s = new SoiXa(); const v0 = s.v; for (let i = 0; i < 8; i++) s.doi([]); assert.notEqual(s.v, v0); assert.equal(s.v[2], 0.5); const v = s.v, r = s.doi([Array(21).fill({x: 0.5, y: 0.5}).map((p, i) => ({x: 0.45 + i * 0.004, y: 0.45 + i * 0.005}))]); assert.equal(s.v, v); assert.ok(Math.abs(r[0][0].x - (v[0] + 0.225)) < 1e-9); });
   T('hiểu lệnh nói', () => {
-    const C = {'nổ máy': 'no', 'cho máy chạy đi': 'no', 'dừng lại': 'dung', 'tắt máy': 'dung', 'cắt đôi động cơ': 'vo,cat', 'nhìn xuyên': 'vo,trong', 'bung ra': 'bung,1', 'tháo rời động cơ': 'bung,1', 'ráp lại': 'bung,0', 'lắp ráp': 'bung,0', 'rút bugi': 'rutbugi', 'tháo bu gi ra': 'rutbugi', 'lắp bugi vào': 'lapbugi', 'kì 3': 'ki,3', 'kỳ hai': 'ki,2', 'kì nổ': 'ki,3', 'kì cháy': 'ki,3', 'xoay sang trái': 'xoay,trai', 'xoay qua bên phải': 'xoay,phai', 'pít tông': 'cum,pitong', 'thanh truyền': 'cum,truyen', 'trục khuỷu': 'cum,khuyu', 'làm lại': 'lai'};
+    const C = {'nổ máy': 'no', 'cho máy chạy đi': 'no', 'dừng lại': 'dung', 'tắt máy': 'dung', 'cắt đôi động cơ': 'vo,cat', 'nhìn xuyên': 'vo,trong', 'bung ra': 'bung,1', 'tháo rời động cơ': 'bung,1', 'ráp lại': 'bung,0', 'lắp ráp': 'bung,0', 'rút bugi': 'rutbugi', 'tháo bu gi ra': 'rutbugi', 'lắp bugi vào': 'lapbugi', 'kì 3': 'ki,3', 'kỳ hai': 'ki,2', 'kì nổ': 'ki,3', 'kì cháy': 'ki,3', 'xoay sang trái': 'xoay,trai', 'xoay qua bên phải': 'xoay,phai', 'pít tông': 'cum,pitong', 'thanh truyền': 'cum,truyen', 'trục khuỷu': 'cum,khuyu', 'làm lại': 'lai', 'pha 3': 'pha,3', 'sang pha hai': 'pha,2', 'pha năm': 'pha,5', 'hiện đáp án': 'dapan', 'câu tiếp theo': 'tiep', 'câu trước': 'lui'};
     for (const k in C) assert.equal(String(hieu(k)), C[k], k);
     for (const k of ['đúng rồi', 'em dùng tay phải', 'các em nhìn lên bảng', 'hôm nay chúng ta học bài mới', 'khi pít tông đi xuống thì xupap nạp mở ra để hút hoà khí', '']) assert.equal(hieu(k), null, k);
   });
+  T('kịch bản đúng bản đã duyệt: 5 pha, 45 phút, 21 câu', () => { assert.deepEqual(PHA.map((p) => p.phut), [5, 7, 15, 10, 8]); assert.deepEqual(PHA.map((p) => p.cau.filter((c) => !c.chot).length), [3, 3, 8, 3, 4]); assert.equal(BANG.filter((r) => r[4] === 'Có').length, 1); });
   console.log(`XONG: ${n} phép thử đều đạt`);
 }
