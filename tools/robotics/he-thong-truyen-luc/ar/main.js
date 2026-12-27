@@ -118,7 +118,7 @@ function veLop(now, dt) {
   if (B.hien && hop.so !== 'N') { const ds = canh.duong(hop.so); net(ds, CAM, 5); vachChay += dt * (1 - hop.con) * 60; g.setLineDash([4, 22]); g.lineDashOffset = -vachChay; net(ds, '#fff', 5, false); g.setLineDash([]); const [a, b] = ds.slice(-2), t = Math.atan2(b.y - a.y, b.x - a.x), l = 15; net([{x: b.x - l * Math.cos(t - 0.7), y: b.y - l * Math.sin(t - 0.7)}, b, {x: b.x - l * Math.cos(t + 0.7), y: b.y - l * Math.sin(t + 0.7)}], CAM, 5); }
   if (B.hien && cau().lui && hop.so === 'R') { const p = canh.idler(), y = innerHeight - canh.le.b - (innerWidth < 760 ? 16 : 4); net([p, {x: p.x, y}], '#fff', 3); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 5, 0, 7); g.fill(); chu('Bánh răng trung gian', Math.min(p.x, innerWidth - 110), y + 12, 'center', CAM); }
   vong(n, r, cc ? CAM : '#fff', cc ? 4 : 2.5); chu('Cần số', n.x + r + 10, n.y, 'left'); if (!hienKhe()) return veTay();
-  const v = [...ht.viec.values()].find((q) => q.k === 'can'), m = hop.num(); if (v && cc && Math.hypot(v.x - m.x, v.y - m.y) > hop.khe.L * 0.5) { g.setLineDash([4, 9]); net([v, m], CAM, 3, false); g.setLineDash([]); } veKhe(now);
+  const v = [...ht.viec.values()].find((q) => q.k === 'can'), m = hop.num(); veKhe(now); if (v && cc && Math.hypot(v.x - m.x, v.y - m.y) > hop.khe.L * 0.5) { g.setLineDash([4, 9]); net([v, m], CAM, 3, false); g.setLineDash([]); }
   veTay();
 }
 function veTay() {

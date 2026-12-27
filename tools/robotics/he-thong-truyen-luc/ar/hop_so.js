@@ -73,7 +73,7 @@ export class HaiTay {
     }
   }
   chon(t, p) {
-    const n = this.m.num(), r = Math.max(this.m.rNum(), t.p ? palmOf(t.p) * 0.9 : 0), k = this.hop.khe, trong = k && this.m.hienKhe?.() !== false && Math.abs(p.x - k.x) < k.L * 1.55 && Math.abs(p.y - k.y) < k.Ly + k.L * 0.42, con = this.co('con') !== null, can = this.co('can') !== null;
+    const n = this.m.num(), r = Math.max(this.m.rNum(), t.p ? palmOf(t.p) * 0.9 : 0), k = this.hop.khe, trong = k && t.dang === 'chum' && this.m.hienKhe?.() !== false && Math.abs(p.x - k.x) < k.L * 1.55 && Math.abs(p.y - k.y) < k.Ly + k.L * 0.42, con = this.co('con') !== null, can = this.co('can') !== null;
     if (!can && (trong || dist(n, p) < r)) return 'can'; if (t.chuot) return this.co('xoay') === null ? 'xoay' : null;
     if (t.dang === 'nam' && !con && !can) return 'xoay';
     if (con) return can ? null : 'can'; if (can) return 'con';
