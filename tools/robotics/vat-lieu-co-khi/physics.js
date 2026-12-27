@@ -52,7 +52,7 @@ export function forgeState(mat, progress, tempC = 25) {
     return {flatRatio: Math.max(0, pulse), cracked: false, shattered: false, verdict: 'Cao su đàn hồi: búa nảy bật lại, đập không vỡ & giữ nguyên chiều cao (SGK tr.28).'};
   }
   if (mat.brittle > 0.6) {
-    const cracked = p >= 0.22, shattered = p >= 0.48;
+    const cracked = p >= 1 / 12, shattered = p >= 5 / 12; // nứt ở nhát búa thứ nhất, vỡ ở nhát thứ ba, đúng lúc đầu búa chạm phôi
     return {flatRatio: clamp(p * 0.03, 0, 0.025), cracked, shattered,
       verdict: shattered ? 'VỠ VỤN GIÒN! Tính giòn cao — cấm gia công rèn/dập (SGK tr.22, 24, 28).' : cracked ? 'Xuất hiện vết nứt giòn ngay nhát đầu!' : 'Chuẩn bị đập thử trên đe.'};
   }

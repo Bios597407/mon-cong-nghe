@@ -135,6 +135,8 @@ export function buildMillingRig() {
   }};
 }
 
+/** Bánh răng tay quay khoan: bán kính vòng chia và cao độ trục theo Z. Mũi khoan xuống 72 mm thì tay quay lăn đúng 72 mm trên thanh răng. */
+export const R_KHOAN = 0.0156, Z_KHOAN = 0.01 - 0.0125 - 0.0035 - R_KHOAN;
 export function buildDrillingRig() {
   const g = new THREE.Group(), c45 = MAT.steel(), tipMat = new THREE.MeshStandardMaterial({color: '#eab308', metalness: 0.65, roughness: 0.28});
   const base = new THREE.Mesh(rbox(0.24, 0.022, 0.22, 0.004), MAT.anod('#3f4a59')); base.position.set(0, 0.037, -0.02);
@@ -146,7 +148,7 @@ export function buildDrillingRig() {
   const vj2 = new THREE.Mesh(rbox(0.15, 0.032, 0.014, 0.002), MAT.dark()); vj2.position.set(0, 0.123, 0.070);
   const work = new THREE.Mesh(rbox(0.13, 0.044, 0.092, 0.003), c45); work.position.set(0, 0.129, 0.01);
   const hole = new THREE.Mesh(cylY(0.014, 0.044, 0.0005), MAT.dark()); hole.position.set(0, 0.151, 0.01);
-  const wheel = new THREE.Group(); wheel.position.set(0.058, 0.315, -0.02);
+  const wheel = new THREE.Group(); wheel.position.set(0.058, 0.315, Z_KHOAN);
   const hub = new THREE.Mesh(cylX(0.010, 0.024, 0.002), MAT.steel()); hub.position.x = -0.006; wheel.add(hub);
   for (let i = 0; i < 3; i++) {
     const spoke = new THREE.Mesh(cylY(0.003, 0.055, 0.001), MAT.steel()); spoke.rotation.x = (i * Math.PI * 2) / 3;
@@ -164,7 +166,7 @@ export function buildDrillingRig() {
   g.add(tag(base, 'be_may'), col, head, tag(wheel, 'tay_quay'), tblArm, tbl, vj1, vj2, tag(work, 'phoi_khoan'), hole, tag(spindle, 'mui_khoan'), drillChip);
   return {group: g, update(S, T) {
     const spin = T * (S.rpm / 60) * 0.65, p = S.prog;
-    spindle.rotation.y = -spin * 1.4; spindle.position.y = 0.256 - p * 0.072; wheel.rotation.x = -p * 3.0;
+    spindle.rotation.y = -spin * 1.4; spindle.position.y = 0.256 - p * 0.072; wheel.rotation.x = (p * 0.072) / R_KHOAN;
     const tipY = spindle.position.y - 0.079, pen = Math.max(0, Math.min(0.044, 0.151 - tipY));
     hole.visible = pen > 0.001;
     drillChip.visible = pen > 0.002 && p < 0.98; drillChip.rotation.y = -spin * 1.4;

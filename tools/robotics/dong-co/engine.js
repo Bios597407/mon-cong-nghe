@@ -57,7 +57,6 @@ export function buildEngine() {
     return mesh(slab(s, 0.004, 0.0004, 4).translate(0, 0, z), steel, sys, {parent});
   };
   spr(0.0115, 16, -0.05, crank, 'valve');
-  spr(0.032, 24, -0.070, crank, 'start');
 
   const rodS = new THREE.Shape(); rodS.absarc(0, 0, 0.0165, Math.PI * 1.05, Math.PI * 1.95, false); rodS.lineTo(0.007, E.l - 0.006);
   rodS.absarc(0, E.l, 0.0095, -Math.PI * 0.25, Math.PI * 1.25, false); rodS.lineTo(-0.007, E.l - 0.006); rodS.closePath();
@@ -158,7 +157,7 @@ export function buildEngine() {
       chainPath.getPointAt(u, P); Q.setFromUnitVectors(new V3(1, 0, 0), chainPath.getTangentAt(u)); M.compose(P, Q, Sc); links.setMatrixAt(i, M);
     }
     links.instanceMatrix.needsUpdate = true;
-    aux.updateAux(s, li, le);
+    aux.updateAux(s, li, le, look.sys === 'start');
     crownMat.emissive.set(k >= 360 && k < 540 && s.spark ? '#e3562a' : '#000000');
     crownMat.emissiveIntensity = k >= 360 && k < 540 ? 0.35 * Math.max(0, 1 - (k - 360) / 180) : 0;
   };
@@ -194,5 +193,5 @@ export function buildEngine() {
     col ? lit.add(id) : lit.delete(id);
   };
   const hideFx = (on) => { gas.visible = !on; aux.spark.visible = !on; aux.dIn.visible = !on; aux.dEx.visible = !on; aux.oilSplash.visible = !on; };
-  return {root, update, look, SYS, UNIT, box, flash, hideFx, STEM_H, parts: {vIn, vEx, rkIn, rkEx, lobes, plug: aux.plug, cam, pist, crank, rod, dipper: aux.dipper, stPinion: aux.stPinion, stIdler: aux.stIdler}};
+  return {root, update, look, SYS, UNIT, box, flash, hideFx, STEM_H, parts: {vIn, vEx, rkIn, rkEx, lobes, plug: aux.plug, cam, pist, crank, rod, dipper: aux.dipper, stPinion: aux.stPinion, stRing: aux.stRing, mDe: aux.mDe, stIdler: aux.stIdler}};
 }

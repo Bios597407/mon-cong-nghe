@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
+import {rangX, theoTru} from '../kit/banh_rang.js';
 import {tagCut, markKeepXray} from '../kit/cad_cut.js';
 import {Y0, cylX, cylZ, makeGearX, makeCoilSpring, makeRoadbed, makeLinkRod, orientLink, makePipe, makeFlowStream} from './cad_chs.js';
 
@@ -11,7 +12,8 @@ export function buildBendixSupply3D() {
   g.add(makeRoadbed(0.82, 0.38, hBase, false));
 
   const yCrank = yTop + 0.086, yRot = yCrank + 0.082, ySol = yRot + 0.056, zEng = -0.026;
-  const xBelt = -0.156, xFly = 0.154, xPiv = 0.082, yPiv = (yRot + ySol) * 0.5;
+  const xBelt = -0.156, xFly = 0.154, xPiv = 0.1136, yPiv = (yRot + ySol) * 0.5;
+  const Z1 = 10, Z2 = 37, mD = (2 * 0.082) / (Z1 + Z2), DON = 0.028, GAT = 0.42, LKEO = 0.0813; // bánh răng khởi động 10 răng, vành bánh đà 37 răng; tay đòn cần gạt 28 mm, gạt ±0,42 rad
 
   // (6-H26.2 & 9-H30.1) Khối Động cơ 4 xi-lanh có nắp quy-lát phía sau + Các-te cắt bổ lộ Trục khuỷu 4 má khuỷu
   const sump = new THREE.Mesh(rbox(0.24, 0.048, 0.096, 0.006), MAT.anod('#1e293b'));
@@ -42,7 +44,7 @@ export function buildBendixSupply3D() {
     web.position.set(wx, wy, 0); crankGrp.add(web);
   }
   const crankPulley = makeGearX(0.029, 0.016, 18, MAT.anod('#0f172a'), 0.008); crankPulley.position.x = xBelt;
-  const flywheel = makeGearX(0.068, 0.018, 32, MAT.steel(), 0.014); flywheel.position.x = xFly;
+  const flywheel = rangX(Z2, mD, 0.018, MAT.steel(), 0.014); flywheel.position.x = xFly;
   const flyHub = cylX(0.050, 0.050, 0.022, 24, MAT.anod('#475569')); flyHub.position.x = xFly - 0.003;
   crankGrp.add(jL, jM, jR, throw1, throw2, crankPulley, flywheel, flyHub);
   tagCut(flywheel, 'starter_bendix_56', null, true); tagCut(rearCylBlock, 'starter_bendix_56', null, true);
@@ -93,20 +95,22 @@ export function buildBendixSupply3D() {
   solSpring.rotation.z = -Math.PI / 2; solSpring.position.set(-0.054, ySol, zEng);
   const solCore = cylX(0.0115, 0.0115, 0.046, 16, MAT.gold()); solCore.position.set(0.022, ySol, zEng);
 
-  const forkBracket = new THREE.Mesh(rbox(0.020, 0.044, 0.026, 0.003), MAT.anod('#475569'));
-  forkBracket.position.set(xPiv, yPiv, zEng - 0.008);
+  const forkBracket = new THREE.Mesh(rbox(0.086, 0.012, 0.008, 0.002), MAT.anod('#475569')); // tay đỡ chốt gạt, bắt từ vỏ rơ-le, nằm phía sau cần gạt
+  forkBracket.position.set(xPiv - 0.035, yPiv + 0.004, zEng - 0.0195);
   const fulcrumPin = cylZ(0.0055, 0.0055, 0.030, 12, MAT.accent()); fulcrumPin.position.set(xPiv, yPiv, zEng);
   const forkPivot = new THREE.Group(); forkPivot.position.set(xPiv, yPiv, zEng);
-  const forkArm = new THREE.Mesh(rbox(0.008, 0.064, 0.012, 0.002), MAT.steel());
-  const forkTopPin = new THREE.Object3D(); forkTopPin.position.set(0, 0.028, 0);
-  const forkBotPin = new THREE.Object3D(); forkBotPin.position.set(0, -0.028, 0);
+  const forkArm = new THREE.Mesh(rbox(0.0072, 0.040, 0.012, 0.002), MAT.steel()); forkArm.position.y = 0.0125;
+  for (const z of [-0.0135, 0.0135]) { const ch = new THREE.Mesh(rbox(0.0072, 0.028, 0.004, 0.001), MAT.steel()); ch.position.set(0, -0.019, z); forkPivot.add(ch); }
+  const noiC = new THREE.Mesh(rbox(0.0072, 0.007, 0.031, 0.001), MAT.steel()); noiC.position.y = -0.0055; forkPivot.add(noiC); // hai chân chạc ôm hai bên trục
+  const forkTopPin = new THREE.Object3D(); forkTopPin.position.set(0, DON, 0);
+  const forkBotPin = new THREE.Object3D(); forkBotPin.position.set(0, -DON, 0);
   forkPivot.add(forkArm, forkTopPin, forkBotPin);
   const pullRod = makeLinkRod(MAT.steel(), 0.0045);
 
   const bendixAssy = new THREE.Group(); bendixAssy.position.set(0.102, yRot, zEng);
-  const clutchBody = cylX(0.017, 0.017, 0.022, 16, MAT.anod('#0f172a')); clutchBody.position.x = -0.015;
-  const collar = cylX(0.014, 0.014, 0.010, 16, MAT.alu()); collar.position.x = -0.028;
-  const bendixGear = makeGearX(0.018, 0.016, 12, MAT.accent(), 0.008);
+  const clutchBody = cylX(0.0155, 0.0155, 0.011, 16, MAT.anod('#0f172a')); clutchBody.position.x = -0.0138;
+  const collar = new THREE.Group(); collar.position.x = -0.028; for (const [r, d, x] of [[0.0105, 0.018, 0], [0.0145, 0.003, -0.0072], [0.0145, 0.003, 0.0072]]) { const v = cylX(r, r, d, 18, MAT.alu()); v.position.x = x; collar.add(v); } // vành gạt có rãnh
+  const bendixGear = rangX(Z1, mD, 0.016, MAT.accent(), 0.008);
   bendixAssy.add(clutchBody, collar, bendixGear);
   tagCut(motorBody, 'starter_bendix_56', null, true); tagCut(bendixGear, 'starter_bendix_56', null, true);
   g.add(stTower, motorBody, commRing, rotorShaft, noseBrg, solBack, solRim, coilWind, solSpring, solCore, forkBracket, fulcrumPin, forkPivot, pullRod, bendixAssy);
@@ -134,24 +138,23 @@ export function buildBendixSupply3D() {
   g.add(consoleBase, batt, battTop, postPos, postNeg, regBox, ignPod, ignCyl, keyPivot, pStart.mesh, fStart.mesh, pCharge.mesh, fCharge.mesh);
   markKeepXray(g);
 
-  const _wTop = new THREE.Vector3();
-  g.userData = {solCore, forkPivot, fulcrumPin, forkTopPin, forkBotPin, bendixAssy, flywheel, crankPulley, altPulley, xBelt, xFly, xPiv};
+  g.userData = {crankGrp, bendixGear, Z1, Z2, mD, LKEO, DON, yCrank, yRot, zEng, ySol, solCore, forkPivot, fulcrumPin, forkTopPin, forkBotPin, bendixAssy, flywheel, crankPulley, altPulley, xBelt, xFly, xPiv};
 
   function update(es, T) {
     const start = es.bendixEngaged, on = es.altCharging;
     keyPivot.rotation.z = start ? -0.82 : on ? -0.40 : 0;
-    solCore.position.x = start ? -0.002 : 0.024;
-    solSpring.scale.y = start ? 0.029 : 0.055;
-    forkPivot.rotation.z = start ? 0.44 : -0.32;
-    forkPivot.updateMatrixWorld(true);
-    forkTopPin.getWorldPosition(_wTop);
-    orientLink(pullRod, [solCore.position.x + 0.023, ySol, zEng], [_wTop.x, _wTop.y, zEng], 0.0034);
-    bendixAssy.position.x = start ? (xFly - 0.003) : 0.100;
+    // Cần gạt và thanh kéo cứng: vị trí lõi thép, vành gạt đều tính từ góc cần gạt nên không rời nhau
+    const th = start ? GAT : -GAT, topX = xPiv - DON * Math.sin(th), topY = yPiv + DON * Math.cos(th);
+    forkPivot.rotation.z = th; forkPivot.updateMatrixWorld(true);
+    solCore.position.x = topX - Math.sqrt(LKEO * LKEO - (topY - ySol) ** 2) - 0.023;
+    solSpring.scale.y = solCore.position.x - 0.023 + 0.054;
+    orientLink(pullRod, [solCore.position.x + 0.023, ySol, zEng], [topX, topY, zEng], 0.0034);
+    bendixAssy.position.x = xPiv + DON * Math.sin(th) + 0.028;
 
     const wCrank = start ? (es.weakBatt ? 0.026 : 0.056) : on ? (0.065 + ((es.engRpm - 800) / 2800) * 0.115) : 0;
     crankGrp.rotation.x += wCrank;
     altRot.rotation.x += wCrank * (0.029 / 0.019);
-    if (start) bendixGear.rotation.x -= wCrank * (0.068 / 0.018);
+    if (start) bendixGear.rotation.x = theoTru(crankGrp.rotation.x, Z2, Z1, 0);
     beltFlow.update(T * (on ? 2.1 : 0.8), start || on, '#facc15', 0.9);
     fStart.update(T * 2.2, start, es.weakBatt ? '#ef4444' : '#f97316', 1.05);
     fCharge.update(T * (1.2 + (es.engRpm / 2400)), on, '#22c55e', 1.0);

@@ -146,7 +146,7 @@ export function buildDamperCutaway() {
     flFoot.update(T * 1.3 * flowDir, active, isComp ? '#ea580c' : '#0284c7', 1, !isComp);
 
     chart.curveOk.visible = !sp.worn; chart.curveBad.visible = sp.worn;
-    chart.needle.position.set(-0.056 + sp.prog * 0.112, sp.osc * (sp.worn ? 0.055 : 0.025), 0.011);
+    chart.needle.position.set(-0.056 + sp.prog * 0.112, Math.exp(-(sp.worn ? 0.08 : 0.55) * sp.prog * 6.5) * Math.cos(sp.prog * Math.PI * 5.2) * 0.058, 0.011); // kim chạy đúng trên đường cong đã vẽ
     chart.needle.material.color.set(sp.worn ? '#dc2626' : '#16a34a');
   }
   return {group: g, update};

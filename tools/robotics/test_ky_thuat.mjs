@@ -3,7 +3,7 @@
 // Mỗi phép thử ứng với một lỗi từng có thật (soát ngày 27/12/2026). Chạy: node tools/robotics/test_ky_thuat.mjs
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
 import {computeGearboxState, computeDiffState, computeClutchState} from './he-thong-truyen-luc/kinematics_sim.js';
-import * as THREE from 'three'; import {KHE, TI2, TI3, buildGearboxStation} from './he-thong-truyen-luc/st3_gearbox3d.js'; import {VITRI} from './he-thong-truyen-luc/ar/hop_so.js'; import {vongChia} from './he-thong-truyen-luc/banh_rang.js'; import {viTriLiHop} from './he-thong-truyen-luc/li_hop_loi.js';
+import * as THREE from 'three'; import {KHE, TI2, TI3, buildGearboxStation} from './he-thong-truyen-luc/st3_gearbox3d.js'; import {VITRI} from './he-thong-truyen-luc/ar/hop_so.js'; import {vongChia} from './kit/banh_rang.js'; import {viTriLiHop} from './he-thong-truyen-luc/li_hop_loi.js';
 import * as DRV from './he-thong-truyen-luc/drivetrain_db.js';
 import {MATERIALS, BY_ID} from './vat-lieu-co-khi/materials_db.js';
 import {probeMystery} from './vat-lieu-co-khi/physics.js';

@@ -28,6 +28,10 @@ export function computeTwoStrokeState(deg360) {
   return {deg: d, yNorm, exhOpen, trfOpen, inlOpen, phase, pBar: +pBar.toFixed(2), spark: d >= 352 || d <= 10};
 }
 
+/** Độ nâng xupap 0..1 theo góc trục khuỷu 0..720°, giống vấu cam: nhấc lên và hạ xuống êm giữa góc mở và góc đóng. */
+export const VX4 = {nap: [708, 915], thai: [522, 720]};
+export function nangXupap(deg, [mo, dong]) { const x = ((((deg - mo) % 720) + 720) % 720) / (dong - mo); return x < 1 ? Math.sin(Math.PI * x) ** 2 : 0; }
+
 export function computeDiesel4State(deg720, eps = 18) {
   const d = ((deg720 % 720) + 720) % 720;
   const rad = (d * Math.PI) / 180;
@@ -124,6 +128,7 @@ export function computeStartIgnExhState(S) {
   const ignType = S.ignType === 'dist_4' ? 'dist_4' : 'cdi';
   const ignRpm = clamp(+(S.rpm ?? 2400), 600, 3800), advDeg = clamp(+(S.advDeg ?? 15), 5, 32);
   const kill = !!S.killSwitch, bypassRes = !!S.startBoost;
+  // p: một vòng bộ chia điện = hai vòng trục khuỷu = bốn lần đánh lửa. Tiếp điểm mở ở 0,64 của mỗi phần tư vòng thì có tia lửa
   const sec = Math.floor(p * 4) % 4, subP = (p * 4) % 1;
   const firingCyl = [1, 3, 4, 2][sec], dwellClosed = subP < 0.64, sparkFlash = !kill && subP >= 0.64 && subP <= 0.88;
   const sparkKv = kill ? 0 : (ignType === 'dist_4' ? (bypassRes ? 20.6 : 17.8) : 21.5);
@@ -136,7 +141,7 @@ export function computeStartIgnExhState(S) {
   const exhTempC = regenOn ? 615 : Math.round(310 + (S.loadPct ?? 65) * 1.8 - egrPct * 1.4);
   return {
     mode, autoCrank, engaged, contactClosed: engaged, battNom, weakBatt, battV, startAmp, crankRpm,
-    ignType, ignRpm, advDeg, kill, bypassRes, firingCyl, sec, dwellClosed, sparkFlash, sparkKv, freqHz,
+    ignType, ignRpm, advDeg, kill, bypassRes, firingCyl, sec, phan: p * 4, dwellClosed, sparkFlash, sparkKv, freqHz,
     egrPct, sootPct, regenOn, dpfClogged, noxCutPct, coHcCutPct, pmCutPct, backPressKpa, exhTempC,
   };
 }

@@ -60,7 +60,8 @@ export function runMechanical3DAudit(world) {
 
   // === 3. CHUYÊN ĐỀ 2A & 2B: Phay CNC bóc rãnh 36 đoạn + ATC xoay; Tiện CNC băng nghiêng 35°, mũi dao chạm mặt cắt & bóc phôi 40 lát ===
   world.update({station: 'cd2_cnc', cncMode: 'mill_3axis', prog: 0.11}, 0.2); world.root.updateMatrixWorld(true);
-  assert.ok(m2a.parts.atcArm.rotation.z > 1.2, 'Tay gắp đôi ATC (H6.7) phải xoay thay dao trong lệnh N20 M06');
+  const quay0 = m2a.parts.atcArm.rotation.y; world.update({station: 'cd2_cnc', cncMode: 'mill_3axis', prog: 0.05}, 0.2);
+  assert.ok(Math.abs(m2a.parts.atcArm.rotation.y - quay0) > 1.2, 'Tay gắp đôi ATC (H6.7) phải xoay thay dao trong lệnh N20 M06');
   const cutCounts = [];
   for (const prg of [0.20, 0.62, 0.94]) {
     const S = {station: 'cd2_cnc', cncMode: 'mill_3axis', prog: prg, spindleRpm: 2400};

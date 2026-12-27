@@ -71,9 +71,9 @@ export function computeCardanAngles(thetaIn, betaRad, badPhase = false) {
 }
 
 export function computeCardanState(S, thetaRad = 0) {
-  const baseDeg = clamp(S.cardanDeg ?? 14, 0, 32);
+  const baseDeg = clamp(S.cardanDeg ?? 14, 0, 24);
   const bump = S.bumpOn ? 7.5 * Math.sin((S.prog || 0) * Math.PI * 2) : 0;
-  const betaDeg = +clamp(baseDeg + bump, 0, 34).toFixed(1);
+  const betaDeg = +clamp(baseDeg + bump, 0, 25).toFixed(1);
   const b = (betaDeg * Math.PI) / 180;
   const badPhase = !!S.badPhase;
   const cB = Math.cos(b), sB = Math.sin(b), sT = Math.sin(thetaRad);
@@ -82,7 +82,7 @@ export function computeCardanState(S, thetaRad = 0) {
   const fluctPct = badPhase ? +(((1 / Math.max(0.3, cB * cB)) - cB * cB) * 100).toFixed(1) : 0.0;
   const singleFluctPct = +(((1 / Math.max(0.3, cB)) - cB) * 100).toFixed(1);
   // Độ co giãn khớp trượt then hoa (7) bù sai lệch khoảng cách AB (Hình 24.9 & H33.5)
-  const splineSlideMm = +((1 / Math.max(0.6, cB) - 1) * 165).toFixed(1);
+  const splineSlideMm = +((1 / Math.max(0.6, cB) - 1) * 620).toFixed(1);
   const abDistMm = +(620 + splineSlideMm).toFixed(1);
   return {betaDeg, badPhase, rSingle, rOut, fluctPct, singleFluctPct, splineSlideMm, abDistMm};
 }
@@ -106,16 +106,16 @@ export function computeDiffState(S) {
     const k = 0.28;
     leftRpm = caseRpm * (1 - k);
     rightRpm = caseRpm * (1 + k);
-    planetSpinRpm = caseRpm * k * 1.8;
+    planetSpinRpm = caseRpm * k * 1.4; // bán trục 14 răng, hành tinh 10 răng
   } else if (mode === 'right') {
     const k = 0.28;
     leftRpm = caseRpm * (1 + k);
     rightRpm = caseRpm * (1 - k);
-    planetSpinRpm = -caseRpm * k * 1.8;
+    planetSpinRpm = -caseRpm * k * 1.4;
   } else if (mode === 'slip') {
     leftRpm = 0;
     rightRpm = 2 * caseRpm;
-    planetSpinRpm = caseRpm * 1.8;
+    planetSpinRpm = caseRpm * 1.4;
     tractionLost = Math.abs(caseRpm) > 0.5;
   }
   return {i0, propRpm, caseRpm, leftRpm, rightRpm, planetSpinRpm, mode, lock, tractionLost};

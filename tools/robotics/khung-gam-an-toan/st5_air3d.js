@@ -153,21 +153,21 @@ export function buildPneumatic12Group(yTop) {
   markKeepXray(grp);
   grp.userData = {sCamAssy, slackPin, pushRod, shoePivotL, shoePivotR, pinL, pinR, pedalPivot, pedalToe, valveSpool, R_ARM, cCam, cDrum, R_ROL, R_DRUM_IN, R_PAD_REST, PIV_MAX, sCamRadius};
 
-  const _pMid = new THREE.Vector3();
+  const _pMid = new THREE.Vector3(), LTY = 0.0372, LDAY = 0.126;
   function update(ab, T) {
     const k = ab.pct / 100, scRad = (ab.sCamDeg * Math.PI) / 180;
     compPulley.rotation.z = T * 5.0;
     // Bàn đạp phanh khí nén mở góc cao +36° (0.63 rad) khi nhả và ép gập xuống +4° (0.07 rad) khi đạp -> mũi bàn đạp hạ sâu 40,4 mm, đẩy con trượt van đi xuống 16 mm!
     pedalPivot.rotation.z = 0.63 - k * 0.56;
     pedalPivot.updateMatrixWorld(true); pedalMidPin.getWorldPosition(_pMid);
-    const ySpool = vY + 0.011 - k * 0.016;
+    const ySpool = _pMid.y - Math.sqrt(LTY * LTY - (_pMid.x + 0.088) ** 2) - 0.006; // ty đẩy dài không đổi
     valveSpool.position.y = ySpool;
     valveSpring.scale.y = Math.max(0.006, (ySpool - 0.006) - (vY - 0.018));
     orientLink(valvePlunger, [_pMid.x, _pMid.y, vZ], [-0.088, ySpool + 0.006, vZ], 0.0034);
 
     sCamAssy.rotation.z = -scRad;
     const xPin = cCam[0] + R_ARM * Math.sin(scRad), yPin = cCam[1] + R_ARM * Math.cos(scRad);
-    const diaphX = 0.038 + R_ARM * Math.sin(scRad) * 0.85;
+    const diaphX = xPin - Math.sqrt(LDAY * LDAY - (yChamber - yPin) ** 2) - 0.004; // cần đẩy dài không đổi, đầu cần đi theo cung tròn của tay đòn cam
     diaphragm.position.set(diaphX, yChamber, zRearArm);
     const airLen = Math.max(0.004, diaphX - 0.030);
     chAirVol.position.set(0.030 + airLen * 0.5, yChamber, zRearArm); chAirVol.scale.x = airLen;

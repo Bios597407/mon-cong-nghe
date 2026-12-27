@@ -28,10 +28,10 @@ export function getStationCallouts(S) {
       station: 'overview', extraChips, bannerTitle: `${lm.name} · iΣ = ${vm.totalRatio} · v = ${vm.speedKmh} km/h`,
       bannerDetail: lm.desc, bannerTone: lm.id === 'ev' ? 'ok' : 'on', inspKey: S.inspKey,
       items: [
-        L([lm.id === 'rr' ? 0.165 : -0.205, Y0 + 0.145, 0.02], lm.id === 'rr' ? 'R' : 'L', lm.id === 'ev' ? 'Pin gầm & Mô-tơ' : 'Động cơ 4 xi-lanh', `${vm.engTorqueNm} N·m · ${S.rpm} v/p`, 'flywheel_1', 'on'),
+        L([lm.id === 'rr' ? 0.330 : -0.205, Y0 + 0.145, 0.02], lm.id === 'rr' ? 'R' : 'L', lm.id === 'ev' ? 'Pin gầm & Mô-tơ' : 'Động cơ 4 xi-lanh', `${vm.engTorqueNm} N·m · ${S.rpm} v/p`, 'flywheel_1', 'on'),
         ...(lm.id === 'ff'
           ? [L([-0.228, Y0 + 0.095, -0.02], 'L', 'Hộp số 2 trục FF', 'KNTT H22.5 liền vi sai', 'transaxle_ff', 'ok')]
-          : [L([-0.062, Y0 + 0.105, 0.02], 'L', lm.id === 'ev' ? 'Giảm tốc 1 cấp' : 'Ly hợp & Hộp số', lm.id === 'ev' ? 'Bỏ ly hợp (KNTT)' : `Số ${gb.gear} · i = ${gb.ratio}`, 'input_shaft_1')]),
+          : [L([lm.id === 'rr' ? 0.150 : -0.062, Y0 + 0.105, 0.02], 'L', lm.id === 'ev' ? 'Giảm tốc 1 cấp' : 'Ly hợp & Hộp số', lm.id === 'ev' ? 'Bỏ ly hợp (KNTT)' : `Số ${gb.gear} · i = ${gb.ratio}`, 'input_shaft_1')]),
         ...(lm.id === 'awd' ? [L([0.028, Y0 + 0.110, 0.02], 'R', 'Hộp số phụ (8)', '4WD chia cầu (H O7.1)', 'transfer_case_8', 'on')] : []),
         L([0.245, Y0 + 0.115, 0.02], 'R', lm.id === 'ff' ? 'Bánh sau bị động' : 'Cầu vi sai & Bánh', `M_bx = ${vm.wheelTorqueNm} N·m`, 'crown_wheel_2', 'ok'),
       ],
@@ -79,10 +79,10 @@ export function getStationCallouts(S) {
       bannerDetail: cd.badPhase ? `🚨 Lắp lệch pha 90°: Tỉ số góc dao động ±${cd.fluctPct}% gây rung xoắn trục!` : `Khớp trượt then hoa (7) co giãn +${cd.splineSlideMm} mm khi cầu sau nhún; 2 khớp đúng pha bù nhau.`,
       bannerTone: cd.badPhase ? 'bad' : S.bumpOn ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.180, Y0 + 0.195, 0.02], 'L', '(1–2) Khớp đầu (A)', `Góc lệch β₁ = ${cd.betaDeg}°`, 'cardan_cross_2', 'on'),
-        L([-0.04, Y0 + 0.155, 0.02], 'L', '(7) Khớp trượt', `Co giãn +${cd.splineSlideMm} mm`, 'slip_spline_7', 'ok'),
-        L([0.175, Y0 + 0.125, 0.02], 'R', '(5–6) Khớp cuối (B)', cd.badPhase ? `LỆCH PHA ±${cd.fluctPct}%!` : 'Cùng pha (Đồng tốc)', 'cardan_cross_2', cd.badPhase ? 'bad' : 'ok'),
-        L([0.245, Y0 + 0.195, 0.068], 'R', 'Cầu sau & Treo lò xo', S.bumpOn ? 'Lò xo trên nén/giãn' : 'Khoảng AB tĩnh', 'crown_wheel_2'),
+        L([-0.180, Y0 + 0.250, 0.02], 'L', '(1–2) Khớp đầu (A)', `Góc lệch β₁ = ${cd.betaDeg}°`, 'cardan_cross_2', 'on'),
+        L([0.02, Y0 + 0.258 - 0.2 * Math.tan((cd.betaDeg * Math.PI) / 180), 0.02], 'L', '(7) Khớp trượt', `Co giãn +${cd.splineSlideMm} mm`, 'slip_spline_7', 'ok'),
+        L([0.175, Y0 + 0.250 - 0.355 * Math.tan((cd.betaDeg * Math.PI) / 180), 0.02], 'R', '(5–6) Khớp cuối (B)', cd.badPhase ? `LỆCH PHA ±${cd.fluctPct}%!` : 'Cùng pha (Đồng tốc)', 'cardan_cross_2', cd.badPhase ? 'bad' : 'ok'),
+        L([0.245, Y0 + 0.292, 0.068], 'R', 'Cầu sau & Treo lò xo', S.bumpOn ? 'Lò xo trên nén/giãn' : 'Khoảng AB tĩnh', 'crown_wheel_2'),
       ],
     };
   }
@@ -99,7 +99,7 @@ export function getStationCallouts(S) {
       bannerTone: df.tractionLost ? 'bad' : df.lock ? 'ok' : 'on', inspKey: S.inspKey,
       items: [
         L([-0.310, Y0 + 0.180, 0.02], 'L', '(5, 8) Bán trục & Bánh Phải xe', `n_Phải = ${mr} v/p`, 'half_shafts_58', df.tractionLost ? 'bad' : 'ok'),
-        L([-0.044, Y0 + 0.236, -0.01], 'L', '(2) Vành chậu (Crown)', `Vẽ 36 răng · ${mc} v/p`, 'crown_wheel_2', 'on'),
+        L([-0.044, Y0 + 0.236, -0.01], 'L', '(2) Vành chậu (Crown)', `41 răng · ${mc} v/p`, 'crown_wheel_2', 'on'),
         L([-0.018, Y0 + 0.152, 0.175], 'L', '(1) BR chủ động & Các-đăng', `Vào: ${Math.round(df.propRpm)} v/p`, 'final_pinion_1', 'ok'),
         L([0.068, Y0 + 0.212, -0.01], 'R', '(7) Vỏ vi sai (Cage)', `Cắt bổ 180° · ${mc} v/p`, 'crown_wheel_2'),
         L([0.022, Y0 + 0.186, 0.01], 'R', '(3) BR hành tinh nhỏ', Math.abs(df.planetSpinRpm) < 1 ? 'Đứng im cùng vỏ (0 v/p)' : `Tự quay (${Math.round(df.planetSpinRpm)} v/p)`, 'planet_spider_3', Math.abs(df.planetSpinRpm) > 1 ? 'on' : ''),

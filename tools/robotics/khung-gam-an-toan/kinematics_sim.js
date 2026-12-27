@@ -91,10 +91,12 @@ export function computeSteerState(S) {
   };
 }
 
+/** Góc bàn đạp theo hành trình pít-tông P1: chốt bàn đạp cách tâm quay 61,5 mm, ty đẩy dài 44 mm, mô hình 1,2 mm cho mỗi mm hành trình. */
+export function gocBanDap(x1Mm) { let g = 0; for (let i = 0; i < 6; i++) g = Math.asin(Math.min(0.9, (x1Mm * 0.0012 + 0.044 - Math.sqrt(0.044 ** 2 - (0.0615 * (1 - Math.cos(g))) ** 2)) / 0.0615)); return g; }
+
 export function computeHydBrakeState(S) {
   const pct = clamp(+(S.brakePct ?? 0), 0, 100);
   const leakA = !!S.leakCircuitA, parkOn = !!S.parkOn, drumMode = S.hydMode === 'drum_park';
-  const pedalDeg = +(pct * 0.26).toFixed(1);
   const portClosed = pct >= 6;
   let x1Mm = 0, x2Mm = 0, pABar = 0, pBBar = 0, p1TouchesP2 = false;
   if (!leakA) {
@@ -110,11 +112,12 @@ export function computeHydBrakeState(S) {
   } else {
     // Giai đoạn 2 khi rò Khoang A: chuôi cơ khí P1 ĐỤNG KHÍT đuôi P2 (x1 - x2 === 18,0 mm), đẩy cứng P2 nén Khoang B!
     p1TouchesP2 = true;
-    const pushB = ((pct - 35) / 65) * 18.0;
+    const pushB = ((pct - 35) / 65) * 8.0;
     x1Mm = +(18.0 + pushB).toFixed(2);
     x2Mm = +pushB.toFixed(2);
     pBBar = Math.round(Math.max(0, (pct - 40) / 60) * 82);
   }
+  const pedalDeg = +((gocBanDap(x1Mm) * 180) / Math.PI).toFixed(1);
   const clampKN = drumMode
     ? +(pBBar * 0.09 + (parkOn ? 4.8 : 0)).toFixed(1)
     : +((pABar * 0.08 + pBBar * 0.08)).toFixed(1);

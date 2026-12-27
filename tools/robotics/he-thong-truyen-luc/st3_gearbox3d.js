@@ -6,7 +6,7 @@ import {rbox} from '../kit/shapes.js';
 import {makeCutHousing, tagCut, markKeepXray} from '../kit/cad_cut.js';
 import {computeGearboxState, computeClutchState, buocTruc} from './kinematics_sim.js';
 import {Y0, latY, cylX, flangeX, makeGearX, makeBevelGear, makePipe, makeFlowStream} from './cad_drv.js';
-import {rangX, vongChia, gocKhop, huongTu} from './banh_rang.js';
+import {rangX, vongChia, gocKhop, huongTu} from '../kit/banh_rang.js';
 
 /* Kích thước dọc trục của một bộ đồng tốc, tính từ mặt phẳng giữa (mét) */
 export const DT = {moayo: 0.011, ong: 0.010, vau: 0.021, truot: 0.0165}; // nửa moay-ơ, nửa ống gài, mép trong vành vấu bánh răng, quãng trượt

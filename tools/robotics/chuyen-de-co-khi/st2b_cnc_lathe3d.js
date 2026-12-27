@@ -145,7 +145,7 @@ export function buildCncLathe2B() {
     crossX.position.z = -st.latheRmm * KL;
     screwZ.rotation.x = st.latheZmm * 0.30;
     // Xoay đầu tích dao Revolve đưa đúng số dao (#1 -> slot 1, #3 -> slot 3, #5 -> slot 5) vào vị trí cắt (0,0,0)!
-    turret6.rotation.x = -((st.turretSlot - 1) / 8) * Math.PI * 2;
+    turret6.rotation.x = -(((st.turretPos ?? st.turretSlot) - 1) / 8) * Math.PI * 2;
     latheChips.visible = st.cutting;
     lCoolJet.visible = st.coolantOn;
 

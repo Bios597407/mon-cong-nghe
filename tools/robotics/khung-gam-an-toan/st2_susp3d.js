@@ -7,6 +7,10 @@ import {Y0, cylX, makeRoadbed, makeChassisWheel, makeAirBellows, makeLinkRod, or
 import {computeSuspState} from './kinematics_sim.js';
 import {makeCosineBump, makeKnuckleHub, makeCoaxialStrut, orientCoaxialStrut, makeIndepChassis, makeLiveLeafPack} from './st2_susp_parts.js';
 
+// Thanh cứng: tìm góc tay đòn thanh ổn định sao cho thanh nối đứng giữ đúng chiều dài
+const TAY_OD = 0.078, Z_OD = 0.090, NOI_OD = 0.0545;
+function gocOnDinh(x, y0, E) { let a = -1.3, b = 1.3; const kc = (f) => Math.hypot(x - E[0], y0 + TAY_OD * Math.sin(f) - E[1], Z_OD - TAY_OD * Math.cos(f) - E[2]); for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (kc(m) > NOI_OD) a = m; else b = m; } return (a + b) / 2; }
+
 export function buildSuspAssemblies() {
   const g = new THREE.Group();
   const hRoad = 0.036, yTop = Y0 + hRoad, R = 0.068, trackX = 0.245, railX = 0.148;
@@ -82,7 +86,10 @@ export function buildSuspAssemblies() {
   // Hai giảm chấn thủy lực nghiêng bắt từ bệ cầu lên thanh ngang khung xe
   const ddL = makeLinkRod(MAT.anod('#0284c7'), 0.006), ddR = makeLinkRod(MAT.anod('#0284c7'), 0.006);
   tagCut(ddL, 'twin_damper_2', null, true); tagCut(ddR, 'twin_damper_2', null, true);
-  depGrp.add(bodyD, axleGrp, leafGrp, airGrp, ddL, ddR);
+  const ongL = makeLinkRod(MAT.anod('#0369a1'), 0.005), ongR = makeLinkRod(MAT.anod('#0369a1'), 0.005); // ống ngoài dài cố định, cần trượt ra vào: giảm chấn dài ngắn theo nhún
+  ddL.userData.ongLong = ddR.userData.ongLong = true;
+  for (const sx of [-0.115, 0.115]) { const tai = new THREE.Mesh(rbox(0.012, 0.078, 0.014, 0.002), MAT.anod('#334155')); tai.position.set(sx, -0.050, -0.105); airGrp.userData.tai = airGrp.userData.tai || []; airGrp.userData.tai.push(tai); bodyD.add(tai); }
+  depGrp.add(bodyD, axleGrp, leafGrp, airGrp, ddL, ddR, ongL, ongR);
 
   markKeepXray(g); g.add(indepGrp, depGrp);
   g.userData = {strutL, strutR, bodyI, wL, wR, bump, yTop, R, trackX}; // Phục vụ kiểm toán cơ học 3D tự động
@@ -98,35 +105,33 @@ export function buildSuspAssemblies() {
 
     if (isIndep) {
       const yL = yTop + R + hL, yR = yTop + R + hR;
-      const by = yTop + 0.194 + sp.osc * (sp.worn ? 0.012 : 0.003);
+      const by = yTop + 0.194 + sp.osc * (sp.worn ? 0.012 : 0.003), subY = by - 0.127;
       bodyI.position.y = by;
-      wL.position.set(-trackX, yL, 0); wR.position.set(trackX, yR, 0);
-      knL.position.set(-trackX, yL, 0); knR.position.set(trackX, yR, 0);
-      wL.userData.spin.rotation.x = T * 2.4; wR.userData.spin.rotation.x = T * 2.4;
-      // Càng chữ A gắn vào khung phụ (y = by - 0.092) tới rô-tuyn dưới ngỗng quay
-      const subY = by - 0.092;
-      orientLink(aLF, [-0.104, subY, 0.038], [-trackX + 0.034, yL - 0.025, 0], 0.0048);
-      orientLink(aLR, [-0.104, subY, -0.038], [-trackX + 0.034, yL - 0.025, 0], 0.0048);
-      orientLink(aRF, [0.104, subY, 0.038], [trackX - 0.034, yR - 0.025, 0], 0.0048);
-      orientLink(aRR, [0.104, subY, -0.038], [trackX - 0.034, yR - 0.025, 0], 0.0048);
+      // Càng chữ A dài không đổi: khi bánh nhún, đầu càng đi theo cung tròn nên bánh xê dịch ngang vài milimét
+      const L2 = 0.107 ** 2 + 0.024 ** 2, xCang = (y) => 0.104 + Math.sqrt(L2 - (subY - (y - 0.025)) ** 2) + 0.034, xL = -xCang(yL), xR = xCang(yR);
+      wL.position.set(xL, yL, 0); wR.position.set(xR, yR, 0);
+      knL.position.set(xL, yL, 0); knR.position.set(xR, yR, 0);
+      wL.userData.spin.rotation.x = wR.userData.spin.rotation.x = -sp.zBump / R; // xe tiến về −Z, mô đất lùi về +Z: bánh lăn không trượt
+      orientLink(aLF, [-0.104, subY, 0.038], [xL + 0.034, yL - 0.025, 0], 0.0048);
+      orientLink(aLR, [-0.104, subY, -0.038], [xL + 0.034, yL - 0.025, 0], 0.0048);
+      orientLink(aRF, [0.104, subY, 0.038], [xR - 0.034, yR - 0.025, 0], 0.0048);
+      orientLink(aRR, [0.104, subY, -0.038], [xR - 0.034, yR - 0.025, 0], 0.0048);
       // Trụ MacPherson ĐỒNG TRỤC nối từ kẹp ngỗng quay tới đáy ụ giảm xóc trên (không đâm xuyên ụ!)
-      orientCoaxialStrut(strutL, [-trackX + 0.038, yL + 0.018, 0], [-0.175, by + 0.006, 0]);
-      orientCoaxialStrut(strutR, [trackX - 0.038, yR + 0.018, 0], [0.175, by + 0.006, 0]);
-      // Thanh ổn định ngang kẹp cứng trong 2 gối cao su trên khung phụ (y = subY, z = +0.054)
-      swayBar.position.set(0, subY, 0.054);
-      const swLTip = [-0.172, subY + (yL - (yTop + R)) * 0.55, 0.018];
-      const swRTip = [0.172, subY + (yR - (yTop + R)) * 0.55, 0.018];
-      orientLink(swArmL, [-0.132, subY, 0.054], swLTip, 0.0042);
-      orientLink(swArmR, [0.132, subY, 0.054], swRTip, 0.0042);
-      orientLink(swEndL, swLTip, [-trackX + 0.038, yL + 0.014, 0.012], 0.0032);
-      orientLink(swEndR, swRTip, [trackX - 0.038, yR + 0.014, 0.012], 0.0032);
+      orientCoaxialStrut(strutL, [xL + 0.038, yL + 0.018, 0], [-0.175, by + 0.006, 0]);
+      orientCoaxialStrut(strutR, [xR - 0.038, yR + 0.018, 0], [0.175, by + 0.006, 0]);
+      // Thanh ổn định: hai tay đòn quay quanh thân thanh; hai bên quay lệch nhau thì thân thanh bị xoắn và ghì thân xe lại
+      swayBar.position.set(0, subY, Z_OD);
+      for (const [s, x, y, tay, noi] of [[-1, xL, yL, swArmL, swEndL], [1, xR, yR, swArmR, swEndR]]) {
+        const E = [x - s * 0.038, y + 0.014, 0.012], f = gocOnDinh(s * 0.172, subY, E), dau = [s * 0.172, subY + TAY_OD * Math.sin(f), Z_OD - TAY_OD * Math.cos(f)];
+        orientLink(tay, [s * 0.132, subY, Z_OD], dau, 0.0042); orientLink(noi, dau, E, 0.0032);
+      }
     } else {
       leafGrp.visible = !isAir; airGrp.visible = isAir;
       const tilt = sp.tiltRad; // Khớp 100.00% số đo hiển thị trên nhãn/SVG!
       const yAxC = yTop + R + (hL + hR) * 0.5;
       axleGrp.position.set(0, yAxC, 0);
-      axleGrp.rotation.z = -tilt;
-      wdL.userData.spin.rotation.x = T * 2.4; wdR.userData.spin.rotation.x = T * 2.4;
+      axleGrp.rotation.set(0, 0, -tilt); let xC = 0;
+      wdL.userData.spin.rotation.x = wdR.userData.spin.rotation.x = -sp.zBump / R; airGrp.userData.tai.forEach((t) => { t.visible = isAir; });
       const by = yTop + 0.174 + (hL + hR) * 0.35 + sp.osc * (sp.worn ? 0.014 : 0.003);
       const roll = -tilt * 0.68;
       bodyD.position.set(0, by, 0); bodyD.rotation.z = roll;
@@ -143,12 +148,17 @@ export function buildSuspAssemblies() {
         airL.position.set(-railX, axYL, 0); airL.scale.set(1, hAirL, 1);
         airR.position.set(railX, axYR, 0); airR.scale.set(1, hAirR, 1);
         // Hai thanh giằng dọc truyền lực kéo/phanh + 1 thanh Panhard ngang giữ tâm cầu
-        orientLink(radL, [-0.115, frYL + 0.010, -0.105], [-0.115, axYL - 0.014, 0], 0.0046);
-        orientLink(radR, [0.115, frYR + 0.010, -0.105], [0.115, axYR - 0.014, 0], 0.0046);
-        orientLink(panhard, [-railX + 0.006, frYL + 0.008, 0.036], [railX - 0.012, axYR - 0.006, 0.036], 0.0044);
+        const LG = 0.107, LP = 0.2955, yGL = frYL - 0.062, yGR = frYR - 0.062, zL = -0.105 + Math.sqrt(LG * LG - (yGL - axYL + 0.014) ** 2), zR = -0.105 + Math.sqrt(LG * LG - (yGR - axYR + 0.014) ** 2);
+        const yP = [frYL + 0.008, axYR - 0.006], xP = -railX + 0.006 + Math.sqrt(LP * LP - (yP[0] - yP[1]) ** 2);
+        xC = xP - (railX - 0.012); axleGrp.position.set(xC, yAxC, (zL + zR) / 2); axleGrp.rotation.y = (zL - zR) / 0.23; // cầu xê dịch vài milimét theo các thanh giằng dài không đổi
+        orientLink(radL, [-0.115, yGL, -0.105], [-0.115, axYL - 0.014, zL], 0.0046);
+        orientLink(radR, [0.115, yGR, -0.105], [0.115, axYR - 0.014, zR], 0.0046);
+        orientLink(panhard, [-railX + 0.006, yP[0], 0.036], [xP, yP[1], 0.036], 0.0044);
       }
-      orientLink(ddL, [-0.092, by + Math.sin(-roll) * 0.092 - 0.006, -0.028], [-0.168, yAxC + Math.sin(tilt) * 0.168 + 0.010, -0.028], 0.0055);
-      orientLink(ddR, [0.092, by - Math.sin(-roll) * 0.092 - 0.006, -0.028], [0.168, yAxC - Math.sin(tilt) * 0.168 + 0.010, -0.028], 0.0055);
+      for (const [s, dd, ong] of [[-1, ddL, ongL], [1, ddR, ongR]]) {
+        const tr = [s * 0.092, by - s * Math.sin(-roll) * 0.092 - 0.006, -0.028], d = [s * 0.168 + xC, yAxC - s * Math.sin(tilt) * 0.168 + 0.010, -0.028], l = Math.hypot(tr[0] - d[0], tr[1] - d[1]), k = 0.066 / l;
+        orientLink(dd, tr, d, 0.0032); orientLink(ong, d, [d[0] + (tr[0] - d[0]) * k, d[1] + (tr[1] - d[1]) * k, -0.028], 0.0062);
+      }
     }
   }
   return {group: g, update};

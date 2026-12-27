@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {computeCardanAngles, computeGearboxState, computeVehicleMetrics} from './kinematics_sim.js';
-import {damRang, vongDinh} from './banh_rang.js';
+import {damRang, vongDinh} from '../kit/banh_rang.js';
 import {viTriLiHop, LH} from './li_hop_loi.js';
 import {DT, TI2, TI3} from './st3_gearbox3d.js';
 
@@ -91,7 +91,7 @@ export function runCh5Mechanical3DAudit(world) {
   world.update({...base, station: 'cardan', cardanDeg: 0, badPhase: false}, 1.0, 0.05);
   const sp0 = u4.splineCore.position.x;
   assert.equal(u4.u2In.rotation.x, 0);
-  world.update({...base, station: 'cardan', cardanDeg: 28, badPhase: true}, 1.2, 0.05);
+  world.update({...base, station: 'cardan', cardanDeg: 24, badPhase: true}, 1.2, 0.05);
   assert.ok(u4.splineCore.position.x > sp0 + 0.002 && Math.abs(u4.u2In.rotation.x - Math.PI / 2) < 1e-6);
 
   // 5. Trạm 6: Số sàn đuối máy rung giật + đèn đỏ vs Số tự động D tự về Số 1 leo dốc 22% mượt & cân bằng lực 0 N

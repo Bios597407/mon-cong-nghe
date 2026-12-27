@@ -86,14 +86,14 @@ export function makeIndepChassis() {
   const towerL = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.031, 0.026, 20), MAT.anod('#475569'));
   towerL.position.set(-0.175, 0.006, 0);
   const towerR = towerL.clone(); towerR.position.x = 0.175;
-  // Hai trụ đứng đỡ khung phụ (subframe) đi xuống y = -0.092
-  const legL = new THREE.Mesh(rbox(0.022, 0.090, 0.096, 0.003), MAT.anod('#475569')); legL.position.set(-0.100, -0.048, 0);
+  // Hai trụ đứng đỡ khung phụ (subframe) đi xuống y = -0.127 để càng chữ A gần nằm ngang, bánh ít bị xê dịch ngang khi nhún
+  const legL = new THREE.Mesh(rbox(0.022, 0.125, 0.096, 0.003), MAT.anod('#475569')); legL.position.set(-0.100, -0.0655, 0);
   const legR = legL.clone(); legR.position.x = 0.100;
-  const subBar = new THREE.Mesh(rbox(0.236, 0.014, 0.098, 0.003), MAT.anod('#334155')); subBar.position.set(0, -0.092, 0);
-  // Hai gối cao su kẹp thân thanh ổn định ngang (4) bắt cứng vào mặt trước khung phụ tại z = +0.054
+  const subBar = new THREE.Mesh(rbox(0.236, 0.014, 0.098, 0.003), MAT.anod('#334155')); subBar.position.set(0, -0.127, 0);
+  // Hai gối cao su kẹp thân thanh ổn định ngang (4) đặt trên hai tai trước khung phụ tại z = +0.090
   for (const sx of [-0.088, 0.088]) {
     const bush = new THREE.Mesh(rbox(0.018, 0.018, 0.020, 0.004), MAT.dark());
-    bush.position.set(sx, -0.092, 0.054); g.add(bush);
+    bush.position.set(sx, -0.127, 0.090); const tai = new THREE.Mesh(rbox(0.014, 0.010, 0.038, 0.002), MAT.anod('#334155')); tai.position.set(sx, -0.127, 0.065); g.add(bush, tai);
   }
   g.add(topDeck, towerL, towerR, legL, legR, subBar);
   tagCut(g, 'sway_bar_4', null, true);

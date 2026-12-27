@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
-import {Y0, tagPart, latY, makeCutHousing, makeFlange, makeGear, makePipe, makeFlowStream} from './cad_parts.js';
+import {Y0, tagPart, latY, makeCutHousing, makeFlange, makePipe, makeFlowStream} from './cad_parts.js';
 
 function makeSparkPlug(x, y, z) {
   const g = new THREE.Group(); g.position.set(x, y, z);
@@ -71,10 +71,18 @@ export function buildIgnition6B() {
   const core5 = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.088, 14), MAT.glossy('#d97706')); core5.position.set(-0.155, yTop + 0.060, -0.035);
 
   // Bộ tạo xung tiếp điểm cam 4 cạnh (7) + Tụ dập tia lửa (6) + Bộ chia điện 4 cực (9) → 4 Bugi XL1..XL4 (11)
-  const cam7 = makeGear(0.018, 0.016, 4, MAT.steel(), 0.005); cam7.rotation.x = Math.PI / 2; cam7.position.set(-0.048, yTop + 0.036, 0.048);
+  // Cam 4 vấu đặt đứng, quay cùng tốc độ con quay chia điện; biên dạng lấy từ đúng khoảng mở tiếp điểm
+  const RB7 = 0.0145, H7 = 0.0032, MO7 = 0.64, nang7 = (u) => { const t = ((u % 1) + 1) % 1; return t < MO7 ? 0 : H7 * Math.sin((Math.PI * (t - MO7)) / (1 - MO7)) ** 2; };
+  const sh7 = new THREE.Shape(); for (let i = 0; i <= 160; i++) { const a = (i / 160) * Math.PI * 2, r = RB7 + nang7(a / (Math.PI / 2)); i ? sh7.lineTo(r * Math.sin(a), r * Math.cos(a)) : sh7.moveTo(r * Math.sin(a), r * Math.cos(a)); }
+  const geo7 = new THREE.ExtrudeGeometry(sh7, {depth: 0.016, bevelEnabled: false}); geo7.rotateX(Math.PI / 2); geo7.translate(0, 0.008, 0);
+  const cam7 = new THREE.Group(), vau7 = new THREE.Mesh(geo7, MAT.steel()), truc7 = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.052, 14), MAT.gold()); truc7.position.y = -0.010; vau7.castShadow = true; cam7.add(vau7, truc7); cam7.position.set(-0.048, yTop + 0.036, 0.048);
   const cond6 = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.032, 14), MAT.alu()); cond6.position.set(-0.092, yTop + 0.024, 0.052);
-  const breakerArm = new THREE.Group(); breakerArm.position.set(-0.048, yTop + 0.036, 0.076);
-  const brBar = new THREE.Mesh(rbox(0.042, 0.006, 0.008, 0.001), MAT.gold()); brBar.position.x = 0.016; breakerArm.add(brBar);
+  const TAY7 = 0.030, breakerArm = new THREE.Group(); breakerArm.position.set(-0.048 - TAY7, yTop + 0.036, 0.048 + RB7 + 0.010);
+  const brBar = new THREE.Mesh(rbox(0.054, 0.006, 0.004, 0.001), MAT.gold()); brBar.position.x = 0.026;
+  const got7 = new THREE.Mesh(rbox(0.005, 0.006, 0.0095, 0.0008), MAT.plastic('#7c2d12')); got7.position.set(TAY7, 0, -0.00515); // gót cách điện tì lên cam
+  const chot7 = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.036, 12), MAT.steel()); chot7.position.y = -0.016;
+  const td7 = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0034, 0.003, 12), MAT.steel()); td7.rotation.x = Math.PI / 2; td7.position.set(0.050, 0, -0.0035); breakerArm.add(brBar, got7, chot7, td7);
+  const tdCo = td7.clone(); tdCo.position.set(-0.048 - TAY7 + 0.050, yTop + 0.036, 0.048 + RB7 + 0.010 - 0.0066); const gia7 = new THREE.Mesh(rbox(0.008, 0.042, 0.004, 0.001), MAT.anod('#475569')); gia7.position.set(tdCo.position.x, yTop + 0.021, tdCo.position.z - 0.0035); distGrp.add(tdCo, gia7); // má vít cố định
 
   const distPed = makeFlange(0.044, 0.014, 6, MAT.anod('#334155')); distPed.position.set(0.028, yTop + 0.022, -0.015);
   const distBowl = latY([[0.040, 0], [0.045, 0], [0.045, 0.058], [0.040, 0.058]], 26, Math.PI * 0.22, Math.PI * 1.52, MAT.anod('#1e293b'));
@@ -85,7 +93,7 @@ export function buildIgnition6B() {
   const head4 = new THREE.Mesh(rbox(0.21, 0.056, 0.105, 0.006), MAT.anod('#334155')); head4.position.set(0.22, yTop + 0.034, 0.010);
   const plugs4 = [], htFlows4 = [];
   for (let i = 0; i < 4; i++) {
-    const px = 0.145 + i * 0.048, ang = (i / 4) * Math.PI * 2;
+    const px = 0.145 + i * 0.048, ang = ([0, 3, 1, 2][i] / 4) * Math.PI * 2; // cọc chia điện nối theo thứ tự nổ 1–3–4–2, không nối theo thứ tự xi lanh
     const tx = 0.028 + Math.cos(ang) * 0.034, tz = -0.015 + Math.sin(ang) * 0.034;
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.018, 10), MAT.gold()); post.position.set(tx, yTop + 0.088, tz);
     const sp = makeSparkPlug(px, yTop + 0.068, 0.010);
@@ -98,7 +106,7 @@ export function buildIgnition6B() {
   tagPart(distGrp, 'dist_ign_2010');
 
   g.add(cdiGrp, distGrp);
-  g.userData = {cdiGrp, distGrp, magRotor, plugCdi, plugs4, distRotor, killBlade, swBoost4};
+  g.userData = {cdiGrp, distGrp, magRotor, plugCdi, plugs4, distRotor, killBlade, swBoost4, cam7, breakerArm, nang7, TAY7, htFlows4};
 
   function update(st6, T) {
     const isDist = st6.ignType === 'dist_4';
@@ -107,17 +115,17 @@ export function buildIgnition6B() {
     if (!isDist) {
       magRotor.rotation.z = -w;
       killBlade.rotation.z = st6.kill ? 0 : 0.52;
-      const fired = !st6.kill && Math.sin(w * 2) > 0.55;
+      const fired = !st6.kill && (((w - 0.482) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) < 0.5; // mỗi vòng nam châm một lần, khi cực từ quét qua cuộn điều khiển WĐK
       plugCdi.userData.arc.visible = fired;
       capMat.emissiveIntensity = st6.kill ? 0.05 : (fired ? 0.2 : 0.85);
       scrMat.color.set(st6.kill ? '#ef4444' : fired ? '#fde047' : '#22c55e');
       fCdiIn.update(T * 1.6, !st6.kill, '#fde047', 1);
       fCdiHt.update(T * 2.4, fired, '#60a5fa', 1.1);
     } else {
-      cam7.rotation.y = w;
-      distRotor.rotation.y = -(st6.sec * (Math.PI / 2));
+      const u = st6.phan ?? st6.sec; cam7.rotation.y = -u * (Math.PI / 2);
+      distRotor.rotation.y = -(Math.floor(u) + (u % 1) - 0.72) * (Math.PI / 2); // quay đều; đúng lúc tiếp điểm mở thì mỏ quẹt đối diện cọc
       swBoost4.rotation.z = st6.bypassRes ? 0 : 0.48;
-      breakerArm.rotation.y = st6.dwellClosed ? 0 : 0.22;
+      breakerArm.rotation.y = -Math.asin(nang7(u) / TAY7);
       const cylIdx = st6.firingCyl - 1;
       plugs4.forEach((sp, i) => {
         const on = st6.sparkFlash && i === cylIdx;

@@ -49,7 +49,7 @@ export function buildRobotArm(armColor = '#f97316', sc = 1.0, customMat = null) 
   const L1 = 0.108, L2 = 0.096, L3 = 0.036;
   const root = new THREE.Group(); root.scale.setScalar(sc);
   const bodyMat = customMat || MAT.plastic(armColor), dark = customMat || MAT.dark(), steel = customMat || MAT.steel();
-  const basePlate = new THREE.Mesh(cylY(0.036, 0.012), dark); basePlate.position.y = 0.006;
+  const basePlate = new THREE.Mesh(cylY(0.028, 0.012), dark); basePlate.position.y = 0.006;
   const j1Turret = new THREE.Group(); j1Turret.position.y = 0.012;
   const waist = new THREE.Mesh(cylY(0.026, 0.038), bodyMat); waist.position.y = 0.019;
   const j2Shoulder = new THREE.Group(); j2Shoulder.position.y = 0.038;
@@ -123,20 +123,20 @@ export function buildRobotLineRig() {
   const wp = buildWorkpieceSet(); wp.group.position.set(-0.22, 0.112, 0.032);
 
   // 2. Trung tâm gia công CNC buồng kín cửa kính trượt mở mặt trước
-  const cnc = new THREE.Group(); cnc.position.set(0, 0, -0.082);
+  const cnc = new THREE.Group(); cnc.position.set(0, 0, -0.110);
   const cncBase = new THREE.Mesh(rbox(0.17, 0.086, 0.10, 0.004), MAT.anod('#3f4a59')); cncBase.position.y = 0.069;
   const cncChuck = new THREE.Mesh(cylY(0.026, 0.014), dark); cncChuck.position.set(0, 0.119, 0.004);
-  const cncBack = new THREE.Mesh(rbox(0.17, 0.125, 0.020, 0.003), dark); cncBack.position.set(0, 0.174, -0.040);
-  const cncRoof = new THREE.Mesh(rbox(0.17, 0.014, 0.10, 0.003), MAT.shell('#e2e8f0')); cncRoof.position.y = 0.242;
-  const cncDoor = new THREE.Mesh(rbox(0.135, 0.110, 0.005, 0.001), glassMat); cncDoor.position.set(0, 0.174, 0.046);
-  const cncHead = new THREE.Mesh(cylY(0.013, 0.044), MAT.plastic('#eab308')); cncHead.position.set(0, 0.204, 0.004);
+  const cncBack = new THREE.Mesh(rbox(0.17, 0.145, 0.020, 0.003), dark); cncBack.position.set(0, 0.184, -0.040);
+  const cncRoof = new THREE.Mesh(rbox(0.17, 0.014, 0.088, 0.003), MAT.shell('#e2e8f0')); cncRoof.position.set(0, 0.262, -0.006);
+  const cncDoor = new THREE.Mesh(rbox(0.150, 0.142, 0.005, 0.001), glassMat); cncDoor.position.set(0, 0.184, 0.046);
+  const cncHead = new THREE.Mesh(cylY(0.013, 0.044), MAT.plastic('#eab308')); cncHead.position.set(0, 0.246, 0.004);
   const spGeo = new THREE.TorusGeometry(0.022, 0.0032, 8, 20, Math.PI * 1.5); spGeo.rotateX(Math.PI / 2);
   const sparkRing = new THREE.Mesh(spGeo, sparkMat); sparkRing.position.set(0, 0.136, 0.004);
   cnc.add(cncBase, cncChuck, cncBack, cncRoof, cncDoor, cncHead, sparkRing);
 
   // 3. Robot hỗ trợ cấp phôi (-0.108) & Robot chức năng gắp thành phẩm đặt lên AGV (+0.108)
-  const pedL = new THREE.Mesh(rbox(0.072, 0.058, 0.072, 0.003), dark); pedL.position.set(-0.108, 0.055, -0.045);
-  const armSupport = buildRobotArm('#e2e8f0', 0.96); armSupport.group.position.set(-0.108, 0.084, -0.045); setDrag(armSupport.group);
+  const pedL = new THREE.Mesh(rbox(0.072, 0.058, 0.054, 0.003), dark); pedL.position.set(-0.108, 0.055, -0.032);
+  const armSupport = buildRobotArm('#e2e8f0', 0.96); armSupport.group.position.set(-0.108, 0.084, -0.032); setDrag(armSupport.group);
   const pedR = new THREE.Mesh(rbox(0.072, 0.058, 0.072, 0.003), dark); pedR.position.set(0.108, 0.055, -0.012);
   const armFunc = buildRobotArm('#ea580c', 0.96); armFunc.group.position.set(0.108, 0.084, -0.012); setDrag(armFunc.group);
 
@@ -146,49 +146,32 @@ export function buildRobotLineRig() {
 
   root.add(tag(conv, 'bang_tai'), tag(wp.group, 'bang_tai'), tag(cnc, 'may_cong_tac'), pedL, tag(armSupport.group, 'robot_ho_tro'), pedR, tag(armFunc.group, 'robot_chuc_nang'), guideStrip, tag(agv.group, 'xe_agv'));
 
-  const PICK = [-0.082, 0.112, 0.032], CHUCK = [0, 0.136, -0.078], DROP = [0.096, 0.076, 0.112];
+  const PICK = [-0.082, 0.112, 0.032], CHUCK = [0, 0.136, -0.106], DROP = [0.096, 0.076, 0.112];
   const HOME_L = [-0.155, 0.175, 0.010], HOME_R = [0.165, 0.175, 0.045];
+
+  // Hành trình tâm kẹp của từng rô-bốt theo mốc thời gian: mọi đoạn nối nhau, không nhảy vị trí; tay ra hẳn khỏi máy rồi cửa mới đóng và mới cắt
+  const cao = (v, y) => [v[0], y, v[2]], CUA_L = [-0.030, 0.178, -0.030], CUA_R = [0.040, 0.178, -0.030];
+  const DUONG_L = [[0, HOME_L], [0.13, cao(PICK, 0.165)], [0.18, PICK], [0.20, PICK], [0.25, cao(PICK, 0.175)], [0.30, CUA_L], [0.345, cao(CHUCK, 0.172)], [0.375, CHUCK], [0.385, CHUCK], [0.41, cao(CHUCK, 0.172)], [0.44, CUA_L], [0.49, cao(PICK, 0.178)], [0.55, HOME_L], [1, HOME_L]];
+  const V1 = [0.112, 0.196, 0.076], V2 = [0.040, 0.182, 0.046]; // đi vòng phía trước thân rô-bốt, không quét qua trục đế
+  const DUONG_R = [[0, HOME_R], [0.44, HOME_R], [0.50, V1], [0.56, V2], [0.61, CUA_R], [0.625, CUA_R], [0.65, cao(CHUCK, 0.172)], [0.67, CHUCK], [0.68, CHUCK], [0.70, cao(CHUCK, 0.172)], [0.73, CUA_R], [0.765, V2], [0.795, cao(DROP, 0.150)], [0.82, DROP], [0.835, DROP], [0.87, cao(DROP, 0.150)], [0.96, HOME_R], [1, HOME_R]];
+  const theo = (D, p) => { let i = 0; while (i < D.length - 2 && p > D[i + 1][0]) i++; const [a, A] = D[i], [b, B] = D[i + 1], u = smooth((p - a) / (b - a)); return A.map((v, k) => lerp(v, B[k], u)); };
+  const buoc = (p, a, b) => smooth((p - a) / (b - a));
+  root.userData = {wp: wp.group, armSupport, armFunc, cncDoor, cncHead, agv, cnc, CHUCK, DROP, PICK};
 
   function update(S, T) {
     const p = S.prog || 0, prd = S.prodIdx || 0;
     wp.setMode(prd, p >= 0.50); agv.setCargoType(prd);
-    let doorOpen = 0, cutting = false;
-    if (p < 0.20) {
-      const u = smooth(p / 0.20);
-      wp.group.visible = true; wp.group.position.set(lerp(-0.22, PICK[0], u), PICK[1], PICK[2]);
-      armSupport.reachTo(lerp(HOME_L[0], PICK[0], u), lerp(HOME_L[1], PICK[1], u), lerp(HOME_L[2], PICK[2], u), u > 0.85 ? 0.95 : 0.15);
-      armFunc.reachTo(HOME_R[0], HOME_R[1], HOME_R[2], 0.15);
-      agv.cargo.visible = false; agv.group.position.x = lerp(-0.16, 0.082, u);
-    } else if (p < 0.38) {
-      const u = smooth((p - 0.20) / 0.18); doorOpen = 1;
-      const tx = lerp(PICK[0], CHUCK[0], u), ty = lerp(PICK[1], CHUCK[1], u) + Math.sin(u * Math.PI) * 0.046, tz = lerp(PICK[2], CHUCK[2], u);
-      armSupport.reachTo(tx, ty, tz, u < 0.92 ? 0.95 : 0.15);
-      wp.group.visible = true; wp.group.position.set(tx, ty, tz); // Khóa khít tâm kẹp TCP = 0,000 mm!
-      armFunc.reachTo(HOME_R[0], HOME_R[1], HOME_R[2], 0.15);
-      agv.cargo.visible = false; agv.group.position.x = 0.082;
-    } else if (p < 0.62) {
-      const u = smooth((p - 0.38) / 0.24); doorOpen = 0; cutting = true;
-      wp.group.visible = true; wp.group.position.set(CHUCK[0], CHUCK[1], CHUCK[2]);
-      armSupport.reachTo(lerp(CHUCK[0], HOME_L[0], Math.min(1, u * 2.2)), lerp(CHUCK[1] + 0.04, HOME_L[1], Math.min(1, u * 2.2)), lerp(CHUCK[2], HOME_L[2], Math.min(1, u * 2.2)), 0.15);
-      armFunc.reachTo(lerp(HOME_R[0], 0.065, u), lerp(HOME_R[1], 0.180, u), lerp(HOME_R[2], -0.045, u), 0.15);
-      agv.cargo.visible = false; agv.group.position.x = 0.082;
-    } else if (p < 0.82) {
-      const u = smooth((p - 0.62) / 0.20); doorOpen = 1;
-      const tx = lerp(CHUCK[0], DROP[0], u), ty = lerp(CHUCK[1], DROP[1], u) + Math.sin(u * Math.PI) * 0.056, tz = lerp(CHUCK[2], DROP[2], u);
-      armFunc.reachTo(tx, ty, tz, u < 0.92 ? 0.95 : 0.15);
-      wp.group.visible = true; wp.group.position.set(tx, ty, tz); // Khóa khít tâm kẹp TCP = 0,000 mm!
-      armSupport.reachTo(HOME_L[0], HOME_L[1], HOME_L[2], 0.15);
-      agv.cargo.visible = false; agv.group.position.x = 0.082;
-    } else {
-      const u = smooth((p - 0.82) / 0.18); doorOpen = 0;
-      wp.group.visible = false;
-      armSupport.reachTo(HOME_L[0], HOME_L[1], HOME_L[2], 0.15);
-      armFunc.reachTo(lerp(DROP[0], HOME_R[0], u), lerp(DROP[1] + 0.045, HOME_R[1], u), lerp(DROP[2], HOME_R[2], u), 0.15);
-      agv.cargo.visible = true; agv.group.position.x = lerp(0.082, -0.185, u);
-    }
-    cncDoor.position.x = doorOpen ? -0.068 : 0;
-    cncHead.position.y = cutting ? 0.168 + Math.sin(T * 24) * 0.003 : 0.204;
-    cncHead.rotation.y = cutting ? T * 16 : T * 2;
+    const L = theo(DUONG_L, p), R = theo(DUONG_R, p);
+    armSupport.reachTo(...L, 0.15 + 0.80 * (buoc(p, 0.185, 0.198) - buoc(p, 0.377, 0.385)));
+    armFunc.reachTo(...R, 0.15 + 0.80 * (buoc(p, 0.671, 0.68) - buoc(p, 0.822, 0.835)));
+    wp.group.visible = p < 0.82; agv.cargo.visible = p >= 0.82;
+    if (p < 0.20) wp.group.position.set(lerp(-0.22, PICK[0], buoc(p, 0, 0.16)), PICK[1], PICK[2]);
+    else wp.group.position.set(...(p < 0.38 ? L : p < 0.675 ? CHUCK : R)); // phôi bám đúng tâm kẹp, hoặc nằm yên trên mâm cặp
+    agv.group.position.x = p < 0.5 ? lerp(-0.185, 0.082, buoc(p, 0, 0.20)) : lerp(0.082, -0.185, buoc(p, 0.87, 1));
+    const mo = buoc(p, 0.24, 0.275) - buoc(p, 0.45, 0.48) + buoc(p, 0.585, 0.615) - buoc(p, 0.74, 0.77), ha = buoc(p, 0.485, 0.505) - buoc(p, 0.565, 0.585), cutting = ha > 0.98;
+    cncDoor.position.y = 0.184 + mo * 0.146; // cửa trượt thẳng lên
+    cncHead.position.y = 0.246 - ha * 0.078 + (cutting ? Math.sin(T * 24) * 0.0015 : 0);
+    cncHead.rotation.y = ha > 0.02 ? T * 16 : 0;
     sparkRing.visible = cutting; sparkRing.rotation.y = T * 14;
     agv.lidarScan.rotation.y = T * 5.5;
   }

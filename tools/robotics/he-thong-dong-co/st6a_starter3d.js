@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
+import {rangX, theoTru} from '../kit/banh_rang.js';
 import {Y0, tagPart, latY, makeGear, makeHelix, makePipe, makeFlowStream} from './cad_parts.js';
 
 const UP = new THREE.Vector3(0, 1, 0), _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _dir = new THREE.Vector3();
@@ -25,11 +26,13 @@ export function buildStarter6A() {
   const bench = new THREE.Mesh(rbox(0.68, 0.016, 0.28, 0.004), MAT.dark());
   bench.position.set(0, Y0 + 0.008, 0); bench.castShadow = true; g.add(bench);
 
-  // Tọa độ tâm trục chuẩn cơ khí: yRot - yCrank = 0.082 m === R_fly(0.066) + R_pin(0.019) - 0.003 (0% đâm xuyên bụng bánh đà!)
+  // Tọa độ tâm trục chuẩn cơ khí: yRot - yCrank = 0.082 m = tổng hai bán kính vòng chia
   const yTop = Y0 + 0.016, yCrank = yTop + 0.078, yRot = yCrank + 0.082, ySol = yRot + 0.060, zM = -0.018;
-  const xFly = 0.168, xPiv = 0.082, yPiv = (yRot + ySol) * 0.5, xTermK = -0.086;
+  const xFly = 0.168, xPiv = 0.1243, yPiv = (yRot + ySol) * 0.5, xTermK = -0.086;
+  // Bánh răng khởi động 10 răng, vành bánh đà 37 răng cùng mô-đun; cần gạt hai tay đòn bằng nhau 30 mm, gạt ±0,4 rad
+  const Z1 = 10, Z2 = 37, mD = (2 * 0.082) / (Z1 + Z2), DON = 0.030, GAT = 0.40, LKEO = 0.0976;
 
-  // (1) Bạc trục khuỷu, (3) Trục khuỷu có má khuỷu & (14) Bánh đà 34 răng đúng KNTT Hình 20.8
+  // (1) Bạc trục khuỷu, (3) Trục khuỷu có má khuỷu & (14) Bánh đà 37 răng đúng KNTT Hình 20.8
   for (const bx of [-0.018, 0.122]) {
     const brg1 = new THREE.Mesh(rbox(0.022, 0.084, 0.052, 0.004), MAT.anod('#475569'));
     brg1.position.set(bx, yTop + 0.042, zM); tagPart(brg1, 'starter_bendix'); g.add(brg1);
@@ -41,7 +44,7 @@ export function buildStarter6A() {
   for (const wx of [0.026, 0.078]) {
     const web = new THREE.Mesh(rbox(0.010, 0.052, 0.024, 0.003), MAT.anod('#1e293b')); web.position.set(wx, -0.012, 0); crank3.add(web);
   }
-  const flywheel14 = makeGear(0.066, 0.020, 34, MAT.steel(), 0.014); flywheel14.rotation.y = Math.PI / 2; flywheel14.position.x = xFly;
+  const flywheel14 = rangX(Z2, mD, 0.020, MAT.steel(), 0.014); flywheel14.position.x = xFly;
   const flyHub = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.024, 24), MAT.anod('#64748b')); flyHub.rotation.z = Math.PI / 2; flyHub.position.x = xFly - 0.002;
   crank3.add(jL, jR, cPin, flywheel14, flyHub);
   crank3.traverse((x) => { if (x.isMesh) x.userData.keepXray = true; });
@@ -88,16 +91,19 @@ export function buildStarter6A() {
   const fulcrumPin = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.030, 12), MAT.plastic('#dc2626'));
   fulcrumPin.rotation.x = Math.PI / 2; fulcrumPin.position.set(xPiv, yPiv, zM);
   const fork11 = new THREE.Group(); fork11.position.set(xPiv, yPiv, zM);
-  const forkBar = new THREE.Mesh(rbox(0.0085, 0.068, 0.014, 0.002), MAT.alu());
-  const forkTop = new THREE.Object3D(); forkTop.position.set(0, 0.030, 0);
-  const forkBot = new THREE.Object3D(); forkBot.position.set(0, -0.030, 0);
+  const forkBar = new THREE.Mesh(rbox(0.0075, 0.042, 0.012, 0.002), MAT.alu()); forkBar.position.y = 0.011;
+  for (const z of [-0.0135, 0.0135]) { const ngang = new THREE.Mesh(rbox(0.0075, 0.030, 0.004, 0.001), MAT.alu()); ngang.position.set(0, -0.021, z); fork11.add(ngang); } // hai chân chạc ôm hai bên trục
+  const noiC = new THREE.Mesh(rbox(0.0075, 0.007, 0.031, 0.001), MAT.alu()); noiC.position.y = -0.0085; fork11.add(noiC);
+  const forkTop = new THREE.Object3D(); forkTop.position.set(0, DON, 0);
+  const forkBot = new THREE.Object3D(); forkBot.position.set(0, -DON, 0);
   fork11.add(forkBar, forkTop, forkBot);
   const pullLink = makeLink(MAT.steel());
 
   const bendix12 = new THREE.Group(); bendix12.position.set(0.112, yRot, zM);
-  const clutchShell = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.024, 18), MAT.anod('#0f172a')); clutchShell.rotation.z = Math.PI / 2; clutchShell.position.x = -0.016;
-  const shiftCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.010, 16), MAT.alu()); shiftCollar.rotation.z = Math.PI / 2; shiftCollar.position.x = -0.030;
-  const pinionGear = makeGear(0.019, 0.018, 12, MAT.glossy('#f97316'), 0.008); pinionGear.rotation.y = Math.PI / 2;
+  const clutchShell = new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0155, 0.014, 18), MAT.anod('#0f172a')); clutchShell.rotation.z = Math.PI / 2; clutchShell.position.x = -0.017;
+  const shiftCollar = new THREE.Group(); shiftCollar.position.x = -0.030; // vành gạt có rãnh, đầu dưới cần gạt nằm trong rãnh
+  for (const [r, d, x] of [[0.0105, 0.018, 0], [0.0145, 0.003, -0.0075], [0.0145, 0.003, 0.0075]]) { const v = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 18), MAT.alu()); v.rotation.z = Math.PI / 2; v.position.x = x; shiftCollar.add(v); }
+  const pinionGear = rangX(Z1, mD, 0.018, MAT.glossy('#f97316'), 0.008);
   bendix12.add(clutchShell, shiftCollar, pinionGear); bendix12.traverse((x) => { if (x.isMesh) x.userData.keepXray = true; });
   tagPart(solShell, 'starter_bendix'); tagPart(bendix12, 'starter_bendix', 'prog');
   g.add(solShell, spr9, plunger10, forkSupport, fulcrumPin, fork11, pullLink, bendix12);
@@ -116,27 +122,27 @@ export function buildStarter6A() {
   tagPart(bat7, 'starter_bendix'); tagPart(keyPod, 'starter_bendix');
   g.add(bat7, batCap, postP, keyPod, keyPivot8, pCtrl.mesh, pPowerK.mesh, pToMot.mesh, fCtrl.mesh, fPwr.mesh, fMot.mesh);
 
-  const _wTop = new THREE.Vector3(), _wBr = new THREE.Vector3();
-  g.userData = {yCrank, yRot, xFly, xPiv, xTermK, plunger10, bridgeK, fork11, forkTop, forkBot, bendix12, flywheel14, rotor4};
+  const _wBr = new THREE.Vector3();
+  g.userData = {yCrank, yRot, xFly, xPiv, xTermK, plunger10, bridgeK, fork11, forkTop, forkBot, bendix12, flywheel14, pinionGear, crank3, rotor4, Z1, Z2, mD, LKEO, DON, zM, ySol};
 
   function update(st6, T) {
     const eng = st6.engaged;
     keyPivot8.rotation.z = eng ? -0.78 : (st6.autoCrank && st6.crankRpm > 500 ? -0.35 : 0);
     // Khi đóng khóa (8): Lõi rơ-le (10) hút SANG TRÁI (-X) ép lò xo (9), đĩa đồng chạm khít K–K tại xTermK, cần (11) đẩy khớp (12) SANG PHẢI (+X) ăn khớp bánh đà (14)!
-    plunger10.position.x = eng ? (xTermK + 0.068 + 0.008) : 0.012; // bridgeK local x = -0.068 -> world x = xTermK + 0.008 (chạm khít mặt phải K-K!)
-    spr9.scale.y = eng ? 0.52 : 1.0;
-    fork11.rotation.z = eng ? 0.42 : -0.32;
+    // Cần gạt cứng, thanh kéo cứng: vị trí lõi rơ-le và khớp 12 đều tính từ góc cần gạt nên không rời nhau
+    const th = eng ? GAT : -GAT, topX = xPiv - DON * Math.sin(th), topY = yPiv + DON * Math.cos(th);
+    fork11.rotation.z = th;
+    plunger10.position.x = topX - Math.sqrt(LKEO * LKEO - (topY - ySol) ** 2) - 0.025;
+    spr9.scale.y = (plunger10.position.x - 0.025 + 0.072) / 0.036;
     fork11.updateMatrixWorld(true);
-    forkTop.getWorldPosition(_wTop);
-    placeLink(pullLink, [plunger10.position.x + 0.025, ySol, zM], [_wTop.x, _wTop.y, zM], 0.0034);
-    bendix12.position.x = eng ? (xFly - 0.002) : 0.110;
+    placeLink(pullLink, [plunger10.position.x + 0.025, ySol, zM], [topX, topY, zM], 0.0034);
+    bendix12.position.x = xPiv + DON * Math.sin(th) + 0.030;
 
     const wFly = eng ? (st6.weakBatt ? 0.028 : 0.058) : (st6.crankRpm > 500 ? 0.115 : 0);
     crank3.rotation.x += wFly;
     if (eng) {
-      const wPin = -wFly * (0.066 / 0.019);
-      pinionGear.rotation.x += wPin;
-      rotor4.rotation.x += wPin;
+      pinionGear.rotation.x = theoTru(crank3.rotation.x, Z2, Z1, 0); // luôn đúng pha ăn khớp với vành răng
+      rotor4.rotation.x -= wFly * (Z2 / Z1);
     }
     bridgeK.getWorldPosition(_wBr);
     fCtrl.update(T * 1.8, eng, '#fde047', 1);

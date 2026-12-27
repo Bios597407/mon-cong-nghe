@@ -2,6 +2,21 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-27] — Sửa các chuyển động còn lại, bộ kiểm cơ cấu, đợt 3 (`v2026-40`, nhánh thử)
+
+### Fixed
+- **Truyền lực**: truyền lực chính và vi sai dùng bánh côn ăn khớp thật (10–41, i₀ = 4,1); các-đăng nghiêng đúng góc ghi trên màn hình, trục then hoa cứng, không co giãn; động cơ trong cảnh toàn xe và xe máy có khuỷu, thanh truyền, xích đúng tỉ số.
+- **Hệ thống động cơ**: hộp số nhỏ truyền qua trục trung gian; cam, con đội, đũa đẩy, cò mổ, xupap liền nhau, xupap nạp mở lớn nhất sau ĐCT 110°; trục cam dẫn động xích quay cùng chiều, bánh răng quay ngược chiều trục khuỷu; cửa khí động cơ 2 kì mở đúng góc ghi trong bài; bơm dầu xếp lại đúng cửa hút, cửa đẩy; trục cam song song trục khuỷu; quạt, chân vịt nghiêng đúng chiều; bơm nước và đai đồng trục; Diesel phun đúng thứ tự 1–3–4–2, gần ĐCT; dây cao áp bộ chia điện nối theo thứ tự nổ; cần gạt máy khởi động không rời vành gạt.
+- **Khung gầm**: càng chữ A, thanh ổn định, thanh giằng, đòn lái, ty đẩy phanh dài không đổi; bánh răng lăn không trượt trên thanh răng, vành lái quay đúng góc bánh răng; bàn đạp, màng trợ lực, pít-tông chính đi cùng hành trình; bánh xe lăn đúng quãng đường; cần gạt Bendix như trên.
+- **Chuyên đề**: tay gắp có hành trình pít-tông đúng số ghi trên màn hình, ngàm khép vừa chạm lon, bệ đỡ đúng cao độ, chu trình khép kín; tay đôi thay dao quay quanh trục đứng, tới đúng trục chính và dao chờ; máy tiện quay xong đầu dao rồi mới chạy bàn dao.
+- **Dây chuyền tự động**: con lăn luôn chạm cam; rãnh cam trụ ôm khít chốt; rô-bốt đi liền mạch, tay ra hẳn thì cửa mới đóng và mới cắt; tấm gạt chạm rồi mới đẩy phế phẩm vào thùng.
+- **Gia công**: hộp tốc độ tiện, phay ăn khớp đúng; bánh răng trong hộp quay bằng trục chính; máy khoan có thanh răng, ống trục chính, đai vòng thật.
+- **Vật liệu**: hai vít me máy kéo quay cùng chiều qua dãy 5 bánh răng, dầm lên đúng một bước ren mỗi vòng; pít-tông búa rèn gắn liền đầu búa; mẫu giòn vỡ đúng lúc búa chạm.
+- **Động cơ xe máy**: bộ bánh răng đề 10–16–24 ăn khớp; chỉ quay khi xem hệ thống khởi động, máy nổ thì đứng yên.
+
+### Added
+- `tools/robotics/kit/do_co_cau.js`, `tools/robotics/test_co_cau.mjs`: 29 phép thử đo thẳng trên hình 3D (răng ăn khớp, tỉ số truyền, thanh cứng, khe hở, bánh lăn, chi tiết nhảy vị trí), có đối chứng ở các loại đo chính.
+
 ## [2026-12-27] — Dựng lại hộp số và li hợp cho đúng nguyên lí, đợt 2 (`v2026-39`, nhánh thử)
 
 ### Fixed

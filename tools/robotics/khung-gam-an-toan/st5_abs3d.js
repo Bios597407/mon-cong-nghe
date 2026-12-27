@@ -114,8 +114,8 @@ export function buildAbsWetGroup(yTop) {
 
     // Cọc tiêu làn đỏ bị đâm ngã khi mũi Xe Đỏ trượt qua X_CONE
     const hitCone = xNo + 0.066 >= X_CONE;
-    coneRed.rotation.z = hitCone ? -1.35 : 0;
-    coneRed.position.x = hitCone ? Math.min(xNo + 0.082, X_CONE + 0.055) : X_CONE;
+    coneRed.rotation.z = -1.35 * Math.max(0, Math.min(1, (xNo + 0.066 - X_CONE) / 0.022)); // xe chạm tới đâu cọc đổ tới đó
+    coneRed.position.x = hitCone ? Math.min(xNo + 0.066, X_CONE + 0.055) : X_CONE;
 
     for (let i = 0; i < N_SEG; i++) {
       const ti = (i + 0.5) / N_SEG;
@@ -133,13 +133,14 @@ export function buildAbsWetGroup(yTop) {
     const sAbs = isBraking ? (2 * tauAbs - tauAbs * tauAbs) * dAbs : 0;
     const xAb = isBraking ? X_BRAKE + sAbs : X_START + (u / U_BRAKE) * runLen;
     const vBlue = isBraking ? (1 - tauAbs) : 1;
-    // Quỹ đạo chuyển làn mượt tránh cọc sang trái (+Z) rồi trả thẳng lái trước khi dừng
+    // Quỹ đạo chuyển làn mượt tránh cọc sang phải (+Z, theo chiều xe chạy +X) rồi trả thẳng lái trước khi dừng
     const laneShift = isBraking ? 0.064 * (0.5 - 0.5 * Math.cos(Math.min(1, tauAbs * 1.25) * Math.PI)) : 0;
     const dShift = isBraking && tauAbs < 0.80 ? Math.sin(tauAbs * 1.25 * Math.PI) * 0.36 : 0;
+    const lai = isBraking && tauAbs < 0.80 ? Math.sin(tauAbs * 2.5 * Math.PI) * 0.34 : 0; // đánh lái sang phải rồi trả ngược lại để xe về song song mặt đường
     carAbs.cg.position.set(xAb, yTop, 0.056 + laneShift);
     carAbs.cg.rotation.y = -dShift * 0.62;
     carAbs.bLMat.emissiveIntensity = isBraking && vBlue > 0 ? 1.5 : 0.15;
-    carAbs.frontPivots.forEach((pv) => { pv.rotation.y = -dShift * 0.88; });
+    carAbs.frontPivots.forEach((pv) => { pv.rotation.y = -lai; });
 
     const pulseOsc = (isBraking && vBlue > 0.001) ? Math.sin(T * 45) * 0.0016 * vBlue : 0;
     const spinBlue = -(((isBraking ? runLen + sAbs * 0.82 : (xAb - X_START)) + pulseOsc) / R_WH);

@@ -148,7 +148,7 @@ gl.addEventListener('pointermove', (e) => {
   if (!drag) { const h = scn.pick(e.clientX, e.clientY); gl.classList.toggle('grip', !!(h && h.dragRole)); return; }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (drag.role === 'clutch') { S.clutchPct = Math.max(0, Math.min(100, Math.round(S.clutchPct + dx * 0.6))); syncAll(); }
-  else if (drag.role === 'cardan') { S.cardanDeg = Math.max(0, Math.min(32, Math.round(S.cardanDeg + dy * 0.25))); syncAll(); }
+  else if (drag.role === 'cardan') { S.cardanDeg = Math.max(0, Math.min(24, Math.round(S.cardanDeg + dy * 0.25))); syncAll(); }
   else if (drag.pan) scn.pan(dx, dy); else scn.orbit(dx, dy);
   drag.x = e.clientX; drag.y = e.clientY;
 });

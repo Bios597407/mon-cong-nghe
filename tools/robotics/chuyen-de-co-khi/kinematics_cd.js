@@ -4,7 +4,11 @@ import {GCODE_MILL, GCODE_LATHE} from './chuyende_db.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sstep = (a, b, x) => { const t = clamp((x - a) / Math.max(1e-6, b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-export const HYD_GEOM = {colX: 0.010, colZ: 0, crankR: 0.036, sliderZ: 0.048, link8Len: 0.068, pinY: 0.082};
+export const HYD_GEOM = {colX: 0.010, colZ: 0, crankR: 0.020, sliderZ: 0.0175, link8Len: 0.068, pinY: 0.082, xl5A: [0.016, 0.028], xl5B: [0.029, -0.012], vaiY: 0.156, rBR: 0.0125, moNgam: 0.50, khepNgam: 0.0625};
+// Ba xi-lanh chấp hành: hành trình đo thẳng từ hình học cơ cấu, nên số ghi trên màn hình đúng bằng quãng pít-tông đi trong mô hình
+const G = HYD_GEOM;
+const daiXl5 = (a) => Math.hypot(G.xl5B[0] * Math.cos(a) - G.xl5B[1] * Math.sin(a) - G.xl5A[0], G.vaiY + G.xl5B[0] * Math.sin(a) + G.xl5B[1] * Math.cos(a) - G.xl5A[1]);
+const viTriTruot = (yaw) => { const cx = G.colX + G.crankR * Math.sin(yaw), cz = G.crankR * Math.cos(yaw); return [cx, cz, cx - Math.sqrt(G.link8Len ** 2 - (cz - G.sliderZ) ** 2)]; };
 export const pedalWaveFromProg = (p) => (p < 0.48 ? sstep(0.06, 0.42, p) : 1 - sstep(0.54, 0.90, p));
 
 // 1. Chuyên đề 1: 1A Tay gắp thủy lực Pascal (KNTT Bài 4 H4.1–4.4) & 1B Dụng cụ sát khuẩn đạp chân (Cánh Diều Bài 4 H4.1–4.3).
@@ -17,34 +21,28 @@ export function computeProjectState(S) {
   const F1 = clamp(S.handForceN ?? 18, 8, 45), F2 = F1 * gain;
   const pKpa = (F1 / (A1 * 1e-6)) / 1000;
 
-  // Chu trình 5 pha gắp lon nhôm: Hạ đón -> Khép thanh răng bánh răng -> Nâng -> Tay quay con trượt xoay 54° -> Hạ & Nhả lon
+  // Chu trình khép kín: hạ đón, khép ngàm, nâng, xoay 54°, hạ và nhả lon, nâng tay rồi xoay về vị trí đầu
   const liftU = p < 0.20 ? 1 - sstep(0.02, 0.18, p) * 0.85
     : p < 0.36 ? 0.15
       : p < 0.54 ? 0.15 + sstep(0.36, 0.52, p) * 0.80
         : p < 0.76 ? 0.95
-          : 0.95 - sstep(0.76, 0.88, p) * 0.72;
-  const gripU = p < 0.18 ? 0 : p < 0.34 ? sstep(0.18, 0.32, p) : p < 0.84 ? 1 : 1 - sstep(0.84, 0.95, p);
-  const rotU = p < 0.52 ? 0 : p < 0.76 ? sstep(0.52, 0.74, p) : 1;
-  const holdCan = p >= 0.31 && p <= 0.87, placedCan = p > 0.87;
+          : p < 0.86 ? 0.95 - sstep(0.76, 0.84, p) * 0.80 : 0.15 + sstep(0.89, 0.94, p) * 0.85;
+  const gripU = p < 0.18 ? 0 : p < 0.34 ? sstep(0.18, 0.32, p) : p < 0.85 ? 1 : 1 - sstep(0.85, 0.89, p);
+  const rotU = p < 0.52 ? 0 : p < 0.76 ? sstep(0.52, 0.74, p) : p < 0.93 ? 1 : 1 - sstep(0.93, 0.995, p);
+  const holdCan = p >= 0.32 && p <= 0.85, placedCan = p > 0.85;
 
-  // Hành trình s2 <= 19 mm => ngay cả ở gain = 4.00× (D2/D1 = 2.0), s1 <= 76 mm nằm trọn trong lòng ống tiêm chủ động 96 mm!
-  const s2LiftMm = liftU * 19, s1LiftMm = s2LiftMm * gain;
-  const s2GripMm = gripU * 14, s1GripMm = s2GripMm * gain;
-  const s2RotMm = rotU * 18, s1RotMm = s2RotMm * gain;
+  // Hành trình s2 < 20 mm => ngay cả ở gain = 4,00× (D2/D1 = 2,0), s1 vẫn nằm trọn trong lòng ống chủ động 96 mm
   const armPitch = -0.33 + liftU * 0.65;
   const colYaw = -0.46 + rotU * 0.94; // ~54°
-
-  // Giải chính xác phương trình lượng giác Tay quay – Con trượt (H4.3): |C(colYaw) - S(sliderX)| === L8 = 0.068000 m!
-  const crankX = HYD_GEOM.colX + HYD_GEOM.crankR * Math.sin(colYaw);
-  const crankZ = HYD_GEOM.crankR * Math.cos(colYaw);
-  const dz = crankZ - HYD_GEOM.sliderZ;
-  const sliderX = crankX - Math.sqrt(Math.max(1e-6, HYD_GEOM.link8Len ** 2 - dz * dz));
-
-  // Cơ cấu Thanh răng – Bánh răng đối xứng (H4.2): bước dịch thanh răng rackShiftM -> góc lăn bánh răng không trượt dPhi = dx / Rp
-  const rackShiftM = gripU * 0.012, pinionR = 0.013;
-  const jawAngle = 0.44 - (rackShiftM / pinionR) * 0.48;
-  const jawOpenMm = 34 + Math.max(0, (0.85 - gripU) * 26);
-  const phaseName = p < 0.20 ? '1. Hạ cánh tay đón vật' : p < 0.36 ? '2. Thanh răng – bánh răng khép ngàm (H4.2)' : p < 0.54 ? '3. Xi-lanh (5) nâng vật lên cao' : p < 0.76 ? '4. Tay quay – con trượt (6,8) xoay cột (1)' : '5. Hạ & Mở ngàm đặt vật đích';
+  // Tay quay – con trượt (H4.3): khoảng cách từ chốt tay quay tới con trượt luôn đúng bằng thanh truyền L8 = 68 mm
+  const [crankX, crankZ, sliderX] = viTriTruot(colYaw);
+  // Thanh răng (7) – bánh răng (H4.2): bánh răng lăn không trượt, góc quay = quãng thanh răng đi / bán kính vòng chia
+  const pinionR = G.rBR, jawAngle = G.moNgam - gripU * (G.moNgam - G.khepNgam), rackShiftM = (G.moNgam - jawAngle) * pinionR;
+  const s2LiftMm = (daiXl5(armPitch) - daiXl5(-0.33)) * 1000, s1LiftMm = s2LiftMm * gain;
+  const s2GripMm = rackShiftM * 1000, s1GripMm = s2GripMm * gain;
+  const s2RotMm = (sliderX - viTriTruot(-0.46)[2]) * 1000, s1RotMm = s2RotMm * gain;
+  const jawOpenMm = 2 * (21 - 7 * Math.cos(jawAngle) + 40 * Math.sin(jawAngle)); // khoảng hở giữa hai má cao su, đo tại chỗ kẹp lon
+  const phaseName = p < 0.20 ? '1. Hạ cánh tay đón vật' : p < 0.36 ? '2. Thanh răng – bánh răng khép ngàm (H4.2)' : p < 0.54 ? '3. Xi-lanh (5) nâng vật lên cao' : p < 0.76 ? '4. Tay quay – con trượt (6,8) xoay cột (1)' : p < 0.89 ? '5. Hạ & Mở ngàm đặt vật đích' : '6. Nâng tay, xoay về vị trí đầu';
 
   // Chế độ 1B: Dụng cụ sát khuẩn đạp chân — thống nhất 1 nguồn dữ liệu duy nhất từ pedalPct (khi auto, main.js cập nhật pedalPct đồng bộ 1:1!)
   const leverMode = S.pedalLink === 'lever';
@@ -95,22 +93,26 @@ export function computeCncState(S) {
     // Tiến độ bóc phôi phay rãnh (0..1 dọc theo 3 đoạn cắt N50, N60, N70 tương ứng fIdx từ 3.0 -> 6.0)
     const cutFrac = clamp((fIdx - 3) / 3, 0, 1);
     const mrrCm3Min = cutting ? (toolD * 6 * feedRate) / 1000 : 0;
-    // Góc tay thay dao đôi ATC xoay 180° mượt trong lệnh N20 (fIdx từ 0.3 -> 1.3)
-    const atcSwing = fIdx > 0.25 && fIdx < 1.35 ? Math.sin(clamp((fIdx - 0.25) / 1.1, 0, 1) * Math.PI) : 0;
+    // Thay dao trong lệnh N20: tay đôi vào kẹp hai dao, hạ rút dao, xoay 180° đổi chỗ, nâng cắm dao, tay về chỗ chờ
+    const v = clamp((fIdx - 0.15) / 0.80, 0, 1);
+    const atcSwing = 0.5 * sstep(0, 0.18, v) + sstep(0.34, 0.62, v) + 0.5 * sstep(0.82, 1, v), atcHa = sstep(0.20, 0.34, v) - sstep(0.62, 0.78, v), atcCam = v >= 0.19 && v < 0.79, daThay = v >= 0.79;
+    const oDao = sstep(6.1, 6.8, fIdx); // ổ tích xoay đưa dao T02 tới vị trí chờ khi gọi T02 ở N80
     return {
       mode, progList: GCODE_MILL, nRpm, feedRate, toolD, vcMmin, activeIdx, blk,
-      xMm, yMm, zMm, cutting, coolantOn, cutFrac, mrrCm3Min, atcSwing,
+      xMm, yMm, zMm, cutting, coolantOn, cutFrac, mrrCm3Min, atcSwing, atcHa, atcCam, daThay, oDao,
       latheZmm: 0, latheXdiaMm: 48, latheRmm: 24, turretSlot: 1, feedPerRev: 0.2, sliceRadiiMm: [],
     };
   }
 
   // CHẾ ĐỘ 2B: MÁY TIỆN CNC 2 TRỤC X–Z (0% trục Y!)
-  const segs = GCODE_LATHE.length - 1, fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u = fIdx - idx;
+  const segs = GCODE_LATHE.length - 1, fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u0 = fIdx - idx;
   const a = GCODE_LATHE[idx], b = GCODE_LATHE[idx + 1];
+  // Khối lệnh có đổi dao: đầu rơ-vôn-ve quay xong ở điểm an toàn rồi bàn dao mới chạy
+  const doiDao = a.slot !== b.slot, u = doiDao ? clamp((u0 - 0.36) / 0.64, 0, 1) : u0, turretPos = a.slot + (b.slot - a.slot) * (doiDao ? sstep(0.02, 0.34, u0) : 0);
   const latheXdiaMm = a.xDia + (b.xDia - a.xDia) * u;
   const latheZmm = a.z + (b.z - a.z) * u;
   const latheRmm = latheXdiaMm * 0.5;
-  const activeIdx = u > 0.10 ? idx + 1 : idx, blk = GCODE_LATHE[activeIdx];
+  const activeIdx = u0 > 0.10 ? idx + 1 : idx, blk = GCODE_LATHE[activeIdx];
   const turretSlot = blk.slot;
   const vcMmin = (Math.PI * Math.max(16, latheXdiaMm) * nRpm) / 1000;
   const cutting = !blk.rapid && latheZmm <= 0.5 && latheXdiaMm < (blk.pass === 3 ? 24.5 : 47.5);
@@ -132,7 +134,7 @@ export function computeCncState(S) {
   return {
     mode, progList: GCODE_LATHE, nRpm, feedRate, toolD: +latheXdiaMm.toFixed(1), vcMmin, activeIdx, blk,
     xMm: latheXdiaMm, yMm: null, zMm: latheZmm, cutting, coolantOn, cutFrac: clamp(fIdx / segs, 0, 1), mrrCm3Min, atcSwing: 0,
-    latheZmm, latheXdiaMm, latheRmm, turretSlot, feedPerRev, sliceRadiiMm,
+    latheZmm, latheXdiaMm, latheRmm, turretSlot, turretPos, feedPerRev, sliceRadiiMm,
   };
 }
 

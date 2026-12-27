@@ -42,10 +42,10 @@ export function getAutoCallouts(S) {
       bannerDetail: STATIONS.robot_line.role,
       bannerTone: 'ok',
       items: [
-        L([-0.108, 0.175, -0.04], 'L', 'Robot hỗ trợ (6 bậc IK)', 'Gắp phôi từ băng tải → CNC', 'robot_ho_tro', p >= 0.20 && p < 0.38 ? 'on' : ''),
+        L([-0.108, 0.175, -0.04], 'L', 'Robot hỗ trợ (6 bậc IK)', 'Gắp phôi từ băng tải → CNC', 'robot_ho_tro', p >= 0.18 && p < 0.45 ? 'on' : ''),
         L([-0.140, 0.098, 0.032], 'L', 'Băng tải cấp phôi', 'Đưa phôi đồng bộ nhịp', 'bang_tai'),
-        L([0, 0.215, -0.08], 'R', 'Buồng CNC cắt chữ L', p >= 0.38 && p < 0.62 ? 'ĐANG GIA CÔNG G-CODE' : 'Trục chính & mâm cặp', 'may_cong_tac', p >= 0.38 && p < 0.62 ? 'on' : ''),
-        L([0.108, 0.175, -0.01], 'R', 'Robot chức năng', 'Lấy chi tiết → đặt AGV', 'robot_chuc_nang', p >= 0.62 && p < 0.82 ? 'on' : ''),
+        L([0, 0.215, -0.08], 'R', 'Buồng CNC cắt chữ L', p >= 0.50 && p < 0.57 ? 'ĐANG GIA CÔNG G-CODE' : 'Trục chính & mâm cặp', 'may_cong_tac', p >= 0.38 && p < 0.62 ? 'on' : ''),
+        L([0.108, 0.175, -0.01], 'R', 'Robot chức năng', 'Lấy chi tiết → đặt AGV', 'robot_chuc_nang', p >= 0.61 && p < 0.85 ? 'on' : ''),
         L([0.02, 0.055, 0.112], 'R', 'Xe AGV quét LiDAR 360°', 'Bám vạch từ linh hoạt', 'xe_agv', 'ok'),
       ],
     };

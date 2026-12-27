@@ -1,6 +1,7 @@
 // Bộ Sơ đồ Nguyên lí Chuẩn 5 Cuốn Sách PDF (viewBox 680x265 rộng rãi, căn lề sạch, 0% tràn khung chữ).
 import {MACHINES_DB} from './systems_db.js';
 import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics} from './thermo_sim.js';
+import {nang, DINH_NAP} from './st2b_valvetrain3d.js';
 import {renderStation6DiagramSvg} from './st6_diagrams_svg.js';
 
 export function renderSystemDiagramSvg(S) {
@@ -34,7 +35,7 @@ export function renderSystemDiagramSvg(S) {
   }
   if (S.station === 'two_diesel') {
     if (S.subCyc === 'valves') {
-      const lift = Math.round(Math.max(0, Math.cos(S.prog * Math.PI * 2)) * 16);
+      const lift = Math.round((nang(S.prog * Math.PI * 2 - ((DINH_NAP / 2) * Math.PI) / 180) / 0.0075) * 16);
       return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Đối sánh Xupap treo Hình 19.6 và Xupap đặt Hình 19.7">
         <text x="340" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Bài 19 (KNTT H19.6–19.7 &amp; Cánh Diều H19.8) — Xupap treo vs Xupap đặt (n_cam = 1/2 n_khuỷu)</text>
         <rect x="20" y="36" width="310" height="208" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>

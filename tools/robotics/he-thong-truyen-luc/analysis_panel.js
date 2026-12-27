@@ -73,7 +73,7 @@ export function renderStationSlidersHtml(S) {
   if (S.station === 'overview') return slRow('Vòng tua ĐC', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Phụ tải xe', 'slLoad', 20, 100, S.loadPct, `${S.loadPct}%`);
   if (S.station === 'clutch') return slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`) + slRow('Tua bánh đà', 'slRpm', 800, 4000, S.rpm, `${S.rpm} v/p`, 100);
   if (S.station === 'gearbox') return slRow('Tua trục (I)', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`);
-  if (S.station === 'cardan') return slRow('Góc lệch β', 'slAngle', 0, 30, S.cardanDeg, `${S.cardanDeg}°`) + slRow('Tua trục vào', 'slRpm', 800, 4000, S.rpm, `${S.rpm} v/p`, 100);
+  if (S.station === 'cardan') return slRow('Góc lệch β', 'slAngle', 0, 24, S.cardanDeg, `${S.cardanDeg}°`) + slRow('Tua trục vào', 'slRpm', 800, 4000, S.rpm, `${S.rpm} v/p`, 100);
   if (S.station === 'differential') return slRow('Tua trục vào', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Tải cầu sau', 'slLoad', 20, 100, S.loadPct, `${S.loadPct}%`);
   return slRow('Độ dốc đường', 'slGrade', 0, 28, S.gradePct, `${S.gradePct}%`)
     + (S.opsMode === 'auto' ? slRow('Chân ga ĐC', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) : slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`));

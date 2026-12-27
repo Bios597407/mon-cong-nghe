@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, roundCyl, alongY} from '../kit/shapes.js';
-import {tagCut, markKeepXray, makeCutHousing, makeCutCylChamber, makeGear, makeFlange, makeHelix, makeCutStrips} from '../kit/cad_cut.js';
+import {rangY, theoTru} from '../kit/banh_rang.js';
+import {tagCut, markKeepXray, makeCutHousing, makeCutCylChamber, makeFlange, makeHelix, makeCutStrips} from '../kit/cad_cut.js';
 
 const cylY = (r, h, f = 0.001) => alongY(roundCyl(r, -h / 2, h / 2, f, f, 20));
 
@@ -17,24 +18,26 @@ export function attachMatCutaways(rigRoot) {
     markKeepXray(stTensile.children[i]);
   }
   const driveGrp = new THREE.Group(), cSteel = MAT.steel();
-  const topBox = makeCutHousing(0.118, 0.044, 0.062, 0.004, MAT.anod('#475569')); topBox.position.set(0, 0.398, 0);
-  const gearL = makeGear(0.017, 0.010, 14, cSteel, 0.004); gearL.position.set(-0.022, 0.396, 0.004);
-  const gearR = makeGear(0.017, 0.010, 14, gold, 0.004); gearR.position.set(0.022, 0.396, 0.004);
-  const screwL = new THREE.Mesh(cylY(0.0055, 0.302), cSteel); screwL.position.set(-0.066, 0.212, 0);
-  const screwR = new THREE.Mesh(cylY(0.0055, 0.302), cSteel); screwR.position.set(0.066, 0.212, 0);
+  const topBox = makeCutHousing(0.186, 0.044, 0.062, 0.004, MAT.anod('#475569'), {top: false}); topBox.position.set(0, 0.398, 0);
+  // Dãy 5 bánh răng bằng nhau trục đứng: hai bánh ngoài cùng gắn trên hai vít me nên hai vít quay cùng chiều, cùng tốc độ, dầm ngang lên đều hai bên
+  const mV = 0.033 / 14, BUOC_REN = 0.006, day = [-2, -1, 0, 1, 2].map((i) => { const b = rangY(14, mV, 0.010, i % 2 ? gold : cSteel, 0.0045); b.position.set(i * 0.033, 0.396, 0); return b; });
+  const vit = [-0.066, 0.066].map((x) => {
+    const v = new THREE.Group(); v.position.set(x, 0, 0); const loi = new THREE.Mesh(cylY(0.0048, 0.340), cSteel); loi.position.y = 0.231;
+    const ren = makeHelix(0.0052, 0.0010, 48, 48 * BUOC_REN, cSteel.clone()); ren.geometry.scale(1, 1, -1); ren.material.side = THREE.DoubleSide; ren.position.y = 0.063; v.add(loi, ren); return v; // ren phải
+  });
   const hydWin = makeCutStrips([[0, 0.042, 0.0795, 0.140, 0.003, 0.002], [-0.070, 0.042, 0.0795, 0.003, 0.016, 0.002], [0.070, 0.042, 0.0795, 0.003, 0.016, 0.002]]);
   const hydCore = new THREE.Mesh(rbox(0.132, 0.012, 0.012, 0.002), gold); hydCore.position.set(0, 0.042, 0.072);
-  driveGrp.add(topBox, gearL, gearR, screwL, screwR, hydWin, hydCore);
+  driveGrp.add(topBox, ...day, ...vit, hydWin, hydCore);
   tagCut(driveGrp, 'loadcell', null, true);
   stTensile.add(driveGrp);
 
   // 2. Trạm Búa rèn: xi-lanh khí-thủy lực cắt dọc 252° trên đầu búa + piston lõi thép + mặt bích bu-lông
-  markKeepXray(stForge.children[0]); markKeepXray(stForge.children[1]); // shards, anvil
-  markKeepXray(stForge.children[4]); markKeepXray(stForge.children[5]); // ramGrp, billet
+  const buaG = stForge.children.find((o) => o.isGroup); // cụm đầu búa là nhóm duy nhất trong trạm rèn
+  for (const o of stForge.children) if (o !== buaG && o.userData.part !== 'bua_ren') markKeepXray(o); markKeepXray(buaG);
   const forgeCyl = new THREE.Group();
-  const fShell = makeCutCylChamber(0.032, 0.024, 0.086, MAT.anod('#475569')); fShell.position.set(0, 0.370, -0.018);
-  const fFlange = makeFlange(0.036, 0.006, 6, steel); fFlange.position.set(0, 0.415, -0.018);
-  const fPiston = new THREE.Mesh(cylY(0.022, 0.018, 0.002), gold); fPiston.position.set(0, 0.370, -0.018);
+  const fShell = makeCutCylChamber(0.032, 0.024, 0.120, MAT.anod('#475569')); fShell.position.set(0, 0.387, 0);
+  const fFlange = makeFlange(0.036, 0.006, 6, steel); fFlange.position.set(0, 0.450, 0);
+  const fPiston = new THREE.Mesh(cylY(0.022, 0.018, 0.002), gold); fPiston.position.set(0, 0.370, 0);
   forgeCyl.add(fShell, fFlange, fPiston);
   tagCut(forgeCyl, 'bua_ren'); markKeepXray(fPiston); markKeepXray(fFlange);
   stForge.add(forgeCyl);
@@ -76,9 +79,10 @@ export function attachMatCutaways(rigRoot) {
 
   return {
     sync(S) {
-      gearL.rotation.z = S.prog * Math.PI * 4;
-      gearR.rotation.z = -S.prog * Math.PI * 4;
-      fPiston.position.y = 0.345 + (1 - Math.abs(Math.sin(S.prog * Math.PI * 6))) * 0.045;
+      // Dầm ngang lên bao nhiêu thì vít me ren phải quay bấy nhiêu bước ren
+      const g0 = (-(stTensile.children[5].position.y - 0.232) / BUOC_REN) * Math.PI * 2; vit[0].rotation.y = vit[1].rotation.y = g0;
+      day.reduce((g, b, i) => { b.rotation.y = i ? theoTru(g, 14, 14, Math.PI / 2) : g; return b.rotation.y; }, g0);
+      fPiston.position.y = buaG.position.y + 0.190 - 0.009; // pít-tông gắn cứng ở đầu cần búa
       heatGrp.visible = stSmart.children[8]?.visible ?? true;
     },
   };

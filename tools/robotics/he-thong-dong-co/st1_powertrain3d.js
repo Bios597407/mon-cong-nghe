@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, ringOf} from '../kit/shapes.js';
+import {rangX, rangCon, theoRang, theoTru} from '../kit/banh_rang.js';
 import {Y0, tagPart, latY, makeCutHousing, makeFlange, makeGear, makeConRod, makeFlowStream, makePipe} from './cad_parts.js';
 
 export function buildPowertrainStation() {
@@ -62,20 +63,22 @@ export function buildPowertrainStation() {
   clutch.rotation.z = Math.PI / 2; clutch.position.set(-0.145, yc, 0.004);
   const gbCase = makeCutHousing(0.132, 0.094, 0.088, 0.006, MAT.anod('#475569'), true);
   gbCase.position.set(-0.042, yc + 0.004, 0.004);
-  const inShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 14), MAT.steel());
-  inShaft.rotation.z = Math.PI / 2; inShaft.position.set(-0.055, yc, 0.004);
+  // Trục vào chỉ tới giữa cặp 1 và 2; trục ra đồng trục nhưng rời, chỉ nhận chuyển động qua trục trung gian
+  const inShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.070, 14), MAT.steel());
+  inShaft.rotation.z = Math.PI / 2; inShaft.position.set(-0.104, yc, 0.004);
+  const outShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.095, 14), MAT.steel()); outShaft.rotation.z = Math.PI / 2; outShaft.position.set(-0.018, yc, 0.004);
   const layShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 14), MAT.steel());
   layShaft.rotation.z = Math.PI / 2; layShaft.position.set(-0.042, yc - 0.028, 0.004);
-  gTr.add(clutch, gbCase, inShaft, layShaft);
-  const gTop = [], gBot = [];
+  gTr.add(clutch, gbCase, inShaft, outShaft, layShaft);
+  const gTop = [], gBot = [], RZ = [[10, 18], [14, 14], [17, 11]], mG = 0.056 / 28; // ba cặp cùng mô-đun, cùng khoảng cách trục 28 mm; cặp 1 dẫn vào, cặp 3 dẫn ra, bánh trên cặp 2 quay trơn
   for (let i = 0; i < 3; i++) {
-    const gx = -0.084 + i * 0.042, r1 = 0.014 + i * 0.003, r2 = 0.030 - r1;
-    const m1 = makeGear(r1, 0.012, 10 + i * 2, MAT.gold(), 0.005); m1.rotation.y = Math.PI / 2; m1.position.set(gx, yc, 0.004);
-    const m2 = makeGear(r2, 0.012, 22 - i * 2, MAT.steel(), 0.005); m2.rotation.y = Math.PI / 2; m2.position.set(gx, yc - 0.028, 0.004);
+    const gx = -0.084 + i * 0.042;
+    const m1 = rangX(RZ[i][0], mG, 0.012, MAT.gold(), 0.0045); m1.position.set(gx, yc, 0.004);
+    const m2 = rangX(RZ[i][1], mG, 0.012, MAT.steel(), 0.005); m2.position.set(gx, yc - 0.028, 0.004);
     gTr.add(m1, m2); gTop.push(m1); gBot.push(m2);
   }
-  const propShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.19, 16), MAT.steel());
-  propShaft.rotation.z = Math.PI / 2; propShaft.position.set(0.095, yc, 0.004); gTr.add(propShaft);
+  const propShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.186, 16), MAT.steel());
+  propShaft.rotation.z = Math.PI / 2; propShaft.position.set(0.097, yc, 0.004); gTr.add(propShaft);
   for (const ux of [0.028, 0.165]) {
     const yoke = new THREE.Mesh(rbox(0.018, 0.024, 0.024, 0.004), MAT.gold()); yoke.position.set(ux, yc, 0.004); gTr.add(yoke);
   }
@@ -87,8 +90,9 @@ export function buildPowertrainStation() {
   axle.rotation.x = Math.PI / 2; axle.position.set(0.23, yc, 0.004);
   const diffHousing = latY([[0.028, -0.022], [0.036, -0.012], [0.036, 0.012], [0.028, 0.022]], 22, Math.PI * 0.25, Math.PI * 1.45, MAT.anod('#475569'));
   diffHousing.rotation.x = Math.PI / 2; diffHousing.position.set(0.23, yc, 0.004);
-  const crownG = makeGear(0.026, 0.010, 18, MAT.gold(), 0.008); crownG.position.set(0.23, yc, 0.010);
-  gCar.add(axle, diffHousing, crownG);
+  const mV = 0.052 / 41, crownG = rangCon({z: 41, zDoi: 10, m: mV, b: 0.010, truc: [0, 0, 1], goc: [0, 1, 0], lo: 0.0092, mat: MAT.gold()}); crownG.position.set(0.23, yc, 0.004);
+  const pinG = rangCon({z: 10, zDoi: 41, m: mV, b: 0.010, truc: [-1, 0, 0], goc: [0, 1, 0], lo: 0.0018, lung: 0.010, mat: MAT.steel()}); pinG.position.set(0.23, yc, 0.004);
+  gCar.add(axle, diffHousing, crownG, pinG);
   const treadG = ringOf(16, () => { const b = rbox(0.007, 0.004, 0.032, 0.001); b.translate(0, 0.059, 0); return b; });
   const wheels = [-0.098, 0.106].map((wz) => {
     const wg = new THREE.Group(); wg.position.set(0.23, yc, wz);
@@ -106,7 +110,7 @@ export function buildPowertrainStation() {
   const boss = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.034, 16), MAT.gold()); boss.rotation.z = -Math.PI / 2; propHub.add(boss);
   for (let i = 0; i < 4; i++) {
     const bl = new THREE.Mesh(rbox(0.006, 0.048, 0.022, 0.003), MAT.gold());
-    const a = (i * Math.PI) / 2; bl.position.set(-0.004, Math.cos(a) * 0.032, Math.sin(a) * 0.032); bl.rotation.x = a; bl.rotation.y = 0.48; propHub.add(bl);
+    const a = (i * Math.PI) / 2; bl.position.set(-0.004, Math.cos(a) * 0.032, Math.sin(a) * 0.032); bl.rotation.x = a; bl.rotation.y = -0.48; propHub.add(bl); // cánh nghiêng để quay thuận thì đẩy nước về phía sau (+X)
   }
   const rudder = new THREE.Mesh(rbox(0.042, 0.070, 0.007, 0.002), MAT.anod('#dc2626')); rudder.position.set(0.290, yc, 0.004);
   gShip.add(propHub, rudder);
@@ -132,6 +136,7 @@ export function buildPowertrainStation() {
   const wakeFlow = makeFlowStream(wakePath.curve, 10, 0.0046, '#38bdf8');
   g.add(pwrFlow.mesh, wakeFlow.mesh);
 
+  g.userData = {gTop, gBot, propShaft, outShaft, wheels, crownG, pinG, propHub, genRotor, inShaft, goc: {}};
   function update(S, T) {
     const idx = S.machIdx || 0, sp = (S.speed || 0.5) * ((S.rpm || 2400) / 1400);
     const w = T * 5.2 * sp * (idx === 2 && S.govOff ? (0.72 + 0.28 * Math.sin(T * 4.5)) : 1.0);
@@ -140,16 +145,17 @@ export function buildPowertrainStation() {
       c.crankPin.rotation.x = a; c.pist.position.set(c.cx, py, 0.004);
       c.rod.position.set(c.cx, cy, 0.004 + sz); c.rod.rotation.x = Math.atan2(-sz, py - cy);
     }
-    flywheel.rotation.x = w; clutch.rotation.x = w; inShaft.rotation.x = w; propShaft.rotation.x = w * 0.7;
-    gTop.forEach((m) => { m.rotation.x = w; }); gBot.forEach((m) => { m.rotation.x = -w * 0.7; });
+    flywheel.rotation.x = w; clutch.rotation.x = w; inShaft.rotation.x = w;
+    const gL = theoTru(w, 10, 18, Math.PI); gBot.forEach((m) => { m.rotation.x = gL; }); gTop[0].rotation.x = w; gTop[1].rotation.x = theoTru(gL, 14, 14, 0); const gR = theoTru(gL, 11, 17, 0); gTop[2].rotation.x = gR; outShaft.rotation.x = propShaft.rotation.x = gR;
+    const gB = theoRang(gR, 10, 1, Math.PI / 2, 41, 1, Math.PI / 2); Object.assign(g.userData.goc, {w, gL, gR, gB});
     govSpin.rotation.y = w * 1.4;
     const spread = S.govOff ? 0.12 : 0.25 + ((S.rpm || 2400) / 5000) * 0.45;
     flyArms.forEach((f) => { f.a.rotation.z = f.s * spread; });
     govLink.position.y = 0.012 + (S.govOff ? -0.004 : Math.sin(T * 2) * 0.002);
     gCar.visible = idx === 0; gShip.visible = idx === 1; gGen.visible = idx === 2;
-    wheels.forEach((wh) => { wh.rotation.z = -w * 0.55; }); crownG.rotation.z = -w * 0.55;
-    propHub.rotation.x = w * 0.65; wakeFlow.update(T * 0.9 * sp, idx === 1, '#38bdf8', 1);
-    genRotor.rotation.x = w;
+    wheels.forEach((wh) => { wh.rotation.z = gB; }); crownG.rotation.z = gB; pinG.rotation.x = gR; // động cơ đặt trước, đầu xe ở −X nên bánh lăn tiến là quay +Z
+    propHub.rotation.x = gR; wakeFlow.update(T * 0.9 * sp, idx === 1, '#38bdf8', 1);
+    genRotor.rotation.x = gR;
     const flick = S.govOff ? 0.35 + 0.65 * Math.abs(Math.sin(T * 7.5)) : 1.85;
     lamps.forEach((lm) => { lm.material.emissiveIntensity = flick; });
     pwrFlow.update(T * 0.55 * sp, true, '#f97316', 1);

@@ -15,7 +15,7 @@ export const STATION_VIEWS = {
   overview: {t: [0, 0.115, 0], az: 16, el: 22, d: 1.24},
   clutch: {t: [-0.04, 0.136, 0.01], az: 8, el: 15, d: 1.20},
   gearbox: {t: [0, 0.172, 0], az: 10, el: 16, d: 1.34},
-  cardan: {t: [0, 0.135, 0], az: 10, el: 16, d: 1.18},
+  cardan: {t: [0, 0.165, 0], az: 10, el: 16, d: 1.30},
   differential: {t: [0.015, 0.172, 0.02], az: 26, el: 16, d: 1.24},
   dyno_ops: {t: [-0.03, 0.115, 0], az: 15, el: 20, d: 1.32},
 };
