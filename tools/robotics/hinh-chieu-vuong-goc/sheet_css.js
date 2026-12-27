@@ -26,10 +26,10 @@ export const SHEET_CSS = `
 .cv-sheet .cv-dim text{font:600 22px 'JetBrains Mono',ui-monospace,monospace;fill:#1f2937;paint-order:stroke;stroke:#fffdf8;stroke-width:6px;stroke-linejoin:round}
 .cv-sheet .tb{font:500 12.4px 'Be Vietnam Pro',system-ui,sans-serif;fill:#1f2937}
 .cv-sheet .tb.big{font-weight:700;font-size:16px}
-.cv-sheet .gio{stroke:#f97316;stroke-width:1.2;stroke-dasharray:6.4 4}
+.cv-sheet .gio{stroke:#ea580c;stroke-width:2.6;stroke-dasharray:12 6}
 .cv-sheet .gio-p{fill:#f97316}
 .cv-sheet .gio-d{fill:#b45309}
-.cv-sheet .gio-t{font:600 12.8px 'JetBrains Mono',ui-monospace,monospace;fill:#c2410c;paint-order:stroke;stroke:#fffdf8;stroke-width:4.8}
+.cv-sheet .gio-t{font:700 18px 'JetBrains Mono',ui-monospace,monospace;fill:#c2410c;paint-order:stroke;stroke:#fffdf8;stroke-width:4.8}
 .cv-sheet .stu{stroke:#1d4ed8}
 .cv-sheet .stu.t-v{stroke-width:3.2}
 .cv-sheet .stu.t-h{stroke-width:2}

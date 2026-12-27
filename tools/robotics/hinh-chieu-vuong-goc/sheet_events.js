@@ -29,9 +29,10 @@ export function bindSheetEvents({svg, st, view, KMAX, W_SVG, toSheet, hitLine, H
       st.drag.to = to; st.drag.moved = st.drag.moved || to[0] !== f[0] || to[1] !== f[1];
       H.drawStudent(); return;
     }
-    const h = hitLine(e), key = h ? `${h.v}:${h.i}` : null;
+    const gHover = getHoverLayer(), dinh = st.spec?.dinhTruoc && H.guideAt(X, Y); /* bước gióng hàng: gần đỉnh thì ưu tiên hiện đường gióng */
+    const h = dinh ? null : hitLine(e), key = h ? `${h.v}:${h.i}` : null;
     if (key !== st.hoverLine) { st.hoverLine = key; cb.onHover?.(h); }
-    const gHover = getHoverLayer();
+    if (dinh) return cb.onTip?.(null);
     if (!h) H.guideAt(X, Y); else if (gHover) gHover.innerHTML = '';
     if (e.pointerType !== 'touch') cb.onTip?.(H.describeSheetHover(e, X, Y, h), e.clientX, e.clientY);
   });

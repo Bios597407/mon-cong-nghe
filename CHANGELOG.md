@@ -10,6 +10,7 @@ Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` đư�
 - **Xuất, nhập STL**: không xuất kèm bàn kính (trước đây giá chữ L đọc lại ra 100×88×100 mm, nay đúng 90×70×60 mm); lưới nhiều khối áp nhau không sinh nét nối giả.
 - **Chọn hướng chiếu chính**: chấm thêm hình dạng đặc trưng, vật chữ L chọn đúng hướng thấy chữ L.
 - **Kích thước**: bài thẩm định có mũi tên và đường gióng vượt quá; kích thước không đè khung và tên hình chiếu.
+- **Bước 6**: đường gióng đậm, chữ to hơn; rê gần đỉnh thì ưu tiên hiện đường gióng.
 - **Bước 7**: nét đang hỏi nhấp nháy ngay từ câu đầu. **Bước 5**: chỗ nét chồng nhau thì bấm trúng cạnh dài.
 - **Phiếu A4**: bỏ ký hiệu Ø ghi nhầm cho ô lưới; tỉ lệ phóng theo dãy TCVN (2:1 thay 1,5:1).
 

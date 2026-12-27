@@ -29,13 +29,14 @@ export function createSheetHelpers({st, el, getLayers, cb}) {
     if (z !== undefined) {
       const Yt = L.map.top(0, z)[1], Xs = L.map.side(z, 0)[0];
       ln(fx0 - 12, Yt, Xs, Yt); ln(Xs, Yt, Xs, fy0 - 12);
-      el('circle', {cx: Xs, cy: Yt, r: 3.6, class: 'gio-d'}, gHover);
+      el('circle', {cx: Xs, cy: Yt, r: 6, class: 'gio-d'}, gHover);
     }
     const [px, py] = L.map[v](...p);
-    el('circle', {cx: px, cy: py, r: 5.2, class: 'gio-p'}, gHover);
+    el('circle', {cx: px, cy: py, r: 7, class: 'gio-p'}, gHover);
     const parts = [x !== undefined ? `x = ${f1(x - L.bb.min[0])}` : null, y !== undefined ? `y = ${f1(y - L.bb.min[1])}` : null, z !== undefined ? `z = ${f1(z - L.bb.min[2])}` : null].filter(Boolean);
     el('text', {x: px + 10, y: py - 10, class: 'gio-t'}, gHover).textContent = parts.join(' · ') + ' mm';
     cb.onGuide?.(v, p);
+    return true;
   }
 
   function nearestGrid(X, Y, viewOverride = null) {

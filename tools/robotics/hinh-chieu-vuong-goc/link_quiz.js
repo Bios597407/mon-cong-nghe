@@ -39,7 +39,7 @@ export function createLinkQuiz(ctx) {
     const m = CAD_BY_ID[S.cadId], st = STEPS[S.step];
     const axoInset = currentAxo(st.id === 'trucdo');
     const ghostPreview = st.id === 'hop' || st.id === 'chieu';
-    sheet.set({views: S.views, bb: S.bb, name: m.name, material: 'Thép', dims: S.dims, guides: S.guides, hidden: S.hidden, interactive: true, reveal: S.reveal, axoInset, ghostPreview, ...extra});
+    sheet.set({views: S.views, bb: S.bb, name: m.name, material: 'Thép', dims: S.dims, guides: S.guides, hidden: S.hidden, interactive: true, reveal: S.reveal, axoInset, ghostPreview, dinhTruoc: st.id === 'giong', ...extra});
     if (st.id === 'khuat' && S.quiz && !S.quiz.done) { const it = S.quiz.list[S.quiz.i]; sheet.flash(it.v, it.i, 'ask'); } // vẽ lại tờ A4 thì nét đang hỏi vẫn phải nhấp nháy
   }
 
