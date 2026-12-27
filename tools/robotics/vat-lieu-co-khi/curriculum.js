@@ -26,7 +26,7 @@ export const STEPS = [
     coach: 'Bấm vào tấm mẫu hoặc Giá đỡ chữ V để xem chi tiết!',
     ask: {q: 'Nhóm vật liệu nào sau đây thuộc "Kim loại và hợp kim màu" theo Hình 4.2 SGK trang 21?', o: ['Gang và thép carbon', 'Nhôm, đồng, nickel và hợp kim của chúng', 'Nhựa nhiệt rắn'], a: 1, e: 'Hình 4.2 SGK tr.21: Sắt & hợp kim sắt (gang, thép) tách biệt với Kim loại & hợp kim màu (Al, Cu, Ni...).'}},
   {id: 'phi_kim_52', badge: '4', label: 'Nhựa dẻo · Rắn · Cao su', station: 'cast', matId: 'nhua_nhiet_deo', compareId: 'nhua_nhiet_ran', twin: true, pin: ['cao_su'], tab: 'tree',
-    doNow: 'Nghiêng gáo rót ở 210 °C: Nhựa nhiệt dẻo chảy mềm tái chế 94% vs Nhựa nhiệt rắn hóa than; thử nạp Cao su sang Trạm 1 kéo giãn 750%!',
+    doNow: 'Nghiêng gáo rót ở 235 °C: Nhựa nhiệt dẻo chảy mềm tái chế 94% vs Nhựa nhiệt rắn hóa than; thử nạp Cao su sang Trạm 1 kéo giãn 750%!',
     title: 'Bài 5 (Hình 5.2 tr.25–28): Nhựa nhiệt dẻo, Nhựa nhiệt rắn & Cao su',
     body: 'Nhựa nhiệt dẻo chảy mềm đúc lại được; Nhựa nhiệt rắn đóng rắn vĩnh viễn (không nóng chảy lại, đập giòn vỡ); Cao su đàn hồi giãn 700–800% đập không vỡ.',
     coach: 'Kéo nghiêng gáo rót sang phải/xuống để rót khuôn!',
@@ -34,7 +34,7 @@ export const STEPS = [
   {id: 'vat_lieu_moi_6', badge: '5', label: 'Nano · FGM · Nitinol 55°C', station: 'smart', matId: 'nitinol', compareId: 'fgm', twin: true, pin: ['nano_cnt'], tab: 'micro',
     doNow: 'Uốn cong dây Nitinol trong cốc nước rồi kéo đèn cồn đun > 55 °C (Hình 6.5 tr.32) xem dây tự duỗi thẳng; soi mạng Nano CNT lục giác!',
     title: 'Bài 6 (tr.29–33): Vật liệu Nano, Composite, Biến thiên FGM & Nhớ hình Nitinol',
-    body: 'Nano CNT siêu bền (~15000 HV); Composite sợi C nhẹ bằng 1/5 thép; FGM chịu chênh nhiệt 2000°C→1000°C không bong lớp; Nitinol tự duỗi thẳng khi đun >55 °C.',
+    body: 'Ống nano carbon siêu bền, lớp phủ nano WC rất cứng (~1400 HV); Composite sợi C nhẹ bằng 1/5 thép; FGM chịu chênh nhiệt 2000°C→1000°C không bong lớp; Nitinol tự duỗi thẳng khi đun >55 °C.',
     coach: 'Kéo dây uốn xuống rồi kéo Đèn đun cốc nước > 55 °C!',
     ask: {q: 'Trong thí nghiệm Hình 6.5 SGK trang 32, sợi dây Nitinol bị uốn biến dạng ở nước lạnh sẽ thế nào khi đun nóng nước?', o: ['Chảy lỏng thành nước', 'Tự khôi phục trở về hình dạng ban đầu nhờ quá trình cơ nhiệt', 'Gãy vụn làm đôi'], a: 1, e: 'Hình 6.5 SGK tr.32: Đun nóng nước làm dây hợp kim nhớ hình Nitinol tự trở về hình dạng ban đầu.'}},
   {id: 'giam_dinh_mu', badge: '6', label: '🕵️ Giám định Mù & A4', station: 'tensile', matId: 'gang_xam', compareId: 'thep_c45', twin: false, mystery: true, pin: [], tab: 'forensic',
@@ -42,7 +42,7 @@ export const STEPS = [
     title: 'Thực hành Nhận biết Vật liệu (SGK tr.24 & tr.28) — Phòng Giám định Mù',
     body: 'Kết hợp quan sát mặt gãy, thử từ tính, mạch dẫn điện, cân khối lượng riêng ρ và thử cơ–nhiệt trên 5 trạm 3D để định danh chính xác mẫu bí ẩn.',
     coach: 'Đo 4 manh mối bên bảng phải & thử kéo/đập trên 3D!',
-    ask: {q: 'Theo SGK trang 24 & 28, phép thử đơn giản nào giúp phân biệt nhanh vật liệu Phi kim loại với Kim loại?', o: ['Đo tính cách điện (đèn LED tắt), khối lượng riêng nhỏ (0,9÷2 g/cm³) và không bị gỉ trong acid/muối', 'Dùng thước đo chiều dài mẫu', 'Nghe tiếng gió'], a: 0, e: 'SGK tr.26, 28: Phi kim loại cách điện, nhẹ (0,9÷2 g/cm³) và chống ăn mòn acid/muối.'}},
+    ask: {q: 'Theo SGK trang 24 & 28, phép thử đơn giản nào giúp phân biệt nhanh vật liệu Phi kim loại với Kim loại?', o: ['Đo tính cách điện (đèn LED tắt), khối lượng riêng nhỏ (0,9÷2 g/cm³) và không bị gỉ trong acid/muối', 'Dùng thước đo chiều dài mẫu', 'Nghe tiếng gió'], a: 0, e: 'SGK tr.26, 28: Phi kim loại (nhựa, cao su) cách điện, nhẹ (0,9÷2 g/cm³) và chống ăn mòn acid/muối. Lưu ý: composite sợi carbon là ngoại lệ, vẫn dẫn điện yếu.'}},
 ];
 
 export function openPrintWorksheet() {
@@ -57,7 +57,7 @@ export function openPrintWorksheet() {
   <table><thead><tr><th>12 Vật liệu chuẩn SGK</th><th>ρ (g/cm³)</th><th>σbk / σbn (MPa)</th><th>Độ cứng</th><th>Giới hạn nhiệt</th><th>Ứng dụng điển hình</th></tr></thead><tbody>${rows}</tbody></table>
   <h3>Bài tập Thực hành Nhận biết &amp; Đấu đôi 3D (SGK tr.24, 28, 32):</h3>
   <ol><li>So sánh <b>Gang, Thép C45, Đồng thau, Hợp kim nhôm</b> về màu sắc, tính giòn/dẻo khi đập búa và khối lượng riêng ρ.</li>
-  <li>Phân biệt <b>Nhựa nhiệt dẻo, Nhựa nhiệt rắn và Cao su</b> (Hình 5.2) khi kéo giãn và khi nung nóng 210 °C.</li>
+  <li>Phân biệt <b>Nhựa nhiệt dẻo, Nhựa nhiệt rắn và Cao su</b> (Hình 5.2) khi kéo giãn và khi nung nóng 235 °C.</li>
   <li>Giải thích thí nghiệm đun nước <b>dây Nitinol (Hình 6.5)</b>, rào cản nhiệt <b>FGM 2000 °C</b> và <b>Vật liệu Nano (Hình 6.2)</b>.</li></ol></body></html>`);
   w.document.close(); return true;
 }

@@ -12,16 +12,18 @@ export function computeTwoStrokeState(deg360) {
   const trfOpen = d >= 128 && d <= 232;
   const inlOpen = d >= 305 || d <= 55;
   let phase = 'Cháy – giãn nở sinh công', pBar = 1.1;
+  // Áp suất tính theo thể tích (không theo góc) nên liền mạch qua các mốc 0°, 18°, 112°, 128°, 248°.
+  const V = (yy) => 1 + (1 - yy) * 6.5, yAt = (g) => { const q = (g * Math.PI) / 180; return 1 - (1 - Math.cos(q) + (lam / 2) * Math.sin(q) ** 2) / 2; };
+  const pNen = 1.25 * Math.pow(V(yAt(248)), 1.32), p112 = 38 * Math.pow(V(yAt(112)) / V(yAt(18)), -1.28);
   if (d < 112) {
     phase = d < 18 ? 'Bugi đánh lửa · Cháy đẳng tích' : 'Kì 1: Cháy – giãn nở sinh công & Nén sơ bộ các-te';
-    pBar = d < 18 ? 14 + (d / 18) * 24 : 38 * Math.pow(1 + (1 - yNorm) * 6.5, -1.28);
+    pBar = d < 18 ? pNen + (d / 18) * (38 - pNen) : 38 * Math.pow(V(yNorm) / V(yAt(18)), -1.28);
   } else if (d <= 232) {
     phase = d < 128 ? 'Mở sớm cửa thải · Xả giảm áp khí cháy' : 'Quét vòng: Hòa khí từ các-te lùa khí cháy ra cửa thải';
-    pBar = d < 128 ? 4.2 - ((d - 112) / 16) * 2.8 : 1.35;
+    pBar = d < 128 ? p112 - ((d - 112) / 16) * (p112 - 1.35) : 1.35 - ((d - 128) / 104) * 0.1;
   } else {
     phase = 'Kì 2: Đóng cửa quét/thải · Nén buồng cháy & Hút hòa khí vào các-te';
-    const compFrac = (d - 248) / 112;
-    pBar = d < 248 ? 1.25 : 1.25 * Math.pow(1 + clamp(compFrac, 0, 1) * 6.5, 1.32);
+    pBar = d < 248 ? 1.25 : 1.25 * Math.pow(V(yAt(248)) / V(yNorm), 1.32);
   }
   return {deg: d, yNorm, exhOpen, trfOpen, inlOpen, phase, pBar: +pBar.toFixed(2), spark: d >= 352 || d <= 10};
 }
@@ -33,18 +35,19 @@ export function computeDiesel4State(deg720, eps = 18) {
   const inOpen = d < 195 || d > 708;
   const exOpen = d > 522 && d < 720;
   const inject = d >= 348 && d <= 382;
+  // Nén, cháy đẳng áp rồi giãn nở đều tính theo thể tích xi lanh, liền mạch tại 360° và 382°.
+  const Vd = 1 + (1 - yNorm) * (eps - 1), V382 = 1 + 0.5 * (1 - Math.cos((22 * Math.PI) / 180)) * (eps - 1);
+  const pMax = Math.pow(eps, 1.36) + 28, tNen = 315 * Math.pow(eps, 0.36);
   let stroke = 1, phase = 'Kì 1 (0–180°): Nạp không khí sạch', pBar = 0.96, tempK = 315;
   if (d >= 180 && d < 360) {
     stroke = 2; phase = d >= 348 ? 'Cuối kì nén: Vòi phun sương dầu Diesel tự bốc cháy!' : 'Kì 2 (180–360°): Nén khí sạch tỉ số nén cao';
-    const vRatio = 1 + (1 - yNorm) * (eps - 1);
-    const ratio = eps / vRatio;
+    const ratio = eps / Vd;
     pBar = 1.0 * Math.pow(ratio, 1.36) + (d >= 348 ? ((d - 348) / 12) * 28 : 0);
-    tempK = 315 * Math.pow(ratio, 0.36) + (d >= 348 ? 520 : 0);
+    tempK = 315 * Math.pow(ratio, 0.36) + (d >= 348 ? ((d - 348) / 12) * (2150 - tNen) : 0);
   } else if (d >= 360 && d < 540) {
     stroke = 3; phase = 'Kì 3 (360–540°): Cháy – giãn nở sinh công (Diesel)';
-    const expFrac = (d - 360) / 180;
-    pBar = d < 382 ? 78 - ((382 - d) / 22) * 8 : 76 * Math.pow(1 + expFrac * (eps - 1), -1.32);
-    tempK = d < 385 ? 2150 : Math.round(2150 * Math.pow(1 + expFrac * (eps - 1), -0.32));
+    pBar = d < 382 ? pMax : pMax * Math.pow(Vd / V382, -1.32);
+    tempK = d < 382 ? 2150 : 2150 * Math.pow(Vd / V382, -0.32);
   } else if (d >= 540) {
     stroke = 4; phase = 'Kì 4 (540–720°): Thải khí cháy ra ống xả';
     pBar = 1.18; tempK = 740;
@@ -128,7 +131,7 @@ export function computeStartIgnExhState(S) {
 
   const egrPct = clamp(+(S.egrPct ?? 18), 0, 45), sootPct = clamp(+(S.sootPct ?? 28), 0, 100);
   const regenOn = !!S.regenOn, dpfClogged = sootPct >= 80 && !regenOn;
-  const noxCutPct = Math.round(egrPct * 1.35), coHcCutPct = 94, pmCutPct = regenOn ? 99 : (dpfClogged ? 74 : 98);
+  const noxCutPct = Math.round(egrPct * 1.35), coHcCutPct = 94, pmCutPct = regenOn ? 99 : 98;
   const backPressKpa = +(8 + sootPct * 0.36).toFixed(1);
   const exhTempC = regenOn ? 615 : Math.round(310 + (S.loadPct ?? 65) * 1.8 - egrPct * 1.4);
   return {

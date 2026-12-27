@@ -10,7 +10,7 @@ export const STATIONS = {
 
 export const STATION_PHASES = {
   power_sys: [[0.0, '1·Nguồn động lực'], [0.34, '2·Truyền lực'], [0.68, '3·Máy công tác']],
-  two_diesel: [[0.0, '0°·ĐCT Cháy giãn nở'], [0.28, '125°·Mở cửa thải'], [0.42, '145°·Quét hòa khí'], [0.72, '260°·Nén & Hút các-te']],
+  two_diesel: [[0.0, '0°·ĐCT Cháy giãn nở'], [0.315, '112°·Mở cửa thải'], [0.36, '128°·Mở cửa quét'], [0.695, '248°·Đóng cửa thải, nén']],
   lube: [[0.0, '1·Hút qua lưới lọc'], [0.25, '2·Bơm & Van an toàn'], [0.52, '3·Bầu lọc & Két mát'], [0.78, '4·Đường dầu chính']],
   cool: [[0.0, '<80°C·Ống tắt (8)'], [0.35, '80–95°C·Mở 2 đường'], [0.70, '>95°C·100% Két nước (5)']],
   fuel: [[0.0, '1·Hút & Lọc thô/tinh'], [0.32, '2·Ổn áp / Bơm cao áp'], [0.66, '3·ECU / Vòi phun tơi']],

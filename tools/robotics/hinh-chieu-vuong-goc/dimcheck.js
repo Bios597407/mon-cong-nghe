@@ -1,4 +1,4 @@
-// Thẩm định ghi kích thước bản vẽ kĩ thuật theo TCVN 5705 / TCVN 7583:
+// Thẩm định ghi kích thước bản vẽ kĩ thuật theo TCVN 7583-1:2006 (ISO 129-1):
 // Kiểm tra đủ 4 quy tắc cốt lõi mà học sinh thường mất điểm:
 //   1. Đủ kích thước chế tạo (kích thước bao L, W, H + kích thước thành phần + kích thước định vị tâm lỗ).
 //   2. Không ghi trùng lặp một kích thước trên hai hình chiếu hoặc khép kín chuỗi kích thước thừa.

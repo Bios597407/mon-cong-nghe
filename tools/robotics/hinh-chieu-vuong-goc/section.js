@@ -1,4 +1,4 @@
-// Dao cắt ảo · Hình cắt & Mặt cắt theo TCVN 7583-1 / ISO 128.
+// Dao cắt ảo · Hình cắt & Mặt cắt theo TCVN 8-40, 8-44 / ISO 128.
 import {insideLocal, VIEW} from './projector.js';
 import {CUT_DEF, computeCrossSection} from './section_math.js';
 

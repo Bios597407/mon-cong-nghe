@@ -1,4 +1,4 @@
-// Không gian 6B (Tỉ lệ 1:1): Ô tô Sedan Khí động học 6 Cụm Đèn ngoài xe & Vùng chiếu sáng Cốt 35m vs Pha 100m trên đường đêm (CD H26.3).
+// Không gian 6B (Tỉ lệ 1:1): Ô tô Sedan Khí động học 6 Cụm Đèn ngoài xe & Vùng chiếu sáng Cốt 50m vs Pha 100m trên đường đêm (CD H26.3).
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
@@ -10,7 +10,7 @@ export function buildExtLights3D() {
   const hRoad = 0.030, yTop = Y0 + hRoad;
   g.add(makeRoadbed(0.94, 0.42, hRoad, false));
 
-  // Lớp nhựa đường đổi độ tối Ngày → Đêm + Vạch phân làn + Vạch chuẩn tầm chiếu Cốt (35 m) & Pha (100 m)
+  // Lớp nhựa đường đổi độ tối Ngày → Đêm + Vạch phân làn + Vạch chuẩn tầm chiếu Cốt (50 m) & Pha (100 m)
   const asphaltMat = new THREE.MeshStandardMaterial({color: '#0f172a', roughness: 0.72, metalness: 0.12});
   const asphalt = new THREE.Mesh(rbox(0.92, 0.003, 0.39, 0.001), asphaltMat);
   asphalt.position.set(0, yTop + 0.0015, 0); asphalt.receiveShadow = true; g.add(asphalt);
@@ -18,11 +18,11 @@ export function buildExtLights3D() {
     const dash = new THREE.Mesh(rbox(0.056, 0.002, 0.007, 0.0005), MAT.shell('#e2e8f0'));
     dash.position.set(i * 0.10, yTop + 0.0032, 0); g.add(dash);
   }
-  // Cọc mốc tầm chiếu gần 35 m (x = -0.21) & tầm chiếu xa 100 m (x = -0.41)
+  // Cọc mốc tầm chiếu gần 50 m (x = -0.256) & tầm chiếu xa 100 m (x = -0.41)
   const mark35 = new THREE.Mesh(rbox(0.005, 0.0025, 0.34, 0.0005), MAT.plastic('#22c55e'));
-  mark35.position.set(-0.21, yTop + 0.0032, 0);
+  mark35.position.set(-0.256, yTop + 0.0032, 0);
   const post35 = new THREE.Mesh(rbox(0.012, 0.036, 0.012, 0.002), MAT.plastic('#16a34a'));
-  post35.position.set(-0.21, yTop + 0.018, 0.175);
+  post35.position.set(-0.256, yTop + 0.018, 0.175);
   const mark100 = new THREE.Mesh(rbox(0.005, 0.0025, 0.34, 0.0005), MAT.plastic('#38bdf8'));
   mark100.position.set(-0.41, yTop + 0.0032, 0);
   const post100 = new THREE.Mesh(rbox(0.012, 0.044, 0.012, 0.002), MAT.plastic('#0284c7'));
@@ -113,7 +113,7 @@ export function buildExtLights3D() {
     for (const c of cones) {
       c.visible = on;
       c.scale.set(high ? 0.38 : 0.20, high ? 0.82 : 0.64, high ? 1.25 : 1.0);
-      c.rotation.z = high ? 0.02 : 0.19; // Cốt chúc xuống vạch 35 m, Pha chiếu thẳng tới vạch 100 m!
+      c.rotation.z = high ? 0.02 : 0.19; // Cốt chúc xuống vạch 50 m, Pha chiếu thẳng tới vạch 100 m!
     }
     for (const fc of fogCones) fc.visible = es.fogOn;
 

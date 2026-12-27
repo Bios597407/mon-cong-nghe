@@ -91,7 +91,7 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.st) { S.station = b.dataset.st; S.compareMode = false; S.inspKey = null; fac.setView(S.station === 'cam' ? 'close' : 'hero'); syncAll(); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); renderPaper(); return; }
   if (b.dataset.cam !== undefined) { S.camIdx = +b.dataset.cam; autoAudio.stepDone(); toast(`⚙️ Đã phay & lắp: ${CAM_PROFILES[S.camIdx].name}`); syncAll(); return; }
-  if (b.dataset.prod !== undefined) { S.prodIdx = +b.dataset.prod; autoAudio.iotPing(); toast(`🔄 Đã nạp chương trình G-code ${PRODUCTS[S.prodIdx].name} trong 0,5 phút!`, 'ok'); syncAll(); return; }
+  if (b.dataset.prod !== undefined) { S.prodIdx = +b.dataset.prod; autoAudio.iotPing(); toast(`🔄 Đã nạp chương trình G-code ${PRODUCTS[S.prodIdx].name} trong khoảng 0,5 phút (chưa kể thay đồ gá, dao)!`, 'ok'); syncAll(); return; }
   if (b.dataset.safe) {
     const k = b.dataset.safe;
     if (k === 'guard') S.guardOn = !S.guardOn; else if (k === 'intrude') { S.intrude = !(S.workerX <= 0.112); S.workerX = S.intrude ? 0.082 : 0.185; } else if (k === 'filter') S.filterOn = !S.filterOn; else S.ppeOn = !S.ppeOn;

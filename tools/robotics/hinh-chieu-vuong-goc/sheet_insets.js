@@ -22,7 +22,7 @@ export function renderGhostPreview(el, svg, L, sp) {
     el('text', {x: rx + (v === 'side' ? rw : 0), y: ty, 'text-anchor': v === 'side' ? 'end' : 'start', class: 'vlab', fill: COL[v], opacity: 0.52}, g).textContent = `${LABEL[v]} (chờ đèn)`;
   }
   if (unlit.length === 3) {
-    el('text', {x: 104, y: 50, class: 'ghost-tag'}, g).textContent = '👁️ Phác thảo mờ bố cục A4 (TCVN 7583) · Sang Bước 2 bật Đèn A, B, C để chiếu nét chính thức';
+    el('text', {x: 104, y: 50, class: 'ghost-tag'}, g).textContent = '👁️ Phác thảo mờ bố cục A4 (góc chiếu thứ nhất, TCVN 7582-2) · Sang Bước 2 bật Đèn A, B, C để chiếu nét chính thức';
   }
 }
 

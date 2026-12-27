@@ -38,7 +38,7 @@ export function buildLab() {
   MATERIALS.forEach((m, i) => {
     const [sx, sy, sz] = slotPos(i);
     const g = new THREE.Group(); g.position.set(sx, sy, sz);
-    const mat = new THREE.MeshStandardMaterial({color: m.color, metalness: m.conductive ? 0.75 : 0.08, roughness: m.isRubber ? 0.88 : 0.44});
+    const mat = new THREE.MeshStandardMaterial({color: m.color, metalness: m.conductive && !m.polymerMatrix ? 0.75 : 0.08, roughness: m.isRubber ? 0.88 : 0.44});
     const pad = new THREE.Mesh(rbox(0.056, 0.005, 0.038, 0.002), MAT.dark()); pad.position.y = 0.0025;
     const rA = new THREE.Mesh(rbox(0.062, 0.004, 0.044, 0.002), MAT.accent()); rA.position.y = 0.003; rA.visible = false;
     const rB = new THREE.Mesh(rbox(0.062, 0.004, 0.044, 0.002), ringMatB); rB.position.y = 0.0034; rB.visible = false;

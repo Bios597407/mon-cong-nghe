@@ -64,7 +64,7 @@ function makeCutFaceCapsX(profXR, matCut) {
 
 export function buildDiffStation() {
   const g = new THREE.Group(), roadH = 0.044, yRoad = Y0 + roadH, rTire = 0.114, yc = yRoad + rTire;
-  const xDiff = 0.022, xPin = -0.020, xWheelL = -0.310, xWheelR = 0.340;
+  const xDiff = 0.022, xPin = -0.020, xWheelR = -0.310, xWheelL = 0.340; // các-đăng ở +Z là phía đầu xe, nên -X là bên PHẢI của xe
   const clipFront = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.001)];
 
   const roadBase = new THREE.Mesh(rbox(0.84, roadH - 0.006, 0.38, 0.004), MAT.anod('#334155')); roadBase.position.set(0.015, Y0 + (roadH - 0.006) * 0.5, 0);
@@ -152,7 +152,7 @@ export function buildDiffStation() {
     const wheel = makeWheelAssy(rTire, 0.062, 'x', -sideSign); wheel.position.x = wx;
     hGrp.add(largeG, shaft, keyStripe, wheel); markKeepXray(hGrp); tagCut(hGrp, 'half_shafts_58'); return hGrp;
   };
-  const leftGrp = makeHalfShaftWithWheel(-1, xWheelL), rightGrp = makeHalfShaftWithWheel(1, xWheelR);
+  const rightGrp = makeHalfShaftWithWheel(-1, xWheelR), leftGrp = makeHalfShaftWithWheel(1, xWheelL);
   const lockCollar = cylX(0.020, 0.020, 0.018, 18, MAT.plastic('#22c55e')); lockCollar.position.set(0.130, yc, 0);
   tagCut(lockCollar, 'half_shafts_58', null, true);
 
@@ -164,8 +164,8 @@ export function buildDiffStation() {
   arrCrownHead.position.set(-0.070, yc + 0.002, 0.092); arrCrownHead.rotation.x = Math.PI * 0.96;
   const arrCrown = new THREE.Group(); arrCrown.add(arrCrownTube, arrCrownHead); markKeepXray(arrCrown);
 
-  const arrHalfL = makeCurvedArrow(0.023, 0.0022, Math.PI * 1.18, '#3b82f6', 'x', false); arrHalfL.position.set(-0.145, yc, 0);
-  const arrHalfR = makeCurvedArrow(0.023, 0.0022, Math.PI * 1.18, '#3b82f6', 'x', false); arrHalfR.position.set(0.180, yc, 0);
+  const arrHalfL = makeCurvedArrow(0.023, 0.0022, Math.PI * 1.18, '#3b82f6', 'x', false); arrHalfL.position.set(0.180, yc, 0);
+  const arrHalfR = makeCurvedArrow(0.023, 0.0022, Math.PI * 1.18, '#3b82f6', 'x', false); arrHalfR.position.set(-0.145, yc, 0);
   const arrSmallT = makeCurvedArrow(0.014, 0.0019, Math.PI * 1.38, '#16a34a', 'y', false); arrSmallT.position.set(xDiff, 0.056, 0);
   const arrSmallB = makeCurvedArrow(0.014, 0.0019, Math.PI * 1.38, '#16a34a', 'y', true); arrSmallB.position.set(xDiff, -0.056, 0);
   carrierGrp.add(arrSmallT, arrSmallB);
@@ -176,12 +176,13 @@ export function buildDiffStation() {
     const df = computeDiffState(S), sp = S.speed || 0.5, kdt = S.auto ? dt : 0;
     const wCase = (df.caseRpm / 150) * sp, wL = (df.leftRpm / 150) * sp, wR = (df.rightRpm / 150) * sp;
     aCase += wCase * kdt; aPin += wCase * (36 / 12) * kdt;
-    aL += wL * kdt; aR += wR * kdt; aPlan += ((wR - wL) * (20 / 10) * 0.5) * kdt;
+    aL += wL * kdt; aR += wR * kdt; aPlan += ((wL - wR) * (20 / 10) * 0.5) * kdt;
     pinionGrp.rotation.z = aPin; propSpinGrp.rotation.z = aPin; carrierGrp.rotation.x = aCase;
     pTopGrp.rotation.y = -aPlan; pBotGrp.rotation.y = aPlan;
     leftGrp.rotation.x = aL; rightGrp.rotation.x = aR;
     const spinning = Math.abs(df.planetSpinRpm) > 1;
     arrSmallT.visible = spinning; arrSmallB.visible = spinning;
+    arrSmallT.scale.z = arrSmallB.scale.z = df.leftRpm < df.rightRpm ? -1 : 1; // mũi tên đổi chiều theo bánh nào quay nhanh hơn
     arrHalfL.visible = Math.abs(df.leftRpm) > 1; arrHalfR.visible = Math.abs(df.rightRpm) > 1;
     lockCollar.position.x = df.lock ? 0.112 : 0.136;
     lockCollar.material.color.set(df.lock ? '#22c55e' : '#64748b');

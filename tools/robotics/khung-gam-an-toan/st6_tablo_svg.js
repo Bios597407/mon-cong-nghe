@@ -7,7 +7,7 @@ export const TABLO_9 = [
     action: 'Xe bình thường — nhắc đạp giữ chân phanh trước khi bấm đề nổ hoặc vào số.',
     ico: '<circle cx="0" cy="0" r="9.5" fill="none" stroke="#16a34a" stroke-width="2"/><path d="M-13 -8 A13 13 0 0 0 -13 8 M13 -8 A13 13 0 0 1 13 8" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/><path d="M-5 -4 L4 3 L2 6 L-7 -1 Z" fill="#16a34a"/>'},
   {id: 1, grp: 'XANH', col: '#16a34a', bg: '#f0fdf4', name: 'Đèn chiếu gần (Cốt)', sensor: 'Mạch công tắc đèn trước',
-    action: 'Đèn cốt đang bật an toàn (~35 m chúc xuống), không gây chói mắt xe ngược chiều.',
+    action: 'Đèn cốt đang bật an toàn (ít nhất 50 m, chúc xuống), không gây chói mắt xe ngược chiều.',
     ico: '<path d="M-1 -8 H4 A8 8 0 0 1 4 8 H-1 Z" fill="none" stroke="#16a34a" stroke-width="2.2"/><path d="M-12 -4 L-4 -7 M-12 1 L-4 -2 M-12 6 L-4 3" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>'},
   {id: 2, grp: 'XANH', col: '#16a34a', bg: '#f0fdf4', name: 'Điều khiển hành trình', sensor: 'ECU giữ tốc độ (Cruise)',
     action: 'Hệ thống giữ ga tự động đang hoạt động bình thường; đạp phanh sẽ tự ngắt ngay.',
@@ -92,7 +92,7 @@ export function renderStation6Svg(S) {
       <rect x="22" y="183" width="632" height="67" rx="10" fill="${cur.bg}" stroke="${cur.col}" stroke-width="2"/>
       <text x="36" y="203" font-size="11.6" font-weight="700" fill="${cur.col}">[ĐÈN ${cur.grp}] ${cur.name} — Chuỗi H26.5: ${cur.sensor} → ECU → Tablo</text>
       <text x="36" y="223" font-size="11.5" font-weight="700" fill="#0f172a">Hành động: ${cur.action}</text>
-      <text x="36" y="242" font-size="11.5" fill="#475569">Đèn ngoài (H26.3): ${es.beam === 'high' ? 'Chiếu xa Pha (~100 m — coi chừng chói xe đối diện!)' : es.beam === 'low' ? 'Chiếu gần Cốt (~35 m chúc xuống an toàn)' : 'Đang tắt'} · Đêm ${es.nightPct}%</text></svg>`;
+      <text x="36" y="242" font-size="11.5" fill="#475569">Đèn ngoài (H26.3): ${es.beam === 'high' ? 'Chiếu xa Pha (~100 m — coi chừng chói xe đối diện!)' : es.beam === 'low' ? 'Chiếu gần Cốt (ít nhất 50 m, chúc xuống an toàn)' : 'Đang tắt'} · Đêm ${es.nightPct}%</text></svg>`;
   }
 
   if (es.mode === 'cockpit_srs') {

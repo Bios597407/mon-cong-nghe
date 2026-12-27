@@ -64,7 +64,7 @@ export function renderStationControlsHtml(S) {
   if (es.mode === 'ext_lights') {
     const cam = S.lightCam || 'ext_lights';
     return bar + `<div style="display:flex;gap:4px;flex-wrap:wrap">`
-      + [['off', '🌑 Tắt'], ['low', '🔉 Cốt (35 m)'], ['high', '🔆 Pha (100 m)']].map(([k, lb]) => `<button class="vl-mini ${es.beam === k ? 'on' : ''}" data-beam="${k}">${lb}</button>`).join('')
+      + [['off', '🌑 Tắt'], ['low', '🔉 Cốt (50 m)'], ['high', '🔆 Pha (100 m)']].map(([k, lb]) => `<button class="vl-mini ${es.beam === k ? 'on' : ''}" data-beam="${k}">${lb}</button>`).join('')
       + `<button class="vl-mini ${es.fogOn ? 'on' : ''}" data-a="toggle_fog">🌫️ Sương mù</button>`
       + `<button class="vl-mini ${es.hazardOn ? 'on' : ''}" data-a="toggle_hazard">⚠️ Hazard</button>`
       + `<button class="vl-mini ${es.brakeLightOn ? 'bad' : ''}" data-a="toggle_bklamp">🛑 Đèn phanh</button>`

@@ -7,7 +7,7 @@ export function renderDiffMediaCard(S) {
     + `<button class="vl-mini on" data-a="open_diff_vid">⛶ Chiếu lớn</button></div>`;
   const body = isMp4
     ? `<video controls playsinline preload="metadata" src="./bo-vi-sai-3d-12s.mp4#t=0.5" style="width:100%;max-height:132px;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;object-fit:contain"></video>`
-    : `<img id="diffGifEl" src="./bo-vi-sai-3d-10s.gif" alt="Ảnh động 3D nguyên lí Bộ Vi sai 10 giây: chạy thẳng 60/60 v/p và vào cua trái 60/40/80 v/p" style="width:100%;max-height:132px;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;object-fit:contain">`;
+    : `<img id="diffGifEl" src="./bo-vi-sai-3d-10s.gif" alt="Ảnh động 3D nguyên lí Bộ Vi sai 10 giây: chạy thẳng 60/60 v/p và vào cua phải, nhìn từ đầu xe: vỏ 60, bánh phải 40, bánh trái 80 v/p" style="width:100%;max-height:132px;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;object-fit:contain">`;
   return `<div style="margin-top:4px;padding:7px 9px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1">`
     + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px;flex-wrap:wrap">`
     + `<b style="font-size:12px;color:#0f172a">${isMp4 ? '🎬 Video 3D Thuyết minh (12s)' : '🎞️ Ảnh động 3D Vi sai (10s lặp · 60/40/80 v/p)'}</b>${tabs}</div>${body}</div>`;
@@ -35,8 +35,8 @@ export function syncDiffModalDom(S, autoplayMp4 = false) {
   if (bG) bG.classList.toggle('on', !isMp4);
   if (bM) bM.classList.toggle('on', isMp4);
   if (cap) cap.textContent = isMp4
-    ? 'Video 12s: 0–3s Truyền chuyển động · 3–6s Chạy thẳng (60/60 v/p) · 6–10s Vào cua trái (Vỏ 60 · Trái 40 · Phải 80 v/p) · 10–12s Ra khỏi cua.'
-    : 'Ảnh động GIF 10s lặp mượt (24fps): 0–3s Chạy thẳng (60/60/60 v/p) · 3–7s Vào cua trái (Vỏ 60 · Trái 40 · Phải 80 v/p) · 7–10s Thoát cua đồng tốc.';
+    ? 'Video 12s: 0–3s Truyền chuyển động · 3–6s Chạy thẳng (60/60 v/p) · 6–10s Vào cua phải (Vỏ 60 · Phải 40 · Trái 80 v/p) · 10–12s Ra khỏi cua. Nhìn từ đầu xe nên bánh phải của xe nằm bên trái hình.'
+    : 'Ảnh động GIF 10s lặp mượt (24fps): 0–3s Chạy thẳng (60/60/60 v/p) · 3–7s Vào cua phải (Vỏ 60 · Phải 40 · Trái 80 v/p) · 7–10s Thoát cua đồng tốc. Nhìn từ đầu xe nên bánh phải của xe nằm bên trái hình.';
   if (isMp4 && autoplayMp4) { vidEl.currentTime = 0; vidEl.play().catch(() => {}); }
   else if (!isMp4) vidEl.pause();
 }

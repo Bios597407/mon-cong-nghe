@@ -122,16 +122,16 @@ export function getStationCallouts(S) {
   }
   const es = computeElecSafetyState(S);
   if (es.mode === 'ext_lights') {
-    const beamTxt = es.beam === 'high' ? 'CHIẾU XA PHA (~100 M)' : es.beam === 'low' ? 'CHIẾU GẦN CỐT (~35 M)' : 'TẮT ĐÈN';
+    const beamTxt = es.beam === 'high' ? 'CHIẾU XA PHA (~100 M)' : es.beam === 'low' ? 'CHIẾU GẦN CỐT (≥ 50 M)' : 'TẮT ĐÈN';
     return {
       station: 'elec_safety', bannerTitle: `6B · HỆ THỐNG CHIẾU SÁNG & TÍN HIỆU (CD H26.3) · ${beamTxt} · ĐÊM ${es.nightPct}%`,
       bannerDetail: es.beam === 'high'
         ? '⚠️ Đèn Pha chiếu xa thẳng ~100 m: chỉ dùng ngoài đô thị không có xe ngược chiều để tránh gây lóa mắt!'
-        : '✅ Đèn Cốt chúc xuống vạch 35 m không chói xe đối diện; bấm trực tiếp 9 biểu tượng Tablo bên phải để chẩn đoán!',
+        : '✅ Đèn Cốt chúc xuống vạch 50 m không chói xe đối diện; bấm trực tiếp 9 biểu tượng Tablo bên phải để chẩn đoán!',
       bannerTone: es.beam === 'high' ? 'on' : 'ok', inspKey: S.inspKey,
       items: [
-        L([-0.21, Y0 + 0.06, 0.06], 'L', 'Vạch cắt sáng Cốt 35 m', es.beam === 'low' ? 'Cốt chúc gọn · 0 chói mắt' : (es.beam === 'high' ? 'Pha chiếu vượt tới 100 m!' : 'Bật Cốt/Pha để đo tầm'), 'ext_lights_263', es.beam === 'high' ? 'on' : 'ok'),
-        L([0.0, Y0 + 0.11, 0.08], 'L', '(1–3) Pha/Cốt, Sương & Rẽ', `${es.beam === 'high' ? 'Pha ~100 m' : es.beam === 'low' ? 'Cốt ~35 m' : 'Tắt'}${es.fogOn ? ' · Sương mù' : ''}`, 'ext_lights_263', 'on'),
+        L([-0.256, Y0 + 0.06, 0.06], 'L', 'Dải sáng Cốt ≥ 50 m (QCVN 09)', es.beam === 'low' ? 'Cốt chúc gọn · 0 chói mắt' : (es.beam === 'high' ? 'Pha chiếu vượt tới 100 m!' : 'Bật Cốt/Pha để đo tầm'), 'ext_lights_263', es.beam === 'high' ? 'on' : 'ok'),
+        L([0.0, Y0 + 0.11, 0.08], 'L', '(1–3) Pha/Cốt, Sương & Rẽ', `${es.beam === 'high' ? 'Pha ≥ 100 m' : es.beam === 'low' ? 'Cốt ≥ 50 m' : 'Tắt'}${es.fogOn ? ' · Sương mù' : ''}`, 'ext_lights_263', 'on'),
         L([0.20, Y0 + 0.17, 0.04], 'R', 'Gương báo rẽ & Hazard (3)', es.hazardOn ? '4 góc đang chớp cảnh báo' : 'Đang tắt đèn sự cố', 'tablo_cluster_264', es.hazardOn ? 'on' : 'ok'),
         L([0.38, Y0 + 0.12, 0.04], 'R', '(4–6) Hậu, Phanh & Biển số', es.brakeLightOn ? 'Đèn phanh ĐỎ RỰC!' : 'Đèn hậu & đèn biển số trắng', 'ext_lights_263', es.brakeLightOn ? 'bad' : 'ok'),
       ],

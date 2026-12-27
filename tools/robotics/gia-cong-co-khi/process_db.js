@@ -44,7 +44,7 @@ export const FLANGE_STEPS = [
     note: 'Giữ nguyên gá đặt Bước 1 (SGK tr.48) dùng Dao vai chạy dọc Sd tiện trụ ngoài đạt Ø100 dài 20 mm.'},
   {step: 3, fig: 'Hình 9.5', name: 'Bước 3 · Vát mép 1×45°', machine: 'Máy tiện', tool: 'Dao đầu cong', setup: 'Giữ nguyên gá 1',
     dBig: 100, dSmall: 105, dLeft: 105, dRight: 100, lenLeft: 22.5, lenRight: 20, lenTotal: 42.5,
-    chamfLeft: true, chamfStep: false, chamfRight: false, holes: 0, counterbore: false, pitchD: 75, holeD: 9, cboreD: 14, cboreDepth: 9,
+    chamfLeft: false, chamfStep: false, chamfRight: false, holes: 0, counterbore: false, pitchD: 75, holeD: 9, cboreD: 14, cboreDepth: 9,
     note: 'Giữ nguyên gá 1 vát mép 1×45° cạnh phải trụ Ø100 (khi đảo đầu ở Bước 4 mép vát này sẽ nằm bên trái).'},
   {step: 4, fig: 'Hình 9.6', name: 'Bước 4 · Đảo đầu, tiện mặt đầu thứ hai cách bậc 20 mm', machine: 'Máy tiện', tool: 'Dao đầu cong', setup: 'Gá lần 2 (đảo đầu kẹp trụ Ø100)',
     dBig: 100, dSmall: 105, dLeft: 100, dRight: 105, lenLeft: 20, lenRight: 20, lenTotal: 40,
@@ -73,8 +73,8 @@ export const DEFECT_CASES = {
     msg: 'ĐẠT CHUẨN TCVN! Đủ 4 lỗ bậc Ø14 sâu 9 mm trên vòng tâm Ø75, đồng tâm và đúng vai bậc vuông 90°.'},
   no_allowance: {id: 'no_allowance', name: 'Lỗi 1: Chọn phôi Ø100×40 (thiếu lượng dư)', ok: false, runout: '0,04 mm', dim: 'Ø97,6 / L=38,2 (HỤT)',
     msg: 'PHẾ PHẨM HỤT KÍCH THƯỚC! Không chừa lượng dư nên sau khi tiện bỏ vỏ đen, chi tiết bị hụt còn Ø97,6 mm & dài 38,2 mm.'},
-  unclamp_early: {id: 'unclamp_early', name: 'Lỗi 2: Tháo gá giữa Bước 1 & Bước 2', ok: false, runout: '2,80 mm (ĐẢO LẮC)', dim: 'Trụ Ø50 lệch tâm!',
-    msg: 'PHẾ PHẨM LỆCH TÂM! Vi phạm lưu ý SGK tr.48: tháo phôi ra kẹp lại gây sai số gá đặt làm cổ Ø50 đảo lắc mạnh!'},
+  unclamp_early: {id: 'unclamp_early', name: 'Lỗi 2: Gá lần 2 (Bước 4) kẹp lệch, không rà đồng tâm', ok: false, runout: '2,80 mm (ĐẢO LẮC)', dim: 'Ø50 lệch tâm Ø100!',
+    msg: 'PHẾ PHẨM LỆCH TÂM! Khi đảo đầu kẹp vào trụ Ø100 mà không rà bằng đồng hồ so, cổ Ø50 tiện theo tâm máy nên lệch 1,4 mm so với trụ Ø100 (độ đảo 2,8 mm). Mỗi lần tháo ra kẹp lại là thêm một sai số gá đặt, nên SGK tr.48 yêu cầu giữ nguyên gá khi còn làm được.'},
   wrong_tool_step5: {id: 'wrong_tool_step5', name: 'Lỗi 3: Dùng nhầm Dao đầu cong ở Bước 5', ok: false, runout: '0,02 mm', dim: 'Vai bậc bị đùn R4',
     msg: 'PHẾ PHẨM HỎNG VAI BẬC! Dao đầu cong không cắt được góc vuông 90°, để lại gờ thịt thừa R4 ở vai tiếp giáp Ø50–Ø100.'},
   wrong_tap_drill: {id: 'wrong_tap_drill', name: 'Lỗi 4: Khoan lỗ mồi bằng Ø ngoài vít (Bài 10)', ok: false, runout: '0,01 mm', dim: 'Mất ren bắt vít!',
@@ -150,10 +150,10 @@ export const PREDICTIONS = {
     setup: {compareMode: false, depth: 4.8},
     options: ['Do biến dạng nhiệt không đều dọc mối hàn khi nung chảy và kết tinh', 'Do không dùng que hàn', 'Do vật hàn tự xoay'],
     ans: 0, conclusion: 'Kiểm chứng 3D: Dòng > 200 A làm kim loại giãn nở và co rút nhiệt không đều, hai tấm cong vểnh rõ rệt (SGK tr.42)!'},
-  flange: {prompt: 'DỰ ĐOÁN BẢNG 9.1: Nếu tháo phôi ra kẹp lại giữa Bước 1 và Bước 2 sẽ gây hậu quả gì?',
+  flange: {prompt: 'DỰ ĐOÁN BẢNG 9.1: Ở Bước 4, đảo đầu kẹp vào trụ Ø100 mà kẹp lệch, không rà đồng tâm thì gây hậu quả gì?',
     setup: {compareMode: false, fStep: 5, defectId: 'unclamp_early'},
-    options: ['Chi tiết nhẹ hơn và bóng hơn', 'Phát sinh sai số gá đặt làm mặt bích lệch tâm, quay đảo lắc!', 'Tiết kiệm được dao vai'],
-    ans: 1, conclusion: 'Kiểm chứng 3D: Tháo gá sớm làm cổ trụ Ø50 lệch tâm 2,8 mm so với vành Ø100 — quay đảo lắc thành phế phẩm (SGK tr.48)!'},
+    options: ['Chi tiết nhẹ hơn và bóng hơn', 'Phát sinh sai số gá đặt: cổ Ø50 lệch tâm so với vành Ø100!', 'Tiết kiệm được dao vai'],
+    ans: 1, conclusion: 'Kiểm chứng 3D (vẽ phóng đại cho dễ thấy): dao cắt cổ Ø50 đồng tâm với trục máy, còn vành Ø100 bị kẹp lệch nên đảo 2,8 mm (lệch tâm 1,4 mm). Vì vậy phải giữ nguyên gá khi còn làm được (SGK tr.48), buộc phải đảo đầu thì rà lại đồng tâm.'},
 };
 
 export const PROC_QUIZ = [

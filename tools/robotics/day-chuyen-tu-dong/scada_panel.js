@@ -1,5 +1,5 @@
 // Bảng Điều hành SCADA 4 Tab, Cập nhật sống Zero-DOM-Thrashing, Cam Designer trực tiếp & Sự cố Ngẫu nhiên.
-import {STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, evalCamLift, computeFactoryMetrics, AUTO_QUIZ} from './automation_db.js';
+import {STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, evalCamLift, computeFactoryMetrics, AUTO_QUIZ, flowStage} from './automation_db.js';
 import {renderDiagramTab} from './diagrams_svg.js';
 
 const vn = (v, n = 1) => (Number.isFinite(v) ? v.toFixed(n).replace('.', ',') : '—');
@@ -52,7 +52,7 @@ export function updateLiveDom(S) {
     const th = document.getElementById('camThetaTxt'); if (th) th.textContent = `Góc quay trục cam θ = ${Math.round(p * 360)}° (0° → 360°)`;
     const lv = document.getElementById('camLiftVal'); if (lv) lv.textContent = `s = ${vn(m.liftNow, 1)} / ${m.effLiftMm} mm (θ = ${Math.round(p * 360)}°)`;
   }
-  const stg = Math.min(4, Math.floor(p * 5));
+  const stg = flowStage(p);
   document.querySelectorAll('.fl-box').forEach((el, i) => { el.setAttribute('stroke', stg === i ? '#ea580c' : '#334155'); el.setAttribute('stroke-width', stg === i ? '2.6' : '1.2'); });
   const phIdx = p < 0.20 ? 0 : p < 0.38 ? 1 : p < 0.62 ? 2 : p < 0.82 ? 3 : 4;
   document.querySelectorAll('.rb-box').forEach((el, i) => { el.setAttribute('stroke', phIdx === i ? '#ea580c' : '#334155'); el.setAttribute('stroke-width', phIdx === i ? '3' : '1.4'); });

@@ -68,6 +68,13 @@ export function computeProjectState(S) {
 }
 
 // 2. Chuyên đề 2: Nội suy riêng biệt Phay CNC 3 trục (X–Y–Z) và Tiện CNC 2 trục (X–Z, G95, bóc phôi trục bậc 40 lát).
+// Cung G03 X-30 Y14 R50 từ (30, 14): tâm (0, -26), đỉnh vòm Y = 24, ngược chiều kim đồng hồ nhìn từ trên xuống.
+export const MILL_ARC = {cx: 0, cy: -26, r: 50, a0: Math.atan2(40, 30), a1: Math.atan2(40, -30)};
+export function millArcPoint(u) {
+  const a = MILL_ARC.a0 + (MILL_ARC.a1 - MILL_ARC.a0) * u;
+  return [MILL_ARC.cx + Math.cos(a) * MILL_ARC.r, MILL_ARC.cy + Math.sin(a) * MILL_ARC.r, a + Math.PI / 2];
+}
+
 export function computeCncState(S) {
   const mode = S.cncMode || 'mill_3axis', p = clamp(S.prog ?? 0.45, 0, 1);
   const nRpm = clamp(S.spindleRpm ?? 2400, 600, 6000);
@@ -78,12 +85,10 @@ export function computeCncState(S) {
     const a = GCODE_MILL[idx], b = GCODE_MILL[idx + 1];
     let xMm = a.x + (b.x - a.x) * u, yMm = a.y + (b.y - a.y) * u, zMm = a.z + (b.z - a.z) * u;
     if (b.arc) {
-      const ang = u * Math.PI;
-      xMm = Math.cos(ang) * 30;
-      yMm = 18 + Math.sin(ang) * 13;
+      [xMm, yMm] = millArcPoint(u);
     }
     const activeIdx = u > 0.10 ? idx + 1 : idx, blk = GCODE_MILL[activeIdx];
-    const toolD = blk.tool === 2 ? 6 : 12;
+    const toolD = 12; // T02 ở N80 chỉ gọi dao chờ trong ổ tích, trục chính vẫn kẹp dao Ø12 vì chưa có M06
     const vcMmin = (Math.PI * toolD * nRpm) / 1000;
     const cutting = zMm <= -0.5 && !blk.rapid;
     const coolantOn = S.coolantOn !== false && activeIdx >= 2 && activeIdx <= 6;
@@ -108,19 +113,19 @@ export function computeCncState(S) {
   const activeIdx = u > 0.10 ? idx + 1 : idx, blk = GCODE_LATHE[activeIdx];
   const turretSlot = blk.slot;
   const vcMmin = (Math.PI * Math.max(16, latheXdiaMm) * nRpm) / 1000;
-  const cutting = !blk.rapid && latheZmm <= 0.5 && latheXdiaMm < 47.5;
-  const coolantOn = S.coolantOn !== false && activeIdx >= 1 && activeIdx <= 7;
+  const cutting = !blk.rapid && latheZmm <= 0.5 && latheXdiaMm < (blk.pass === 3 ? 24.5 : 47.5);
+  const coolantOn = S.coolantOn !== false && activeIdx >= 1 && activeIdx <= 10;
   const feedPerRev = S.latheFeedRev ?? (blk.fRev || +(feedRate / nRpm).toFixed(2));
   // Tính bán kính thực tế (mm) của 40 lát phôi tròn xoay dọc Z ∈ [-72..0 mm] sau các lượt dao tiện đi qua!
   const zPass1 = fIdx <= 2 ? 2 : fIdx < 3 ? 2 + (-68 - 2) * (fIdx - 2) : -68;
   const zPass2 = fIdx <= 5 ? 2 : fIdx < 6 ? 1 + (-34 - 1) * (fIdx - 5) : -34;
-  const grooveR = fIdx <= 6 ? 12 : 12 - 2 * clamp(fIdx - 6, 0, 1);
+  const grooveR = 20 - 10 * clamp(fIdx - 8, 0, 1); // dao #5 đi từ X40 (R20) xuống X20 (R10) trong lệnh N100
   const sliceRadiiMm = Array.from({length: 40}, (_, i) => {
     const zSlice = -72 + (i + 0.5) * (72 / 40); // từ -71.1 mm (gần mâm cặp) đến -0.9 mm (mặt đầu phải Z=0)
     let r = 24; // phôi thô Ø48 mm (R = 24 mm)
     if (zSlice >= zPass1) r = Math.min(r, 18); // lượt thô T0101 tiện xuống Ø36 mm (R = 18 mm)
     if (zSlice >= zPass2) r = Math.min(r, 12); // lượt tinh T0303 tiện bậc xuống Ø24 mm (R = 12 mm)
-    if (Math.abs(zSlice - (-34)) < 2.1 && fIdx > 6.02) r = Math.min(r, grooveR); // T0505 chích rãnh Ø20 mm
+    if (zSlice > -34 && zSlice < -30 && fIdx > 8) r = Math.min(r, grooveR); // T0505 chích rãnh Ø20 mm
     return r;
   });
   const mrrCm3Min = cutting ? (Math.PI * latheXdiaMm * 2.5 * feedPerRev * nRpm) / 10000 : 0;

@@ -160,7 +160,7 @@ export function renderDrivetrainSvg(S) {
     const mc = Math.round(df.caseRpm), ml = Math.round(df.leftRpm), mr = df.tractionLost ? 2 * mc : 2 * mc - ml;
     const lockNote = df.lock ? '· 🔒 ĐÃ KHÓA VI SAI (nL = nR = n_Vỏ, Hành tinh = 0 v/p)' : '';
     return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Vi sai Hình 22.6 và 24.10">
-      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.6 &amp; Cánh Diều H24.10 — Truyền lực chính (i₀=4,10) &amp; Bộ Vi sai côn</text>
+      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H22.6 &amp; Cánh Diều H24.10 — Truyền lực chính (i₀=4,10) &amp; Bộ Vi sai côn · nhìn từ trên</text>
       <polygon points="248,60 266,60 276,92 248,92" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
       <polygon points="248,160 276,160 266,192 248,192" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
       <line x1="252" y1="92" x2="252" y2="119" stroke="#d97706" stroke-width="4.5"/><line x1="252" y1="133" x2="252" y2="160" stroke="#d97706" stroke-width="4.5"/>

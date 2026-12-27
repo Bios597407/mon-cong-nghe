@@ -43,7 +43,7 @@ export function getCdCallouts(S) {
           {pos: [-0.18, 0.26, -0.02], side: 'L', title: 'Ổ 8 dao & Tay đôi ATC (H6.7)', sub: `Dao T0${c.blk.tool} (Ø${c.toolD} mm)`, tone: 'on', part: 'atc_u_dao'},
           {pos: [-0.04, 0.12, 0.04], side: 'L', title: 'Ê-tô, Gốc W & Vít me Encoder', sub: `X=${vn(c.xMm, 1)} · Y=${vn(c.yMm, 1)} mm`, tone: '', part: 'ban_may_vit_me'},
           {pos: [-0.04, 0.21, 0], side: 'R', title: 'Trục chính Z & Bóc phôi thật', sub: `${c.nRpm} vg/ph · M08 ${c.coolantOn ? 'BẬT' : 'TẮT'}`, tone: c.cutting ? 'on' : 'ok', part: 'truc_chinh_dao'},
-          {pos: [0.31, 0.23, 0.08], side: 'R', title: 'Bộ điều khiển MCU (DPU+CLU)', sub: 'Nội suy G01/G02 & Phản hồi kín', tone: 'ok', part: 'bang_dieu_khien'},
+          {pos: [0.31, 0.23, 0.08], side: 'R', title: 'Bộ điều khiển MCU (DPU+CLU)', sub: 'Nội suy G01/G03 & Phản hồi kín', tone: 'ok', part: 'bang_dieu_khien'},
         ],
       };
     }
@@ -88,10 +88,10 @@ export function getCdCallouts(S) {
   return {
     station: S.station, bannerTone: 'on',
     bannerTitle: `CHUYÊN ĐỀ 3C · IN 3D THIÊU KẾT BỘT LASER SLS (Cánh Diều H10.5 · Lớp ${pr.curLayer}/${pr.totalLayers})`,
-    bannerDetail: pr.recoating ? 'Pha 1: Pít-tông cấp (3) đẩy lên, Trục rải (6) vừa lăn ngang vừa quay tròn cán phẳng lớp bột mới sang buồng in...' : 'Pha 2: Nguồn Laser qua Gương quét Galvo 45° & Thấu kính (9) thiêu kết bột kim loại — Bột nền tự đỡ chi tiết!',
+    bannerDetail: pr.recoating ? 'Pha 1: Pít-tông cấp (3) đẩy lên, Trục rải (6) vừa lăn ngang vừa quay tròn cán phẳng lớp bột mới sang buồng in...' : 'Pha 2: Nguồn Laser qua Gương quét Galvo 45° & Thấu kính (9) thiêu kết lớp bột — Bột nền tự đỡ chi tiết!',
     items: [
       {pos: [-0.112, 0.15, 0.04], side: 'L', title: '(2,3,5) Xi-lanh cấp bột kín ↑', sub: 'Pít-tông đẩy bột lên bàn cán', tone: '', part: 'buong_bot_sls'},
-      {pos: [0.076, 0.31, 0], side: 'R', title: '(9,10) Laser & Gương Galvo 45°', sub: pr.recoating ? 'Ngắt tia khi trục (6) cán bột' : 'Thiêu kết hạt bột kim loại', tone: 'on', part: 'laser_thieu_ket'},
+      {pos: [0.076, 0.31, 0], side: 'R', title: '(9,10) Laser & Gương Galvo 45°', sub: pr.recoating ? 'Ngắt tia khi trục (6) cán bột' : 'Thiêu kết lớp bột nhựa', tone: 'on', part: 'laser_thieu_ket'},
       {pos: [0.076, 0.13, 0.05], side: 'R', title: '(7,12,13) Xi-lanh chi tiết kín ↓', sub: `Lớp ${pr.curLayer}/16 · Không cần support`, tone: 'ok', part: 'buong_bot_sls'},
     ],
   };

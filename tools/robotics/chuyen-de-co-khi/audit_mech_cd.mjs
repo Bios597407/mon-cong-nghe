@@ -67,7 +67,7 @@ export function runMechanical3DAudit(world) {
     const cs = computeCncState(S);
     world.update(S, 0.5); world.root.updateMatrixWorld(true);
     const vTip = m2a.parts.cutterTip.getWorldPosition(new THREE.Vector3()), vBil = m2a.parts.billet.getWorldPosition(new THREE.Vector3());
-    assert.ok(Math.abs((vTip.x - vBil.x) - cs.xMm * 0.0014) < 1e-4 && Math.abs((vTip.z - vBil.z) - cs.yMm * 0.0014) < 1e-4, 'Đỉnh dao phay lệch tọa độ G54');
+    assert.ok(Math.abs((vTip.x - vBil.x) - cs.xMm * 0.0014) < 1e-4 && Math.abs((vTip.z - vBil.z) + cs.yMm * 0.0014) < 1e-4, 'Đỉnh dao phay lệch tọa độ G54');
     cutCounts.push(m2a.parts.cutBlocks.filter((b) => b.scale.y < 0.2).length);
   }
   assert.ok(cutCounts[0] === 0 && cutCounts[1] >= 12 && cutCounts[2] === 36, `Phôi phay CNC phải được bóc rãnh thực tế tăng dần: ${cutCounts}`);

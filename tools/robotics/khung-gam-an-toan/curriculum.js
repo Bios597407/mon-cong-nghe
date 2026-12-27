@@ -25,7 +25,7 @@ export const STEPS = [
     ask: {q: 'Khi phanh gấp trên đường mưa trơn, bật ABS có tác dụng quyết định nào?', opts: ['Làm bánh quay ngược lại', 'Chống bó cứng bánh để người lái vẫn giữ được hướng lái tránh vật cản & giảm văng xe', 'Tắt động cơ tự động'], ans: 1}},
   {station: 'elec_safety', tab: 'diagram', title: 'Bài 26–27 · Điện Ô tô, Tablo 9 đèn, Túi khí & An toàn 50 m',
     doNow: 'Trải nghiệm 4 mô-đun [6A Điện & Đề Bendix], [6B Đèn Cốt/Pha & Tablo 9 đèn], [6C Buồng lái Đai & Túi khí], [6D Đối đầu 50 m & Đổ đèo]!',
-    body: 'Ắc quy cấp điện lúc đề; khóa tự trả về ON để máy phát nạp 14,2 V. Đèn cốt chúc gần 35 m; thắt đai 3 điểm cùng túi khí SRS; giữ cự li 50 m và về số thấp khi đổ đèo dài.',
+    body: 'Ắc quy cấp điện lúc đề; khóa tự trả về ON để máy phát nạp 14,2 V. Đèn cốt chúc gần, dải sáng ít nhất 50 m (QCVN 09/BGTVT); thắt đai 3 điểm cùng túi khí SRS; giữ cự li 50 m và về số thấp khi đổ đèo dài.',
     ask: {q: 'Khi thấy đèn cảnh báo màu ĐỎ sáng trên bảng Tablo (H26.4), người lái cần làm gì?', opts: ['Tiếp tục chạy nhanh thêm', 'Dừng xe ở nơi an toàn và kiểm tra ngay vì đang có sự cố nghiêm trọng', 'Tắt đèn pha là hết'], ans: 1}},
 ];
 
@@ -33,7 +33,7 @@ export function getContextDoNow(S, st) {
   if (S.station !== 'elec_safety') return st.doNow;
   const es = computeElecSafetyState(S);
   if (es.mode === 'bendix_supply') return '6A: Bấm [▶ Đề nổ tự trả] xem khóa vặn START gài Bendix nổ máy rồi tự trả về ON nạp 14,2V; kéo [Tua máy] & [Điện áp bình]!';
-  if (es.mode === 'ext_lights') return '6B: Đổi [Đèn Cốt 35m] với [Đèn Pha 100m], kéo [Độ tối Đêm] và BẤM TRỰC TIẾP 9 biểu tượng trên Bảng Tablo để chẩn đoán!';
+  if (es.mode === 'ext_lights') return '6B: Đổi [Đèn Cốt 50m] với [Đèn Pha 100m], kéo [Độ tối Đêm] và BẤM TRỰC TIẾP 9 biểu tượng trên Bảng Tablo để chẩn đoán!';
   if (es.mode === 'cockpit_srs') return '6C: So sánh [Đai 3 điểm: ĐÃ THẮT] với [BỎ ĐAI] khi va chạm, kéo [Tua chậm 0–120 ms] soi khoảnh khắc túi khí SRS đỡ đầu!';
   return es.roadScene === 'downhill_gear'
     ? '6D (Đổ đèo H25.7): So sánh [Số thấp Phanh động cơ 84°C] với [Rà phanh Số cao 395°C bốc khói] và kéo [Độ dốc đèo 6°–14°]!'

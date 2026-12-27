@@ -1,4 +1,4 @@
-// Hình chiếu trục đo theo TCVN 7583-2 (Công nghệ 10):
+// Hình chiếu trục đo theo TCVN 7582-3 (Công nghệ 10):
 //   1. Hình chiếu trục đo vuông góc đều (Isometric): góc trục 120°–120°–120°, hệ số biến dạng p = q = r = 1.
 //   2. Hình chiếu trục đo xiên góc cân (Cabinet): mặt đứng giữ nguyên 90° (p = r = 1), trục chiều rộng nghiêng 45° với hệ số biến dạng q = 0,5!
 // Kèm bộ sinh lưới trục đo (isometric / cabinet grid) để học sinh tự tay kẻ hình chiếu trục đo từ 3 hình chiếu vuông góc và máy chấm từng cạnh.

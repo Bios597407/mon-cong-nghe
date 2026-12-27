@@ -23,7 +23,7 @@ test('Đủ 7 Không gian Cơ khí 3D Độc lập, 20 Thẻ Giải phẫu, G-co
   assert.equal(Object.keys(STATIONS).length, 3);
   assert.ok(Object.keys(PART_INFO).length >= 20);
   assert.equal(GCODE_MILL.length, 8);
-  assert.equal(GCODE_LATHE.length, 8);
+  assert.equal(GCODE_LATHE.length, 12);
   assert.ok(GCODE_LATHE.every((g) => !/\bY[-0-9.]/.test(g.cmd)), 'Cấm xuất hiện tọa độ trục Y trong G-code Tiện CNC 2 trục');
   assert.equal(CD_QUIZ.length, 8);
   assert.equal(STEPS.length, 6);

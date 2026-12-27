@@ -2,6 +2,22 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-27] — Sửa chữ, số, đáp án sai về kĩ thuật, đợt 1 (`v2026-38`)
+
+### Fixed
+- **Truyền lực**: tỉ số số 1 trong lời giải 3,81 → 3,71. Bánh răng số lùi lắp cố định trên trục thứ cấp. Bộ vi sai: nhìn từ đầu xe nên đổi lại nhãn bánh trái, bánh phải (cảnh 3D, ảnh động, phim).
+- **Động cơ xăng 4 kì**: bỏ câu "khe hở xupap 0,0 mm"; nói rõ vung té chỉ là minh hoạ, xe thật có bơm dầu; công thức Otto ban đầu dùng số mũ 0,4; tách kích nổ với mất đánh lửa.
+- **Vật liệu**: composite sợi carbon dẫn điện yếu (trước ghi cách điện); lớp phủ nano WC ~1400 HV (trước 15000 HV); bỏ "85 HRC" của composite; C45 khó hàn; nhựa PA6 chảy ~220 °C; gang GX18-36; sửa thuật ngữ martensite của Nitinol.
+- **Gia công**: lỗi lệch tâm Ø50–Ø100 sinh ra từ lần gá thứ hai (Bước 4), không phải giữa Bước 1 và 2; Bước 3 chỉ vát mép đầu phải.
+- **Chuyên đề CNC**: N70 là G03 R50 (trước G02 R33 không khớp đường chạy); trục Y và gốc phôi W đặt đúng; dao không còn ăn vào má ê-tô; máy tiện chỉ đổi dao ở điểm an toàn; support của in kim loại.
+- **Dây chuyền tự động**: tôi cao tần trước, mài tinh sau; số liệu chi phí (giả định) cho ra điểm hoà vốn; "0,02 giây" là thời gian rèm phản hồi, không phải Robot dừng hẳn; độ nâng cam kép 11,5 mm.
+- **Hệ thống động cơ**: áp suất, nhiệt độ hai kì và Diesel tính theo thể tích, hết nhảy bậc; DPF nghẹt vẫn lọc bụi, tác hại là áp cản; mốc mở cửa 112°, 128°, 248°.
+- **Khung gầm**: bánh chỉ bị hãm cứng khi lực phanh vượt lực bám; dải sáng đèn cốt từ 50 m (QCVN 09).
+- **Hình chiếu vuông góc**: sửa số hiệu tiêu chuẩn: hình chiếu TCVN 7582-2, ghi kích thước TCVN 7583-1.
+
+### Added
+- `tools/robotics/test_ky_thuat.mjs`: 17 phép thử kĩ thuật, mỗi phép ứng với một lỗi đã gặp.
+
 ## [2026-12-10] — Hoàn tất Chuỗi Đại tu 4 Đợt Toàn Hệ thống 9 Phòng Lab 3D (`v2026-30`)
 
 ### Changed & Added

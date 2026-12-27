@@ -36,10 +36,10 @@ export const STEPS = [
     coach: 'Xem mũi khoan bậc Ø14/Ø9 trên vòng tâm Ø75',
     ask: {q: 'Ở Bước 8 trên máy khoan đứng, mũi khoan bậc tạo lỗ kích thước bao nhiêu (Hình 9.2)?', o: ['Ø9 sâu 9 mm', 'Ø14 sâu 9 mm mở rộng trên lỗ suốt Ø9', 'Ø50 sâu 20 mm'], a: 1, e: 'Hình 9.2 & Bảng 9.1 SGK tr.46–47: 4 lỗ suốt Ø9 mở bậc Ø14 sâu 9 mm trên vòng tâm Ø75.'}},
   {id: 'phem_a4', badge: '6', label: '🔧 Phế phẩm & Phiếu A4', station: 'flange', fStep: 5, defectId: 'unclamp_early', compareMode: false, tab: 'defect',
-    doNow: 'Thử 4 Lỗi Phế Phẩm (lệch tâm đảo lắc 2,8 mm, đùn vai R4, hụt kích thước) và Xuất Phiếu Quy Trình A4!',
+    doNow: 'Thử 4 Lỗi Phế Phẩm (lệch tâm, đảo 2,8 mm; đùn vai R4, hụt kích thước) và Xuất Phiếu Quy Trình A4!',
     title: 'Chẩn đoán Phế phẩm Xưởng & Thực hành Hình 9.1, 9.11, Bài 10',
-    body: 'Tháo gá sớm làm cổ Ø50 đảo lắc 2,8 mm; dùng sai dao đầu cong ở Bước 5 để lại gờ thịt thừa R4; khoan lỗ mồi taro bằng Ø ngoài vít làm tuột ren (Bài 10 tr.50).',
-    coach: 'Quan sát cổ Ø50 quay đảo lắc do tháo gá sớm!',
+    body: 'Gá lần 2 kẹp lệch làm cổ Ø50 lệch tâm vành Ø100, đảo 2,8 mm; dùng sai dao đầu cong ở Bước 5 để lại gờ thịt thừa R4; khoan lỗ mồi taro bằng Ø ngoài vít làm tuột ren (Bài 10 tr.50).',
+    coach: 'Quan sát vành Ø100 đảo quanh cổ Ø50 do gá lần 2 kẹp lệch!',
     ask: {q: 'Khi gia công dự án Giá móc treo chìa khóa (Bài 10 tr.50), để bắt vít bằng ren taro cần khoan lỗ mồi thế nào?', o: ['Khoan lỗ có đường kính bằng đường kính trong của vít', 'Khoan lỗ lớn hơn đường kính ngoài vít', 'Đóng thẳng vít không cần khoan'], a: 0, e: 'SGK tr.50: Khi khoan lỗ mồi để taro bắt vít cần khoan lỗ bằng đường kính trong của vít; khi dũa kẹp lên ê-tô.'}},
 ];
 

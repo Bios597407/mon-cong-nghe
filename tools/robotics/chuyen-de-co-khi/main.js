@@ -25,7 +25,7 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <section class="vl-paper vl-card" aria-label="Sơ đồ nguyên lí, G-code và Cắt lớp"><div class="vl-ph"><h3>Hồ sơ Chuyên đề CN11</h3><div id="tabBar" style="display:flex;gap:4px;flex-wrap:wrap"></div></div><div class="vl-pbody" id="pBody"></div></section>
   <section class="vl-guide vl-card" id="guide"></section>
 </div>
-<div class="vl-modal" id="helpModal"><div class="vl-mcard"><h3>Hướng dẫn Thực hành Chuyên đề Công nghệ 11 (KNTT &amp; Cánh Diều)</h3><p style="font-size:14px;line-height:1.6;color:#334155">• <b>7 Không gian Cơ khí 3D Chuẩn Kỹ thuật</b>: Chuyển đổi trực tiếp <b>1A/1B</b> (Tay gắp thủy lực ⇄ Sát khuẩn đạp chân H4.2a/b), <b>2A/2B</b> (Phay CNC 3 trục ATC ⇄ Tiện CNC 2 trục X–Z Revolve) và <b>3A/3B/3C</b> (In 3D FDM ⇄ SLA ⇄ SLS).<br>• <b>Tương tác trực tiếp</b>: Bấm từng dòng lệnh <b>G-code N10–N80</b> để nhảy tọa độ cắt gọt phôi thật; bấm chi tiết 3D để mở Thẻ Giải phẫu; bấm <b>🔪 Nhìn xuyên</b> để soi kết cấu trong.<br>• <b>Phím tắt</b>: <b>1–6</b> đổi chặng · <b>Space</b> dừng/chạy · <b>F</b> tình huống thực tế · <b>Esc</b> góc chuẩn.</p><button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>`;
+<div class="vl-modal" id="helpModal"><div class="vl-mcard"><h3>Hướng dẫn Thực hành Chuyên đề Công nghệ 11 (KNTT &amp; Cánh Diều)</h3><p style="font-size:14px;line-height:1.6;color:#334155">• <b>7 Không gian Cơ khí 3D Chuẩn Kỹ thuật</b>: Chuyển đổi trực tiếp <b>1A/1B</b> (Tay gắp thủy lực ⇄ Sát khuẩn đạp chân H4.2a/b), <b>2A/2B</b> (Phay CNC 3 trục ATC ⇄ Tiện CNC 2 trục X–Z Revolve) và <b>3A/3B/3C</b> (In 3D FDM ⇄ SLA ⇄ SLS).<br>• <b>Tương tác trực tiếp</b>: Bấm từng dòng lệnh <b>G-code</b> để nhảy tọa độ cắt gọt phôi thật; bấm chi tiết 3D để mở Thẻ Giải phẫu; bấm <b>🔪 Nhìn xuyên</b> để soi kết cấu trong.<br>• <b>Phím tắt</b>: <b>1–6</b> đổi chặng · <b>Space</b> dừng/chạy · <b>F</b> tình huống thực tế · <b>Esc</b> góc chuẩn.</p><button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>`;
 
 const S = {
   step: 0, station: 'cd1_project', prog: 0.25, auto: true, speed: 0.5,
@@ -84,7 +84,7 @@ const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
 const CASES = [
   [{station: 'cd1_project', projMode: 'hyd_arm', cylRatio: 1.8, handForceN: 25, prog: 0.44, tab: 'diagram'}, '🧪 TÌNH HUỐNG 1: Tăng D₂/D₁ = 1,80× → Đường kính XL chấp hành to 1,8 lần, lực nâng khuếch đại ×3,24 (F₂ = 81 N)!'],
   [{station: 'cd1_project', projMode: 'sanitizer_pedal', pedalLink: 'lever', pedalPct: 90, auto: false, tab: 'diagram'}, '🧪 TÌNH HUỐNG 2: Cơ cấu 2 đòn bẩy đảo chiều H4.2a đẩy thanh truyền đi lên, giảm lực đạp chân 1,46 lần!'],
-  [{station: 'cd2_cnc', cncMode: 'lathe_revolve', coolantOn: false, spindleRpm: 3200, prog: 0.65, tab: 'diagram'}, '🚨 TÌNH HUỐNG 3: Tiện tinh bậc Ø24 ở 3200 vg/ph nhưng quên bật tưới nguội M08 — hãy bật ngay 💧 M08!'],
+  [{station: 'cd2_cnc', cncMode: 'lathe_revolve', coolantOn: false, spindleRpm: 3200, prog: 0.52, tab: 'diagram'}, '🚨 TÌNH HUỐNG 3: Tiện bậc Ø24 ở 3200 vg/ph nhưng quên bật tưới nguội M08 — hãy bật ngay 💧 M08!'],
   [{station: 'cd3_print3d', printMode: 'fdm', infillPct: 80, layerHmm: 0.15, prog: 0.62, tab: 'diagram'}, '🧪 TÌNH HUỐNG 4: Cắt lớp Slicer FDM với mật độ lưới điền đầy Infill = 80% và lớp mỏng Δh = 0,15 mm!'],
 ];
 function triggerCase() { const [p, msg] = CASES[S.faultIdx++ % CASES.length]; Object.assign(S, p); scn.setView(getActiveModeKey(S)); cdAudio.alarm(); toast(msg, p.coolantOn === false ? 'bad' : 'ok'); syncAll(); }

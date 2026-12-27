@@ -8,7 +8,7 @@ export const STEPS = [
   {id: 'quy_trinh_11', badge: '1', label: 'Tuyến 5 Bước (Bài 11)', station: 'prod_flow', compareMode: false, tab: 'diagram',
     doNow: 'Bấm các Mốc Pha 1→5 hoặc kéo Sai số từ ±0,02 mm lên ±0,25 mm xem Xy-lanh QC gạt lỗi vs Đầu lắp lẫn tự động!',
     title: 'Bài 11: Tuyến 5 giai đoạn, Cổng đo Laser QC & Lắp lẫn hoàn toàn',
-    body: 'Phôi đúc → Mài mặt đầu (Hình 11.4) → Tôi cao tần → Cổng Laser QC & Lắp lẫn tự động → Đóng gói. Chỉ khi sai số ≤ ±0,05 mm chi tiết mới lắp lẫn hoàn toàn không cần sửa tay.',
+    body: 'Phôi đã tiện → Tôi cao tần → Mài tinh mặt đầu (Hình 11.4) → Cổng Laser QC & Lắp lẫn tự động → Đóng gói. Chỉ khi sai số ≤ ±0,05 mm chi tiết mới lắp lẫn hoàn toàn không cần sửa tay.',
     coach: 'Thử kéo Sai số > ±0,05 mm xem Xy-lanh gạt lỗi!',
     ask: {q: 'Phương pháp lắp ráp nào thuận tiện nhất cho dây chuyền lắp ráp tự động năng suất cao?', o: ['Phương pháp lắp lẫn hoàn toàn', 'Phương pháp lắp sửa thủ công', 'Phương pháp đo chọn từng đôi'], a: 0, e: 'SGK tr.58: Lắp lẫn hoàn toàn không cần sửa chữa hay điều chỉnh, rất thuận tiện cho tự động hóa.'}},
   {id: 'cam_cung_12', badge: '2', label: 'Cam phẳng & trụ (Bài 12)', station: 'cam', compareMode: false, tab: 'diagram',
@@ -20,13 +20,13 @@ export const STEPS = [
   {id: 'robot_mem_12', badge: '3', label: 'Robot gắp & AGV (Bài 12)', station: 'robot_line', compareMode: false, tab: 'diagram',
     doNow: 'Theo dõi chu trình 5 pha: Robot trắng gắp phôi → nạp buồng CNC cửa trượt → Robot cam đặt lên xe AGV LiDAR!',
     title: 'Dây chuyền tự động mềm: Chu trình khép kín Robot – CNC – AGV',
-    body: 'Robot hỗ trợ cấp phôi vào máy công tác CNC buồng kín, Robot chức năng lấy thành phẩm đặt lên xe tự hành AGV quét LiDAR 360°; đổi Mã SP A/B/C chỉ mất 0,5 phút.',
+    body: 'Robot hỗ trợ cấp phôi vào máy công tác CNC buồng kín, Robot chức năng lấy thành phẩm đặt lên xe tự hành AGV quét LiDAR 360°; đổi Mã SP A/B/C chỉ cần khoảng 0,5 phút nạp chương trình (chưa kể thay đồ gá, dao).',
     coach: 'Bấm các Mốc Pha 1→5 để soi từng bước gắp phôi!',
     ask: {q: 'Trong dây chuyền tự động mềm (Hình 12.7), xe tự hành AGV thực hiện nhiệm vụ gì?', o: ['Cắt gọt kim loại', 'Vận chuyển tự động phôi/sản phẩm kết nối linh hoạt giữa các nguyên công', 'Nhiệt luyện tôi thép'], a: 1, e: 'SGK tr.60, 63: AGV (Automated Guided Vehicle) là robot vận chuyển tự hành trong dây chuyền.'}},
   {id: 'doi_sanh_cm', badge: '4', label: '⚖️ Cứng vs Mềm', station: 'cam', compareMode: true, tab: 'diagram',
-    doNow: 'Kéo thanh Quy mô Lô hàng (200 → 20.000 sp) & đổi Mã SP để tìm Điểm Hòa Vốn giữa Tự động Cứng và Tự động Mềm!',
+    doNow: 'Kéo thanh Quy mô Lô hàng (200 → 20.000 sp) & đổi Mã SP để tìm Điểm Hòa Vốn (số liệu giả định) giữa Tự động Cứng và Tự động Mềm!',
     title: 'Bài toán Kinh tế – Kỹ thuật: Tự động Cứng (Cam) vs Tự động Mềm (Robot–CNC)',
-    body: 'Đổi mẫu liên tục hoặc sản lượng vừa/nhỏ: Tự động Mềm thắng tuyệt đối nhờ không tốn chi phí làm lại cam. Sản xuất 1 mẫu cố định hàng vạn chiếc: Tự động Cứng hạ giá thành rẻ nhất.',
+    body: 'Đổi mẫu liên tục hoặc sản lượng vừa/nhỏ: Tự động Mềm có lợi hơn vì không tốn chi phí làm lại cam. Sản xuất 1 mẫu cố định với sản lượng vượt điểm hoà vốn: Tự động Cứng có giá thành thấp hơn.',
     coach: 'Trái: Cam cơ khí cứng · Phải: Ô Robot–CNC mềm',
     ask: {q: 'Khi cần gia công thay đổi nhiều loại chi tiết cơ khí khác nhau theo đơn hàng nhỏ, nên chọn dây chuyền nào?', o: ['Dây chuyền tự động cứng dùng cam', 'Dây chuyền tự động mềm điều khiển kĩ thuật số qua máy tính', 'Dây chuyền rèn thủ công'], a: 1, e: 'SGK tr.63: Dây chuyền tự động mềm có độ linh hoạt cao, dễ dàng thay đổi chương trình.'}},
   {id: 'cps_40_13', badge: '5', label: 'Nhà máy 4.0 · CPS & AI', station: 'cps_40', compareMode: false, tab: 'scada',
@@ -38,7 +38,7 @@ export const STEPS = [
   {id: 'an_toan_14', badge: '6', label: '🛡️ An toàn & Môi trường', station: 'safety_env', compareMode: false, tab: 'diagram',
     doNow: 'Nắm kéo trực tiếp người Công nhân trên sân khấu 3D tiến vào cắt ngang Rèm 6 tia hồng ngoại để thử dừng khẩn cấp!',
     title: 'Bài 14: Rèm cảm biến quang 6 tia, Tháp lọc CO/NO & Bảo hộ PPE',
-    body: 'Kéo công nhân cắt ngang chùm tia hồng ngoại: rèm quang lập tức ngắt dừng Robot trong 0,02s. Thử tắt Tháp lọc để thấy khói bụi CO/NO tích tụ nếu thiếu xử lí khí thải.',
+    body: 'Kéo công nhân cắt ngang chùm tia hồng ngoại: rèm quang phát hiện và ra lệnh dừng trong khoảng 0,02 s, Robot cần thêm thời gian để dừng hẳn nên rèm phải đặt đủ xa. Thử tắt Tháp lọc để thấy khói bụi CO/NO tích tụ nếu thiếu xử lí khí thải.',
     coach: 'Nắm kéo Công nhân cắt qua 6 tia laser xanh!',
     ask: {q: 'Khi hàn hồ quang kim loại (Bài 14 tr.68, 70), yếu tố nào gây hại trực tiếp cho mắt và không khí xưởng?', o: ['Bức xạ tia hồ quang và khói hàn chứa oxide kim loại, khí CO, NO', 'Chỉ có tiếng ồn nhỏ', 'Không có yếu tố nguy hại nào'], a: 0, e: 'SGK tr.68–70: Hàn phát sinh tia lửa/bức xạ hồ quang và khí độc CO, NO — bắt buộc đeo mặt nạ hàn và bật hút lọc khí.'}},
 ];
@@ -54,7 +54,7 @@ export function openPrintAutoSheet() {
   <h3>1. So sánh Kỹ thuật – Kinh tế giữa Dây chuyền Tự động Cứng và Tự động Mềm (Bài 12):</h3>
   <table><thead><tr><th>Tiêu chí</th><th>Dây chuyền tự động cứng (Cơ cấu Cam)</th><th>Dây chuyền tự động mềm (CNC – Robot – AGV)</th></tr></thead>
   <tbody><tr><td>Cơ chế điều khiển</td><td>Biên dạng cơ khí (Cam phẳng lò xo / Cam trụ rãnh chìm)</td><td>Kĩ thuật số qua máy tính (PLC, CNC, Robot 6 bậc)</td></tr>
-  <tr><td>Độ linh hoạt khi đổi SP</td><td>Thấp (dừng máy ~180–240 phút chế tạo &amp; lắp lại cam)</td><td>Rất cao (chỉ ~0,5 phút nạp chương trình G-code mới)</td></tr>
+  <tr><td>Độ linh hoạt khi đổi SP</td><td>Thấp (dừng máy ~180–240 phút chế tạo &amp; lắp lại cam)</td><td>Rất cao (~0,5 phút nạp chương trình G-code mới, chưa kể thay đồ gá và dao)</td></tr>
   <tr><td>Quy mô kinh tế tối ưu</td><td>Sản xuất khối lượng lớn 1 chi tiết ổn định lâu dài</td><td>Đa dạng mẫu mã, thay đổi liên tục theo đơn hàng</td></tr></tbody></table>
   <h3>2. Bài tập Vận dụng Nhà máy Thông minh CPS 4.0 &amp; An toàn Môi trường (Bài 13–14):</h3>
   <ol><li>Giải thích vai trò của <b>IIoT → Big Data → AI</b> và chế độ <b>Chạy thử ảo (Dry-Run) trên Bản sao số CPS</b> trước khi gia công thật.</li>

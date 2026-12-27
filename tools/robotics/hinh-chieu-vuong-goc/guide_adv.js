@@ -17,7 +17,7 @@ export function createGuideRenderer(ctx) {
     let b = '', acts = '', extra = '';
     if (st.id === 'kichthuoc') {
       const au = S.dimCh.audit;
-      b = 'Chạm vào <b>các con số kích thước trên tờ A4</b> để bật/tắt hoặc đổi kí hiệu (<b>Ø20 → 20 → R10 → tắt</b>). Sửa lỗi thành bản vẽ chuẩn <b>TCVN 5705</b>!';
+      b = 'Chạm vào <b>các con số kích thước trên tờ A4</b> để bật/tắt hoặc đổi kí hiệu (<b>Ø20 → 20 → R10 → tắt</b>). Sửa lỗi thành bản vẽ chuẩn <b>TCVN 7583-1:2006</b>!';
       const topBar = `<div class="cv-acts">${btn('dimAudit', '🔍 Thẩm định theo TCVN', 'pri')}${btn('dimBroken', '↺ Đề có 5 lỗi mẫu')}${btn('dimEmpty', '🧹 Xoá trắng')}${btn('dimClean', '✓ Bộ chuẩn 9 kích thước')}${btn('next', 'Sang Trục đo →')}</div>`;
       extra = au ? topBar + `<div class="cv-note ${au.ok ? 'ok' : 'bad'}"><b>${esc(au.summary)}</b> (đang bật ${au.selectedCount} kích thước)</div>`
         + (!au.ok && au.issues.length ? `<div class="cv-tutor"><h4><i>!</i>Biên bản thẩm định TCVN (${au.issues.length} điểm cần sửa)</h4><div class="cv-tux">${au.issues.map((it, idx) => `${idx + 1}. ${esc(it.msg)}`).join('<br>')}</div></div>` : '')

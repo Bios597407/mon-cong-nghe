@@ -1,4 +1,4 @@
-// Phương pháp hình chiếu vuông góc · Công nghệ 10 · Studio chia đôi: cảnh 3D & tờ A4 kĩ thuật (TCVN 7583).
+// Phương pháp hình chiếu vuông góc · Công nghệ 10 · Studio chia đôi: cảnh 3D & tờ A4 kĩ thuật (hình chiếu: TCVN 7582-2, ghi kích thước: TCVN 7583-1).
 import {decodeCells} from './teacher.js';
 import {CAD_BY_ID, CHALLENGES, VIEW_NAME} from './models.js';
 import {createScene3D} from './scene3d.js';
@@ -122,11 +122,11 @@ if (window.BGShell?.mount) {
       id: 'hinh-chieu-vuong-goc', title: 'Phương pháp hình chiếu vuông góc', subject: 'Công nghệ 10', variant: 'pho-thong',
       steps: STEPS.map((s) => ({t: s.t, note: CHANG[s.c], ask: s.ask})), go: (i) => enter(i, true),
       objectives: [
-        'Trình bày được nguyên lí phương pháp hình chiếu vuông góc theo góc chiếu thứ nhất (TCVN 7583-1).',
+        'Trình bày được nguyên lí phương pháp hình chiếu vuông góc theo góc chiếu thứ nhất (TCVN 7582-2:2006).',
         'Xác định được vị trí, hướng chiếu, hình chiếu trục đo, mặt cắt – hình cắt và quy tắc ghi kích thước TCVN.',
         'Đọc, vẽ, gia công phôi ảo, cắt lớp in 3D và suy luận hai chiều giữa bản vẽ 2D và vật thể 3D.',
       ],
-      credit: 'Bộ môn Công nghệ 10 · Thiết kế & Vẽ kĩ thuật. Hình chiếu do máy tính trực tiếp từ hình khối theo TCVN 7583-1 / ISO 128.',
+      credit: 'Bộ môn Công nghệ 10 · Thiết kế & Vẽ kĩ thuật. Hình chiếu do máy tính trực tiếp từ hình khối theo TCVN 7582-2 / ISO 128.',
     });
     window.BGShell.update(S.step);
   } catch (e) { console.error(e); }

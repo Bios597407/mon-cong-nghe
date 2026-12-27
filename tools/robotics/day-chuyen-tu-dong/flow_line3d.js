@@ -1,4 +1,4 @@
-// Trạm 3 · Tuyến 5 giai đoạn (Bài 11 H11.2): Phôi → Đá mài mặt đầu phẳng (H11.4) → Cổng vòm Tôi cao tần → Cổng vòm Laser QC + Xy-lanh → Lắp lẫn & Thùng mở.
+// Trạm 3 · Tuyến 5 giai đoạn (Bài 11 H11.2): Phôi đã tiện → Cổng vòm Tôi cao tần → Đá mài mặt đầu phẳng (H11.4) → Cổng vòm Laser QC + Xy-lanh → Lắp lẫn & Thùng mở.
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, roundCyl, alongY} from '../kit/shapes.js';
@@ -36,8 +36,8 @@ export function buildFlowLineRig() {
   const beltTop = new THREE.Mesh(rbox(0.58, 0.004, 0.060, 0.001), dark); beltTop.position.set(0, 0.090, 0);
   const chute = new THREE.Mesh(rbox(0.044, 0.014, 0.062, 0.002), MAT.plastic('#d97706')); chute.position.set(-0.265, 0.098, 0);
 
-  // Bước 2 (x = -0.13): Máy mài phẳng bằng mặt đầu đá mài chuẩn Hình 11.4 (đáy đá y = 0.116 tiếp xúc đỉnh phôi y = 0.116!)
-  const grinder = new THREE.Group(); grinder.position.set(-0.13, 0, -0.056);
+  // Bước 3 (x = -0.015, sau khi tôi): Máy mài phẳng bằng mặt đầu đá mài chuẩn Hình 11.4 (đáy đá y = 0.116 tiếp xúc đỉnh phôi y = 0.116!)
+  const grinder = new THREE.Group(); grinder.position.set(-0.015, 0, -0.056);
   const grCol = new THREE.Mesh(rbox(0.050, 0.19, 0.050, 0.003), dark); grCol.position.y = 0.121;
   const grArm = new THREE.Mesh(rbox(0.042, 0.022, 0.076, 0.003), MAT.anod('#475569')); grArm.position.set(0, 0.196, 0.028);
   const grWheel = new THREE.Group(); grWheel.position.set(0, 0.116, 0.056);
@@ -49,8 +49,8 @@ export function buildFlowLineRig() {
   const grindSpark = new THREE.Mesh(grSparkGeo, heatMat); grindSpark.position.set(0, 0.115, 0.056); grindSpark.visible = false;
   grinder.add(grCol, grArm, grWheel, grShaft, grindSpark);
 
-  // Bước 3 (x = -0.015): Buồng tôi cảm ứng cao tần KHUNG VÒM CHỮ U RỖNG LÒNG (nhìn rõ 2 vòng đồng cảm ứng!)
-  const furnace = new THREE.Group(); furnace.position.set(-0.015, 0, 0);
+  // Bước 2 (x = -0.13): Buồng tôi cảm ứng cao tần KHUNG VÒM CHỮ U RỖNG LÒNG (nhìn rõ 2 vòng đồng cảm ứng!)
+  const furnace = new THREE.Group(); furnace.position.set(-0.13, 0, 0);
   const furArch = makePortalUFrame(0.068, 0.072, 0.094, MAT.anod('#1e293b'));
   const coil1 = new THREE.Mesh(new THREE.TorusGeometry(0.023, 0.0036, 10, 24), heatMat); coil1.rotation.y = Math.PI / 2; coil1.position.set(-0.014, 0.106, 0);
   const coil2 = new THREE.Mesh(new THREE.TorusGeometry(0.023, 0.0036, 10, 24), heatMat); coil2.rotation.y = Math.PI / 2; coil2.position.set(0.014, 0.106, 0);
@@ -98,9 +98,9 @@ export function buildFlowLineRig() {
   function update(S, T) {
     const p = S.prog || 0, reject = (S.tolMm || 0.02) > 0.05;
     grWheel.rotation.y = T * 14; // Quay đúng quanh trục thẳng đứng chuẩn Hình 11.4!
-    grindSpark.visible = p > 0.16 && p < 0.29; grindSpark.rotation.y = -T * 18;
+    grindSpark.visible = p > 0.385 && p < 0.515; grindSpark.rotation.y = -T * 18;
     coil1.material.emissiveIntensity = 0.9 + 0.45 * Math.sin(T * 8);
-    const heatK = p >= 0.38 && p <= 0.62 ? Math.sin(Math.min(1, (p - 0.38) / 0.24) * Math.PI) : 0;
+    const heatK = p >= 0.10 && p <= 0.34 ? Math.sin(Math.min(1, (p - 0.10) / 0.24) * Math.PI) : 0;
     partMat.emissiveIntensity = heatK * 1.15;
     qcLamp.material = reject ? badLed : okLed;
 
