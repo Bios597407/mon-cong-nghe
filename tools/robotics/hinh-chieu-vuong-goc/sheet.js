@@ -118,12 +118,14 @@ export function createSheet(host, cb = {}) {
       if (sp.hide && sp.hide[v]) continue;
       const g = el('g', {'clip-path': `url(#cv-clip-${v})`, 'data-v': v}, gLines);
       for (const h of sp.hatch?.[v] || []) { const [x1, y1] = L.map[v](...h.a), [x2, y2] = L.map[v](...h.b); el('line', {x1, y1, x2, y2, class: 'ln t-x'}, g); }
+      const hits = [];
       (sp.views[v] || []).forEach((l, i) => {
         if (l.t === 'h' && sp.hidden === false) return;
         const [x1, y1] = L.map[v](...l.a), [x2, y2] = L.map[v](...l.b);
         el('line', {x1, y1, x2, y2, class: `ln t-${l.t}`, 'data-i': i}, g);
-        if (l.t !== 'c' && sp.interactive) el('line', {x1, y1, x2, y2, class: 'hit', 'data-i': i, 'data-v': v}, g);
+        if (l.t !== 'c' && sp.interactive) hits.push([Math.hypot(x2 - x1, y2 - y1), {x1, y1, x2, y2, class: 'hit', 'data-i': i, 'data-v': v}]);
       });
+      hits.sort((a, b) => a[0] - b[0]).forEach((h) => el('line', h[1], g)); // nét chồng nhau: bấm trúng cạnh dài, không trúng mẩu miệng lỗ nằm trên cạnh
       if (sp.labels !== false) {
         const [x, y, w, h] = L.rect[v], ty = v === 'top' ? y + h + 26 : v === 'front' && sp.dimChallenge ? y - 66 : v === 'front' && catDoc ? y - 40 : y - 14;
         el('text', {x: x + (v === 'side' ? w : 0), y: ty, 'text-anchor': v === 'side' ? 'end' : 'start', class: 'vlab', fill: COL[v]}, g).textContent = sp.viewLabels?.[v] || LABEL[v];
