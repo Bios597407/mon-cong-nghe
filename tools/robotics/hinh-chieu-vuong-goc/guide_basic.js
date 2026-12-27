@@ -36,7 +36,7 @@ export function buildBasicGuide(ctx) {
     const pct = bc ? Math.max(0, Math.min(1, (sc.score - bc.best * 0.4) / (bc.best * 0.6))) : null;
     b = 'Hình chiếu đứng là hình quan trọng nhất: nên cho thấy <b>nhiều đặc điểm nhất</b> và <b>ít nét khuất nhất</b>.';
     extra = `<div class="cv-meter">Độ rõ của hình chiếu đứng <i><s style="width:${pct === null ? 0 : pct * 100}%;background:${pct > 0.95 ? '#16a34a' : pct > 0.6 ? '#f59e0b' : '#dc2626'}"></s></i> <b>${pct === null ? 'đang tính…' : vn(pct * 100) + ' %'}</b></div>`
-      + `<div class="cv-note">Nét thấy ${vn(sc.v)} mm · nét khuất ${vn(sc.h)} mm.${pct !== null && pct > 0.95 ? ' <b>Đây là hướng chiếu chính tốt.</b>' : ''}</div>`;
+      + `<div class="cv-note">Nét thấy ${vn(sc.v)} mm · nét khuất ${vn(sc.h)} mm · hình bao khác hình chữ nhật ${vn(sc.kh * 100)} %.${pct !== null && pct > 0.95 ? ' <b>Đây là hướng chiếu chính tốt.</b>' : ''}</div>`;
     acts = btn('rotY', '↻ Xoay quanh trục đứng') + btn('rotX', '⤵ Lật về phía trước') + btn('bestR', 'Về tư thế tốt nhất') + btn('next', 'Sang chặng 2 →', 'pri');
   } else if (st.id === 'lienket') {
     b = 'Rê chuột hoặc chạm vào <b>một nét trên bản vẽ</b>: cạnh tạo ra nét đó sáng lên trên vật 3D và trên cả ba hình chiếu.';

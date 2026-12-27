@@ -111,11 +111,11 @@ export function projectView(prep, R, viewKey) {
     cl[AXIS[P.axis]] = (P.t[0] + P.t[1]) / 2;
     const c3 = apply3(R, cl), c2 = P2(c3), ext = P.r + 4;
     if (Math.abs(dot(A, w)) > 0.995) {
-      cen.push({t: 'c', a: [c2[0] - ext, c2[1]], b: [c2[0] + ext, c2[1]], p3: null, src: `k${ci}`});
-      cen.push({t: 'c', a: [c2[0], c2[1] - ext], b: [c2[0], c2[1] + ext], p3: null, src: `k${ci}`});
+      cen.push({t: 'c', a: [c2[0] - ext, c2[1]], b: [c2[0] + ext, c2[1]], p3: null, r: P.r, src: `k${ci}`});
+      cen.push({t: 'c', a: [c2[0], c2[1] - ext], b: [c2[0], c2[1] + ext], p3: null, r: P.r, src: `k${ci}`});
     } else {
       const h = (P.t[1] - P.t[0]) / 2 + 4;
-      cen.push({t: 'c', a: P2(add(c3, mul(A, -h))), b: P2(add(c3, mul(A, h))), p3: null, src: `k${ci}`});
+      cen.push({t: 'c', a: P2(add(c3, mul(A, -h))), b: P2(add(c3, mul(A, h))), p3: null, r: P.r, src: `k${ci}`});
     }
   });
 
@@ -135,6 +135,14 @@ export function projectAll(prep, R = I3) {
   return {front: projectView(prep, R, 'front'), top: projectView(prep, R, 'top'), side: projectView(prep, R, 'side'), bbox: bboxWorld(prep, R)};
 }
 
+// Hình chiếu đứng phải nói lên hình dạng đặc trưng của vật (chữ L, chữ U, mặt vát…): đo phần hình bao khác với hình chữ nhật, từ 0 đến 1.
+function hinhBaoKhuyet(prep, R, n = 22, m = 14) {
+  const {min, max} = bboxWorld(prep, R), at = (k, i, c) => min[k] + (max[k] - min[k]) * ((i + 0.5) / c);
+  let dac = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) if (insideLocal(prep.S, applyT(R, [at(0, i, n), at(1, j, n), at(2, k, m)]))) { dac++; break; }
+  return Math.round((1 - dac / (n * n)) * 50) / 50;
+}
+
 export function frontScore(prep, R) {
   const L = projectView(prep, R, 'front');
   let v = 0, h = 0;
@@ -142,5 +150,6 @@ export function frontScore(prep, R) {
     const d = Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]);
     if (l.t === 'v') v += d; else if (l.t === 'h') h += d;
   }
-  return {v, h, score: v - 1.5 * h};
+  const kh = hinhBaoKhuyet(prep, R);
+  return {v, h, kh, score: v - 1.5 * h + 600 * kh};
 }

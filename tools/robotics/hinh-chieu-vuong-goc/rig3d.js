@@ -100,7 +100,7 @@ export function cadMesh(solid, mat) {
 export function buildProjectionRig(LM = (c, px, o) => lineMat(c, px, o)) {
   const {S, YB, CY, ZB, XR} = BOXG;
   const rig = new THREE.Group(); rig.scale.setScalar(0.001);
-  const standM = MAT.satin('#d9dde3');
+  const standM = MAT.satin('#d9dde3').clone();
   const post = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, YB - 4, 24), standM);
   post.position.set(0, (YB - 4) / 2, 0); post.castShadow = true;
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(60, 64, 6, 48), standM);
@@ -177,7 +177,9 @@ export function buildProjectionRig(LM = (c, px, o) => lineMat(c, px, o)) {
   plate.position.set(0, -50 - 1.5, 0); plate.userData.part = 'plate'; plate.receiveShadow = true; plate.visible = false; obj.add(plate);
   const ghost = new THREE.Mesh(voxGeo, new THREE.MeshStandardMaterial({color: '#22c55e', transparent: true, opacity: 0.35, depthWrite: false}));
   ghost.visible = false; obj.add(ghost);
-  const applyUnfold = (deg) => { const r = deg * D2R; H2.rotation.x = r; H3.rotation.y = r; };
+  const applyUnfold = (deg) => { const r = deg * D2R; H2.rotation.x = r; H3.rotation.y = r;
+    const o = Math.max(0, 1 - deg / 60); standM.transparent = o < 1; standM.opacity = o; post.visible = foot.visible = o > 0.02; // chân đỡ mờ đi, không che P₂ khi trải phẳng
+  };
 
   return {
     rig, P1, H2, P2, H3, P3, mP1, mP2, mP3, matP, drawMats,

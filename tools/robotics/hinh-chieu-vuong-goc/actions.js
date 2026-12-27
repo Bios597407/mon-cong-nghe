@@ -51,7 +51,7 @@ export function createActions(ctx) {
       S.reveal = {front: 1, top: 1, side: 1}; S.rays = false; S.xray = 0; S.dims = false; S.guides = true; S.unfoldGoal = 0; scene.setView('build');
       if (!VK.some((v) => sheet.multiDrawing[v]?.length)) ctx.io.loadReconPreset('chu-l'); else ctx.io.runReconstruct(false);
     } else if (st.id === 'daocat') {
-      S.reveal = {front: 1, top: 1, side: 1}; S.rays = false; S.xray = 0; S.dims = true; S.guides = false; S.unfoldGoal = 0;
+      S.reveal = {front: 1, top: 1, side: 1}; S.rays = false; S.xray = 0; S.dims = false; S.guides = false; S.unfoldGoal = 0;
       scene.setCAD(CAD_BY_ID[S.cadId], prepOf(S.cadId), S.R); ctx.lq.computeCAD(); scene.setView('hero'); ctx.sc.refreshSection();
     } else if (st.id === 'in3d') {
       S.reveal = {front: 1, top: 1, side: 1}; S.rays = false; S.xray = 0.8; S.dims = false; S.guides = false; S.unfoldGoal = 0;

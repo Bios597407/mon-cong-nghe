@@ -69,7 +69,7 @@ export function createSelfTest(ctx) {
 
       ctx.enter(stepIdx('nhap3d')); const stlBytes = exportBinarySTL(scene.obj);
       await ctx.io.handleFile3D({name: 'test_gia_chu_l.stl', arrayBuffer: async () => stlBytes});
-      ok(S.custom3D && S.views.front.length > 10 && S.views.side.length > 5, 'nhập STL → 3 hình chiếu'); S.custom3D = null;
+      ok(S.custom3D && S.views.front.length > 10 && S.views.side.length > 5, 'nhập STL → 3 hình chiếu'); ok(!S.views.front.some((l) => l.t === 'v' && Math.abs(l.a[1] + 11) < 0.5 && Math.abs(l.b[1] + 11) < 0.5 && Math.min(l.a[0], l.b[0]) < -20) && S.views.side.some((l) => l.t === 'h' && Math.abs(l.a[1] + 11) < 0.5 && Math.abs(l.b[1] + 11) < 0.5), 'STL nhiều khối áp nhau: không có nét nối giả'); ok(S.custom3D?.dims.join('×') === '90×70×60' || S.custom3D?.dims.join('×') === '90×60×70', `STL xuất ra đọc lại đúng cỡ vật: ${S.custom3D?.dims.join('×')} mm`); S.custom3D = null;
 
       ctx.enter(stepIdx('suyluan')); ctx.io.loadReconPreset('ambig'); ok(S.recon.res?.status === 'ambiguous', 'suy luận phát hiện đa nghiệm');
       ctx.io.loadReconPreset('conflict'); ok(S.recon.res?.status === 'conflict_dim', 'suy luận bắt mâu thuẫn kích thước');

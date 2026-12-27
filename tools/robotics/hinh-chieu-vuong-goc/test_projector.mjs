@@ -7,6 +7,9 @@ import {analyze, compareUnits, toUnits} from './voxel.js';
 import {reconstructFromViews} from './reconstruct.js';
 import {renderWorksheetSVG, makeQRSvg, encodeCells, decodeCells} from './teacher.js';
 import {CAD, CHALLENGES, SAMPLES} from './models.js';
+import {computeSectionResult} from './section.js';
+import {makeWorldPt} from './section_math.js';
+import {insideLocal} from './projector.js';
 import {runProjectorMechanical3DAudit} from './audit_mech_proj.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -87,6 +90,26 @@ const P = Object.fromEntries(CAD.map((m) => [m.id, prepare(m.solid)]));
   }
   const html = fs.readFileSync(path.join(REPO, 'cong-nghe', 'hinh-chieu-vuong-goc', 'index.html'), 'utf8');
   ok(html.includes('<!--BG-TOKENS:start-->') && html.includes('<!--BG-STD:start-->') && html.includes('vlTabs') && html.includes('vl-tools') && html.includes('helpBtn') && html.includes('1188') && html.includes('840'), 'Gói HTML xuất bản đủ chuẩn MASTER.md, shell_blocks & 1188×840');
+}
+for (const m of CAD) { // Hướng chiếu chính: tư thế thiết kế (thấy dạng chữ L, bậc và rãnh, mặt vát và chữ U) phải đạt điểm cao nhất
+  const s0 = frontScore(P[m.id], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]).score, mx = Math.max(...allOrientations().map((R) => frontScore(P[m.id], R).score));
+  ok(mx <= s0 + 1, `Hướng chiếu chính ${m.id}: tư thế thiết kế ${Math.round(s0)} điểm, cao nhất ${Math.round(mx)}`);
+}
+{ // Hình cắt: nét liền đậm của mặt cắt chỉ được nằm ở ranh giới giữa vật liệu và khoảng trống, không được chạy giữa khối đặc.
+  const I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (const m of CAD) for (const [k, ax] of [['front', 2], ['top', 1], ['side', 0]]) {
+    const prep = P[m.id], V = projectAll(prep), lo = V.bbox.min[ax], hi = V.bbox.max[ax]; let thua = 0, tong = 0;
+    for (const f of [0.13, 0.3, 0.5, 0.71, 0.88]) {
+      const pos = lo + (hi - lo) * f;
+      const r = computeSectionResult({prep, R: I, baseViews: V, bbox: V.bbox, planeKey: k, pos, mode: 'only'}), w = k === 'side' ? -pos : pos;
+      for (const l of r.views[k]) {
+        const dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1], d = Math.hypot(dx, dy); if (d < 0.2) continue; tong++;
+        const u = (l.a[0] + l.b[0]) / 2, v = (l.a[1] + l.b[1]) / 2, nx = -dy / d, ny = dx / d;
+        if (insideLocal(prep.S, makeWorldPt(k, u + nx * 0.2, v + ny * 0.2, w)) && insideLocal(prep.S, makeWorldPt(k, u - nx * 0.2, v - ny * 0.2, w))) thua++;
+      }
+    }
+    ok(tong > 20 && thua === 0, `Hình cắt ${m.id} · ${k}: ${tong} đoạn bao, ${thua} đoạn thừa giữa khối đặc`);
+  }
 }
 console.log(fail ? `\n${fail} KIỂM THỬ HỎNG` : '\nTẤT CẢ KIỂM THỬ ĐẠT');
 process.exit(fail ? 1 : 0);

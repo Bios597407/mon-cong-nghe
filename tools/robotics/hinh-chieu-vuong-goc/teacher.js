@@ -60,7 +60,7 @@ export function renderWorksheetSVG({A, title, school, cls, taskType, missView, i
   const L = bb.max[0] - bb.min[0], H = bb.max[1] - bb.min[1], W = bb.max[2] - bb.min[2];
   const g = 22;
   let s = 1;
-  if ((L + W) * 1.5 + g <= 228 && (H + W) * 1.5 + g <= 142) s = 1.5;
+  if ((L + W) * 2 + g <= 228 && (H + W) * 2 + g <= 142) s = 2; // dãy tỉ lệ TCVN 7286-1: 2:1, 1:1, 1:2
   else if ((L + W) + g > 236 || (H + W) + g > 148) s = 0.5;
   const cw = (L + W) * s + g, ch = (H + W) * s + g;
   const fx0 = 26 + (240 - cw) / 2, fy0 = 18 + (146 - ch) / 2;
@@ -122,7 +122,7 @@ export function renderWorksheetSVG({A, title, school, cls, taskType, missView, i
   body += txt(kx + 12, ky + 112, `${school || 'Trường THPT ........................'} · Lớp: ${cls || '10...'}`);
   body += txt(kx + 348, ky + 28, `Tỉ lệ ${s >= 1 ? `${s}:1` : `1:${1 / s}`}`);
   body += txt(kx + 348, ky + 70, 'Góc chiếu thứ 1 (TCVN)');
-  body += txt(kx + 348, ky + 112, isAnswer ? `${A.cells.length} khối · Ø20 mm/ô` : 'Điểm: ......... / 10');
+  body += txt(kx + 348, ky + 112, isAnswer ? `${A.cells.length} khối · ô lưới 20 mm` : 'Điểm: ......... / 10');
 
   if (qrSvg) {
     body += `<g transform="translate(96, 704)">${qrSvg.replace(/width="[^"]+" height="[^"]+"/, 'width="100" height="100"')}<text x="112" y="44" font-size="12" font-weight="600" font-family="Be Vietnam Pro,Arial,sans-serif" fill="#111">Quét QR để xem &amp; xoay</text><text x="112" y="64" font-size="11.6" font-family="Be Vietnam Pro,Arial,sans-serif" fill="#444">vật thể 3D trên điện thoại</text></g>`;

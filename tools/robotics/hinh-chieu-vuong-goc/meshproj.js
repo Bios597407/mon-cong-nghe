@@ -3,6 +3,7 @@
 // một mặt quay đi) tính riêng cho từng hướng chiếu. Nét khuất: dò từng điểm mẫu theo tia về phía người nhìn qua lưới
 // ô chia tam giác trên mặt phẳng hình chiếu; gặp tam giác nằm trước thì điểm đó bị che.
 import {VIEW, I3, apply3, matKey} from './projector.js';
+import {boNetNoi} from './mesh_seam.js';
 
 const FEATURE_COS = Math.cos((25 * Math.PI) / 180);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -28,7 +29,9 @@ export function prepareMesh(geo) {
     let r = em.get(k); if (!r) { r = {i: Math.min(i, j), j: Math.max(i, j), f: []}; em.set(k, r); } r.f.push(f);
   }
   const edges = [];
+  let kin = true; // lưới kín: cạnh nào cũng có số mặt kề chẵn
   for (const r of em.values()) {
+    if (r.f.length % 2) kin = false;
     const n1 = [N[r.f[0] * 3], N[r.f[0] * 3 + 1], N[r.f[0] * 3 + 2]];
     if (r.f.length !== 2) { edges.push({i: r.i, j: r.j, feat: true, n1, n2: n1}); continue; }
     const n2 = [N[r.f[1] * 3], N[r.f[1] * 3 + 1], N[r.f[1] * 3 + 2]];
@@ -39,7 +42,7 @@ export function prepareMesh(geo) {
   let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
   for (let v = 0; v < P.length; v += 3) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], P[v + a]); mx[a] = Math.max(mx[a], P[v + a]); }
   const diag = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]);
-  return {kind: 'mesh', P, T, N, nT, edges, bbox: {min: mn, max: mx}, diag, cache: new Map()};
+  return {kind: 'mesh', P, T, N, nT, edges: boNetNoi(edges, P, T, diag, kin), bbox: {min: mn, max: mx}, diag, cache: new Map()};
 }
 
 export function meshFeatureEdges(M) {

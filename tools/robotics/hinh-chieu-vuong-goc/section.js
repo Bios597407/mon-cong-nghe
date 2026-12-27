@@ -13,6 +13,19 @@ const applyT = (M, p) => [
   M[0][2] * p[0] + M[1][2] * p[1] + M[2][2] * p[2],
 ];
 
+function tamConThay(c, lines) {
+  const r = (c.r || 0) + 0.4, dx = c.b[0] - c.a[0], dy = c.b[1] - c.a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const m = [(c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2], tron = Math.abs(L - 2 * (c.r + 4)) < 0.01;
+  return lines.some((l) => {
+    if (l.t !== 'v') return false;
+    const p = [(l.a[0] + l.b[0]) / 2 - m[0], (l.a[1] + l.b[1]) / 2 - m[1]], d = Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]);
+    if (d < 0.2) return false;
+    if (tron && Math.abs(Math.hypot(...p) - c.r) < 0.4) return true;
+    const doc = Math.abs((l.b[0] - l.a[0]) * uy - (l.b[1] - l.a[1]) * ux) / d < 0.05, cach = Math.abs(p[0] * uy - p[1] * ux);
+    return doc && cach <= r && cach > 0.5 && Math.abs(p[0] * ux + p[1] * uy) < L / 2 - 4;
+  });
+}
+
 export function computeSectionResult({prep, R, voxAnalysis, baseViews, bbox, planeKey, pos, mode = 'full', showHiddenAfter = false}) {
   const def = CUT_DEF[planeKey];
   const ax = def.axis, keepSign = def.keepSign;
@@ -42,8 +55,7 @@ export function computeSectionResult({prep, R, voxAnalysis, baseViews, bbox, pla
 
     const sourceLines = baseViews[planeKey] || [];
     for (const l of sourceLines) {
-      if (l.t === 'c') { targetLines.push(l); continue; }
-      if (!l.p3) continue;
+      if (!l.p3) continue; // đường tâm xét sau cùng, khi đã biết lỗ nào còn thấy
       const [a3, b3] = l.p3;
       const ka = (a3[ax] - pos) * keepSign, kb = (b3[ax] - pos) * keepSign;
       if (ka < -0.05 && kb < -0.05) continue;
@@ -80,10 +92,13 @@ export function computeSectionResult({prep, R, voxAnalysis, baseViews, bbox, pla
     }
   }
 
+  // Đường tâm chỉ vẽ cho lỗ còn nhìn thấy trên hình cắt (có đường tròn hoặc đường sinh của lỗ), không để đường tâm lơ lửng.
+  for (const l of baseViews[planeKey] || []) if (l.t === 'c' && tamConThay(l, targetLines)) targetLines.push(l);
+
   let cutMark = null;
   if (planeKey === 'front') cutMark = {view: 'top', code: 'A', a: [bbox.min[0] - 14, pos], b: [bbox.max[0] + 14, pos], arrowDir: [0, 1]}; // mũi tên hướng LÊN (về phía phần giữ lại phía sau)
-  else if (planeKey === 'top') cutMark = {view: 'front', code: 'B', a: [bbox.min[0] - 20, pos], b: [bbox.max[0] + 14, pos], arrowDir: [0, -1]};
-  else cutMark = {view: 'front', code: 'C', a: [pos, bbox.min[1] - 3], b: [pos, bbox.max[1] - 2], arrowDir: [1, 0]};
+  else if (planeKey === 'top') cutMark = {view: 'front', code: 'B', a: [bbox.min[0] - 9, pos], b: [bbox.max[0] + 9, pos], arrowDir: [0, -1]};
+  else cutMark = {view: 'front', code: 'C', a: [pos, bbox.min[1] - 5], b: [pos, bbox.max[1] + 5], arrowDir: [1, 0]};
 
   const views = {...baseViews, [planeKey]: targetLines};
   return {

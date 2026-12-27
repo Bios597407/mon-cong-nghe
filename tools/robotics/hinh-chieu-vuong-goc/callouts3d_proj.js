@@ -39,7 +39,7 @@ function layoutCol(arr, topY, botY) {
 
 const CAD_PINS = {
   'gia-chu-l': [
-    {pos: [-31, 18, 0], side: 'L', col: '#0f172a', title: 'Thành đứng · Lỗ Ø18', sub: 'Xuyên thành (nét đứt đứng)'},
+    {pos: [-31, 18, 0], side: 'L', col: '#0f172a', title: 'Thành đứng · Lỗ Ø18', sub: 'Xuyên thành (khuất trên P₁)'},
     {pos: [16, -23, 0], side: 'R', col: '#0f172a', title: 'Đế ngang · Lỗ Ø20', sub: 'Xuyên đế (tròn trên P₂)'},
   ],
   'goi-do': [
@@ -68,7 +68,7 @@ function buildItems(S, scene, stepId) {
     if (st3?.nozzle) items.push({pos: [st3.nozzle[0], st3.nozzle[1] + 16, st3.nozzle[2]], side: 'R', col: '#d97706', title: 'Đầu phun đồng 0,4 mm', sub: `Đắp lớp ${st3.layerIdx + 1}/${S.slicer.data.layerCount}`});
   } else if (stepId === 'phoi') {
     items.push({pos: [0, 22, 0], side: 'R', col: '#334155', title: 'Phôi thép C45', sub: `${S.mach.ops.length} nguyên công cắt gọt`});
-  } else if (scene.mode === 'cad' && CAD_PINS[S.cadId] && !['xuong', 'thuthach', 'suyluan', 'taode'].includes(stepId)) {
+  } else if (S.unfold < 45 && scene.mode === 'cad' && CAD_PINS[S.cadId] && !['xuong', 'thuthach', 'suyluan', 'taode'].includes(stepId)) {
     for (const it of CAD_PINS[S.cadId]) items.push({...it, pos: apply3(S.R, it.pos)});
   }
   return items;
