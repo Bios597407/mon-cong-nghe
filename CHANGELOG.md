@@ -2,6 +2,21 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-28] — Dây chuyền tự động: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-46`, nhánh thử)
+
+### Added
+- **Phim hướng dẫn bài Sản xuất cơ khí tự động** (8 phút, 27 MB) nằm ngay trong bài: 6 bước, 5 trạm, công cụ lên lớp, Lớp học AR; thêm nút ở trang thư viện.
+
+### Fixed
+- **Tôi cao tần:** có vòng phun nước ngay sau cuộn nung, chi tiết nguội nhanh.
+- **Máy CNC:** dao phay đi đúng đường rãnh then, lỗ, hốc; cửa chỉ đóng khi tay robot đã rút ra.
+- **Nút pha, sơ đồ và tiêu đề 3D** dùng chung một mốc, đổi pha cùng lúc với chuyển động.
+- **Nhà máy thông minh:** chạy thử ảo thì chỉ bản sao số chạy, máy thật đứng yên; số đo rung, nhiệt khớp vạch ngưỡng.
+- **Rèm quang:** robot dừng có chốt, người ra rồi vẫn đứng cho tới khi bấm Đặt lại; tay robot không vươn qua rèm.
+- **Kéo tay:** êm hơn; trừ trạm cam, kéo quá đầu hoặc cuối chu trình thì dừng, không nhảy vòng.
+- **Bài Vật liệu cơ khí trên điện thoại:** máy quay tự lùi ra, thấy trọn cảnh 3D.
+- **Mọi bài:** bỏ thẻ "Hết bài" tự bật, thẻ này che nút điều khiển ở bước cuối.
+
 ## [2026-12-28] — Gia công cơ khí: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-45`, nhánh thử)
 
 ### Added

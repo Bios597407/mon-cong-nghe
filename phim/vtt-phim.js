@@ -20,6 +20,11 @@
       [118.6, 'Đúc khuôn cát', 3], [136.4, 'Rèn tự do và rèn khuôn', 3], [153.6, 'Hàn năm kiểu mối', 3], [183.2, 'Mặt bích, gá lần 1', 4], [211.53, 'Mặt bích, đảo đầu và khoan lỗ', 5],
       [246.27, 'Bốn lỗi phế phẩm', 6], [276.13, 'Câu hỏi kỹ sư và phiếu A4', 6], [291.37, 'Soi máy 3D và hồ sơ chi tiết', 0], [312.07, 'Công cụ khi lên lớp', 0], [338.03, 'Màn hình giáo viên', 0],
       [357.43, 'Lớp học AR: bật camera', 0], [377.1, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [398.07, 'Lớp học AR: tự tay tiện và khoan', 0], [415.23, 'Lớp học AR: mặt bích và que hàn', 0], [432.07, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [457.03, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
+    'day-chuyen-tu-dong': {ten: 'Sản xuất cơ khí tự động', dai: 460.5, mb: 27, v: 1, chuong: [
+      [0, 'Mở đầu', 0], [20, 'Tuyến sản xuất năm giai đoạn', 1], [47.5, 'Loại phế phẩm và sơ đồ sản xuất', 1], [70.2, 'Cam phẳng và cam trụ', 2], [106.6, 'Robot, máy CNC và xe AGV', 3],
+      [139.6, 'Tự động cứng hay tự động mềm', 4], [169.77, 'Nhà máy thông minh', 5], [209.97, 'An toàn khi làm việc với robot', 6], [239.77, 'Bảng chỉnh, câu hỏi kỹ sư và phiếu A4', 6],
+      [256.3, 'Nút Sự cố đố lớp', 0], [268.27, 'Soi máy 3D và hồ sơ chi tiết', 0], [287.97, 'Công cụ khi lên lớp', 0], [313.53, 'Màn hình giáo viên', 0],
+      [333, 'Lớp học AR: bật camera', 0], [352.3, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [373.77, 'Lớp học AR: quay cam và chạy robot bằng tay', 0], [390.33, 'Lớp học AR: thử rèm quang an toàn', 0], [404.97, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [430.4, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
   };
   const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;
