@@ -173,7 +173,7 @@ function loop(ts) {
     const speed = S.spark ? S.rpm : S.rpm * Math.max(0, S.coast / 12);
     S.psi = mod(S.psi + speed * 6 * dt, 720);
     if (!S.spark) {
-      S.coast = Math.max(0, S.coast - dt * 1.4);
+      S.coast = Math.max(0, S.coast - dt * 2);
       if (S.coast <= 0) { S.stalled = true; S.play = false; renderGuide(); }
     }
   }
