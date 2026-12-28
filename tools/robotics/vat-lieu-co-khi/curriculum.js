@@ -10,7 +10,7 @@ export const STEPS = [
   {id: 'phan_loai_keo', badge: '1', label: 'Phân loại & Kéo σ–ε', station: 'tensile', matId: 'gang_xam', compareId: 'thep_c45', twin: true, pin: ['thep_c45'], tab: 'curve',
     doNow: 'Nắm kéo dầm máy 3D đi lên (hoặc bấm ▶ Chạy thử) xem Gang đứt giòn ở 0,6% cạnh Thép C45 thắt cổ; mở Tab "🌳 Cây SGK" xem đủ 12 mẫu!',
     title: 'Bài 3 & 4: Phân loại 3 nhóm (Hình 3.2 tr.19) & Đấu đôi Gang vs Thép',
-    body: 'Gang (%C = 2,14÷4,3%) đứt giòn phẳng xám (bền kéo 180 MPa nhưng bền nén 680 MPa); Thép C45 (%C < 2,14%) giãn dẻo thắt cổ đạt 610 MPa.',
+    body: 'Gang (%C = 2,14÷4,3%) đứt giòn phẳng xám (bền kéo 180 MPa nhưng bền nén 680 MPa); Thép C45 (%C < 2,14%) giãn dài, đạt đỉnh bền kéo 610 MPa, sau đỉnh mới thắt cổ rồi đứt.',
     coach: 'Kéo dầm máy đi lên hoặc bấm ▶ Chạy thử!',
     ask: {q: 'Theo Hình 3.2 SGK trang 19, vật liệu cơ khí được chia thành mấy nhóm chính?', o: ['2 nhóm', '3 nhóm: Vật liệu kim loại & hợp kim, Vật liệu phi kim loại, Vật liệu mới', '4 nhóm'], a: 1, e: 'Hình 3.2 SGK tr.19 chia vật liệu cơ khí thành 3 nhóm chính.'}},
   {id: 'ren_do_cung', badge: '2', label: 'Búa rèn & Đồng–Nhôm', station: 'forge', matId: 'gang_xam', compareId: 'hop_kim_dong', twin: true, pin: ['hop_kim_nhom'], tab: 'micro',
@@ -26,7 +26,7 @@ export const STEPS = [
     coach: 'Bấm vào tấm mẫu hoặc Giá đỡ chữ V để xem chi tiết!',
     ask: {q: 'Nhóm vật liệu nào sau đây thuộc "Kim loại và hợp kim màu" theo Hình 4.2 SGK trang 21?', o: ['Gang và thép carbon', 'Nhôm, đồng, nickel và hợp kim của chúng', 'Nhựa nhiệt rắn'], a: 1, e: 'Hình 4.2 SGK tr.21: Sắt & hợp kim sắt (gang, thép) tách biệt với Kim loại & hợp kim màu (Al, Cu, Ni...).'}},
   {id: 'phi_kim_52', badge: '4', label: 'Nhựa dẻo · Rắn · Cao su', station: 'cast', matId: 'nhua_nhiet_deo', compareId: 'nhua_nhiet_ran', twin: true, pin: ['cao_su'], tab: 'tree',
-    doNow: 'Nghiêng gáo rót ở 235 °C: Nhựa nhiệt dẻo chảy mềm tái chế 94% vs Nhựa nhiệt rắn hóa than; thử nạp Cao su sang Trạm 1 kéo giãn 750%!',
+    doNow: 'Nghiêng gáo rót ở 235 °C: Nhựa nhiệt dẻo chảy mềm, điền khuôn 94%; Nhựa nhiệt rắn vẫn cứng, nung quá 320 °C thì hóa than; thử nạp Cao su sang Trạm 1 kéo giãn 750%!',
     title: 'Bài 5 (Hình 5.2 tr.25–28): Nhựa nhiệt dẻo, Nhựa nhiệt rắn & Cao su',
     body: 'Nhựa nhiệt dẻo chảy mềm đúc lại được; Nhựa nhiệt rắn đóng rắn vĩnh viễn (không nóng chảy lại, đập giòn vỡ); Cao su đàn hồi giãn 700–800% đập không vỡ.',
     coach: 'Kéo nghiêng gáo rót sang phải/xuống để rót khuôn!',
@@ -48,7 +48,7 @@ export const STEPS = [
 export function openPrintWorksheet() {
   const w = window.open('', '_blank', 'width=900,height=960');
   if (!w) return false;
-  const rows = MATERIALS.map((m) => `<tr><td><b>${m.name}</b><br><small>${m.formula}</small></td><td>${m.rho}</td><td>${m.sigmaU} / ${m.sigmaComp}</td><td>${m.hardness}</td><td>${m.Tmelt ? m.Tmelt + '°C' : 'P.hủy ~' + m.Tdecomp + '°C'}</td><td>${m.uses}</td></tr>`).join('');
+  const rows = MATERIALS.map((m) => `<tr><td><b>${m.name}</b><br><small>${m.formula}</small></td><td>${m.rho}</td><td>${m.sigmaU} / ${m.sigmaComp}</td><td>${m.hardness}</td><td>${m.isFgm ? 'Mặt gốm chịu ~2000°C' : m.Tmelt ? m.Tmelt + '°C' : 'P.hủy ~' + m.Tdecomp + '°C'}</td><td>${m.uses}</td></tr>`).join('');
   w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phiếu Thực Hành Công Nghệ 11 · Chương II</title>
   <style>body{font-family:'Be Vietnam Pro',Arial,sans-serif;margin:22px;color:#16181d}h1{font-size:18px;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:11.5px}th,td{border:1px solid #334155;padding:5px 6px;text-align:left}th{background:#f1f5f9}@media print{.np{display:none}}</style></head>
   <body><button class="np" onclick="window.print()" style="padding:8px 16px;font-weight:700;margin-bottom:10px">🖨️ In Phiếu A4 / Lưu PDF</button>
@@ -73,7 +73,7 @@ export function runSelfCheck() {
     ['Đủ 12 vật liệu chuẩn 2 bộ SGK (có Đồng, Nano CNT, tách Nhựa dẻo/Rắn/Cao su)', MATERIALS.length === 12 && !!BY_ID.hop_kim_dong && !!BY_ID.nano_cnt && !!BY_ID.cao_su],
     ['Đủ 6 chặng sư phạm đều có câu hỏi ask & 8 bài toán Kỹ sư', STEPS.length === 6 && STEPS.every((s) => !!s.ask) && CHALLENGES.length === 8],
     ['Khóa kín 100% không lộ tên mẫu trên mọi tab khi đang Giám định Mù', leakFree && checkMysteryGuess(mc, mc.secretId).ok],
-    ['Nhựa dẻo tái chế 94%, Nhựa rắn & Cao su không nóng chảy lại, Nitinol bật thẳng >55°C', castState(BY_ID.nhua_nhiet_deo, 1, 210).recyclable && !castState(BY_ID.nhua_nhiet_ran, 1, 210).recyclable && smartBendState(BY_ID.nitinol, 0.8, 76).recovered],
+    ['Nhựa dẻo tái chế được, Nhựa rắn & Cao su không nóng chảy lại, Nitinol bật thẳng >55°C', castState(BY_ID.nhua_nhiet_deo, 1, 210).recyclable && !castState(BY_ID.nhua_nhiet_ran, 1, 210).recyclable && smartBendState(BY_ID.nitinol, 0.8, 76).recovered],
     ['Đấu đôi 3D buildLab() chạy mượt 12×5 không lỗi', MATERIALS.every((m) => { lab.update({matId: m.id, compareId: 'thep_c45', twin: true, station: 'tensile', prog: 0.5, tempC: 76}, 1.0); return anchorOf('tensile', m.id, true).length === 3; })],
   ];
   return {pass: checks.filter(([, ok]) => ok).length, total: checks.length, checks};

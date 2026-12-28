@@ -1,6 +1,6 @@
 // Mốc Pha Vật Lí, Hồ sơ Kỹ thuật 3D Inspector, Dự đoán 3 pha, Thử thách Kỹ sư & Tình huống Sự cố (SGK CN11 Chương II).
 export const STATION_PHASES = {
-  tensile: [[0.03, '1·Đàn hồi'], [0.18, '2·Chảy dẻo σch'], [0.52, '3·Đỉnh bền σb'], [0.85, '4·Thắt cổ / Đứt']],
+  tensile: [[0.008, '1·Đàn hồi'], [0.18, '2·Chảy dẻo σch'], [0.52, '3·Đỉnh bền σb'], [0.85, '4·Thắt cổ / Đứt']],
   forge: [[0.05, '1·Đặt phôi đe'], [0.30, '2·Nhát đập đầu'], [0.60, '3·Biến dạng / Vỡ'], [0.92, '4·Kiểm tra độ dẹt']],
   cast: [[0.08, '1·Nghiêng gáo'], [0.42, '2·Rót thẳng đứng'], [0.78, '3·Điền lòng khuôn'], [0.96, '4·Đông đặc / Co']],
   corrode: [[0.05, '0h·Ban đầu'], [0.35, '250h·Ố bề mặt'], [0.70, '500h·Ăn mòn'], [0.98, '720h·Kết luận']],
@@ -13,7 +13,7 @@ export const PART_INFO = {
   bua_ren: {title: 'Đầu búa máy & Dầm dẫn hướng rèn', ref: 'Bài 4 tr.24 & Bài 5 tr.28', desc: 'Đập cùng lực xuống đầu mẫu: mẫu dẹt nhiều là tính dẻo/biến dạng cao; mẫu nứt vỡ vụn là tính giòn lớn (cấm rèn!).'},
   de_ren: {title: 'Đe thép chịu xung lực rèn dập', ref: 'Bài 4 · tr.22, 24', desc: 'Đỡ phôi trên mặt bàn chuẩn; nghe tiếng vang thanh (thép/đồng/nhôm), tiếng cộc đục (gang/nhựa rắn) hay tiếng bộp êm (cao su).'},
   gao_rot: {title: 'Gáo rót kim loại lỏng / Phễu ép nhựa', ref: 'Bài 4 tr.22 & Bài 5 tr.26–27', desc: 'Nghiêng quanh miệng vòi để dòng lỏng rơi thẳng đứng theo trọng lực vào cốc rót; thử khả năng đúc & tái chế nhiệt.'},
-  khuon_cat: {title: 'Hòm khuôn cát cắt bổ (Cốc rót – Đậu hơi)', ref: 'Tính công nghệ đúc tr.19, 22', desc: 'Quan sát độ điền đầy hốc mỏng (Gang 96% sắc nét vs Thép 42% dễ lõm co) và đối chứng Nhựa dẻo chảy lại vs Nhựa rắn hóa than.'},
+  khuon_cat: {title: 'Hòm khuôn cát cắt bổ (Cốc rót – Đậu hơi)', ref: 'Tính công nghệ đúc tr.19, 22', desc: 'Quan sát độ điền đầy hốc mỏng (Gang 96% sắc nét vs Thép 42% dễ lõm co) và đối chứng Nhựa dẻo chảy lại với Nhựa rắn không chảy lại.'},
   voi_muoi: {title: 'Vòi phun mù muối / hơi acid', ref: 'Bài 4 tr.21–22 & Bài 5 tr.26', desc: 'Phun sương dung dịch NaCl/acid gia tốc tới 720 giờ để kiểm tra tính chất hóa học (chống oxi hóa và ăn mòn).'},
   gia_chu_v: {title: 'Giá đỡ chữ V cách điện buồng muối', ref: 'Tiêu chuẩn thử ăn mòn', desc: 'Đỡ tấm mẫu nghiêng chuẩn trong buồng kín không gây ăn mòn điện hóa tiếp xúc.'},
   coc_nitinol: {title: 'Cốc thủy tinh đun nước thử Nitinol', ref: 'Bài 6 · Hình 6.5 SGK tr.32', desc: 'Thí nghiệm gốc SGK: dây Nitinol uốn cong trong nước lạnh tự duỗi thẳng về hình ban đầu khi đun nước nóng vượt 55 °C!'},
@@ -24,7 +24,7 @@ export const PART_INFO = {
 export const PREDICTIONS = {
   tensile: {prompt: 'DỰ ĐOÁN 3 PHA: Khi kéo Đấu đôi 3D giữa Gang xám (%C > 2,14%) và Thép C45 (%C < 2,14%), hiện tượng nào đúng?',
     setup: {matId: 'gang_xam', compareId: 'thep_c45', twin: true, tempC: 25},
-    options: ['Gang xám nhiều carbon hơn nên dẻo dai hơn Thép C45', 'Gang xám đứt giòn ngay ở ~0,6% không thắt cổ; Thép C45 giãn dẻo thắt cổ chai tới 610 MPa mới đứt', 'Cả hai giãn 700% như cao su'],
+    options: ['Gang xám nhiều carbon hơn nên dẻo dai hơn Thép C45', 'Gang xám đứt giòn ngay ở ~0,6% không thắt cổ; Thép C45 giãn dài, đạt đỉnh 610 MPa rồi thắt cổ chai và đứt', 'Cả hai giãn 700% như cao su'],
     ans: 1, conclusion: 'Kiểm chứng Đấu đôi 3D: Mẫu Gang bên trái đứt phựt ngay đầu hành trình (giữ nguyên mặt gãy phẳng xám), còn Thép C45 bên phải giãn dẻo thắt cổ chai!'},
   forge: {prompt: 'DỰ ĐOÁN BÚA RÈN (SGK tr.24, 28): Đập búa cùng lực lên Nhựa nhiệt rắn (Bakelite) và Cao su đàn hồi?',
     setup: {matId: 'nhua_nhiet_ran', compareId: 'cao_su', twin: true, tempC: 25},
@@ -33,7 +33,7 @@ export const PREDICTIONS = {
   cast: {prompt: 'DỰ ĐOÁN TÁI CHẾ NHIỆT (SGK tr.26–27): Nung lại phế phẩm Nhựa nhiệt dẻo (PA/PP) cạnh Nhựa nhiệt rắn (Epoxy) ở 235 °C?',
     setup: {matId: 'nhua_nhiet_deo', compareId: 'nhua_nhiet_ran', twin: true, tempC: 235},
     options: ['Cả hai chảy lỏng giống nhau để đúc lại', 'Nhựa nhiệt dẻo chảy mềm điền khuôn tái chế được; Nhựa nhiệt rắn đóng rắn vĩnh viễn không chảy lại!', 'Nhựa nhiệt rắn chảy nhanh hơn nhựa nhiệt dẻo'],
-    ans: 1, conclusion: 'Kiểm chứng 3D (SGK tr.26–27): Nhựa nhiệt dẻo chảy vào lòng khuôn (94%), còn Nhựa nhiệt rắn không thể nóng chảy tái sinh mà hóa than đen khi quá nhiệt!'},
+    ans: 1, conclusion: 'Kiểm chứng 3D (SGK tr.26–27): Nhựa nhiệt dẻo chảy vào lòng khuôn (94%), còn Nhựa nhiệt rắn vẫn cứng, không nóng chảy tái sinh; nung quá khoảng 320 °C thì hóa than đen!'},
   corrode: {prompt: 'DỰ ĐOÁN ĂN MÒN 720 GIỜ: Đặt Thép carbon C45 cạnh Thép hợp kim Inox (Cr–Ni) trong buồng mù muối?',
     setup: {matId: 'thep_c45', compareId: 'thep_inox', twin: true, tempC: 40},
     options: ['Thép C45 gỉ nâu đỏ hao hụt tiết diện; Thép hợp kim Inox sáng bóng nhờ màng Cr₂O₃', 'Cả hai cùng gỉ đỏ như nhau vì đều chứa sắt', 'Inox gỉ nhanh hơn Thép C45'],
@@ -73,7 +73,7 @@ export const CHALLENGES = [
 
 export const CLASSROOM_CASES = [
   [{station: 'forge', matId: 'gang_xam', compareId: 'thep_c45', twin: true, prog: 0.62, tempC: 25, tab: 'curve'}, '🚨 SỰ CỐ 1: Thợ đem phôi Gang xám vào búa máy rèn! Phôi đã VỠ VỤN GIÒN vì %C > 2,14%!'],
-  [{station: 'cast', matId: 'nhua_nhiet_ran', compareId: 'nhua_nhiet_deo', twin: true, prog: 0.78, tempC: 255, tab: 'micro'}, '🚨 SỰ CỐ 2: Đem vỏ công tắc Nhựa nhiệt rắn nung đúc tái chế ở 255 °C → Không chảy mà CHÁY HÓA THAN!'],
-  [{station: 'corrode', matId: 'thep_c45', compareId: 'thep_inox', twin: true, prog: 0.92, tempC: 45, tab: 'radar'}, '🚨 SỰ CỐ 3: Dùng Thép carbon thường không mạ trong hơi muối biển → Gỉ đỏ hao hụt >12% tiết diện!'],
+  [{station: 'cast', matId: 'nhua_nhiet_ran', compareId: 'nhua_nhiet_deo', twin: true, prog: 0.78, tempC: 330, tab: 'micro'}, '🚨 SỰ CỐ 2: Đem vỏ công tắc Nhựa nhiệt rắn nung tới 330 °C để đúc lại → Không chảy mà CHÁY HÓA THAN!'],
+  [{station: 'corrode', matId: 'thep_c45', compareId: 'thep_inox', twin: true, prog: 0.92, tempC: 45, tab: 'radar'}, '🚨 SỰ CỐ 3: Dùng Thép carbon thường không mạ trong hơi muối biển → Gỉ đỏ bám khắp bề mặt, tiết diện hao dần!'],
   [{station: 'smart', matId: 'nitinol', compareId: 'thep_c45', twin: true, prog: 0.80, tempC: 76, tab: 'curve'}, '✨ KIỂM CHỨNG HÌNH 6.5: Đun nước nóng 76 °C — Dây Nitinol thật tự bật thẳng 0°, dây Thép giả vẫn cong nguyên!'],
 ];

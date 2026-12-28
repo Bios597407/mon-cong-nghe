@@ -1,12 +1,12 @@
 // Bảng Phân Tích 6 Tab, Cập nhật sống Zero-DOM-Thrashing, Thẻ Hồ sơ 3D Inspector, Bộ lọc Nhóm & Đố lớp (Chương II).
 import {GROUPS, MATERIALS, BY_ID} from './materials_db.js';
 import {STATION_PHASES, PART_INFO, PREDICTIONS, CHALLENGES, CLASSROOM_CASES} from './part_info_db.js';
-import {tensileState, evaluateChoice} from './physics.js';
+import {tensileState, gianThat, tensilePhases, evaluateChoice} from './physics.js';
 import {renderCurveTab, renderTreeTab, renderMicroTab, stationSummary} from './diagrams_mat.js';
 
 const vn = (v, n = 1) => (Number.isFinite(v) ? v.toFixed(n).replace('.', ',') : '—');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const thermStr = (m) => (m.Tmelt ? `Nóng chảy ${m.Tmelt}°C` : `Phân hủy ~${m.Tdecomp}°C (K.chảy)`);
+const thermStr = (m) => (m.isFgm ? 'Mặt gốm chịu ~2000°C' : m.Tmelt ? `Nóng chảy ${m.Tmelt}°C` : `Phân hủy ~${m.Tdecomp}°C (K.chảy)`);
 
 // Cập nhật sống 60 FPS trực tiếp lên phần tử SVG/số đo — KHÔNG ghi đè innerHTML, triệt tiêu 100% lỗi rớt click!
 export function updateLiveMatDom(S, mat) {
@@ -15,11 +15,11 @@ export function updateLiveMatDom(S, mat) {
   const svg = document.querySelector('.vl-svg[data-maxs]');
   if (svg) {
     const maxS = +svg.dataset.maxs || 960, epsIn = S.station === 'tensile' ? S.prog * 0.24 : 0;
-    const X = (e) => 58 + (e / 0.24) * 518, Y = (sg) => 268 - (Math.min(sg, maxS) / maxS) * 230;
+    const X = (e, m) => 58 + Math.min(1, gianThat(m, e) / +svg.dataset.xm) * 518, Y = (sg) => 268 - (Math.min(sg, maxS) / maxS) * 230;
     const tsA = tensileState(mat, epsIn, S.tempC), dotA = document.getElementById('dotCurveA');
-    if (dotA) { dotA.setAttribute('cx', X(tsA.eps).toFixed(1)); dotA.setAttribute('cy', Y(tsA.broken ? 0 : tsA.sigma).toFixed(1)); dotA.setAttribute('fill', tsA.broken ? '#dc2626' : '#ea580c'); }
+    if (dotA) { dotA.setAttribute('cx', X(tsA.eps, mat).toFixed(1)); dotA.setAttribute('cy', Y(tsA.broken ? 0 : tsA.sigma).toFixed(1)); dotA.setAttribute('fill', tsA.broken ? '#dc2626' : '#ea580c'); }
     const dotB = document.getElementById('dotCurveB');
-    if (dotB) { const tsB = tensileState(cmp, epsIn, S.tempC); dotB.setAttribute('cx', X(tsB.eps).toFixed(1)); dotB.setAttribute('cy', Y(tsB.broken ? 0 : tsB.sigma).toFixed(1)); }
+    if (dotB) { const tsB = tensileState(cmp, epsIn, S.tempC); dotB.setAttribute('cx', X(tsB.eps, cmp).toFixed(1)); dotB.setAttribute('cy', Y(tsB.broken ? 0 : tsB.sigma).toFixed(1)); }
     const [hA, vA] = stationSummary(S, mat), [, vB] = stationSummary(S, cmp);
     const elVA = document.getElementById('liveValA'), elHA = document.getElementById('liveHeadA'), elVB = document.getElementById('liveValB');
     if (elVA) elVA.textContent = vA;
@@ -31,7 +31,7 @@ export function updateLiveMatDom(S, mat) {
 function renderRadarTab(S, mat) {
   const masked = !!(S.mystery && !S.mCase?.solved), cmp = BY_ID[S.compareId] || BY_ID.gang_xam;
   const axes = [['Tính đúc', 'castability'], ['Rèn dập', 'forgeability'], ['Cắt gọt', 'machinability'], ['Tính hàn', 'weldability'], ['Chống gỉ', 'corrosionRes']];
-  const cx = 166, cy = 172, R = 112, pt = (i, k) => { const a = -Math.PI / 2 + (i * Math.PI * 2) / 5; return [cx + Math.cos(a) * R * k, cy + Math.sin(a) * R * k]; };
+  const cx = 158, cy = 172, R = 104, pt = (i, k) => { const a = -Math.PI / 2 + (i * Math.PI * 2) / 5; return [cx + Math.cos(a) * R * k, cy + Math.sin(a) * R * k]; };
   const rings = [0.25, 0.5, 0.75, 1].map((k) => `<polygon points="${axes.map((_, i) => pt(i, k).map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#e2e8f0"/>`).join('');
   const spokes = axes.map(([lb], i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 1)[0].toFixed(1)}" y2="${pt(i, 1)[1].toFixed(1)}" stroke="#cbd5e1"/><text x="${pt(i, 1.22)[0].toFixed(1)}" y="${(pt(i, 1.22)[1] + 4).toFixed(1)}" text-anchor="middle" font-size="11.6" font-weight="700" fill="#1e293b">${lb}</text>`).join('');
   const colA = masked ? '#475569' : mat.curveColor, lbA = masked ? `Mẫu Bí Ẩn #${(S.mCase?.idx || 0) + 1}` : mat.short;
@@ -104,9 +104,10 @@ export function renderTopOverlayHtml(S) {
     </div>`;
 }
 
+export const phasesOf = (S) => (S.station === 'tensile' && !S.mystery ? tensilePhases(BY_ID[S.matId], S.twin ? BY_ID[S.compareId] : null) : STATION_PHASES[S.station] || []);
 export function renderGuideHtml(S, steps) {
-  const st = steps[S.step], pred = PREDICTIONS[S.station], pick = S.diagPick[S.station], phs = STATION_PHASES[S.station] || [];
-  const isPinned = S.pinned.includes(S.matId), maxT = S.station === 'smart' || S.station === 'corrode' ? 85 : S.station === 'cast' ? 280 : 680;
+  const st = steps[S.step], pred = PREDICTIONS[S.station], pick = S.diagPick[S.station], phs = phasesOf(S);
+  const isPinned = S.pinned.includes(S.matId), maxT = S.station === 'smart' || S.station === 'corrode' ? 85 : S.station === 'cast' ? 330 : 680;
   return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h2 class="vl-gt">${st.title}</h2><p class="vl-gb">${st.body}</p></div>
     <div class="vl-diag"><div class="vl-diag-q">${pred.prompt}</div>
       <div class="vl-dopts">${pred.options.map((op, i) => `<button class="vl-dopt ${pick === i ? (i === pred.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${['A', 'B', 'C'][i]}. ${op}</button>`).join('')}</div>
@@ -133,28 +134,42 @@ export function renderInspectorHtml(S) {
 
 export function nextMaterialIncident(idx) { return CLASSROOM_CASES[idx % CLASSROOM_CASES.length]; }
 
+// Kết quả ba phép thử tay trên bàn nguội cho từng mẫu: uốn thanh Ø4 · dũa · đập búa
+const BAN_NGUOI = {
+  gang_xam: ['Khó uốn, gãy giòn đột ngột', 'Khó dũa lớp vỏ cứng, mạt vụn', 'Nứt vỡ, mặt gãy xám'],
+  thep_c45: ['Nặng tay hơn nhôm, uốn xong giữ cong', 'Khó dũa hơn nhôm và đồng', 'Đầu thanh bẹp ít, không vỡ'],
+  thep_inox: ['Nặng tay, uốn xong giữ cong', 'Khó dũa, bề mặt cứng dần khi dũa', 'Đầu thanh bẹp, không vỡ'],
+  hop_kim_nhom: ['Dễ uốn cong bằng tay', 'Dễ dũa, ăn phoi nhanh', 'Đầu thanh bẹp nhanh, không vỡ'],
+  hop_kim_dong: ['Uốn dẻo êm', 'Dễ dũa', 'Bẹp dẻo tốt, không vỡ'],
+  nhua_nhiet_deo: ['Rất dễ uốn', 'Rất dễ dũa, mạt dính', 'Lún mềm, tiếng trầm'],
+  nhua_nhiet_ran: ['Hầu như không uốn, gãy giòn', 'Dễ dũa, mạt thành bột', 'Nứt vỡ giòn'],
+  cao_su: ['Uốn rất dễ, buông tay thì thẳng lại', 'Không dũa được, mặt cao su lún theo dũa', 'Nảy búa, không vỡ'],
+  nano_cnt: ['Mẫu nghiên cứu, không thử trên bàn nguội', 'Lớp phủ nano cứng hơn dũa thép', 'Không đập, tránh hỏng lớp phủ'],
+  composite: ['Cứng, uốn quá mức thì nứt gãy lớp', 'Không dũa khô trong lớp: bụi sợi carbon có hại', 'Nứt tách lớp'],
+  fgm: ['Hầu như không uốn được bằng tay', 'Mặt gốm cứng hơn dũa thép', 'Mặt gốm có thể sứt, không đập'],
+  nitinol: ['Uốn cong được khi nguội, hơ nóng thì thẳng lại', 'Khó dũa', 'Đầu thanh bẹp ít, không vỡ'],
+};
+
 function renderBenchPracticeTab(S, mat) {
   const masked = !!(S.mystery && !S.mCase?.solved);
   const lb = masked ? `Mẫu Bí Ẩn #${(S.mCase?.idx || 0) + 1}` : mat.name;
-  const hardFile = mat.sigmaU >= 380 || mat.id === 'gang_xam' ? 'Khó dũa (mạt mịn, trượt dũa · độ cứng cao)' : 'Dễ dũa (ăn phoi nhanh · độ cứng thấp/vừa)';
-  const handBend = mat.brittle ? 'Khó uốn · gãy giòn đột ngột' : mat.sigmaU > 450 ? 'Rất cứng, tay khó uốn cong' : 'Dễ uốn cong bằng lực tay (độ dẻo cao)';
-  const hammerHit = mat.brittle ? 'Nứt vỡ vụn mặt gãy hạt xám/giòn' : mat.rho < 2.2 ? 'Đàn hồi / lún mềm không vang' : 'Đầu thanh bẹp dẹt dẻo, không nứt';
+  const [handBend, hardFile, hammerHit] = BAN_NGUOI[mat.id], gion = mat.brittle > 0.6; // giòn khi hệ số > 0,6, cùng ngưỡng với 5 trạm 3D
   const cd5 = [
     ['Gang xám', 'Xám tối, mặt gãy hạt thô · Nặng (7,2)', 'Khó uốn (giòn) · Khó dũa vỏ', 'Nứt vỡ giòn trên đe'],
     ['Thép C45', 'Trắng xám ánh kim · Nặng (7,85)', 'Khó uốn hơn nhôm · Khó dũa', 'Bẹp đầu ít, tiếng đanh vang'],
-    ['Hợp kim nhôm', 'Trắng bạc sáng · Nhẹ (2,70)', 'Dễ uốn cong · Dễ ăn dũa', 'Đầu thanh bẹp dẹt nhanh'],
-    ['Hợp kim đồng', 'Vàng đồng / đỏ · Nặng (8,50)', 'Uốn dẻo êm · Dễ dũa vừa', 'Biến dạng dẻo tốt, không nứt'],
+    ['Hợp kim nhôm', 'Trắng bạc sáng · Nhẹ (2,72)', 'Dễ uốn cong · Dễ ăn dũa', 'Đầu thanh bẹp dẹt nhanh'],
+    ['Hợp kim đồng', 'Vàng đồng / đỏ · Nặng (8,55)', 'Uốn dẻo êm · Dễ dũa vừa', 'Biến dạng dẻo tốt, không nứt'],
     ['Nhựa thông dụng', 'Màu đa dạng · Rất nhẹ (~1,2)', 'Rất dễ uốn · Rất dễ dũa', 'Lún mềm hoặc nứt nhẹ, tiếng trầm'],
   ];
   return `<div class="vl-sheet">
     <div class="vl-chhead"><span>🔨 BÀI 5 SGK CÁNH DIỀU (tr.25 · Bảng 5.1) — Thực hành Ê-tô, Dũa nguội &amp; Uốn thanh Ø4×200 mm</span></div>
     <svg class="vl-svg" viewBox="0 0 600 118" aria-label="Mô phỏng kẹp ê-tô dũa kim loại, uốn tay và đập búa trên đe">
-      <rect x="18" y="64" width="84" height="42" rx="5" fill="#334155"/><rect x="34" y="42" width="52" height="24" rx="3" fill="#475569"/>
+      <rect x="18" y="64" width="84" height="22" rx="5" fill="#334155"/><rect x="34" y="42" width="52" height="24" rx="3" fill="#475569"/>
       <rect x="86" y="48" width="128" height="8" rx="3" fill="${masked ? '#64748b' : mat.badge}"/>
       <rect x="122" y="24" width="110" height="11" rx="2" transform="rotate(14 122 24)" fill="#94a3b8" stroke="#0f172a"/>
-      <text x="115" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. Kẹp Ê-tô &amp; Dũa nguội</text>
-      <path d="M268 74 Q326 ${mat.brittle ? 68 : 34} 384 74" fill="none" stroke="${masked ? '#64748b' : mat.badge}" stroke-width="7" stroke-linecap="round"/>
-      <text x="326" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">2. Lực tay uốn thanh Ø4 mm</text>
+      <text x="115" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. Kẹp Ê-tô &amp; Dũa nguội</text>
+      <path d="M268 74 Q326 ${gion ? 68 : 34} 384 74" fill="none" stroke="${masked ? '#64748b' : mat.badge}" stroke-width="7" stroke-linecap="round"/>
+      <text x="326" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">2. Lực tay uốn thanh Ø4 mm</text>
       <path d="M446 76 H564 L548 96 H462 Z" fill="#1e293b"/><rect x="488" y="66" width="38" height="10" rx="3" fill="${masked ? '#64748b' : mat.badge}"/>
       <rect x="496" y="22" width="28" height="18" rx="3" fill="#ea580c"/><line x1="510" y1="40" x2="510" y2="64" stroke="#78350f" stroke-width="5"/>
       <text x="505" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">3. Đập búa nguội trên đe</text>

@@ -1,18 +1,18 @@
 // Studio Vật liệu Cơ khí & Vật liệu Mới Pro (12 mẫu chuẩn SGK, Đấu đôi A/B đồng bộ, Sơ đồ cây H3.2–5.2, Giám định Mù kín 100% & Zero-Thrashing).
 import {MATERIALS, BY_ID} from './materials_db.js';
-import {STATION_PHASES, PREDICTIONS, CHALLENGES} from './part_info_db.js';
+import {PREDICTIONS, CHALLENGES} from './part_info_db.js';
 import {tensileState, forgeState, smartBendState} from './physics.js';
 import {audio, createMysteryCase, runMysteryProbe, checkMysteryGuess} from './forensics_audio.js';
 import {createLabScene} from './lab3d.js';
 import {mountCalloutsOverlay, syncCalloutsOverlay, CALLOUT_CSS} from '../kit/callouts_ui.js';
 import {getMaterialCallouts} from './callouts3d.js';
-import {renderAnalysisHtml, updateLiveMatDom, renderTopStepsBarHtml, renderTopOverlayHtml, renderGuideHtml, renderInspectorHtml, nextMaterialIncident} from './analysis_panel.js';
+import {phasesOf, renderAnalysisHtml, updateLiveMatDom, renderTopStepsBarHtml, renderTopOverlayHtml, renderGuideHtml, renderInspectorHtml, nextMaterialIncident} from './analysis_panel.js';
 import {STUDIO_CSS} from './studio_css.js';
 import {STEPS, openPrintWorksheet, runSelfCheck} from './curriculum.js';
 
 const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS + CALLOUT_CSS; document.head.appendChild(stTag);
 const ST_LIST = [['tensile', '1·Kéo σ–ε'], ['forge', '2·Búa rèn'], ['cast', '3·Đúc/Tái chế'], ['corrode', '4·Ăn mòn'], ['smart', '5·Nhớ hình/FGM']];
-const TABS = [['curve', '📈 σ–ε'], ['tree', '🌳 Cây SGK'], ['micro', '🔬 Vi mô 500×'], ['radar', '🕸️ Radar'], ['bench_cd', '🔨 B5·Cánh Diều'], ['forensic', '🕵️ Giám định'], ['sheet', '🖨️ Kỹ sư·A4']];
+const TABS = [['curve', '📈 σ–ε'], ['tree', '🌳 Cây SGK'], ['micro', '🔬 Vi mô'], ['radar', '🕸️ Radar'], ['bench_cd', '🔨 B5·Cánh Diều'], ['forensic', '🕵️ Giám định'], ['sheet', '🖨️ Kỹ sư·A4']];
 const $ = (id) => document.getElementById(id);
 
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
@@ -29,7 +29,7 @@ document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <section class="vl-guide vl-card" id="guide"></section>
 </div>
 <div class="vl-modal" id="helpModal"><div class="vl-mcard"><h3>Phím tắt &amp; Điều khiển Thực hành Vật liệu 3D</h3>
-  <p style="font-size:14px;line-height:1.6;color:#334155">• <b>Bấm lên chi tiết máy / mẫu 3D</b>: phát sáng &amp; mở Thẻ Hồ sơ Kỹ thuật nổi cố định.<br>• <b>Shift + Bấm lên khay 3D</b> (hoặc đổi nút 🎯 Nạp cho B): gán mẫu cho Máy phải B.<br>• <b>Q/W/E/T/Y</b>: 5 trạm &nbsp;|&nbsp; <b>Space</b>: chạy/dừng &nbsp;|&nbsp; <b>D</b>: Đấu đôi 3D &nbsp;|&nbsp; <b>F</b>: tung Sự cố đố lớp &nbsp;|&nbsp; <b>Esc</b>: góc chuẩn.</p>
+  <p style="font-size:14px;line-height:1.6;color:#334155">• <b>Bấm lên chi tiết máy / mẫu 3D</b>: phát sáng &amp; mở Thẻ Hồ sơ Kỹ thuật nổi cố định.<br>• <b>Shift + Bấm lên khay 3D</b> (hoặc đổi nút 🎯 Nạp cho B): gán mẫu cho Máy phải B.<br>• <b>Q/W/E/T/Y</b>: 5 trạm &nbsp;|&nbsp; <b>Space</b>: chạy/dừng &nbsp;|&nbsp; <b>D</b>: Đấu đôi 3D &nbsp;|&nbsp; <b>G</b>: tung Sự cố đố lớp &nbsp;|&nbsp; <b>Esc</b>: góc chuẩn.</p>
   <button class="vl-btn pri" id="closeHelp">Đóng (Esc)</button></div></div>`;
 
 const S = {
@@ -48,11 +48,11 @@ function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.cl
 const syncSize = () => { const b = $('gl').getBoundingClientRect(); lab.resize(Math.round(b.width), Math.round(b.height)); };
 const applyLayout = () => { $('vl').className = `vl${S.layout === '3d' ? ' l-3d' : S.layout === 'a4' ? ' l-a4' : ''}`; syncSize(); requestAnimationFrame(syncSize); };
 const activeMatId = () => (S.mystery ? S.mCase.secretId : S.matId);
-const maxTempFor = (st) => (st === 'smart' || st === 'corrode' ? 105 : st === 'cast' ? 300 : 700);
+const maxTempFor = (st) => (st === 'smart' || st === 'corrode' ? 105 : st === 'cast' ? 350 : 700);
 function renderInspector() { const box = $('inspCard'), h = renderInspectorHtml(S); box.classList.toggle('on', !!h); box.innerHTML = h; lab.dirty(); }
 function updatePhaseHighlights() {
-  const phs = STATION_PHASES[S.station] || [];
-  document.querySelectorAll('.vl-phbtn').forEach((el, i) => { const n = phs[i + 1] ? phs[i + 1][0] : 1.01; el.classList.toggle('on', S.prog >= phs[i][0] - 0.04 && S.prog < n - 0.04); });
+  const phs = phasesOf(S), du = S.station === 'tensile' && !S.mystery ? 0.003 : 0.04;
+  document.querySelectorAll('.vl-phbtn').forEach((el, i) => { const n = phs[i + 1] ? phs[i + 1][0] : 2; el.classList.toggle('on', S.prog >= phs[i][0] - (i ? du : 1) && S.prog < n - du); });
 }
 function renderTopAndOverlays() {
   const showMat = !(S.mystery && !S.mCase?.solved);
@@ -70,7 +70,7 @@ const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
   else if (op === 'station') switchStation(val);
   else if (op === 'inspect' && val) { S.inspKey = val; audio.probe(true); renderInspector(); }
 }, {extraTopEl: $('matOv'), stations: ST_LIST});
-const switchStation = (st) => { S.station = st; S.prog = 0; S.auto = false; S.tempC = Math.min(S.tempC, maxTempFor(st)); lab.setView(S.twin ? 'twin' : 'close'); syncAll(); };
+const switchStation = (st) => { S.station = st; S.prog = 0; S.auto = false; S.inspKey = null; S.tempC = Math.min(S.tempC, maxTempFor(st)); lab.setView(S.twin ? 'twin' : 'close'); syncAll(); };
 const renderPaper = () => { $('pBody').innerHTML = renderAnalysisHtml({...S, matId: activeMatId()}); };
 const renderGuide = () => { $('guide').innerHTML = renderGuideHtml(S, STEPS); updatePhaseHighlights(); };
 const syncAll = () => { renderTopAndOverlays(); renderPaper(); renderGuide(); lab.dirty(); };
@@ -81,7 +81,7 @@ function selectMaterial(id, forceB = false) {
 }
 function goStep(idx) {
   S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step); const st = STEPS[S.step];
-  Object.assign(S, {station: st.station, matId: st.matId, compareId: st.compareId, twin: !!st.twin && !st.mystery, mystery: !!st.mystery, pinned: [...st.pin], tab: st.tab, prog: 0, auto: false, inspKey: null, grpFilter: 'all', tempC: st.station === 'cast' && st.matId === 'nhua_nhiet_deo' ? 210 : 25});
+  Object.assign(S, {station: st.station, matId: st.matId, compareId: st.compareId, twin: !!st.twin && !st.mystery, mystery: !!st.mystery, pinned: [...st.pin], tab: st.tab, prog: 0, auto: false, inspKey: null, grpFilter: 'all', tempC: st.station === 'cast' && st.matId === 'nhua_nhiet_deo' ? 235 : 25});
   lab.setView(S.twin ? 'twin' : st.station === 'smart' || st.station === 'forge' ? 'close' : 'hero'); syncAll();
 }
 
@@ -153,11 +153,12 @@ gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => { e.preventDefault(); lab.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
 new ResizeObserver(syncSize).observe($('vlStage'));
 addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input:not([type=range]),textarea,select'))) return; // đang gõ chữ thì không chạy phím tắt
   const k = e.key.toLowerCase(), stMap = {q: 'tensile', w: 'forge', e: 'cast', t: 'corrode', y: 'smart'};
   if (e.key === 'Escape') { $('helpModal').classList.remove('on'); S.inspKey = null; renderInspector(); lab.setView(S.twin ? 'twin' : 'hero'); }
   if (stMap[k]) switchStation(stMap[k]);
   if (e.key === ' ') { e.preventDefault(); S.auto = !S.auto; renderGuide(); lab.dirty(); }
-  if (k === 'd') $('twinBtn')?.click(); if (k === 'p') $('pinBtn')?.click(); if (k === 'f') document.querySelector('[data-a="incident"]')?.click();
+  if (k === 'd') $('twinBtn')?.click(); if (k === 'p') $('pinBtn')?.click(); if (k === 'g') document.querySelector('[data-a="incident"]')?.click();
 });
 window.BGShell?.mount({id: 'vat-lieu-co-khi', title: 'Vật liệu cơ khí & Vật liệu mới', subject: 'Công nghệ 11', variant: 'pho-thong',
   objectives: ['Phân loại 3 nhóm vật liệu cơ khí (Hình 3.2 tr.19).', 'So sánh kim loại đen, kim loại màu (Al, Cu) & phi kim (nhựa dẻo, nhựa rắn, cao su) (Bài 4–5).', 'Giải thích vật liệu Nano, Composite, biến thiên FGM 2000 °C & nhớ hình Nitinol 55 °C (Bài 6).'],

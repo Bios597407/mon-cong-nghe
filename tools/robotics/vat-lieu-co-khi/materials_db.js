@@ -30,7 +30,7 @@ export const MATERIALS = [
     ductility: 0.82, brittle: 0.10, castability: 0.55, forgeability: 0.78, weldability: 0.85, machinability: 0.65, corrosionRes: 0.96,
     cost: 'Khá cao', conductive: true, magnetic: false, shapeMemory: false, soundTone: 'ring',
     color: '#cbd2da', badge: '#0d9488', curveColor: '#0d9488', fractureColor: '#b5bcc6', microType: 'austenite_alloy',
-    microDesc: 'Nguyên tố Cr, Ni tạo màng thụ động Cr₂O₃ tự liền trên bề mặt, giữ độ bền ở nhiệt độ cao và chống ăn mòn acid/muối.',
+    microDesc: 'Nguyên tố Cr tạo màng thụ động Cr₂O₃ tự liền trên bề mặt, chống ăn mòn acid/muối; Ni giữ tổ chức Austenite dẻo dai, không bị nam châm hút.',
     uses: 'Chi tiết chịu lực, chịu nhiệt, bộ xử lí khí thải, bồn hóa chất, trục bơm tàu biển (SGK tr.22).'},
   {id: 'hop_kim_nhom', short: 'Hợp kim Al', name: 'Nhôm & Hợp kim nhôm (Dural)', formula: 'Al + Cu, Mg, Mn, Si',
     group: 'kim_loai_mau', lesson: 'Bài 4 · tr.22, 24', rho: 2.72, Tmelt: 650, Tdecomp: null,

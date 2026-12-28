@@ -5,6 +5,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as THREE from 'three';
 import {MATERIALS, BY_ID, GROUPS} from './materials_db.js';
+import {tensilePhases} from './physics.js';
+import {gianThat} from './physics.js';
+import {X_MAX} from './diagrams_mat.js';
 import {STATION_PHASES, PART_INFO, PREDICTIONS, CHALLENGES, CLASSROOM_CASES} from './part_info_db.js';
 import {tensileState, buildStressCurve, forgeState, castState, corrosionState, smartBendState, probeMystery, evaluateChoice} from './physics.js';
 import {MYSTERY_POOL, audio, createMysteryCase, runMysteryProbe, checkMysteryGuess} from './forensics_audio.js';
@@ -44,7 +47,25 @@ test('Cơ học chuẩn: Đóng băng chiều dài sau đứt, Cao su giãn 750%
   assert.ok(!rub.broken && Math.abs(rub.dispPct - 750) < 1e-6);
   assert.ok(castState(BY_ID.nhua_nhiet_deo, 0.95, 210).recyclable && !castState(BY_ID.nhua_nhiet_ran, 0.95, 250).recyclable && !castState(BY_ID.cao_su, 0.95, 240).recyclable);
   assert.ok(forgeState(BY_ID.cao_su, 0.5, 25).shattered === false && forgeState(BY_ID.nhua_nhiet_ran, 0.6, 25).shattered === true);
-  assert.ok(smartBendState(BY_ID.fgm, 0.8, 80).recovered && smartBendState(BY_ID.nitinol, 0.85, 76).recovered);
+  assert.ok(!smartBendState(BY_ID.fgm, 0.8, 80).recovered && smartBendState(BY_ID.nitinol, 0.85, 76).recovered, 'Chỉ Nitinol hồi hình, FGM thì không');
+  assert.ok(!castState(BY_ID.nhua_nhiet_ran, 0.95, 235).charred && castState(BY_ID.nhua_nhiet_ran, 0.95, 330).charred, 'Nhựa nhiệt rắn chỉ hóa than khi quá 320 °C');
+  assert.ok(castState(BY_ID.nhua_nhiet_deo, 0.95, 150).fill === 0 && castState(BY_ID.nhua_nhiet_deo, 0.95, 235).fill > 0.8, 'PA chưa tới 220 °C thì chưa chảy');
+  // Nút giai đoạn phải đúng với từng vật liệu; ống nano, FGM, gang, composite, nhựa rắn không được báo thắt cổ
+  for (const m of MATERIALS.filter((x) => !x.isRubber)) {
+    const ph = tensilePhases(m), at = (i) => tensileState(m, ph[i][0] * 0.24, 25);
+    assert.match(at(0).phase, /Đàn hồi/, m.id);
+    if (ph.length === 4) { assert.ok(Math.abs(at(2).sigma - m.sigmaU) < m.sigmaU * 0.01, `${m.id}: nút Đỉnh bền phải ở đúng đỉnh`); assert.match(at(3).phase, /Thắt cổ/, m.id); assert.ok(!at(3).broken); }
+    else { assert.ok(!at(1).broken && at(2).broken && /không thắt cổ/.test(at(2).phase), m.id); }
+  }
+  // Độ giãn không được nhảy số lúc đứt: ngay trước khi đứt và sau khi đứt phải khớp nhau
+  for (const m of MATERIALS.filter((x) => !x.isRubber)) assert.ok(Math.abs(tensileState(m, m.epsBreak).dispPct - tensileState(m, m.epsBreak + 0.002).dispPct) < 0.05, m.id);
+  // Cạnh cao su (thang 750%), thép C45 đứt ở 16% phải nằm sát trục đứng, không được vẽ như giãn 500%
+  assert.ok(gianThat(BY_ID.cao_su, 0.24) === 7.5 && X_MAX(BY_ID.thep_c45) === 0.24 && X_MAX(BY_ID.thep_c45, BY_ID.hop_kim_dong) === 0.48 && gianThat(BY_ID.thep_c45, 0.16) / X_MAX(BY_ID.cao_su) < 0.03);
+  for (const id of ['gang_xam', 'nano_cnt', 'fgm', 'composite', 'nhua_nhiet_ran']) assert.equal(tensilePhases(BY_ID[id]).length, 3, id);
+  for (const m of MATERIALS.filter((x) => !x.isRubber)) assert.ok(tensileState(m, tensilePhases(m)[0][0] * 0.24, 25).phase.match(/Đàn hồi/), `Nút Đàn hồi phải còn trong vùng đàn hồi: ${m.id}`);
+  const nguoi = (id) => renderAnalysisHtml({tab: 'bench_cd', matId: id, mystery: false, mCase: createMysteryCase(0)});
+  assert.ok(/gãy giòn/.test(nguoi('gang_xam').split('</div>')[1]) || nguoi('gang_xam').includes('gãy giòn đột ngột'));
+  assert.ok(!nguoi('hop_kim_dong').includes('gãy giòn đột ngột') && nguoi('hop_kim_dong').includes('Uốn dẻo êm'), 'Đồng thau không được báo gãy giòn');
   for (const m of MATERIALS) assert.ok(buildStressCurve(m, 25, 48).every(([e, s]) => Number.isFinite(e) && Number.isFinite(s) && s >= 0));
 });
 

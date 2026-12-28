@@ -106,7 +106,7 @@ html[data-ar-do] :is(.vl-call,.cv-call):not([data-ar-mo]) :is(.t,.s){display:non
 html[data-ar-do] :is(.vl-call,.cv-call):not([data-ar-mo]) b::after{content:"?";font-size:20px;line-height:1.3}
 html[data-ar-do] :is(.vl-call,.cv-call):not([data-ar-mo]){min-width:52px;padding:4px 14px!important}
 html[data-ar-do] .cv-call{pointer-events:auto!important;cursor:pointer}
-html[data-ar-do] :is(.vl-insp,.vl-banner){display:none!important}
+html[data-ar-do] :is(.vl-insp,.vl-banner,#matOv){display:none!important}
 html[data-ar] .vl-stbar .vl-chip{height:40px!important;font-size:13px!important}
 html[data-ar] .vl-zb{width:44px!important;height:44px!important}
 @media (max-width:760px){
@@ -163,6 +163,8 @@ html[data-ar] .vl-zb{width:44px!important;height:44px!important}
     // Đặt nút lên thanh trên cùng, cạnh nút "Lên lớp", để không che nội dung bài
     let k = 0; (function dock() { const top = D.querySelector('.bgs-bar'), b = top && [...top.querySelectorAll('button')].filter((x) => x.offsetWidth && !top.contains(x.closest('.bgs-pop'))); const at = b && (b.find((x) => /Lên lớp/.test(x.textContent)) || b[b.length - 1]); if (at) at.before(open); else if (k++ < 20) setTimeout(dock, 150); else { open.className = 'noi'; D.body.append(open); } })();
     input = bar.querySelector('input'); micBtn = bar.querySelector('[data-ar=mic]');
+    // Đang gõ lệnh thì phím không chạy sang phím tắt của bài (dấu cách, Q, W, D, F…)
+    bar.querySelector('form').addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
     bar.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; run(v); });
     D.addEventListener('click', onUi);
     // Đang đố lớp: bấm vào nhãn thì mở đúng nhãn đó
@@ -294,7 +296,9 @@ html[data-ar] .vl-zb{width:44px!important;height:44px!important}
     }
     const qa = accent(raw), da = hasAccent(qa);
     const list = targets().map((t) => { const s = Math.max(score(q, t.n), score(q, t.tip) * 0.8); return {...t, s: da && s ? s * 0.88 + score(qa, accent(t.text)) * 0.12 : s}; }).filter((t) => t.s > 0.3).sort((a, b) => b.s - a.s || a.n.length - b.n.length);
-    if (list.length && list[0].s >= 0.7) { press(list[0]); return true; }
+    // Nói “nhựa” mà có cả Nhựa dẻo lẫn Nhựa rắn thì phải hỏi lại, không được chọn hộ
+    const co = (t) => (' ' + t.n + ' ').includes(' ' + q + ' '), hai = list[0] && list[0].n !== q && co(list[0]) ? list.find((t) => t.n !== list[0].n && co(t) && list[0].s - t.s < 0.045) : null;
+    if (list.length && list[0].s >= 0.7 && !hai) { press(list[0]); return true; }
     const near = []; for (const t of list) if (!near.some((x) => x.n === t.n) && near.length < 3) near.push(t);
     tell(near.length ? `Chưa rõ lệnh “${raw}”. Có phải ý là:` : `Chưa hiểu “${raw}”. Hãy nói đúng chữ trên nút.`, near, near.length ? 9000 : 4000);
     return false;

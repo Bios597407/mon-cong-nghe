@@ -25,9 +25,7 @@ export function attachMatCutaways(rigRoot) {
     const v = new THREE.Group(); v.position.set(x, 0, 0); const loi = new THREE.Mesh(cylY(0.0048, 0.340), cSteel); loi.position.y = 0.231;
     const ren = makeHelix(0.0052, 0.0010, 48, 48 * BUOC_REN, cSteel.clone()); ren.geometry.scale(1, 1, -1); ren.material.side = THREE.DoubleSide; ren.position.y = 0.063; v.add(loi, ren); return v; // ren phải
   });
-  const hydWin = makeCutStrips([[0, 0.042, 0.0795, 0.140, 0.003, 0.002], [-0.070, 0.042, 0.0795, 0.003, 0.016, 0.002], [0.070, 0.042, 0.0795, 0.003, 0.016, 0.002]]);
-  const hydCore = new THREE.Mesh(rbox(0.132, 0.012, 0.012, 0.002), gold); hydCore.position.set(0, 0.042, 0.072);
-  driveGrp.add(topBox, ...day, ...vit, hydWin, hydCore);
+  driveGrp.add(topBox, ...day, ...vit);
   tagCut(driveGrp, 'loadcell', null, true);
   stTensile.add(driveGrp);
 

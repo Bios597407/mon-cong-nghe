@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, roundCyl, alongY} from '../kit/shapes.js';
 import {BY_ID, MATERIALS} from './materials_db.js';
-import {tensileState, forgeState, castState, corrosionState, smartBendState} from './physics.js';
+import {tensileState, forgeState, castState, khongChay, corrosionState, smartBendState} from './physics.js';
 
 const D2R = Math.PI / 180;
 const cylY = (r, h, f = 0.0015, seg = 22) => alongY(roundCyl(r, -h / 2, h / 2, f, f, seg));
@@ -22,7 +22,7 @@ export function createRigUnit(label) {
   const burnerFlameMat = new THREE.MeshStandardMaterial({color: '#ff6a1a', emissive: '#ea580c', emissiveIntensity: 1.5, transparent: true, opacity: 0.9});
   const waterMat = new THREE.MeshStandardMaterial({color: '#38bdf8', transparent: true, opacity: 0.28, roughness: 0.1});
   const beakerGlass = new THREE.MeshStandardMaterial({color: '#e0f2fe', transparent: true, opacity: 0.32, roughness: 0.08, side: THREE.DoubleSide});
-  const rustCol = new THREE.Color('#8c3b1c'), baseCol = new THREE.Color('#8e959e'), ceramicCol = new THREE.Color('#f8fafc');
+  const rustCol = new THREE.Color('#8f3a10'), patinaCol = new THREE.Color('#4f8f78'), dullCol = new THREE.Color('#9aa1a8'), baseCol = new THREE.Color('#8e959e'), ceramicCol = new THREE.Color('#f8fafc');
 
   // === 1. Máy kéo vạn năng (khít 0,000 mm, đóng băng chiều dài 2 nửa mẫu ngay sau khi đứt!) ===
   const stTensile = new THREE.Group(); root.add(stTensile);
@@ -70,7 +70,8 @@ export function createRigUnit(label) {
   const sWallL = new THREE.Mesh(rbox(0.034, 0.104, 0.040, 0.002), sandMat); sWallL.position.set(-0.093, 0.102, -0.002);
   const sWallR = new THREE.Mesh(rbox(0.034, 0.104, 0.040, 0.002), sandMat); sWallR.position.set(0.093, 0.102, -0.002);
   const sMidTop = new THREE.Mesh(rbox(0.066, 0.032, 0.040, 0.002), sandMat); sMidTop.position.set(0.005, 0.138, -0.002); // chừa cốc rót trái (-0.052) & đậu hơi phải (+0.058)
-  const flaskGlass = new THREE.Mesh(rbox(0.22, 0.126, 0.005, 0.001), beakerGlass); flaskGlass.position.set(0, 0.091, 0.021);
+  const kinhMong = new THREE.MeshStandardMaterial({color: '#e0f2fe', transparent: true, opacity: 0.1, roughness: 0.08, side: THREE.DoubleSide, depthWrite: false});
+  const flaskGlass = new THREE.Mesh(rbox(0.22, 0.126, 0.005, 0.001), kinhMong); flaskGlass.position.set(0, 0.091, 0.021);
   moldGrp.add(sBot, sBack, sWallL, sWallR, sMidTop, flaskGlass);
   // Gáo rót xoay quanh tâm miệng vòi (-0.052, 0.222, 0) để dòng chảy luôn rơi thẳng đứng vào đúng miệng cốc rót!
   const ladlePivot = new THREE.Group(); ladlePivot.position.set(-0.052, 0.222, 0);
@@ -88,7 +89,7 @@ export function createRigUnit(label) {
   const rackMat = MAT.plastic('#0284c7');
   const vRackL = new THREE.Mesh(rbox(0.014, 0.052, 0.044, 0.002), rackMat); vRackL.position.set(-0.032, 0.082, 0);
   const vRackR = new THREE.Mesh(rbox(0.014, 0.052, 0.044, 0.002), rackMat); vRackR.position.set(0.032, 0.082, 0);
-  const chamber = new THREE.Mesh(rbox(0.21, 0.196, 0.148, 0.005), beakerGlass); chamber.position.y = 0.154;
+  const chamber = new THREE.Mesh(rbox(0.21, 0.196, 0.148, 0.005), kinhMong); chamber.position.y = 0.154;
   const nozzle = new THREE.Mesh(cylY(0.012, 0.030, 0.002), MAT.accent()); nozzle.position.y = 0.244; setDrag(nozzle, 'prog');
   const plateMat = sampleMat.clone(), testPlate = new THREE.Mesh(rbox(0.094, 0.090, 0.012, 0.002), plateMat);
   testPlate.position.y = 0.146; testPlate.rotation.x = -0.14;
@@ -158,15 +159,17 @@ export function createRigUnit(label) {
     } else if (S.station === 'cast') {
       const cs = castState(mat, S.prog, S.tempC);
       ladlePivot.rotation.z = -Math.min(0.82, S.prog * 1.15);
-      pourStream.visible = S.prog > 0.06 && S.prog < 0.88 && (mat.castability >= 0.2 || mat.thermoplastic);
-      fillMesh.visible = cs.fill > 0.02; fillMesh.scale.y = Math.max(0.06, cs.fill); fillMesh.position.y = 0.050 + 0.035 * cs.fill;
-      castLiquidMat.color.set(cs.charred ? '#231f1e' : mat.thermoplastic ? '#38bdf8' : '#ff6a1a');
-      castLiquidMat.emissive.set(cs.charred ? '#111111' : mat.thermoplastic ? '#0284c7' : '#e34814');
-      castLiquidMat.emissiveIntensity = cs.charred ? 0.05 : Math.max(0.25, 1.35 - S.prog * 0.95);
-      shrinkVoid.visible = S.prog > 0.72 && cs.shrink > 0.12 && !cs.charred;
+      pourStream.visible = S.prog > 0.06 && S.prog < 0.88 && (mat.thermoplastic ? S.tempC >= (mat.Tmelt || 220) : mat.castability >= 0.2);
+      // Vật liệu không chảy thì trong khuôn là MỘT KHỐI RẮN giữ nguyên hình, không phải lớp chất lỏng
+      const ran = khongChay(mat, S.tempC), h = ran ? 0.55 : Math.max(0.06, cs.fill);
+      fillMesh.visible = ran || cs.fill > 0.02; fillMesh.scale.set(ran ? 0.42 : 1, h, ran ? 0.8 : 1); fillMesh.position.set(ran ? -0.028 : 0, 0.050 + 0.035 * h, -0.002);
+      castLiquidMat.color.set(cs.charred ? '#231f1e' : ran ? (masked ? '#7c8591' : mat.color) : mat.thermoplastic ? '#38bdf8' : '#ff6a1a');
+      castLiquidMat.emissive.set(cs.charred || ran ? '#000000' : mat.thermoplastic ? '#0284c7' : '#e34814');
+      castLiquidMat.emissiveIntensity = cs.charred || ran ? 0 : Math.max(0.25, 1.35 - S.prog * 0.95);
+      shrinkVoid.visible = S.prog > 0.72 && cs.shrink > 0.12 && !ran;
     } else if (S.station === 'corrode') {
       const cr = corrosionState(mat, S.prog, S.tempC);
-      baseCol.set(masked ? '#7c8591' : mat.color); plateMat.color.copy(baseCol).lerp(rustCol, cr.rust);
+      baseCol.set(masked ? '#7c8591' : mat.color); plateMat.color.copy(baseCol).lerp(mat.group === 'kim_loai_den' ? rustCol : mat.id === 'hop_kim_dong' ? patinaCol : dullCol, Math.min(1, cr.rust * (mat.group === 'kim_loai_den' ? 1.35 : 1)));
       plateMat.roughness = 0.42 + cr.rust * 0.52; plateMat.metalness = (mat.conductive && !mat.polymerMatrix ? 0.75 : 0.08) * (1 - cr.rust * 0.85);
       mist.forEach((d, i) => { const u = (T * 0.7 + d.userData.seed) % 1; d.visible = S.prog > 0.02; d.position.set(Math.sin(i * 2.1 + T) * 0.06, 0.225 - u * 0.14, Math.cos(i * 1.7) * 0.036); });
     } else {
