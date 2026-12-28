@@ -6,7 +6,7 @@ import {renderAutoPanelHtml} from './scada_panel.js';
 
 export const STEPS = [
   {id: 'quy_trinh_11', badge: '1', label: 'Tuyến 5 Bước (Bài 11)', station: 'prod_flow', compareMode: false, tab: 'diagram',
-    doNow: 'Bấm các Mốc Pha 1→5 hoặc kéo Sai số từ ±0,02 mm lên ±0,25 mm xem Xy-lanh QC gạt lỗi vs Đầu lắp lẫn tự động!',
+    doNow: 'Bấm các Mốc Pha 1→5 hoặc kéo Sai số từ 0,02 mm lên 0,25 mm xem Xy-lanh QC gạt lỗi vs Đầu lắp lẫn tự động!',
     title: 'Bài 11: Tuyến 5 giai đoạn, Cổng đo Laser QC & Lắp lẫn hoàn toàn',
     body: 'Phôi đã tiện → Tôi cao tần → Mài tinh mặt đầu (Hình 11.4) → Cổng Laser QC & Lắp lẫn tự động → Đóng gói. Chỉ khi sai số ≤ ±0,05 mm chi tiết mới lắp lẫn hoàn toàn không cần sửa tay.',
     coach: 'Thử kéo Sai số > ±0,05 mm xem Xy-lanh gạt lỗi!',
@@ -18,7 +18,7 @@ export const STEPS = [
     coach: 'Bấm vào Lò xo hồi vị & Rãnh chìm Cam trụ!',
     ask: {q: 'Trên cơ cấu Cam không gian (Hình 12.4b), chuyển động của cam và cần có đặc điểm gì?', o: ['Chuyển động trong các mặt phẳng không song song với nhau', 'Đều đứng yên', 'Điều khiển bằng trí tuệ nhân tạo'], a: 0, e: 'SGK tr.61: Cam không gian có các khâu chuyển động trong các mặt phẳng không song song.'}},
   {id: 'robot_mem_12', badge: '3', label: 'Robot gắp & AGV (Bài 12)', station: 'robot_line', compareMode: false, tab: 'diagram',
-    doNow: 'Theo dõi chu trình 5 pha: Robot trắng gắp phôi → nạp buồng CNC cửa trượt → Robot cam đặt lên xe AGV LiDAR!',
+    doNow: 'Theo dõi chu trình 5 pha: Robot trắng gắp phôi → nạp buồng CNC cửa trượt → Robot màu cam đặt lên xe AGV LiDAR!',
     title: 'Dây chuyền tự động mềm: Chu trình khép kín Robot – CNC – AGV',
     body: 'Robot hỗ trợ cấp phôi vào máy công tác CNC buồng kín, Robot chức năng lấy thành phẩm đặt lên xe tự hành AGV quét LiDAR 360°; đổi Mã SP A/B/C chỉ cần khoảng 0,5 phút nạp chương trình (chưa kể thay đồ gá, dao).',
     coach: 'Bấm các Mốc Pha 1→5 để soi từng bước gắp phôi!',
@@ -36,9 +36,9 @@ export const STEPS = [
     coach: 'Thử bấm 🧪 Thử Ảo CPS & 🎲 Sự cố ngẫu nhiên!',
     ask: {q: 'Trong hệ thống gia công thông minh CPS (Hình 13.3), Máy thực và Máy ảo liên kết với nhau như thế nào?', o: ['Trao đổi dữ liệu hai chiều thời gian thực nhờ công nghệ IIoT, Big Data và mô phỏng', 'Hoạt động tách biệt không liên quan', 'Chỉ nối bằng trục cam cơ khí'], a: 0, e: 'SGK tr.65–66: Tín hiệu vật lí thu qua IIoT phản ánh lên đối tượng ảo để mô phỏng, dự đoán và điều khiển.'}},
   {id: 'an_toan_14', badge: '6', label: '🛡️ An toàn & Môi trường', station: 'safety_env', compareMode: false, tab: 'diagram',
-    doNow: 'Nắm kéo trực tiếp người Công nhân trên sân khấu 3D tiến vào cắt ngang Rèm 6 tia hồng ngoại để thử dừng khẩn cấp!',
+    doNow: 'Nắm kéo trực tiếp người Công nhân trên sân khấu 3D tiến vào cắt ngang Rèm 6 tia hồng ngoại để thử dừng bảo vệ, rồi đưa ra và bấm Đặt lại!',
     title: 'Bài 14: Rèm cảm biến quang 6 tia, Tháp lọc CO/NO & Bảo hộ PPE',
-    body: 'Kéo công nhân cắt ngang chùm tia hồng ngoại: rèm quang phát hiện và ra lệnh dừng trong khoảng 0,02 s, Robot cần thêm thời gian để dừng hẳn nên rèm phải đặt đủ xa. Thử tắt Tháp lọc để thấy khói bụi CO/NO tích tụ nếu thiếu xử lí khí thải.',
+    body: 'Kéo công nhân cắt ngang chùm tia hồng ngoại: rèm quang phát hiện và ra lệnh dừng trong khoảng 0,02 s, Robot cần thêm thời gian để dừng hẳn nên rèm phải đặt đủ xa. Muốn chạy lại, người phải ra ngoài rồi bấm Đặt lại. Tắt hút lọc thì khói hàn lan khắp ô làm việc.',
     coach: 'Nắm kéo Công nhân cắt qua 6 tia laser xanh!',
     ask: {q: 'Khi hàn hồ quang kim loại (Bài 14 tr.68, 70), yếu tố nào gây hại trực tiếp cho mắt và không khí xưởng?', o: ['Bức xạ tia hồ quang và khói hàn chứa oxide kim loại, khí CO, NO', 'Chỉ có tiếng ồn nhỏ', 'Không có yếu tố nguy hại nào'], a: 0, e: 'SGK tr.68–70: Hàn phát sinh tia lửa/bức xạ hồ quang và khí độc CO, NO — bắt buộc đeo mặt nạ hàn và bật hút lọc khí.'}},
 ];

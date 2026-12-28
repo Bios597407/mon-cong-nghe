@@ -150,6 +150,6 @@ assert.ok(diffGifHtml.includes('bo-vi-sai-3d-10s.gif') && diffMp4Html.includes('
 const outHtml = path.join(REPO, 'cong-nghe', 'he-thong-truyen-luc', 'index.html');
 assert.ok(fs.existsSync(outHtml), 'Chưa xuất bản cong-nghe/he-thong-truyen-luc/index.html');
 const html = fs.readFileSync(outHtml, 'utf8');
-assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026d') && html.includes('favicon.ico?v=vtt2026') && html.includes('https://bios597407.github.io/mon-cong-nghe/cong-nghe/he-thong-truyen-luc/'));
+assert.ok(html.includes('BG-TOKENS:start') && html.includes('bg-shell.min.js?v=vtt2026e') && html.includes('favicon.ico?v=vtt2026') && html.includes('https://bios597407.github.io/mon-cong-nghe/cong-nghe/he-thong-truyen-luc/'));
 console.log('  ✓ Cỡ chữ ≥ 11.5px, mọi file ≤ 200 dòng, runSelfCheck() 6/6 & Gói HTML đạt chuẩn MASTER.md');
 console.log('\nKẾT QUẢ: 5/5 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 5 (v2026-25) ĐẠT 100%');

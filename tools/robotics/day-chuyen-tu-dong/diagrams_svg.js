@@ -62,7 +62,7 @@ export function renderDiagramTab(S) {
       <text x="408" y="70" font-size="12" font-weight="700" fill="#1e293b">Khép kín lực cơ cấu Cam:</text>
       <text x="408" y="94" font-size="11.5" fill="#334155">• <tspan font-weight="700">Cam phẳng hở (12.4a):</tspan> bắt buộc</text>
       <text x="416" y="112" font-size="11.5" fill="#334155">có <tspan font-weight="700">lò xo hồi vị</tspan> ép con lăn bám</text>
-      <text x="416" y="130" font-size="11.5" fill="#334155">khít biên dạng 0,000 mm.</text>
+      <text x="416" y="130" font-size="11.5" fill="#334155">sát biên dạng cam.</text>
       <text x="408" y="154" font-size="11.5" fill="#334155">• <tspan font-weight="700">Cam trụ rãnh chìm (12.4b):</tspan></text>
       <text x="416" y="172" font-size="11.5" fill="#334155">2 thành rãnh cưỡng bức chốt</text>
       <text x="416" y="190" font-size="11.5" fill="#334155">lăn đi–về khác mặt phẳng.</text>
@@ -75,7 +75,7 @@ export function renderDiagramTab(S) {
   }
   if (S.station === 'prod_flow') {
     // Khớp 100% nguyên bản Hình 11.2 SGK tr.54 với toàn bộ chữ >= 11.5px rõ nét.
-    const rej = !m.interchangeable, stg = flowStage(p);
+    const rej = !m.interchangeable, stg = flowStage(p, rej);
     const rows = [
       [62, '1. Công nghệ chế tạo phôi (đúc, rèn, dập, hàn,...)', '#fed7aa', true, 126],
       [126, '2. Gia công tạo hình (tiện, phay, mài H11.4,...)', '#bae6fd', true, 190],
@@ -90,23 +90,23 @@ export function renderDiagramTab(S) {
       <rect x="275" y="28" width="130" height="24" rx="5" fill="#a3e635" stroke="#3f6212" stroke-width="1.2"/>
       <text x="340" y="44" text-anchor="middle" font-size="11.5" font-weight="700">Vật liệu</text>
       <line x1="340" y1="52" x2="340" y2="61" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
-      <rect x="16" y="62" width="98" height="316" rx="8" fill="${rej ? '#fee2e2' : '#cbe7ee'}" stroke="${rej ? '#dc2626' : '#0284c7'}" stroke-width="1.5"/>
+      <rect class="fl-loai" x="16" y="62" width="98" height="316" rx="8" fill="${rej ? '#fee2e2' : '#cbe7ee'}" stroke="${stg === 6 ? '#ea580c' : rej ? '#dc2626' : '#0284c7'}" stroke-width="${stg === 6 ? 3 : 1.5}"/>
       <text x="54" y="220" text-anchor="middle" font-size="11.5" font-weight="700" fill="${rej ? '#991b1b' : '#0f172a'}" transform="rotate(-90 54 220)">Phế phẩm và phế liệu</text>
       <text x="76" y="220" text-anchor="middle" font-size="11.5" fill="#334155" transform="rotate(-90 76 220)">(Không đạt &amp; không sửa được)</text>
       ${rows.map(([y, lb, col, hasQc, nextY], i) => `<rect class="fl-box" data-fi="${i}" x="164" y="${y}" width="352" height="25" rx="5" fill="${col}" stroke="${stg === i ? '#ea580c' : '#334155'}" stroke-width="${stg === i ? 2.6 : 1.2}"/>
         <text x="340" y="${y + 17}" text-anchor="middle" font-size="11.5" font-weight="700">${lb}</text>
-        ${hasQc ? `<polygon points="340,${y + 27} 402,${y + 39} 340,${y + 51} 278,${y + 39}" fill="#bef264" stroke="#3f6212"/>
+        ${hasQc ? `<polygon ${i === 1 ? 'class="fl-qc"' : ''} points="340,${y + 27} 402,${y + 39} 340,${y + 51} 278,${y + 39}" fill="#bef264" stroke="${stg === 5 && i === 1 ? '#ea580c' : '#3f6212'}" stroke-width="${stg === 5 && i === 1 ? 3 : 1.2}"/>
           <text x="340" y="${y + 43}" text-anchor="middle" font-size="11.5" font-weight="700">Kiểm tra</text>
           <line x1="340" y1="${y + 51}" x2="340" y2="${nextY - 1}" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
           <text x="350" y="${y + 61}" font-size="11.5" font-weight="700" fill="#15803d">Đạt</text>
-          <line x1="278" y1="${y + 39}" x2="116" y2="${y + 39}" stroke="${rej && i >= 1 ? '#dc2626' : '#64748b'}" stroke-width="${rej && i >= 1 ? 2.2 : 1.2}" marker-end="url(#fArr)"/>
+          <line x1="278" y1="${y + 39}" x2="116" y2="${y + 39}" stroke="${rej && i === 1 ? '#dc2626' : '#64748b'}" stroke-width="${rej && i === 1 ? 2.2 : 1.2}" marker-end="url(#fArr)"/>
           <path d="M402 ${y + 39} H566 V${y + 12} H518" fill="none" stroke="#475569" stroke-width="1.2" marker-end="url(#fArr)"/>
           <text x="574" y="${y + 43}" font-size="11.5" fill="#475569">Chưa đạt</text>` : ''}`).join('')}
       <rect x="265" y="255" width="150" height="22" rx="5" fill="#fed7aa" stroke="#9a3412" stroke-width="1.2"/>
       <text x="340" y="270" text-anchor="middle" font-size="11.5" font-weight="700">Chi tiết máy</text>
       <line x1="340" y1="277" x2="340" y2="287" stroke="#334155" stroke-width="1.2" marker-end="url(#fArr)"/>
-    </svg><div class="vl-metrics"><div><small>TỈ LỆ ĐẠT CỔNG LASER QC</small><b class="mono">${vn(m.passRate, 1)}% Đạt (±${vn(S.tolMm, 2)} mm)</b></div>
-      <div class="hi"><small>TRẠM LẮP RÁP SỐ 4–5</small><b style="color:${m.interchangeable ? '#15803d' : '#b91c1c'}">${m.interchangeable ? 'Lắp lẫn hoàn toàn tự động!' : 'Xy-lanh khí nén đã gạt loại!'}</b></div></div>`;
+    </svg><div class="vl-metrics"><div><small>SAI SỐ ĐO ĐƯỢC Ở CỔNG LASER</small><b class="mono">${vn(S.tolMm, 2)} mm (cho phép ±0,05 mm)</b></div>
+      <div class="hi"><small>TRẠM LẮP RÁP SỐ 4–5</small><b style="color:${m.interchangeable ? '#15803d' : '#b91c1c'}">${m.interchangeable ? 'Lắp lẫn hoàn toàn tự động!' : 'Không lắp lẫn được, phải loại'}</b></div></div>`;
   }
   if (S.station === 'cps_40') {
     return `<svg class="vl-svg" viewBox="0 0 680 310" aria-label="Sơ đồ CPS và IIoT-BigData-AI Hình 13.2 & 13.3">
@@ -164,9 +164,9 @@ export function renderDiagramTab(S) {
       </g>
       <rect x="20" y="198" width="640" height="88" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
       <text x="36" y="220" font-size="12" font-weight="700" fill="#1e293b">Tương tác trực tiếp trên 3D: Nắm kéo Công nhân cắt qua Rèm 6 tia hồng ngoại!</text>
-      <text x="36" y="244" font-size="11.5" fill="#334155">• <tspan font-weight="700">Khí thải:</tspan> bụi oxide kim loại, khí CO, NO → Chụp hút &amp; tháp hấp thụ xanh</text>
-      <text x="36" y="266" font-size="11.5" fill="#334155">• <tspan font-weight="700">An toàn Robot:</tspan> Rèm quang ra lệnh dừng ~0,02 s, đặt đủ xa để Robot kịp dừng + Mũ &amp; mặt nạ PPE</text>
-    </svg><div class="vl-metrics"><div><small>CHẤT LƯỢNG KHÔNG KHÍ XƯỞNG</small><b class="mono" style="color:${S.filterOn ? '#15803d' : '#b91c1c'}">${S.filterOn ? 'Đã lọc sạch (AQI 28)' : 'Ô NHIỄM CO/NO (AQI 188)!'}</b></div>
+      <text x="36" y="244" font-size="11.5" fill="#334155">• <tspan font-weight="700">Khí thải:</tspan> bụi oxide kim loại, khí CO, NO → Chụp hút + tháp hai lớp (lọc bụi, xúc tác)</text>
+      <text x="36" y="266" font-size="11.5" fill="#334155">• <tspan font-weight="700">An toàn Robot:</tspan> Rèm quang ra lệnh dừng ~0,02 s, đặt đủ xa để Robot kịp dừng + mũ, kính PPE</text>
+    </svg><div class="vl-metrics"><div><small>CHẤT LƯỢNG KHÔNG KHÍ XƯỞNG</small><b class="mono" style="color:${S.filterOn ? '#15803d' : '#b91c1c'}">${S.filterOn ? 'Đã lọc sạch (AQI 28, số minh hoạ)' : 'Ô NHIỄM CO/NO (AQI 188, số minh hoạ)'}</b></div>
       <div class="hi"><small>RÈM CẢM BIẾN QUANG 6 TIA</small><b style="color:${m.unsafe ? '#b91c1c' : '#15803d'}">${S.guardOn && cut ? 'ĐÃ CẮT TIA → KHÓA DỪNG ROBOT!' : m.unsafe ? 'CẢNH BÁO MẤT AN TOÀN!' : 'Đủ rèm, lọc khí, PPE'}</b></div></div>`;
   }
   const phIdx = p < 0.20 ? 0 : p < 0.38 ? 1 : p < 0.62 ? 2 : p < 0.82 ? 3 : 4;
@@ -186,7 +186,7 @@ export function renderDiagramTab(S) {
       ${i < 4 ? `<line x1="${x + 120}" y1="103" x2="${x + 144}" y2="103" stroke="#2563eb" stroke-width="2" marker-end="url(#rArr)"/>` : ''}`).join('')}
     <rect x="14" y="168" width="648" height="48" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
     <text id="robPhaseTxt" x="338" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Chương trình G-code: ${esc(m.prod.name)} · Pha hiện tại: ${phIdx + 1}/5 · Năng suất ${m.throughput} sp/h</text>
-    <text x="338" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Quan sát phôi xám thô biến thành chi tiết sáng bóng sau khi phay trong buồng CNC!</text>
+    <text x="338" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Xem dao phay rãnh then trên trục, khoét lỗ mặt bích hoặc phay hốc vỏ hộp trong buồng CNC!</text>
   </svg><div class="vl-metrics"><div><small>NẠP CHƯƠNG TRÌNH MẪU MỚI</small><b class="mono">~0,5 phút, chưa kể đồ gá (Làm lại cam: ~${m.prod.camChangeMin} phút)</b></div>
-    <div class="hi"><small>ĐỘ CHÍNH XÁC KẸP IK</small><b>Khớp tâm hàm kẹp TCP = 0,000 mm</b></div></div>`;
+    <div class="hi"><small>ĐIỀU KHIỂN</small><b>Máy tính điều khiển số, đổi mẫu là đổi chương trình</b></div></div>`;
 }

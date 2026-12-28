@@ -11,6 +11,9 @@ const tag = (o, p) => { o.traverse((x) => { if (!x.userData.part) x.userData.par
 const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 const smooth = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 
+/** Điểm trên đường đi [[mốc, [x, y, z]], …] tại thời điểm p; mọi đoạn nối nhau êm. */
+export const theo = (D, p) => { let i = 0; while (i < D.length - 2 && p > D[i + 1][0]) i++; const [a, A] = D[i], [b, B] = D[i + 1], u = smooth((p - a) / (b - a)); return A.map((v, k) => lerp(v, B[k], u)); };
+
 function makeRingGeo(rOut, rIn, h) {
   const s = new THREE.Shape(); s.absarc(0, 0, rOut, 0, Math.PI * 2, false);
   const hole = new THREE.Path(); hole.absarc(0, 0, rIn, 0, Math.PI * 2, true); s.holes.push(hole);
@@ -22,15 +25,14 @@ function makeRingGeo(rOut, rIn, h) {
 function buildWorkpieceSet() {
   const g = new THREE.Group(), rawMat = MAT.anod('#64748b'), steel = MAT.steel(), alu = MAT.alu();
   // Raw blanks (trước khi phay tiện CNC)
-  const rawShaft = new THREE.Mesh(cylX(0.0135, 0.048), rawMat);
+  // Trục đã tiện bậc ở máy tiện, vào ô này chỉ phay rãnh then; bích khoét lỗ tâm; vỏ hộp phay hốc
+  const truc = (m) => { const g3 = new THREE.Group(); g3.add(new THREE.Mesh(cylX(0.013, 0.024), m)); for (const x of [-0.018, 0.018]) { const b = new THREE.Mesh(cylX(0.009, 0.014), m); b.position.x = x; g3.add(b); } return g3; };
+  const rawShaft = truc(rawMat);
   const rawFlange = new THREE.Mesh(cylY(0.022, 0.018), rawMat);
   const rawBox = new THREE.Mesh(rbox(0.040, 0.024, 0.034, 0.002), rawMat);
-  // Finished parts (sau khi phay tiện CNC: Trục bậc có rãnh then Hình 19.3 / Mặt bích khoét lỗ tâm / Vỏ hộp phay hốc)
-  const finShaft = new THREE.Group();
-  const sMid = new THREE.Mesh(cylX(0.013, 0.024), steel), sEndL = new THREE.Mesh(cylX(0.009, 0.014), steel), sEndR = new THREE.Mesh(cylX(0.009, 0.014), steel);
-  sEndL.position.x = -0.018; sEndR.position.x = 0.018;
+  const finShaft = truc(steel);
   const keyway = new THREE.Mesh(rbox(0.016, 0.003, 0.005, 0.0005), MAT.dark()); keyway.position.set(0, 0.012, 0);
-  finShaft.add(sMid, sEndL, sEndR, keyway);
+  finShaft.add(keyway);
   const finFlange = new THREE.Mesh(makeRingGeo(0.022, 0.010, 0.018), alu);
   const finBox = new THREE.Group();
   const bShell = new THREE.Mesh(rbox(0.040, 0.022, 0.034, 0.003), MAT.plastic('#0284c7'));
@@ -45,7 +47,7 @@ function buildWorkpieceSet() {
 }
 
 // Cánh tay Robot công nghiệp 6 bậc có giải tích Động học ngược (IK) đưa tâm hàm kẹp TCP trúng đích 0,000 mm!
-export function buildRobotArm(armColor = '#f97316', sc = 1.0, customMat = null) {
+export function buildRobotArm(armColor = '#f97316', sc = 1.0, customMat = null, dungCu = 'kep') {
   const L1 = 0.108, L2 = 0.096, L3 = 0.036;
   const root = new THREE.Group(); root.scale.setScalar(sc);
   const bodyMat = customMat || MAT.plastic(armColor), dark = customMat || MAT.dark(), steel = customMat || MAT.steel();
@@ -63,7 +65,11 @@ export function buildRobotArm(armColor = '#f97316', sc = 1.0, customMat = null) 
   const fingerL = new THREE.Mesh(rbox(0.005, 0.024, 0.010, 0.001), dark); fingerL.position.set(-0.010, 0.028, 0);
   const fingerR = new THREE.Mesh(rbox(0.005, 0.024, 0.010, 0.001), dark); fingerR.position.set(0.010, 0.028, 0);
   const tcp = new THREE.Object3D(); tcp.position.set(0, L3, 0);
-  j4Wrist.add(wrHub, fingerL, fingerR, tcp);
+  // Đầu dụng cụ: tay kẹp, trục dao phay hoặc mỏ hàn; mũi dụng cụ luôn trùng điểm TCP
+  const dao = new THREE.Group(); fingerL.visible = fingerR.visible = dungCu === 'kep';
+  if (dungCu === 'phay') { const than = new THREE.Mesh(cylY(0.0075, 0.010), dark), mui = new THREE.Mesh(cylY(0.0032, 0.012, 0.0004, 6), customMat || MAT.gold()); than.position.y = 0.024; mui.position.y = 0.030; dao.add(than, mui); }
+  if (dungCu === 'han') { const mo = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0062, 0.013, 16), dark), day = new THREE.Mesh(cylY(0.0011, 0.006, 0.0002, 8), MAT.gold()); mo.position.y = 0.0265; day.position.y = 0.033; dao.add(mo, day); }
+  j4Wrist.add(wrHub, fingerL, fingerR, tcp, dao);
   j3Elbow.add(elHub, foreArm, j4Wrist);
   j2Shoulder.add(shHub, upperArm, j3Elbow);
   j1Turret.add(waist, j2Shoulder);
@@ -83,7 +89,7 @@ export function buildRobotArm(armColor = '#f97316', sc = 1.0, customMat = null) 
     const a2 = -theta1, a3 = -bend, a4 = -Math.PI - a2 - a3;
     pose(a1, a2, a3, a4, grip);
   }
-  return {group: root, pose, reachTo, tcp};
+  return {group: root, pose, reachTo, tcp, dao};
 }
 
 // Xe tự hành AGV 4 bánh chạm sàn y = 0.026 & nón quạt tia laser LiDAR 360°
@@ -109,7 +115,7 @@ export function buildAgvUnit() {
 export function buildRobotLineRig() {
   const root = new THREE.Group(), dark = MAT.dark(), steel = MAT.steel();
   const glassMat = new THREE.MeshStandardMaterial({color: '#bae6fd', transparent: true, opacity: 0.36, roughness: 0.12});
-  const sparkMat = new THREE.MeshStandardMaterial({color: '#f97316', emissive: '#ea580c', emissiveIntensity: 1.6, transparent: true, opacity: 0.85});
+  const phoiMat = new THREE.MeshStandardMaterial({color: '#cbd5e1', metalness: 0.7, roughness: 0.3, emissive: '#475569', emissiveIntensity: 0.55});
 
   // 1. Băng tải cấp phôi phía trái–trước (chân chạm sàn y = 0.026)
   const conv = new THREE.Group();
@@ -130,8 +136,9 @@ export function buildRobotLineRig() {
   const cncRoof = new THREE.Mesh(rbox(0.17, 0.014, 0.088, 0.003), MAT.shell('#e2e8f0')); cncRoof.position.set(0, 0.262, -0.006);
   const cncDoor = new THREE.Mesh(rbox(0.150, 0.142, 0.005, 0.001), glassMat); cncDoor.position.set(0, 0.184, 0.046);
   const cncHead = new THREE.Mesh(cylY(0.013, 0.044), MAT.plastic('#eab308')); cncHead.position.set(0, 0.246, 0.004);
-  const spGeo = new THREE.TorusGeometry(0.022, 0.0032, 8, 20, Math.PI * 1.5); spGeo.rotateX(Math.PI / 2);
-  const sparkRing = new THREE.Mesh(spGeo, sparkMat); sparkRing.position.set(0, 0.136, 0.004);
+  const daoPhay = new THREE.Mesh(cylY(0.0030, 0.018, 0.0004, 8), steel); daoPhay.position.y = -0.030; cncHead.add(daoPhay); // dao ngón gắn dưới đầu trục chính
+  const sparkRing = new THREE.Group(); sparkRing.position.set(0, 0.146, 0.004); // phoi phay văng quanh dao
+  for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0014, 6, 5), phoiMat); m.scale.set(1.4, 0.5, 0.8); sparkRing.add(m); }
   cnc.add(cncBase, cncChuck, cncBack, cncRoof, cncDoor, cncHead, sparkRing);
 
   // 3. Robot hỗ trợ cấp phôi (-0.108) & Robot chức năng gắp thành phẩm đặt lên AGV (+0.108)
@@ -154,13 +161,12 @@ export function buildRobotLineRig() {
   const DUONG_L = [[0, HOME_L], [0.13, cao(PICK, 0.165)], [0.18, PICK], [0.20, PICK], [0.25, cao(PICK, 0.175)], [0.30, CUA_L], [0.345, cao(CHUCK, 0.172)], [0.375, CHUCK], [0.385, CHUCK], [0.41, cao(CHUCK, 0.172)], [0.44, CUA_L], [0.49, cao(PICK, 0.178)], [0.55, HOME_L], [1, HOME_L]];
   const V1 = [0.112, 0.196, 0.076], V2 = [0.040, 0.182, 0.046]; // đi vòng phía trước thân rô-bốt, không quét qua trục đế
   const DUONG_R = [[0, HOME_R], [0.44, HOME_R], [0.50, V1], [0.56, V2], [0.61, CUA_R], [0.625, CUA_R], [0.65, cao(CHUCK, 0.172)], [0.67, CHUCK], [0.68, CHUCK], [0.70, cao(CHUCK, 0.172)], [0.73, CUA_R], [0.765, V2], [0.795, cao(DROP, 0.150)], [0.82, DROP], [0.835, DROP], [0.87, cao(DROP, 0.150)], [0.96, HOME_R], [1, HOME_R]];
-  const theo = (D, p) => { let i = 0; while (i < D.length - 2 && p > D[i + 1][0]) i++; const [a, A] = D[i], [b, B] = D[i + 1], u = smooth((p - a) / (b - a)); return A.map((v, k) => lerp(v, B[k], u)); };
   const buoc = (p, a, b) => smooth((p - a) / (b - a));
   root.userData = {wp: wp.group, armSupport, armFunc, cncDoor, cncHead, agv, cnc, CHUCK, DROP, PICK};
 
   function update(S, T) {
     const p = S.prog || 0, prd = S.prodIdx || 0;
-    wp.setMode(prd, p >= 0.50); agv.setCargoType(prd);
+    wp.setMode(prd, p >= 0.535); agv.setCargoType(prd);
     const L = theo(DUONG_L, p), R = theo(DUONG_R, p);
     armSupport.reachTo(...L, 0.15 + 0.80 * (buoc(p, 0.185, 0.198) - buoc(p, 0.377, 0.385)));
     armFunc.reachTo(...R, 0.15 + 0.80 * (buoc(p, 0.671, 0.68) - buoc(p, 0.822, 0.835)));
@@ -170,9 +176,12 @@ export function buildRobotLineRig() {
     agv.group.position.x = p < 0.5 ? lerp(-0.185, 0.082, buoc(p, 0, 0.20)) : lerp(0.082, -0.185, buoc(p, 0.87, 1));
     const mo = buoc(p, 0.24, 0.275) - buoc(p, 0.45, 0.48) + buoc(p, 0.585, 0.615) - buoc(p, 0.74, 0.77), ha = buoc(p, 0.485, 0.505) - buoc(p, 0.565, 0.585), cutting = ha > 0.98;
     cncDoor.position.y = 0.184 + mo * 0.146; // cửa trượt thẳng lên
-    cncHead.position.y = 0.246 - ha * 0.078 + (cutting ? Math.sin(T * 24) * 0.0015 : 0);
+    // Mũi dao (thấp hơn tâm đầu dao 39 mm) ăn sâu 2–3 mm dưới mặt phôi rồi chạy theo hình cần phay: rãnh then, lỗ tâm, hốc
+    const mat = [0.149, 0.145, 0.148][prd] - 0.0025, q = Math.max(0, Math.min(1, (p - 0.505) / 0.06)), g = q * Math.PI * 2 * (prd === 2 ? 3 : 2), bk = cutting ? 1 : 0, rk = 0.0065 * Math.min(1, q * 8, (1 - q) * 8);
+    cncHead.position.set(bk * [0.006 * Math.sin(g), rk * Math.sin(g), 0.009 * Math.sin(g)][prd], 0.246 - ha * (0.246 - mat - 0.039), 0.004 + bk * [0, rk * Math.cos(g), 0.006 * Math.sin(g / 3)][prd]);
     cncHead.rotation.y = ha > 0.02 ? T * 16 : 0;
-    sparkRing.visible = cutting; sparkRing.rotation.y = T * 14;
+    sparkRing.visible = cutting; sparkRing.position.x = cncHead.position.x;
+    sparkRing.children.forEach((c, i) => { const u = (T * 2.2 + i / 9) % 1, a = i * 2.4; c.position.set(Math.cos(a) * u * 0.026, 0.010 * u - 0.022 * u * u, Math.sin(a) * u * 0.026); c.rotation.y = a + T * 9; });
     agv.lidarScan.rotation.y = T * 5.5;
   }
   return {group: root, update};

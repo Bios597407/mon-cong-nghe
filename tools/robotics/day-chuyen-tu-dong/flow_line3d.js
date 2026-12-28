@@ -29,9 +29,10 @@ function makePortalUFrame(wX, hY, spanZ, mat, ho = 0) {
 }
 
 export function buildFlowLineRig() {
-  const gFlow = new THREE.Group(), dark = MAT.dark(), steel = MAT.steel(), alu = MAT.alu();
+  const gFlow = new THREE.Group(), dark = MAT.dark(), steel = MAT.steel(), X_NGUOI = -0.078;
   const okLed = new THREE.MeshStandardMaterial({color: '#22c55e', emissive: '#16a34a', emissiveIntensity: 1.2});
   const badLed = new THREE.MeshStandardMaterial({color: '#ef4444', emissive: '#dc2626', emissiveIntensity: 1.4});
+  const choLed = new THREE.MeshStandardMaterial({color: '#94a3b8', emissive: '#64748b', emissiveIntensity: 0.35});
   const heatMat = new THREE.MeshStandardMaterial({color: '#f97316', emissive: '#ea580c', emissiveIntensity: 1.2, roughness: 0.32});
   const laserMat = new THREE.MeshBasicMaterial({color: '#ef4444', transparent: true, opacity: 0.5});
 
@@ -62,6 +63,10 @@ export function buildFlowLineRig() {
   const coil2 = new THREE.Mesh(vom(), heatMat); coil2.position.set(0.014, 0.102, 0);
   for (const z of [-0.0255, 0.0255]) { const th = new THREE.Mesh(rbox(0.032, 0.006, 0.006, 0.002), heatMat); th.position.set(0, 0.101, z); furnace.add(th); }
   furnace.add(furArch, coil1, coil2);
+  // Tôi = nung rồi làm nguội nhanh: vòm vòi phun nước đặt ngay sau vòng cảm ứng
+  const nuocMat = new THREE.MeshStandardMaterial({color: '#38bdf8', transparent: true, opacity: 0.75, roughness: 0.2}), voiGeo = new THREE.TorusGeometry(0.0265, 0.0036, 10, 24, Math.PI); voiGeo.rotateY(Math.PI / 2);
+  const voi = new THREE.Mesh(voiGeo, MAT.plastic('#0284c7')); voi.position.set(0.052, 0.102, 0); furnace.add(voi);
+  const giot = Array.from({length: 14}, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0013, 6, 6), nuocMat); m.visible = false; furnace.add(m); return m; });
 
   // Bước 4 (x = +0.095): Cổng đo Laser QC VÒM CHỮ U RỖNG LÒNG + Xy-lanh khí nén gạt phế phẩm
   const qcGrp = new THREE.Group(); qcGrp.position.set(0.095, 0, 0);
@@ -94,7 +99,7 @@ export function buildFlowLineRig() {
   const bRight = new THREE.Mesh(rbox(0.004, 0.042, 0.064, 0.001), boxMat); bRight.position.set(0.029, 0.022, 0);
   packBox.add(bBot, bBack, bFront, bRight);
 
-  const partMat = alu.clone(); partMat.emissive = new THREE.Color('#ea580c'); partMat.emissiveIntensity = 0;
+  const partMat = steel.clone(); partMat.emissive = new THREE.Color('#ea580c'); partMat.emissiveIntensity = 0;
   const partItem = new THREE.Group(); partItem.position.set(-0.24, 0.104, 0);
   const partBody = new THREE.Mesh(cylY(0.0155, 0.024), partMat);
   const fittedRing = new THREE.Mesh(new THREE.TorusGeometry(0.0194, 0.0038, 10, 28), MAT.plastic('#16a34a'));
@@ -109,11 +114,11 @@ export function buildFlowLineRig() {
     grWheel.rotation.y = T * 14; // Quay đúng quanh trục thẳng đứng chuẩn Hình 11.4!
     grindSpark.visible = p > 0.385 && p < 0.515; grindSpark.rotation.y = -T * 18;
     coil1.material.emissiveIntensity = 0.9 + 0.45 * Math.sin(T * 8);
-    const heatK = p >= 0.10 && p <= 0.34 ? Math.sin(Math.min(1, (p - 0.10) / 0.24) * Math.PI) : 0;
-    partMat.emissiveIntensity = heatK * 1.15;
-    qcLamp.material = reject ? badLed : okLed;
-
     const em = (a, b) => { const x = Math.max(0, Math.min(1, (p - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const pNguoi = (X_NGUOI + 0.24) / 0.5; // lúc chi tiết tới giữa vòm phun
+    partMat.emissiveIntensity = 1.15 * (em(0.15, 0.24) - em(pNguoi - 0.025, pNguoi + 0.02)); // đỏ dần trong vòng cảm ứng, tắt nhanh dưới vòi phun
+    giot.forEach((m, i) => { const u = (T * 2.6 + i / 14) % 1, a = Math.PI * (0.12 + 0.76 * ((i * 5) % 14) / 13), r = 0.0235 - u * 0.008; m.visible = Math.abs(p - pNguoi) < 0.055; m.position.set(0.052 + (i % 3 - 1) * 0.003, 0.102 + Math.sin(a) * r, Math.cos(a) * r); });
+    qcLamp.material = p < 0.655 ? choLed : reject ? badLed : okLed;
     if (reject && p > 0.67) {
       // Tấm gạt chạm rồi mới đẩy phôi; phôi ra quá mép băng thì rơi vào thùng, sau đó cần gạt rút về
       const day = 0.046 * (em(0.67, 0.76) - em(0.79, 0.87)), matGat = -0.044 + day + 0.0235, r = Math.max(0, Math.min(1, (p - 0.76) / 0.09));

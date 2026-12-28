@@ -10,7 +10,7 @@ const CORE = [
   './design/logo/apple-touch-icon.png?v=vtt2026',
   './design/logo/mark.png',
   './design-system/mon-cong-nghe/tokens.css',
-  './shell/dist/bg-shell.min.js?v=vtt2026d',
+  './shell/dist/bg-shell.min.js?v=vtt2026e',
   './ar/vtt-ar.js?v=3',
   './phim/vtt-phim.js?v=4',
   './phim/hinh-chieu-vuong-goc.jpg?v=1',

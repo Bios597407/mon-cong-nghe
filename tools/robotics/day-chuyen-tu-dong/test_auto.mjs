@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as THREE from 'three';
-import {STATIONS, STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, evalCamLift, computeFactoryMetrics, AUTO_QUIZ} from './automation_db.js';
+import {STATIONS, STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, mocPha, flowStage, evalCamLift, computeFactoryMetrics, AUTO_QUIZ} from './automation_db.js';
 import {autoAudio} from './auto_audio.js';
 import {buildFactory} from './factory3d.js';
 import {runAutoMechanical3DAudit} from './audit_mech_auto.mjs';
@@ -64,6 +64,19 @@ test('Kiểm toán Cơ khí 3D: IK Robot TCP = 0,000 mm, Lò xo cam khít 0,000 
   assert.equal(fac.partAnchor('cam_phang').length, 3);
 });
 
+test('Nguyên lý an toàn, CPS và tôi: rèm quang giữ dừng, tay không vươn qua rèm, máy thực đứng yên khi chạy thử, phun nước sau khi nung', () => {
+  const fac = buildFactory(), V = (o) => o.getWorldPosition(new THREE.Vector3()), nen = {station: 'safety_env', guardOn: true, filterOn: true, ppeOn: true, workerX: 0.185};
+  for (let i = 0; i <= 200; i++) {
+    fac.update({...nen, prog: i / 200}, i * 0.05); fac.root.updateMatrixWorld(true);
+    fac.root.traverse((o) => { if (o.isMesh && o.userData.part === 'robot_chuc_nang' && o.parent) { let v = o; while (v && v.visible) v = v.parent; if (!v) assert.ok(new THREE.Box3().setFromObject(o).max.x < 0.085, 'tay rô-bốt hàn vươn qua rèm quang'); } });
+  }
+  const so = [0.1, 0.5, 0.9].map((prog) => { fac.update({station: 'cps_40', prog, dryRunTwin: true, wear: 20}, 50 + prog); fac.root.updateMatrixWorld(true); let m = null; fac.root.children[4].traverse((o) => { if (o.userData.part === 'may_thuc' && o.type === 'Object3D' && !o.children.length) m = V(o); }); return m; });
+  assert.ok(so[0] && so[0].distanceTo(so[2]) < 0.06, 'máy thực phải đứng yên khi chạy thử trên bản sao');
+  assert.ok(computeFactoryMetrics({dryRunTwin: true}).vibMmS < 0.3); const hong = computeFactoryMetrics({faultM1: true, wear: 22}); assert.ok(hong.vibMmS > 5.5 && hong.tempC > 72 && hong.aiRisk > 65);
+  assert.equal(flowStage(0.70), 5); assert.equal(flowStage(0.85, true), 6); assert.equal(flowStage(0.85), 3);
+  for (const camIdx of [0, 1, 2, 3]) { const S = {station: 'cam', camIdx, customSpan: 260}, dinh = mocPha(S).find(([, t]) => /đỉnh/i.test(t)); assert.ok(evalCamLift(CAM_PROFILES[camIdx].id, dinh[0] * Math.PI * 2, 260) > 0.999, `mốc đỉnh cam ${camIdx} không trúng đỉnh`); }
+});
+
 test('6 câu hỏi Kỹ sư, runSelfCheck(), giới hạn nghiêm ngặt ≤ 200 dòng mọi file nguồn & Bundle HTML hợp lệ', () => {
   assert.equal(AUTO_QUIZ.length, 6);
   const self = runSelfCheck();
@@ -81,4 +94,4 @@ test('6 câu hỏi Kỹ sư, runSelfCheck(), giới hạn nghiêm ngặt ≤ 200
   assert.ok(getAutoCallouts({station: 'cam', compareMode: true, prog: 0.3, lotSize: 2500}).items.length >= 5);
 });
 
-console.log(`\nKẾT QUẢ: ${passed}/5 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 3 FINAL ĐẠT 100%`);
+console.log(`\nKẾT QUẢ: ${passed}/6 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 3 FINAL ĐẠT 100%`);

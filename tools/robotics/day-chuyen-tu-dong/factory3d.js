@@ -96,7 +96,9 @@ export function createFactoryScene(canvas) {
   const VIEWS = {
     hero: {t: [0, 0.13, 0], az: 22, el: 22, d: 1.10},
     close: {t: [0, 0.145, 0], az: 14, el: 18, d: 0.88},
-    compare: {t: [-0.02, 0.13, 0], az: 8, el: 21, d: 1.24},
+    compare: {t: [0.03, 0.13, 0], az: 8, el: 21, d: 1.28},
+    prod_flow: {t: [0.01, 0.105, 0], az: 16, el: 24, d: 0.96}, robot_line: {t: [0, 0.120, 0.01], az: 20, el: 21, d: 1.02},
+    cps_40: {t: [-0.01, 0.115, 0.02], az: 12, el: 21, d: 0.92}, safety_env: {t: [-0.01, 0.150, 0], az: 24, el: 17, d: 0.93},
   };
   const cam = {t: [...VIEWS.hero.t], az: VIEWS.hero.az, el: VIEWS.hero.el, d: VIEWS.hero.d};
   let goal = null, need = 3, size = {w: 0, h: 0}, lowSpec = false;
@@ -140,7 +142,8 @@ export function createFactoryScene(canvas) {
     }
     if (!anim && need <= 0) return false;
     need--; fac.update(S, T);
-    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: cam.d, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
+    const lui = Math.max(1, 1.5 * size.h / Math.max(1, size.w)); // khung hẹp như điện thoại dựng đứng thì lùi máy quay để thấy trọn máy
+    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: cam.d * lui, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
     return true;
   };
   return {st, cam, setView, setXray, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, partAnchor: fac.partAnchor, frame, dirty, get lowSpec() { return lowSpec; }};

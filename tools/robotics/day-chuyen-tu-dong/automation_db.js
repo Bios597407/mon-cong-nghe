@@ -19,11 +19,20 @@ export const STATION_PHASES = {
   robot_line: [[0.10, '1·Gắp phôi'], [0.30, '2·Nạp CNC'], [0.50, '3·Phay CNC'], [0.72, '4·Đặt lên AGV'], [0.91, '5·AGV chở kho']],
   prod_flow: [[0.06, '1·Phôi đã tiện'], [0.22, '2·Tôi cao tần'], [0.45, '3·Mài tinh H11.4'], [0.68, '4·QC & Gạt lỗi'], [0.88, '5·Lắp lẫn & Gói']],
   cps_40: [[0.15, 'Thu thập IIoT'], [0.45, 'Đồng bộ Twin'], [0.75, 'AI Phân tích'], [0.92, 'Điều độ AGV']],
-  safety_env: [[0.15, 'Quét tia quang'], [0.50, 'Vùng làm việc'], [0.85, 'Hút lọc CO/NO']],
+  safety_env: [[0.05, '1·Chờ'], [0.30, '2·Đang hàn'], [0.76, '3·Nhấc mỏ hàn'], [0.92, '4·Về chỗ chờ']],
 };
 
-// Chỉ số ô trên sơ đồ H11.2 ứng với vị trí chi tiết trên tuyến 3D: 1 gia công tạo hình (kể cả mài tinh), 2 xử lí (tôi), 3 lắp ráp, 4 đóng gói.
-export function flowStage(p) { return p < 0.10 ? 1 : p < 0.36 ? 2 : p < 0.60 ? 1 : p < 0.93 ? 3 : 4; }
+/** Mốc của trạm đang xem. Trạm cam tính theo đúng biên dạng đang lắp: đỉnh và lúc hết hành trình của mỗi loại cam khác nhau. */
+export function mocPha(S) {
+  if (S.station !== 'cam') return STATION_PHASES[S.station] || [];
+  const id = (CAM_PROFILES[S.camIdx || 0] || CAM_PROFILES[0]).id, m = (d, ten) => [d / 360, `${ten} ${Math.round(d)}°`];
+  if (id === 'double') return [m(45, 'Đẩy lên'), m(90, 'Đỉnh 1'), m(180, 'Chỗ thấp'), m(270, 'Đỉnh 2')];
+  if (id === 'dwell') return [m(33, 'Đẩy lên'), m(115, 'Giữ đỉnh'), m(196, 'Hạ xuống'), m(300, 'Nghỉ')];
+  const f = id === 'custom' ? clamp(S.customSpan ?? 200, 110, 310) : 225; return [m(f / 4, 'Đẩy lên'), m(f / 2, 'Đỉnh cam'), m(f * 0.75, 'Hạ xuống'), m((f + 360) / 2, 'Nghỉ')];
+}
+
+// Chỉ số ô trên sơ đồ H11.2 ứng với vị trí chi tiết trên tuyến 3D: 1 gia công tạo hình (kể cả mài tinh), 2 xử lí (tôi), 3 lắp ráp, 4 đóng gói, 5 kiểm tra, 6 loại vào thùng phế phẩm.
+export function flowStage(p, loai = false) { return p < 0.10 ? 1 : p < 0.36 ? 2 : p < 0.60 ? 1 : p < 0.76 ? 5 : loai ? 6 : p < 0.93 ? 3 : 4; }
 
 export const CAM_PROFILES = [
   {id: 'single', name: 'Cam 1 vấu chuẩn', liftMm: 18, spanDeg: 225, note: '1 chu kì nâng – hạ – nghỉ mỗi vòng 360°.'},
@@ -52,23 +61,23 @@ export function evalCamLift(profileId, thetaRad, customSpanDeg = 200) {
 }
 
 export const PART_INFO = {
-  cam_phang: {title: 'Cam phẳng & Lò xo hồi vị', ref: 'Bài 12 · Hình 12.4a tr.61', desc: 'Cam và cần lắc chuyển động trong cùng mặt phẳng; lò xo nén giữ con lăn luôn bám khít biên dạng cam 0,000 mm.'},
+  cam_phang: {title: 'Cam phẳng & Lò xo hồi vị', ref: 'Bài 12 · Hình 12.4a tr.61', desc: 'Cam và cần lắc chuyển động trong cùng mặt phẳng; lò xo nén giữ con lăn luôn tì sát biên dạng cam.'},
   cam_khong_gian: {title: 'Cam không gian rãnh trụ chìm', ref: 'Bài 12 · Hình 12.4b tr.61', desc: 'Rãnh xoắn phay chìm trên mặt trụ cưỡng bức chốt con lăn trượt tịnh tiến trong mặt phẳng không song song với cam.'},
   lo_xo_cam: {title: 'Lò xo hồi vị cần lắc', ref: 'Nguyên lí cơ cấu Cam hở', desc: 'Tạo lực ép liên tục để con lăn không bị nảy rời khỏi biên dạng đĩa cam khi cần đi xuống ở tốc độ cao.'},
-  robot_ho_tro: {title: 'Robot hỗ trợ cấp phôi 6 bậc', ref: 'Bài 12 · tr.60, 63', desc: 'Gắp phôi từ băng tải đưa chính xác vào mâm cặp máy CNC (nhóm tác vụ phụ trợ tự động hóa mềm).'},
+  robot_ho_tro: {title: 'Robot hỗ trợ cấp phôi 6 bậc', ref: 'Bài 12 · tr.60, 63', desc: 'Gắp phôi từ băng tải đưa chính xác vào mâm cặp máy CNC (nhóm tác vụ phụ trợ). Robot thật có 6 bậc tự do; mô hình này thể hiện 4 khớp chính: xoay đế, vai, khuỷu, cổ tay.'},
   robot_chuc_nang: {title: 'Robot chức năng hoàn thiện', ref: 'Bài 12 · tr.60, 63', desc: 'Lấy chi tiết sau gia công, thực hiện nguyên công hàn/lắp ráp trực tiếp và xếp lên xe tự hành AGV.'},
   may_cong_tac: {title: 'Trung tâm gia công CNC buồng kín', ref: 'Bài 12 tr.60 & Hình 14.5b', desc: 'Cửa kính trượt tự động chắn phoi văng & dung dịch trơn nguội; gia công theo chương trình số G-code.'},
   bang_tai: {title: 'Băng tải công nghiệp tuần tự', ref: 'Bài 11 & Bài 12 tr.60', desc: 'Vận chuyển phôi đi qua từng nguyên công theo nhịp sản xuất đồng bộ của dây chuyền.'},
   xe_agv: {title: 'Xe tự hành AGV quét LiDAR 360°', ref: 'Bài 12 · Hình 12.2a, 12.7', desc: 'Robot vận chuyển tự hành bám vạch từ trường & quét tia laser LiDAR tránh vật cản, đổi lộ trình linh hoạt.'},
   da_mai: {title: 'Đầu đá mài mặt đầu', ref: 'Bài 11 · Hình 11.4 tr.56', desc: 'Gia công tinh bề mặt phẳng bằng vô số hạt mài cứng có góc cắt tế vi để đạt cấp chính xác lắp lẫn. Mài tinh đặt sau tôi, vì tôi làm chi tiết biến dạng nhẹ, mài sẽ khử phần biến dạng đó.'},
-  lo_nhiet: {title: 'Buồng tôi cảm ứng cao tần', ref: 'Bài 11 · tr.54', desc: 'Nung nhanh lớp bề mặt bằng dòng cảm ứng rồi làm nguội nhanh, tăng độ cứng chịu mài mòn cho thép. Sau tôi mới mài tinh để đạt kích thước.'},
-  cong_qc: {title: 'Cổng đo Laser QC & Tay gạt khí nén', ref: 'Bài 11 · Hình 11.2 tr.54, 58', desc: 'Đo tự động 100% chi tiết: đạt dung sai (±0,05 mm) thì đi thẳng lắp lẫn; vượt sai số bị xy-lanh gạt vào máng Phế phẩm.'},
+  lo_nhiet: {title: 'Buồng tôi cảm ứng cao tần', ref: 'Bài 11 · tr.54', desc: 'Nung nhanh lớp bề mặt bằng dòng cảm ứng, rồi vòm vòi phun nước màu xanh làm nguội nhanh ngay sau đó, tăng độ cứng chịu mài mòn cho thép. Sau tôi mới mài tinh để đạt kích thước.'},
+  cong_qc: {title: 'Cổng đo Laser QC & Tay gạt khí nén', ref: 'Bài 11 · Hình 11.2 tr.54, 58', desc: 'Đo tự động 100% chi tiết: đạt dung sai (±0,05 mm) thì đi thẳng lắp lẫn; vượt sai số bị xy-lanh gạt vào thùng phế phẩm.'},
   cum_lap_lan: {title: 'Đầu lắp ráp Lắp lẫn hoàn toàn', ref: 'Bài 11 · tr.58', desc: 'Lắp ghép tự động bạc lót chuẩn vào chi tiết bất kì mà không cần giũa sửa hay chọn đôi thủ công.'},
   may_thuc: {title: 'Máy vật lí gắn trạm cảm biến IIoT', ref: 'Bài 13 · Hình 13.2–13.3 tr.66', desc: 'Thu thập rung động (mm/s), nhiệt độ (°C) và công suất điện thời gian thực truyền lên đám mây Big Data.'},
   may_ao: {title: 'Bản sao số Hologram (Digital Twin)', ref: 'Bài 13 · Hình 13.3 tr.66', desc: 'Đồng bộ góc khớp 1:1 với máy thực; cho phép chạy thử phát hiện va chạm ảo & AI dự báo thay dao trước khi gãy.'},
-  rao_quang: {title: 'Rèm cảm biến quang an toàn 6 tia', ref: 'Bài 14 · tr.72', desc: 'Chùm tia hồng ngoại bảo vệ: chỉ cần công nhân bước cắt ngang 1 tia là mạch an toàn phát hiện và ra lệnh dừng trong khoảng 0,02 giây. Cánh tay Robot còn cần thêm thời gian để dừng hẳn, nên rèm phải đặt cách vùng nguy hiểm một khoảng an toàn đã tính (ISO 13855).'},
-  hut_bui: {title: 'Chụp hút & Tháp lọc khí CO, NO', ref: 'Bài 14 · tr.70–72', desc: 'Thu gom bụi kim loại, khói hàn chứa oxide và khí độc CO, NO trước khi xả khí sạch ra môi trường.'},
-  cong_nhan: {title: 'Công nhân cơ khí chuẩn PPE (Kéo thả được!)', ref: 'Bài 14 · Hình 14.1, 14.6b', desc: 'Hãy nắm kéo người công nhân trên sân khấu 3D tiến vào rèm tia quang để thử nghiệm cơ chế dừng khẩn cấp!'},
+  rao_quang: {title: 'Rèm cảm biến quang an toàn 6 tia', ref: 'Bài 14 · tr.72', desc: 'Chùm tia hồng ngoại bảo vệ: chỉ cần công nhân bước cắt ngang 1 tia là mạch an toàn phát hiện và ra lệnh dừng trong khoảng 0,02 giây. Robot chỉ chạy lại khi người đã ra ngoài và có người bấm nút Đặt lại. Cánh tay Robot còn cần thêm thời gian để dừng hẳn, nên rèm phải đặt cách vùng nguy hiểm một khoảng an toàn đã tính (ISO 13855).'},
+  hut_bui: {title: 'Chụp hút & Tháp lọc khí CO, NO', ref: 'Bài 14 · tr.70–72', desc: 'Chụp hút gom khói hàn ngay tại chỗ hàn. Trong tháp, lớp màng lọc giữ bụi và khói oxide kim loại, lớp xúc tác xử lí khí CO, NO, rồi mới xả ra ngoài. Mô hình vẽ gọn để thấy nguyên lí.'},
+  cong_nhan: {title: 'Công nhân cơ khí chuẩn PPE (Kéo thả được!)', ref: 'Bài 14 · Hình 14.1, 14.6b', desc: 'Hãy nắm kéo người công nhân trên sân khấu 3D tiến vào rèm tia quang để thử cơ chế dừng bảo vệ. Muốn Robot chạy lại, người phải ra khỏi vùng nguy hiểm rồi bấm nút Đặt lại.'},
   be_san: {title: 'Mặt bằng phân xưởng chuẩn 5S', ref: 'Bài 14 · tr.72', desc: 'Phân luồng rõ vùng gia công tự động, hành lang xe AGV và khoảng cách an toàn cho người vận hành.'},
 };
 
@@ -79,10 +88,12 @@ export function computeFactoryMetrics(S) {
   const effSpanDeg = S.camIdx === 3 ? clamp(S.customSpan ?? 200, 110, 310) : prof.spanDeg;
   const liftNow = +(evalCamLift(prof.id, (S.prog || 0) * Math.PI * 2, effSpanDeg) * effLiftMm).toFixed(1);
   const passRate = tol <= 0.05 ? +(99.6 - tol * 12).toFixed(1) : +(Math.max(40, 102 - tol * 148)).toFixed(1);
-  const powerKw = +(4.2 * speed + wear * 0.035).toFixed(1);
-  const vibMmS = +(0.75 + speed * 0.88 + (wear > 60 ? (wear - 60) * 0.145 : wear * 0.016) + (S.faultM1 ? 1.8 : 0)).toFixed(2);
-  const tempC = Math.round(36 + speed * 11 + wear * 0.44 + (S.faultM1 ? 14 : 0));
-  const aiRisk = Math.min(99, Math.round(wear * 0.92 + (S.faultM1 ? 35 : 0)));
+  // Số liệu giả lập để thấy xu hướng: máy hỏng thì rung và nóng vượt ngưỡng; chạy thử trên bản sao thì máy thực đứng yên nên rung gần bằng không
+  const nghi = !!S.dryRunTwin;
+  const powerKw = nghi ? 0.6 : +(4.2 * speed + wear * 0.035).toFixed(1);
+  const vibMmS = nghi ? 0.1 : +(0.75 + speed * 0.88 + (wear > 60 ? (wear - 60) * 0.145 : wear * 0.016) + (S.faultM1 ? 4.2 : 0)).toFixed(2);
+  const tempC = nghi ? 38 : Math.round(36 + speed * 11 + wear * 0.44 + (S.faultM1 ? 24 : 0));
+  const aiRisk = Math.min(99, Math.round(wear * 0.92 + (S.faultM1 ? 60 : 0)));
   const unsafe = !S.guardOn || !S.ppeOn || !S.filterOn || (S.intrude && !S.guardOn);
   const aqi = S.filterOn ? 28 : 188;
   const throughput = Math.round((3600 / prod.cycleS) * speed * (S.faultM1 ? 0.86 : 1));
@@ -105,7 +116,7 @@ export const PREDICTIONS = {
     ans: 1, conclusion: 'Kiểm chứng 3D: Robot hỗ trợ cấp phôi vào CNC, Robot chức năng (cam) lấy thành phẩm đặt lên Xe tự hành AGV quét LiDAR chở đi (SGK tr.60, 63)!'},
   prod_flow: {prompt: 'DỰ ĐOÁN BÀI 11: Điều gì xảy ra trên tuyến 5 bước nếu sai số gia công vọt lên ±0,22 mm (vượt dung sai lắp lẫn ±0,05 mm)?',
     setup: {compareMode: false, tolMm: 0.22},
-    options: ['Vẫn lắp lẫn hoàn toàn bình thường không sao cả', 'Cổng đo Laser QC bật đèn đỏ và xy-lanh khí nén tự động gạt phế phẩm sang máng loại bỏ để bảo vệ khâu lắp ráp tự động', 'Bỏ qua bước nhiệt luyện'],
+    options: ['Vẫn lắp lẫn hoàn toàn bình thường không sao cả', 'Cổng đo Laser QC bật đèn đỏ và xy-lanh khí nén tự động gạt phế phẩm sang thùng loại bỏ để bảo vệ khâu lắp ráp tự động', 'Bỏ qua bước nhiệt luyện'],
     ans: 1, conclusion: 'Kiểm chứng 3D: Lắp lẫn hoàn toàn đòi hỏi sai số nằm chặt trong dung sai thiết kế; vượt ngưỡng sẽ bị xy-lanh QC gạt loại ngay (Hình 11.2 & tr.58)!'},
   cps_40: {prompt: 'DỰ ĐOÁN BÀI 13: Khi Máy 1 rung mạnh & mòn dao >75%, hệ thống Nhà máy thông minh CPS 4.0 phản ứng thế nào?',
     setup: {compareMode: false, wear: 82, faultM1: true},
@@ -113,7 +124,7 @@ export const PREDICTIONS = {
     ans: 1, conclusion: 'Kiểm chứng 3D & SCADA: Sóng rung vượt vạch đỏ AI, Digital Twin phát cảnh báo sớm và xe AGV lập tức rẽ sang làn dự phòng (SGK tr.65–67)!'},
   safety_env: {prompt: 'DỰ ĐOÁN BÀI 14: Hãy thử kéo công nhân cắt ngang 6 tia hồng ngoại của Rèm cảm biến quang khi đang BẬT bảo vệ!',
     setup: {compareMode: false, guardOn: true, intrude: true, filterOn: true, ppeOn: true},
-    options: ['Robot vẫn vung tay bình thường gây va chạm', 'Chùm tia quang bị cắt chuyển sang đỏ và ngắt dừng khẩn cấp Robot ngay lập tức để bảo vệ tính mạng người lao động', 'Tháp lọc khí CO/NO tự tắt'],
+    options: ['Robot vẫn vung tay bình thường gây va chạm', 'Chùm tia quang bị cắt chuyển sang đỏ và ra lệnh dừng Robot để bảo vệ tính mạng người lao động', 'Tháp lọc khí CO/NO tự tắt'],
     ans: 1, conclusion: 'Kiểm chứng 3D: Rèm cảm biến quang 6 tia kích hoạt dừng bảo vệ ngay khi người cắt tia. Rèm phải đặt đủ xa để Robot dừng hẳn trước khi người tới vùng nguy hiểm (SGK tr.72)!'},
 };
 
@@ -121,7 +132,7 @@ export const AUTO_QUIZ = [
   {id: 'q11_flow', title: 'Trình tự chuẩn của 5 giai đoạn chính trong quá trình sản xuất cơ khí (Hình 11.2 SGK tr.54)?',
     options: ['Chế tạo phôi → Gia công tạo hình → Xử lí & bảo vệ bề mặt → Lắp ráp → Đóng gói', 'Lắp ráp → Chế tạo phôi → Đóng gói → Gia công', 'Đóng gói → Nhiệt luyện → Đúc phôi'], ans: 0,
     explain: 'Hình 11.2 SGK tr.54: Vật liệu → Chế tạo phôi → Gia công tạo hình → Xử lí & bảo vệ bề mặt → Lắp ráp → Đóng gói (có Kiểm tra QC sau mỗi bước).'},
-  {id: 'q11_lap', title: 'Dây chuyền lắp ráp tự động tốc độ cao bắt buộc dựa trên phương pháp lắp ráp nào (SGK tr.58)?',
+  {id: 'q11_lap', title: 'Dây chuyền lắp ráp tự động tốc độ cao thường dựa trên phương pháp lắp ráp nào (SGK tr.58)?',
     options: ['Phương pháp lắp sửa bằng giũa tay', 'Phương pháp lắp lẫn hoàn toàn (lấy bất kì chi tiết đạt chuẩn nào lắp vào cũng khít ngay)', 'Phương pháp đo chọn từng đôi'], ans: 1,
     explain: 'SGK tr.58: Lắp lẫn hoàn toàn không cần sửa chữa hay điều chỉnh khi lắp, cho năng suất cao và tự động hóa triệt để.'},
   {id: 'q12_cam', title: 'Điểm khác nhau cơ bản giữa Cam phẳng (Hình 12.4a) và Cam không gian (Hình 12.4b) là gì?',
@@ -133,7 +144,7 @@ export const AUTO_QUIZ = [
   {id: 'q13_iot', title: 'Chuỗi công nghệ cốt lõi xử lí dữ liệu trong Nhà máy thông minh 4.0 (Hình 13.2 tr.65) hoạt động theo luồng nào?',
     options: ['IIoT thu thập cảm biến → Big Data lưu trữ, phân tích → AI học dữ liệu để dự báo bảo trì & ra quyết định', 'AI → Cơ cấu cam → Đúc cát', 'Big Data thu thập nhiệt độ trực tiếp không cần cảm biến'], ans: 0,
     explain: 'Hình 13.2 SGK tr.65: Cảm biến IIoT thu thập thông số vật lí → Big Data phân tích thời gian thực → AI dự đoán hao mòn và tối ưu lịch sản xuất.'},
-  {id: 'q14_env', title: 'Giải pháp công nghệ nào ở Bài 14 vừa triệt tiêu tai nạn cơ khí vừa ngăn phát tán bụi kim loại & khí CO, NO?',
+  {id: 'q14_env', title: 'Giải pháp công nghệ nào ở Bài 14 vừa giảm tai nạn cơ khí vừa ngăn phát tán bụi kim loại & khí CO, NO?',
     options: ['Dùng vòi khí nén xịt bụi ra giữa xưởng', 'Ứng dụng Robot hàn/phun sơn/phun bi trong buồng kín kết hợp máy CNC cửa kín và tháp hút lọc khí thải (Hình 14.5)', 'Tháo bỏ rèm cảm biến quang cho dễ đi lại'], ans: 1,
     explain: 'SGK tr.71–72 (Hình 14.5): Buồng kín tự động hóa bằng Robot + hệ thống hút lọc tách hẳn người lao động khỏi vùng độc hại và va chạm.'},
 ];

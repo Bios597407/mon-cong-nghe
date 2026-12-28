@@ -1,5 +1,5 @@
 // Bảng Điều hành SCADA 4 Tab, Cập nhật sống Zero-DOM-Thrashing, Cam Designer trực tiếp & Sự cố Ngẫu nhiên.
-import {STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, evalCamLift, computeFactoryMetrics, AUTO_QUIZ, flowStage} from './automation_db.js';
+import {mocPha, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, evalCamLift, computeFactoryMetrics, AUTO_QUIZ, flowStage} from './automation_db.js';
 import {renderDiagramTab} from './diagrams_svg.js';
 
 const vn = (v, n = 1) => (Number.isFinite(v) ? v.toFixed(n).replace('.', ',') : '—');
@@ -10,8 +10,8 @@ function calcScopePoints(hist, m) {
   const N = arr.length, vPts = [], tPts = [];
   arr.forEach((pt, i) => {
     const x = 44 + (i / Math.max(1, N - 1)) * 556;
-    vPts.push(`${x.toFixed(1)},${Math.max(24, Math.min(126, 126 - (pt.v / 9.5) * 96)).toFixed(1)}`);
-    tPts.push(`${x.toFixed(1)},${Math.max(24, Math.min(126, 126 - ((pt.t - 25) / 85) * 96)).toFixed(1)}`);
+    vPts.push(`${x.toFixed(1)},${Math.max(24, Math.min(126, 126 - pt.v * (60 / 5.5))).toFixed(1)}`);
+    tPts.push(`${x.toFixed(1)},${Math.max(24, Math.min(126, 126 - (pt.t - 25) * (60 / 47))).toFixed(1)}`);
   });
   return {vStr: vPts.join(' '), tStr: tPts.join(' ')};
 }
@@ -20,14 +20,14 @@ function renderLiveOscilloscope(S, m) {
   const {vStr, tStr} = calcScopePoints(S.hist, m);
   return `<svg class="vl-scope" viewBox="0 0 620 148" aria-label="Màn hình sóng cảm biến IIoT thời gian thực">
     <rect width="620" height="148" rx="10" fill="#0f172a"/>
-    <line x1="44" y1="52" x2="600" y2="52" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
-    <text x="48" y="45" font-size="11.5" font-weight="700" fill="#fca5a5">NGƯỠNG AI BẢO TRÌ DỰ BÁO (Rung &gt; 5,5 mm/s · Nhiệt &gt; 72°C)</text>
+    <line x1="44" y1="66" x2="600" y2="66" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="48" y="142" font-size="11.5" font-weight="700" fill="#fca5a5">- - NGƯỠNG AI BẢO TRÌ DỰ BÁO (Rung &gt; 5,5 mm/s · Nhiệt &gt; 72°C)</text>
     <line x1="44" y1="90" x2="600" y2="90" stroke="#1e293b" stroke-width="1"/><line x1="44" y1="126" x2="600" y2="126" stroke="#334155" stroke-width="1.2"/>
     <polyline id="scadaTmpLine" points="${tStr}" fill="none" stroke="#f59e0b" stroke-width="2"/>
     <polyline id="scadaVibLine" points="${vStr}" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
     <text id="scadaVibTxt" x="20" y="20" font-size="11.5" font-weight="700" fill="#22d3ee">● Độ rung IIoT: ${vn(m.vibMmS, 2)} mm/s</text>
     <text id="scadaTmpTxt" x="242" y="20" font-size="11.5" font-weight="700" fill="#fbbf24">● Nhiệt trục chính: ${m.tempC} °C</text>
-    <text id="scadaRiskTxt" x="478" y="20" font-size="11.5" font-weight="700" fill="${m.aiRisk > 65 ? '#f87171' : '#4ade80'}">AI Risk: ${m.aiRisk}%</text>
+    <text id="scadaRiskTxt" x="478" y="20" font-size="11.5" font-weight="700" fill="${m.aiRisk > 65 ? '#f87171' : '#4ade80'}">AI: rủi ro ${m.aiRisk}%</text>
   </svg>`;
 }
 
@@ -52,8 +52,9 @@ export function updateLiveDom(S) {
     const th = document.getElementById('camThetaTxt'); if (th) th.textContent = `Góc quay trục cam θ = ${Math.round(p * 360)}° (0° → 360°)`;
     const lv = document.getElementById('camLiftVal'); if (lv) lv.textContent = `s = ${vn(m.liftNow, 1)} / ${m.effLiftMm} mm (θ = ${Math.round(p * 360)}°)`;
   }
-  const stg = flowStage(p);
-  document.querySelectorAll('.fl-box').forEach((el, i) => { el.setAttribute('stroke', stg === i ? '#ea580c' : '#334155'); el.setAttribute('stroke-width', stg === i ? '2.6' : '1.2'); });
+  const stg = flowStage(p, m.interchangeable === false), to = (el, on, mau) => { el.setAttribute('stroke', on ? '#ea580c' : mau); el.setAttribute('stroke-width', on ? '3' : '1.2'); };
+  document.querySelectorAll('.fl-box').forEach((el, i) => to(el, stg === i, '#334155'));
+  document.querySelectorAll('.fl-qc').forEach((el) => to(el, stg === 5, '#3f6212')); document.querySelectorAll('.fl-loai').forEach((el) => to(el, stg === 6, m.interchangeable ? '#0284c7' : '#dc2626'));
   const phIdx = p < 0.20 ? 0 : p < 0.38 ? 1 : p < 0.62 ? 2 : p < 0.82 ? 3 : 4;
   document.querySelectorAll('.rb-box').forEach((el, i) => { el.setAttribute('stroke', phIdx === i ? '#ea580c' : '#334155'); el.setAttribute('stroke-width', phIdx === i ? '3' : '1.4'); });
   const rTxt = document.getElementById('robPhaseTxt');
@@ -76,8 +77,8 @@ function renderScadaTab(S) {
       <button class="vl-chopt" data-a="reset_wear">🔧 Bảo dưỡng thay dao mới (Độ mòn về 10%)</button>
     </div>
     <div class="vl-fb ${m.aiRisk > 65 ? 'bad' : 'ok'}">${S.dryRunTwin
-      ? 'BẢN SAO SỐ (DIGITAL TWIN): Mô phỏng trước đường chạy dao mới trên không gian mạng để triệt tiêu va chạm trước khi nạp xuống máy thật!'
-      : m.aiRisk > 65 ? 'AI CẢNH BÁO SỚM: Sóng rung vượt vạch đỏ! Lập lịch thông minh đã tự động chuyển AGV sang làn dự phòng (Hình 13.5).'
+      ? 'BẢN SAO SỐ (DIGITAL TWIN): Mô phỏng trước đường chạy dao mới trên không gian mạng để tìm chỗ va chạm trước khi nạp xuống máy thật!'
+      : m.aiRisk > 65 ? `AI CẢNH BÁO SỚM: ${m.vibMmS > 5.5 ? 'sóng rung đã vượt vạch đỏ' : 'dao mòn nhiều, sóng rung đang tăng dần tới vạch đỏ'}! Lập lịch thông minh đã chuyển AGV sang làn dự phòng (Hình 13.5).`
         : 'Hệ thống CPS ổn định: Dữ liệu cảm biến IIoT đang truyền hai chiều giữa Máy thực và Bản sao số.'}</div>
   </div>`;
 }
@@ -98,7 +99,7 @@ function renderFlexSafetyTab(S) {
       <button class="vl-chopt ${S.guardOn ? 'ok' : 'bad'}" data-safe="guard">${S.guardOn ? '🛡️ Rèm quang 6 tia: BẬT' : '⚠️ Rèm quang 6 tia: ĐANG TẮT!'}</button>
       <button class="vl-chopt ${cut ? 'bad' : ''}" data-safe="intrude">${cut ? '🚶 Công nhân đang cắt tia!' : '🚶 Đưa công nhân cắt tia quang'}</button>
       <button class="vl-chopt ${S.filterOn ? 'ok' : 'bad'}" data-safe="filter">${S.filterOn ? '🌪️ Tháp lọc CO/NO: BẬT' : '💨 Tháp lọc CO/NO: ĐANG TẮT!'}</button>
-      <button class="vl-chopt ${S.ppeOn ? 'ok' : 'bad'}" data-safe="ppe">${S.ppeOn ? '🥽 Mũ & Mặt nạ PPE: ĐỦ' : '❌ Thiếu Mũ & Mặt nạ PPE!'}</button>
+      <button class="vl-chopt ${S.ppeOn ? 'ok' : 'bad'}" data-safe="ppe">${S.ppeOn ? '🥽 Mũ & kính bảo hộ: ĐỦ' : '❌ Thiếu mũ & kính bảo hộ!'}</button>
     </div>
   </div>`;
 }
@@ -123,26 +124,27 @@ export function renderStationControls(S) {
     return `<div style="display:flex;gap:4px;flex-wrap:wrap">${CAM_PROFILES.map((c, i) => `<button class="vl-mini ${S.camIdx === i ? 'pri' : ''}" data-cam="${i}">${i === 3 ? '✨ Tự thiết kế' : esc(c.name)}</button>`).join('')}</div>
       ${S.camIdx === 3 ? `<div class="vl-slgrid"><label class="vl-slrow"><span>Hành trình H</span><input type="range" id="slCLiftG" min="8" max="24" value="${Math.round(S.customLift ?? 19)}"><b class="mono">${Math.round(S.customLift ?? 19)} mm</b></label>
         <label class="vl-slrow"><span>Góc Φ</span><input type="range" id="slCSpanG" min="110" max="310" value="${Math.round(S.customSpan ?? 200)}"><b class="mono">${Math.round(S.customSpan ?? 200)}°</b></label></div>`
-        : `<label class="vl-slrow"><span>Tốc độ cam</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`}`;
+        : `<label class="vl-slrow"><span>Tốc độ cam</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${vn(S.speed, 1)}</b></label>`}`;
   }
   if (S.station === 'robot_line') {
     return `<div style="display:flex;gap:4px;flex-wrap:wrap">${['Mã A·Trục bậc', 'Mã B·Mặt bích', 'Mã C·Vỏ hộp'].map((lb, i) => `<button class="vl-mini ${S.prodIdx === i ? 'pri' : ''}" data-prod="${i}">${lb}</button>`).join('')}</div>
-      <label class="vl-slrow"><span>Nhịp Robot</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`;
+      <label class="vl-slrow"><span>Nhịp Robot</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${vn(S.speed, 1)}</b></label>`;
   }
   if (S.station === 'prod_flow') {
     return `<label class="vl-slrow"><span>Sai số phôi</span><input type="range" id="slTol" min="1" max="35" value="${Math.round(S.tolMm * 100)}"><b class="mono">±${S.tolMm.toFixed(2).replace('.', ',')} mm</b></label>
-      <label class="vl-slrow"><span>Nhịp băng</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${S.speed.toFixed(1)}</b></label>`;
+      <label class="vl-slrow"><span>Nhịp băng</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${vn(S.speed, 1)}</b></label>`;
   }
   if (S.station === 'cps_40') {
     return `<label class="vl-slrow"><span>Độ mòn dao</span><input type="range" id="slWear" min="5" max="98" value="${Math.round(S.wear)}"><b class="mono">${Math.round(S.wear)}%</b></label>
       <div style="display:flex;gap:4px"><button class="vl-mini ${S.dryRunTwin ? 'pri' : ''}" data-a="toggle_dryrun">🧪 Thử Ảo CPS</button><button class="vl-mini ${S.faultM1 ? 'pri' : ''}" data-a="toggle_fault">${S.faultM1 ? '🚨 Khôi phục M1' : '⚡ Báo lỗi M1'}</button></div>`;
   }
   const cut = typeof S.workerX === 'number' ? S.workerX <= 0.112 : !!S.intrude;
-  return `<div class="vl-slgrid">
+  return `<div class="vl-slgrid hai">
     <button class="vl-mini ${S.guardOn ? 'pri' : ''}" data-safe="guard">${S.guardOn ? '🛡️ Rèm 6 tia: BẬT' : '⚠️ Rèm 6 tia: TẮT'}</button>
     <button class="vl-mini ${cut ? 'pri' : ''}" data-safe="intrude">${cut ? '🚶 Đang cắt tia!' : '🚶 Bước cắt tia'}</button>
     <button class="vl-mini ${S.filterOn ? 'pri' : ''}" data-safe="filter">${S.filterOn ? '🌪️ Lọc khí: BẬT' : '💨 Lọc khí: TẮT'}</button>
-    <button class="vl-mini ${S.ppeOn ? 'pri' : ''}" data-safe="ppe">${S.ppeOn ? '🥽 PPE: ĐỦ' : '❌ Thiếu PPE'}</button></div>`;
+    <button class="vl-mini ${S.ppeOn ? 'pri' : ''}" data-safe="ppe">${S.ppeOn ? '🥽 PPE: ĐỦ' : '❌ Thiếu PPE'}</button></div>
+    <button class="vl-mini ${S.estop ? 'pri' : ''}" data-safe="reset" ${S.estop ? '' : 'disabled'}>${S.estop ? '↺ Đặt lại, cho Robot chạy' : 'Robot đang chạy bình thường'}</button>`;
 }
 
 export function renderTopBarHtml(S, steps) {
@@ -156,7 +158,7 @@ export function renderTopBarHtml(S, steps) {
 }
 
 export function renderGuideHtml(S, steps) {
-  const st = steps[S.step], pred = PREDICTIONS[S.station], pick = S.diagPick[S.station], phs = STATION_PHASES[S.station] || [];
+  const st = steps[S.step], pred = PREDICTIONS[S.station], pick = S.diagPick[S.station], phs = mocPha(S);
   return `<div><div class="vl-do"><b>THAO TÁC NGAY</b><span>${st.doNow}</span></div><h2 class="vl-gt">${st.title}</h2><p class="vl-gb">${st.body}</p></div>
     <div class="vl-diag"><div class="vl-diag-q">${pred.prompt}</div>
       <div class="vl-dopts">${pred.options.map((op, i) => `<button class="vl-dopt ${pick === i ? (i === pred.ans ? 'ok' : 'bad') : ''}" data-dp="${i}">${['A', 'B', 'C'][i]}. ${op}</button>`).join('')}</div>
@@ -166,7 +168,7 @@ export function renderGuideHtml(S, steps) {
       <label class="vl-slrow"><span>Chu kì</span><input type="range" id="slProg" min="0" max="100" value="${Math.round(S.prog * 100)}"><b class="mono">${Math.round(S.prog * 100)}%</b></label>
       ${renderStationControls(S)}
       <div class="vl-acts"><button class="vl-btn pri" id="runBtn">${S.auto ? '❚❚ Dừng' : '▶ Chạy tự động'}</button>
-        <button class="vl-btn" data-a="cycle_spd" title="Đổi tốc độ tua chậm">⏱ ×${+(S.speed || 1).toFixed(2)}</button>
+        <button class="vl-btn" data-a="cycle_spd" title="Đổi tốc độ tua chậm">⏱ ×${String(+(S.speed || 1).toFixed(2)).replace('.', ',')}</button>
         <button class="vl-btn" id="prevBtn" ${S.step === 0 ? 'disabled' : ''}>‹</button><button class="vl-btn" id="nextBtn" ${S.step === steps.length - 1 ? 'disabled' : ''}>Tiếp ›</button></div></div>`;
 }
 
@@ -178,9 +180,9 @@ export function renderInspectorHtml(key) {
 export function nextChallengeCase(idx) {
   const cases = [
     [{station: 'cps_40', compareMode: false, tab: 'scada', wear: 88, faultM1: true, dryRunTwin: false}, '🚨 TÌNH HUỐNG 1: Dao Máy 1 mòn 88% rung dữ dội! Hãy xem AI đổi làn AGV & bấm Bảo dưỡng thay dao!'],
-    [{station: 'prod_flow', compareMode: false, tab: 'diagram', tolMm: 0.26, prog: 0.58}, '🚨 TÌNH HUỐNG 2: Sai số vọt lên ±0,26 mm! Xem Xy-lanh QC gạt phế phẩm & chỉnh lại dung sai ≤ ±0,05 mm!'],
-    [{station: 'safety_env', compareMode: false, tab: 'diagram', guardOn: true, intrude: true, workerX: 0.082}, '🚨 TÌNH HUỐNG 3: Công nhân cắt ngang Rèm 6 tia hồng ngoại! Robot đã khóa dừng E-Stop!'],
-    [{station: 'safety_env', compareMode: false, tab: 'flex_safe', filterOn: false, ppeOn: false, workerX: 0.185, intrude: false}, '🚨 TÌNH HUỐNG 4: Xưởng rò rỉ khói độc CO/NO & thiếu PPE! Hãy bật ngay Tháp lọc & trang bị bảo hộ!'],
+    [{station: 'prod_flow', compareMode: false, tab: 'diagram', tolMm: 0.26, prog: 0.58}, '🚨 TÌNH HUỐNG 2: Sai số vọt lên 0,26 mm! Xem Xy-lanh QC gạt phế phẩm & chỉnh lại sai số trong ±0,05 mm!'],
+    [{station: 'safety_env', compareMode: false, tab: 'diagram', guardOn: true, intrude: true, workerX: 0.082, estop: true}, '🚨 TÌNH HUỐNG 3: Công nhân cắt ngang Rèm 6 tia hồng ngoại! Robot đã được lệnh dừng. Làm gì để chạy lại an toàn?'],
+    [{station: 'safety_env', compareMode: false, tab: 'flex_safe', filterOn: false, ppeOn: false, workerX: 0.185, intrude: false, estop: false}, '🚨 TÌNH HUỐNG 4: Khói hàn, khí CO/NO lan ra xưởng & thiếu PPE! Hãy bật ngay hút lọc & trang bị bảo hộ!'],
   ];
   return cases[idx % cases.length];
 }
