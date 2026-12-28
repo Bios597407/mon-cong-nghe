@@ -2,6 +2,13 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-28] — Phim hướng dẫn nằm ngay trong bài (`v2026-42`, nhánh thử)
+
+### Added
+- **Nút Phim hướng dẫn** dùng chung cho 9 bài (`phim/vtt-phim.js`): mở đúng đoạn của bước đang học, mục lục nhảy tới từng bước, nút "Làm thử bước N" đưa về đúng bước trong bài, tải phim về máy, báo khi mất mạng. Bút trình chiếu chuyển đoạn phim, không làm nhảy bước của bài.
+- **Phim bài Hình chiếu vuông góc** (12 phút, 32 MB): 19 bước, công cụ lên lớp, Lớp học AR. Bài nào chưa có phim thì chưa hiện nút.
+- Trang thư viện: nút Phim hướng dẫn ở thẻ bài Hình chiếu vuông góc.
+
 ## [2026-12-27] — Hình chiếu vuông góc: sửa lỗi bản vẽ phát hiện khi quay phim (`v2026-41`, nhánh thử)
 
 ### Fixed

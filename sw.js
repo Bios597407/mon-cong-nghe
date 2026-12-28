@@ -1,5 +1,5 @@
 // Service Worker Offline 100% — Học liệu Mô phỏng 3D Trường THPT Võ Trường Toản
-const CACHE = 'vtt-cong-nghe-v2026-41';
+const CACHE = 'vtt-cong-nghe-v2026-42';
 const CORE = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const CORE = [
   './design-system/mon-cong-nghe/tokens.css',
   './shell/dist/bg-shell.min.js?v=vtt2026d',
   './ar/vtt-ar.js?v=1',
+  './phim/vtt-phim.js?v=1',
+  './phim/hinh-chieu-vuong-goc.jpg?v=1',
   './shell/vendor/qrcode.js',
   './shell/vendor/peerjs.min.js',
   './design/fonts/be-vietnam-pro-latin-400-normal.woff2',
@@ -54,6 +56,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;
+  // Phim hướng dẫn: để trình duyệt tự tải từng đoạn (tua được), không chép cả phim vào bộ nhớ máy
+  if (/\/phim\/[^/]+\.mp4$/.test(new URL(req.url).pathname)) return;
   const netFirst = req.mode === 'navigate' || req.destination === 'document' || req.destination === 'script' || req.destination === 'style';
   if (netFirst) {
     e.respondWith(fetch(req).then((res) => {
