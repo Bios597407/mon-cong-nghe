@@ -4,6 +4,9 @@ Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` đư�
 
 ## [2026-12-28] — Vật liệu cơ khí: sửa lỗi kỹ thuật phát hiện khi quay phim (`v2026-44`, nhánh thử)
 
+### Added
+- **Phim hướng dẫn bài Vật liệu cơ khí** (8 phút, 31 MB) nằm ngay trong bài: 6 bước, công cụ lên lớp, Lớp học AR; thêm nút ở trang thư viện.
+
 ### Fixed
 - **Thử kéo:** bốn nút giai đoạn tính theo từng vật liệu (trước đặt cứng nên nút Đỉnh bền lệch đỉnh, nút Thắt cổ rơi vào lúc đã đứt). Gang, nhựa rắn, composite, ống nano và vật liệu biến thiên báo đứt giòn, không báo thắt cổ. Cạnh cao su 750%, thép chỉ giãn 16% nên vẽ sát trục đứng, không còn vẽ như giãn 500%.
 - **Đúc và tái chế:** nhựa dẻo chỉ chảy khi đủ 220 °C; nhựa rắn và cao su vẫn là khối rắn, chỉ cháy thành than khi quá nhiệt độ phân huỷ.
@@ -12,6 +15,7 @@ Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` đư�
 - **Bàn nguội Cánh Diều:** vật liệu nào cũng bị báo giòn; nay đúng theo từng mẫu.
 - **Máy kéo:** bỏ lõi thuỷ lực thừa trong bệ (máy này truyền động bằng bánh răng và vít me).
 - Thước tỉ lệ kính hiển vi chỉ dùng cho tổ chức nhìn thấy được bằng kính quang học; ống nano, mạch nhựa, nhớ hình ghi rõ là sơ đồ.
+- Bấm bước ngay trong bài thì phim hướng dẫn và màn hình giáo viên biết đúng bước đang học.
 - Thẻ hồ sơ tự đóng khi đổi trạm; radar và hình bàn nguội không còn chữ đè nhau; phím tắt không chạy khi đang gõ chữ.
 - **Lớp học AR (9 bài):** nói một tên trùng nhiều nút (ví dụ "nhựa") thì hỏi lại, không chọn hộ. Đố lớp ở bài Vật liệu che luôn dãy tên mẫu.
 

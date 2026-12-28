@@ -10,6 +10,11 @@
       [387.4, 'Dao cắt ảo, hình cắt A–A', 15], [412.7, 'Cắt lớp và in 3D', 16], [436.83, 'Thầy cô tạo đề', 17], [462.83, 'Đấu trường cả lớp', 18], [487.47, 'Tổng kết', 19],
       [511.23, 'Công cụ khi lên lớp', 0], [540.7, 'Màn hình giáo viên', 0],
       [559.7, 'Lớp học AR: bật camera', 0], [585.47, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [610.67, 'Lớp học AR: chiếu và trải phẳng bằng tay', 0], [634.87, 'Lớp học AR: cắt vật và ghép khối bằng tay', 0], [658, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [688.47, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
+    'vat-lieu-co-khi': {ten: 'Vật liệu cơ khí và vật liệu mới', dai: 490.5, mb: 31, v: 1, chuong: [
+      [0, 'Mở đầu', 0], [18.57, 'Kéo gang xám và thép C45', 1], [63.47, 'Cây phân loại và đổi mẫu', 1], [93.67, 'Búa rèn', 2], [126.53, 'Ăn mòn trong buồng phun muối', 3],
+      [161.9, 'Nhựa dẻo, nhựa rắn và cao su', 4], [199.83, 'Vật liệu mới: nhớ hình, biến thiên, nano, composite', 5], [231.8, 'Giám định mù', 6], [262.03, 'Bài toán kỹ sư và phiếu A4', 6],
+      [284.13, 'Nút Sự cố đố lớp', 0], [300.43, 'Soi máy 3D và hồ sơ chi tiết', 0], [325.37, 'Công cụ khi lên lớp', 0], [346.8, 'Màn hình giáo viên', 0],
+      [365.93, 'Lớp học AR: bật camera', 0], [385.43, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [406.67, 'Lớp học AR: tự tay kéo đứt và đập búa', 0], [421.13, 'Lớp học AR: uốn dây nhớ hình rồi đun nước', 0], [435.17, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [459.83, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
   };
   const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;

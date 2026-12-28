@@ -79,10 +79,11 @@ function selectMaterial(id, forceB = false) {
   if ((forceB || S.pickSlot === 'B') && S.twin) S.compareId = id; else S.matId = id;
   S.prog = 0; S.auto = false; syncAll();
 }
-function goStep(idx) {
+function goStep(idx, tuKhung) {
   S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step); const st = STEPS[S.step];
   Object.assign(S, {station: st.station, matId: st.matId, compareId: st.compareId, twin: !!st.twin && !st.mystery, mystery: !!st.mystery, pinned: [...st.pin], tab: st.tab, prog: 0, auto: false, inspKey: null, grpFilter: 'all', tempC: st.station === 'cast' && st.matId === 'nhua_nhiet_deo' ? 235 : 25});
   lab.setView(S.twin ? 'twin' : st.station === 'smart' || st.station === 'forge' ? 'close' : 'hero'); syncAll();
+  if (!tuKhung) window.BGShell?.update?.(S.step); // báo bước đang học cho phim hướng dẫn và màn hình giáo viên
 }
 
 $('vl').addEventListener('click', (e) => {
@@ -162,7 +163,7 @@ addEventListener('keydown', (e) => {
 });
 window.BGShell?.mount({id: 'vat-lieu-co-khi', title: 'Vật liệu cơ khí & Vật liệu mới', subject: 'Công nghệ 11', variant: 'pho-thong',
   objectives: ['Phân loại 3 nhóm vật liệu cơ khí (Hình 3.2 tr.19).', 'So sánh kim loại đen, kim loại màu (Al, Cu) & phi kim (nhựa dẻo, nhựa rắn, cao su) (Bài 4–5).', 'Giải thích vật liệu Nano, Composite, biến thiên FGM 2000 °C & nhớ hình Nitinol 55 °C (Bài 6).'],
-  steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask})), go: (i) => goStep(i), end: () => {}});
+  steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask})), go: (i) => goStep(i, true), end: () => {}});
 
 applyLayout(); syncAll();
 let lastT = performance.now(), brkA = false, brkB = false, skCnt = 0, recA = false, recB = false;
