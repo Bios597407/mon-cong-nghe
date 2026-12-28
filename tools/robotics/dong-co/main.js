@@ -193,5 +193,5 @@ requestAnimationFrame(loop);
 window.ENGINE = S;
 window.ENGINE_VIEWS = ENGINE_VIEWS;
 window.SIM_SHOWN = true;
-window.LIVE = {step: goStep, S};
+window.LIVE = {step: goStep, S, man: stg.toScreen};
 if (new URLSearchParams(location.search).has('kiemthu')) { console.log(JSON.stringify(runEngineSelfCheck())); }

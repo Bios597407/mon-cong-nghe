@@ -108,8 +108,8 @@ export function renderPaperShellHtml(S, vn, vnInt) {
 <div class="eng-card"><div class="eng-ctitle"><span>Thông số chuẩn Wave Alpha 110</span></div><div class="eng-rows">${rows}</div></div>`;
   }
   if (S.tab === 'quiz_a4') {
-    const qs = CAP.filter((c) => c.ask).map((c, qi) => `<div class="eng-qitem ${S.a4Open.has(qi) ? 'open' : ''}"><h4>${qi + 1}. ${c.ask.q}</h4><p>${c.k} · ${c.e}</p><div class="vl-gq-opts">${c.ask.o.map((o, oi) => `<button class="vl-gq-btn" data-qa="${qi}:${oi}:${c.ask.a}">${o}</button>`).join('')}</div><div class="eng-qans">Đáp án đúng: ${c.ask.e}</div></div>`).join('');
-    return `<div class="eng-card"><div class="eng-ctitle"><span>Phiếu trắc nghiệm nhanh & In A4</span><button class="vl-pbtn pri" data-act="print">🖨 In phiếu A4</button></div>${qs}</div>`;
+    const qs = CAP.filter((c) => c.ask).map((c, qi) => `<div class="eng-qitem ${S.a4Open.has(qi) ? 'open' : ''}"><h4>${qi + 1}. ${c.ask.q}</h4><p>${c.k}</p><div class="vl-gq-opts">${c.ask.o.map((o, oi) => `<button class="vl-gq-btn" data-qa="${qi}:${oi}:${c.ask.a}">${o}</button>`).join('')}</div><div class="eng-qans">Đáp án đúng: ${c.ask.e}<br>${c.e}</div></div>`).join('');
+    return `<div class="eng-card"><div class="eng-ctitle"><span>Phiếu trắc nghiệm nhanh & In A4</span><button class="vl-pbtn pri" data-act="print">🖨 In phiếu A4</button></div><p class="eng-ten">Họ và tên: ……………………………………………… Lớp: ……………… Ngày: ………………</p>${qs}</div>`;
   }
   return `<div class="eng-card">
   <div class="eng-ctitle"><span>Đĩa 4 kì & Trạng thái</span><span id="hudStroke" style="color:#e3562a">${STROKES[strokeIdx(S.psi)].t}</span></div>

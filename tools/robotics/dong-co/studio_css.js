@@ -62,6 +62,7 @@ html,body{margin:0;height:100%;background:var(--bg-canvas,#f4f2ee);color:var(--b
 .eng-qitem{border:1px solid #e5dfd5;border-radius:8px;padding:8px 9px;background:#fcfbf8;margin-bottom:7px}
 .eng-qitem h4{margin:0 0 4px;font-size:13px;font-weight:800}
 .eng-qitem p{margin:0 0 6px;font-size:12px;color:#475569}
+.eng-ten{display:none;margin:0 0 10px;font-size:13px}
 .eng-qans{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed #d8d0c4;font-size:12px;color:#0f5132;font-weight:600}
 .eng-qitem.open .eng-qans{display:block}
 .vl-slgrid{display:flex;flex-direction:column;gap:6px;margin-top:4px}
@@ -100,6 +101,8 @@ html[data-chieu] .vl-guide .vl-gbody{display:none}
 @media print{
   .vl-top,.vl-stage,.vl-guide,.vl-stbar,.vl-ov{display:none!important}
   .vl,.vl-main,.vl-paper,.vl-pbody{display:block!important;height:auto!important;overflow:visible!important;border:0!important}
-  .eng-qans{display:block!important}
+  .eng-qans,.eng-ctitle .vl-pbtn{display:none!important}.eng-ten{display:block!important}
+  .vl-gq-btn,.vl-gq-btn.ok,.vl-gq-btn.bad{background:#fff!important;border-color:#94a3b8!important;color:#111!important}
+  .eng-qitem{break-inside:avoid}html,body{overflow:visible!important;height:auto!important}.vl{position:static!important}.bgs-bar,.bg-skip,.lapw,#arBar,#arOpen,#phimOpen,.vl-help-ov{display:none!important}
 }
 `;
