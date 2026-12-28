@@ -158,7 +158,7 @@ export function buildEngine() {
     }
     links.instanceMatrix.needsUpdate = true;
     aux.updateAux(s, li, le, look.sys === 'start');
-    crownMat.emissive.set(k >= 360 && k < 540 && s.spark ? '#e3562a' : '#000000');
+    crownMat.emissive.set(k >= 360 && k < 540 && s.spark && gas.visible ? '#e3562a' : '#000000');
     crownMat.emissiveIntensity = k >= 360 && k < 540 ? 0.35 * Math.max(0, 1 - (k - 360) / 180) : 0;
   };
 
@@ -170,7 +170,7 @@ export function buildEngine() {
         if (m === gasMat) { m.clippingPlanes = mode === 'cut' ? [clipPlane] : []; continue; }
         const b = m.userData.o || {op: 1, tr: false, dw: true}; let op = b.op, tr = b.tr, dw = b.dw;
         if (u.shell && mode === 'glass') { op = 0.2; tr = true; dw = false; }
-        if ((u.banhDa || u.sys === 'start' || o === aux.mCoil) && mode === 'glass' && !sys && !out) { op = u.banhDa ? 0.22 : 0.1; tr = true; dw = false; } // nhìn xuyên bánh đà, nhông đề, cuộn đánh lửa để thấy hai đĩa xích nằm phía trong
+        if ((u.banhDa || u.sys === 'start' || o === aux.mCoil || o === aux.mLead) && mode === 'glass' && !sys && !out) { op = u.banhDa ? 0.22 : 0.1; tr = true; dw = false; } // nhìn xuyên bánh đà, nhông đề, cuộn đánh lửa để thấy hai đĩa xích nằm phía trong
         if (u.maTruoc && mode !== 'whole' && !out) { op = 0.16; tr = true; dw = false; } // má khuỷu trước trong suốt để thấy chốt khuỷu và đầu to thanh truyền
         if (!on) { op = Math.min(op, own === 'crank' && (sys === 'lube' || sys === 'start') ? 0.3 : 0.07); tr = true; dw = false; } // bôi trơn, khởi động: giữ bóng mờ trục khuỷu để thấy chúng ăn vào đâu
         if (out) { op = b.op; tr = b.tr; dw = b.dw; }
