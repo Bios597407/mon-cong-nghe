@@ -15,6 +15,11 @@
       [161.9, 'Nhựa dẻo, nhựa rắn và cao su', 4], [199.83, 'Vật liệu mới: nhớ hình, biến thiên, nano, composite', 5], [231.8, 'Giám định mù', 6], [262.03, 'Bài toán kỹ sư và phiếu A4', 6],
       [284.13, 'Nút Sự cố đố lớp', 0], [300.43, 'Soi máy 3D và hồ sơ chi tiết', 0], [325.37, 'Công cụ khi lên lớp', 0], [346.8, 'Màn hình giáo viên', 0],
       [365.93, 'Lớp học AR: bật camera', 0], [385.43, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [406.67, 'Lớp học AR: tự tay kéo đứt và đập búa', 0], [421.13, 'Lớp học AR: uốn dây nhớ hình rồi đun nước', 0], [435.17, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [459.83, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
+    'gia-cong-co-khi': {ten: 'Gia công cơ khí và quy trình mặt bích', dai: 487.9, mb: 31, v: 1, chuong: [
+      [0, 'Mở đầu', 0], [20.8, 'Đối sánh tiện và phay', 1], [43.07, 'Trạm tiện: tiện trụ, tiện côn, khoả mặt', 1], [67.7, 'Trạm phay', 1], [91.63, 'Khoan đứng', 2],
+      [118.6, 'Đúc khuôn cát', 3], [136.4, 'Rèn tự do và rèn khuôn', 3], [153.6, 'Hàn năm kiểu mối', 3], [183.2, 'Mặt bích, gá lần 1', 4], [211.53, 'Mặt bích, đảo đầu và khoan lỗ', 5],
+      [246.27, 'Bốn lỗi phế phẩm', 6], [276.13, 'Câu hỏi kỹ sư và phiếu A4', 6], [291.37, 'Soi máy 3D và hồ sơ chi tiết', 0], [312.07, 'Công cụ khi lên lớp', 0], [338.03, 'Màn hình giáo viên', 0],
+      [357.43, 'Lớp học AR: bật camera', 0], [377.1, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [398.07, 'Lớp học AR: tự tay tiện và khoan', 0], [415.23, 'Lớp học AR: mặt bích và que hàn', 0], [432.07, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [457.03, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
   };
   const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;

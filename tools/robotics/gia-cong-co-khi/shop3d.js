@@ -124,7 +124,8 @@ export function createShopScene(canvas) {
     }
     if (!anim && need <= 0) return false;
     need--; shop.update(S, T);
-    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: cam.d, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
+    const lui = Math.max(1, 1.5 * size.h / Math.max(1, size.w)); // khung hẹp như điện thoại dựng đứng thì lùi máy quay để thấy trọn máy
+    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: cam.d * lui, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
     return true;
   };
   return {st, cam, setView, setXray, orbit, zoom, pan, resize, setLowSpec, pick, setHighlight, partAnchor, toScreen, frame, dirty, get lowSpec() { return lowSpec; }};

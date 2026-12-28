@@ -2,6 +2,23 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-28] — Gia công cơ khí: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-45`, nhánh thử)
+
+### Added
+- **Phim hướng dẫn bài Gia công cơ khí** (8 phút, 31 MB) nằm ngay trong bài: 6 bước, 6 trạm máy, 8 nguyên công mặt bích, công cụ lên lớp, Lớp học AR; thêm nút ở trang thư viện.
+
+### Fixed
+- **Tiện:** góc côn đúng theo tỉ số Sng/Sd; bàn xe dao nằm trên băng máy; nhãn dao bám theo mũi dao.
+- **Phay:** lớp chưa cắt có mép đúng vết quét của dao; câu dự đoán quá tải nay báo quá tải thật.
+- **Khoan:** lượng chạy dao riêng cho khoan, mặc định 0,25 mm/vòng với mũi Ø16 (trước 0,8), báo đỏ khi vượt 0,45.
+- **Rèn:** búa chạm phôi rồi phôi mới bẹp, thể tích giữ nguyên; rèn khuôn có lòng khuôn; nút giai đoạn riêng cho rèn.
+- **Hàn:** hai tấm đều là thép, vênh về phía mối hàn; mối góc không còn xuyên nhau.
+- **Mặt bích:** lỗ Ø9 khoan suốt, lỗ bậc Ø14 sâu đúng 9 mm, trục khoan đứng yên và phôi xoay 90° từng lỗ; cạnh vai, cạnh vát hiện rõ.
+- **Bản vẽ:** Bước 1–3 tô đúng đầu đang gia công (bên phải, chưa đảo đầu); chỉ ghi kích thước đã gia công xong; ô đo ghi số đo đúng từng bước.
+- **Điện thoại:** khung hẹp thì máy quay tự lùi ra, thấy trọn cả hai máy.
+- Chọn lỗi phế phẩm thì nhảy tới đúng nguyên công thấy được lỗi; lỗi dao ghi đúng tên dao sai.
+- Bấm bước trong bài thì phim và màn hình giáo viên biết đúng bước; phím tắt không chạy khi đang gõ chữ.
+
 ## [2026-12-28] — Vật liệu cơ khí: sửa lỗi kỹ thuật phát hiện khi quay phim (`v2026-44`, nhánh thử)
 
 ### Added
