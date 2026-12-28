@@ -62,7 +62,7 @@ export function buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX}) {
   const banhDe = (z, mat, lo, parent) => { const g = rangZ(z, mDe, 0.007, mat, lo); mesh(g.geometry, mat, 'start', {parent}).userData.rang = g.userData.rang; };
   banhDe(10, steel, 0.004, stPinion);
   const stRing = new THREE.Group(); stRing.position.set(0, YC, -0.070); startGrp.add(stRing);
-  banhDe(24, steel, 0.0135, stRing);
+  banhDe(24, steel, 0.0082, stRing);
   const stIdler = new THREE.Group(); stIdler.position.set(IX, YC + IY, -0.070); startGrp.add(stIdler);
   banhDe(16, MAT.anod('#ca8a04'), 0.004, stIdler);
 

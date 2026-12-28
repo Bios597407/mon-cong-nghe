@@ -28,13 +28,14 @@ const N = {
   thia: {part: 'truyen', pos: (S) => [R * Math.sin(rad(S)), YC + R * Math.cos(rad(S)) - 0.022, 0.004], side: 'R', title: 'Thìa múc dầu', sub: () => 'Vung dầu lên (minh hoạ)', tone: () => 'on'},
   moto: {part: 'khoidong', pos: [0.0747, YC - 0.0354, -0.003], side: 'R', title: 'Mô-tơ đề', sub: () => 'Quay trục khuỷu lúc khởi động', tone: () => 'on'},
   trunggian: {part: 'khoidong', pos: [0.045, YC - 0.022, -0.066], side: 'R', title: 'Bánh răng trung gian', sub: () => 'Truyền từ mô-tơ sang vành đề'},
-  vanhde: {part: 'khoidong', pos: [0, YC + 0.024, -0.066], side: 'L', title: 'Vành răng đề', sub: () => 'Nối trục khuỷu qua khớp một chiều', tone: () => 'ok'},
+  vanhde: {part: 'khoidong', pos: [0, YC + 0.024, -0.066], side: 'L', title: 'Vành răng đề', sub: () => 'Nối khuỷu qua khớp 1 chiều', tone: () => 'ok'},
+  banhDa: {part: 'khuyu', pos: [-0.047, YC - 0.012, -0.095], side: 'R', title: 'Bánh đà', sub: () => 'Giữ đà cho ba kì còn lại', tone: () => ''},
   xichNho: {part: 'khuyu', pos: [0, YC, -0.053], side: 'L', title: 'Đĩa xích khuỷu · 16 răng', sub: (S) => `Trục khuỷu ${Math.round(S.psi)}° / 720°`, tone: () => 'ok'},
 };
 // Đang chỉ hiện riêng một phần thì chỉ ghi nhãn của phần đó, không để nhãn trỏ vào chỗ trống
 const THEO_HE = {crank: ['pitong', 'truyen', 'khuyu'], valve: ['cam', 'xupap'], fuel: ['locgio', 'hoakhi', 'ongxa'], ign: ['cuon', 'bugi'], cool: ['canh'], lube: ['daucacte', 'thia'], start: ['moto', 'trunggian', 'vanhde']};
 // bước 2 thêm hai điểm chết; bước 3 nhìn từ phía sau nên chỉ ghi bộ truyền xích
-const NHAN = (S) => (S.sys ? (THEO_HE[S.sys] || []).map((k) => N[k]) : S.goc === 'xich' ? [N.xichLon, N.xich, N.xichNho] : S.step === 1 ? [N.dct, N.pitong, N.dcd, N.xupap, N.khuyu] : [N.bugi, N.xupap, N.pitong, N.truyen, N.khuyu, N.cam]);
+const NHAN = (S) => (S.sys ? (THEO_HE[S.sys] || []).map((k) => N[k]) : S.goc === 'xich' ? [N.xichLon, N.xich, N.xichNho, N.banhDa] : S.step === 1 ? [N.dct, N.pitong, N.dcd, N.xupap, N.khuyu] : [N.bugi, N.xupap, N.pitong, N.truyen, N.khuyu, N.cam]);
 const val = (v, S) => (typeof v === 'function' ? v(S) : v);
 
 const EXTRA_CHIPS = (S) => {

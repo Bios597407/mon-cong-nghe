@@ -43,19 +43,19 @@ export function buildEngine() {
   // 2. Cơ cấu Trục khuỷu – Thanh truyền – Pít-tông
   const crank = new THREE.Group(); crank.position.set(0, YC, 0); root.add(crank);
   // Hai cổ khuỷu nằm ngoài hai má khuỷu; khoảng giữa để trống cho đầu to và thân thanh truyền đi qua
-  for (const [a, b] of [[-0.105, -0.0205], [0.0205, 0.065]]) mesh(new THREE.CylinderGeometry(0.0115, 0.0115, b - a, 32).rotateX(Math.PI / 2).translate(0, 0, (a + b) / 2), steel, 'crank', {parent: crank});
+  for (const [a, b, r] of [[-0.043, -0.0205, 0.0115], [-0.105, -0.043, 0.0075], [0.0205, 0.065, 0.0115]]) mesh(new THREE.CylinderGeometry(r, r, b - a, 32).rotateX(Math.PI / 2).translate(0, 0, (a + b) / 2), steel, 'crank', {parent: crank});
   const web = () => { const s = new THREE.Shape(); s.absarc(0, 0, 0.044, 0, Math.PI * 2, false); return slab(s, 0.009, 0.0012, 48); };
   for (const z of [-0.0185, 0.0185]) mesh(web().translate(0, 0, z), MAT.satin('#7d8287'), 'crank', {parent: crank}).userData.maTruoc = z > 0;
   const cw = new THREE.Shape(); cw.absarc(0, 0, 0.0435, Math.PI * 0.18, Math.PI * 0.82, false); cw.lineTo(0, -0.004);
   for (const z of [-0.0185, 0.0185]) mesh(slab(cw, 0.0115, 0.001, 32).rotateZ(Math.PI).translate(0, 0, z), MAT.satin('#6f7479'), 'crank', {parent: crank}).userData.maTruoc = z > 0;
   mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.028, 24).rotateX(Math.PI / 2).translate(0, R, 0), steel, 'crank', {parent: crank});
-  mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.014, 64).rotateX(Math.PI / 2).translate(0, 0, -0.088), MAT.satin('#4a4e53'), 'crank', {parent: crank});
-  for (let k = 0; k < 6; k++) mesh(new THREE.BoxGeometry(0.014, 0.008, 0.003).translate(0, 0.042, -0.0805).rotateZ((k * Math.PI) / 3), MAT.satin('#c9a227'), 'crank', {parent: crank});
+  mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.014, 64).rotateX(Math.PI / 2).translate(0, 0, -0.088), MAT.satin('#4a4e53'), 'crank', {parent: crank}).userData.banhDa = true;
+  for (let k = 0; k < 6; k++) mesh(new THREE.BoxGeometry(0.014, 0.008, 0.003).translate(0, 0.042, -0.0805).rotateZ((k * Math.PI) / 3), MAT.satin('#c9a227'), 'crank', {parent: crank}).userData.banhDa = true;
 
   const spr = (r, n, z, parent, sys) => {
     const s = new THREE.Shape();
     for (let i = 0; i <= n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r : r - 0.0022; i ? s.lineTo(rr * Math.sin(a), rr * Math.cos(a)) : s.moveTo(0, rr); }
-    return mesh(slab(s, 0.004, 0.0004, 4).translate(0, 0, z), steel, sys, {parent});
+    return mesh(slab(s, 0.004, 0.0004, 4).translate(0, 0, z), MAT.satin('#d9822b'), sys, {parent}); // hai đĩa xích cùng màu cam để đối chiếu 16 và 32 răng
   };
   spr(0.0115, 16, -0.05, crank, 'valve');
 
@@ -131,8 +131,7 @@ export function buildEngine() {
   const aux = buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX});
   ALL.push(aux.oilSplash); SYS.lube.push(aux.oilSplash);
 
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new V3(), Sc = new V3(1, 1, 1), GAS = ['#7fb0d8', '#9d86d6', '#ff8a3d', '#a39b92'];
-  let lastReal = false;
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new V3(), Sc = new V3(1, 1, 1), GAS = ['#7fb0d8', '#9d86d6', '#ff8a3d', '#a39b92']; let lastReal = false;
   const update = (s) => {
     const th = s.psi % 360, rad = (th * Math.PI) / 180, px = R * Math.sin(rad), py = YC + R * Math.cos(rad), pinY = YC + pinDist(th);
     crank.rotation.z = -rad; pist.position.set(0, pinY, 0); rod.position.set(px, py, 0); rod.rotation.z = Math.atan2(px, pinY - py);
@@ -171,6 +170,7 @@ export function buildEngine() {
         if (m === gasMat) { m.clippingPlanes = mode === 'cut' ? [clipPlane] : []; continue; }
         const b = m.userData.o || {op: 1, tr: false, dw: true}; let op = b.op, tr = b.tr, dw = b.dw;
         if (u.shell && mode === 'glass') { op = 0.2; tr = true; dw = false; }
+        if ((u.banhDa || u.sys === 'start' || o === aux.mCoil) && mode === 'glass' && !sys && !out) { op = u.banhDa ? 0.22 : 0.1; tr = true; dw = false; } // nhìn xuyên bánh đà, nhông đề, cuộn đánh lửa để thấy hai đĩa xích nằm phía trong
         if (u.maTruoc && mode !== 'whole' && !out) { op = 0.16; tr = true; dw = false; } // má khuỷu trước trong suốt để thấy chốt khuỷu và đầu to thanh truyền
         if (!on) { op = Math.min(op, own === 'crank' && (sys === 'lube' || sys === 'start') ? 0.3 : 0.07); tr = true; dw = false; } // bôi trơn, khởi động: giữ bóng mờ trục khuỷu để thấy chúng ăn vào đâu
         if (out) { op = b.op; tr = b.tr; dw = b.dw; }
