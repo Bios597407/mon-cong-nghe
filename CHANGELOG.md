@@ -2,7 +2,9 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
-## [2026-12-28] — Phim hướng dẫn nằm ngay trong bài (`v2026-42`, nhánh thử)
+> **2026-12-28:** đưa toàn bộ nhánh thử `lop-hoc-ar` (Lớp học AR, đợt 2, đợt 3, bản sửa Hình chiếu vuông góc, phim hướng dẫn) lên trang chính. Mốc để quay về: `8183879` (`v2026-38`).
+
+## [2026-12-28] — Phim hướng dẫn nằm ngay trong bài (`v2026-42`)
 
 ### Added
 - **Nút Phim hướng dẫn** dùng chung cho 9 bài (`phim/vtt-phim.js`): mở đúng đoạn của bước đang học, mục lục nhảy tới từng bước, nút "Làm thử bước N" đưa về đúng bước trong bài, tải phim về máy, báo khi mất mạng. Bút trình chiếu chuyển đoạn phim, không làm nhảy bước của bài.
