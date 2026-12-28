@@ -34,7 +34,7 @@ export const FLANGE_STEPS = [
     dBig: 105, dSmall: 105, dLeft: 105, dRight: 105, lenLeft: 22.5, lenRight: 22.5, lenTotal: 45,
     chamfLeft: false, chamfStep: false, chamfRight: false, holes: 0, counterbore: false, pitchD: 75, holeD: 9, cboreD: 14, cboreDepth: 9,
     note: 'Đường kính phôi Ø105 > Ø100 và dài 45 > 40 mm để chừa lượng dư cắt bỏ vỏ thô (SGK tr.46).'},
-  {step: 1, fig: 'Hình 9.3', name: 'Bước 1 · Tiện (khoả) mặt đầu thứ nhất', machine: 'Máy tiện', tool: 'Dao đầu cong', setup: 'Gá lần 1 (kẹp đầu thô trái)',
+  {step: 1, fig: 'Hình 9.3', name: 'Bước 1 · Tiện (khoả) mặt đầu thứ nhất', machine: 'Máy tiện', tool: 'Dao đầu cong', setup: 'Gá lần 1 (kẹp đầu thô)',
     dBig: 105, dSmall: 105, dLeft: 105, dRight: 105, lenLeft: 22.5, lenRight: 20, lenTotal: 42.5,
     chamfLeft: false, chamfStep: false, chamfRight: false, holes: 0, counterbore: false, pitchD: 75, holeD: 9, cboreD: 14, cboreDepth: 9,
     note: 'Dao đầu cong chạy ngang Sng hướng tâm khoả phẳng mặt đầu làm chuẩn đo chiều dài 20 mm.'},
@@ -53,7 +53,7 @@ export const FLANGE_STEPS = [
   {step: 5, fig: 'Hình 9.7', name: 'Bước 5 · Tiện trụ Ø50 dài 20 mm và tiện vai bậc', machine: 'Máy tiện', tool: 'Dao vai', setup: 'Giữ nguyên gá 2',
     dBig: 100, dSmall: 50, dLeft: 100, dRight: 50, lenLeft: 20, lenRight: 20, lenTotal: 40,
     chamfLeft: true, chamfStep: false, chamfRight: false, holes: 0, counterbore: false, pitchD: 75, holeD: 9, cboreD: 14, cboreDepth: 9,
-    note: 'Dùng Dao vai có mũi cắt vuông 90° tiện trụ Ø50 dài 20 mm và tiện sắc nét góc vai bậc.'},
+    note: 'Dùng Dao vai tiện trụ Ø50 dài 20 mm và vai bậc vuông 90°. Từ Ø105 xuống Ø50 thực tế phải tiện nhiều lượt; mô hình gộp lại thành một lượt cho dễ xem.'},
   {step: 6, fig: 'Hình 9.8', name: 'Bước 6 · Vát mép hai đầu trụ (C1×45°)', machine: 'Máy tiện', tool: 'Dao đầu cong', setup: 'Giữ nguyên gá 2',
     dBig: 100, dSmall: 50, dLeft: 100, dRight: 50, lenLeft: 20, lenRight: 20, lenTotal: 40,
     chamfLeft: true, chamfStep: true, chamfRight: true, holes: 0, counterbore: false, pitchD: 75, holeD: 9, cboreD: 14, cboreDepth: 9,
@@ -71,13 +71,13 @@ export const FLANGE_STEPS = [
 export const DEFECT_CASES = {
   none: {id: 'none', name: 'Quy trình chuẩn Bảng 9.1', ok: true, runout: '0,01 mm', dim: 'Ø100/Ø50 · L=40 · 4×Ø14/Ø9',
     msg: 'ĐẠT CHUẨN TCVN! Đủ 4 lỗ bậc Ø14 sâu 9 mm trên vòng tâm Ø75, đồng tâm và đúng vai bậc vuông 90°.'},
-  no_allowance: {id: 'no_allowance', name: 'Lỗi 1: Chọn phôi Ø100×40 (thiếu lượng dư)', ok: false, runout: '0,04 mm', dim: 'Ø97,6 / L=38,2 (HỤT)',
+  no_allowance: {id: 'no_allowance', buoc: 5, name: 'Lỗi 1: Chọn phôi Ø100×40 (thiếu lượng dư)', ok: false, runout: '0,04 mm', dim: 'Ø97,6 / L=38,2 (HỤT)',
     msg: 'PHẾ PHẨM HỤT KÍCH THƯỚC! Không chừa lượng dư nên sau khi tiện bỏ vỏ đen, chi tiết bị hụt còn Ø97,6 mm & dài 38,2 mm.'},
-  unclamp_early: {id: 'unclamp_early', name: 'Lỗi 2: Gá lần 2 (Bước 4) kẹp lệch, không rà đồng tâm', ok: false, runout: '2,80 mm (ĐẢO LẮC)', dim: 'Ø50 lệch tâm Ø100!',
+  unclamp_early: {id: 'unclamp_early', buoc: 5, name: 'Lỗi 2: Gá lần 2 (Bước 4) kẹp lệch, không rà đồng tâm', ok: false, runout: '2,80 mm (ĐẢO LẮC)', dim: 'Ø50 lệch tâm Ø100!',
     msg: 'PHẾ PHẨM LỆCH TÂM! Khi đảo đầu kẹp vào trụ Ø100 mà không rà bằng đồng hồ so, cổ Ø50 tiện theo tâm máy nên lệch 1,4 mm so với trụ Ø100 (độ đảo 2,8 mm). Mỗi lần tháo ra kẹp lại là thêm một sai số gá đặt, nên SGK tr.48 yêu cầu giữ nguyên gá khi còn làm được.'},
-  wrong_tool_step5: {id: 'wrong_tool_step5', name: 'Lỗi 3: Dùng nhầm Dao đầu cong ở Bước 5', ok: false, runout: '0,02 mm', dim: 'Vai bậc bị đùn R4',
+  wrong_tool_step5: {id: 'wrong_tool_step5', buoc: 5, name: 'Lỗi 3: Dùng nhầm Dao đầu cong ở Bước 5', ok: false, runout: '0,02 mm', dim: 'Vai bậc bị đùn R4',
     msg: 'PHẾ PHẨM HỎNG VAI BẬC! Dao đầu cong không cắt được góc vuông 90°, để lại gờ thịt thừa R4 ở vai tiếp giáp Ø50–Ø100.'},
-  wrong_tap_drill: {id: 'wrong_tap_drill', name: 'Lỗi 4: Khoan lỗ mồi bằng Ø ngoài vít (Bài 10)', ok: false, runout: '0,01 mm', dim: 'Mất ren bắt vít!',
+  wrong_tap_drill: {id: 'wrong_tap_drill', buoc: 7, name: 'Lỗi 4: Khoan lỗ mồi bằng Ø ngoài vít (Bài 10)', ok: false, runout: '0,01 mm', dim: 'Mất ren bắt vít!',
     msg: 'PHẾ PHẨM TUỘT REN! Vi phạm SGK tr.50: phải khoan lỗ mồi bằng đường kính trong (chân ren) của vít trước khi taro.'},
 };
 
@@ -88,7 +88,7 @@ export const PART_INFO = {
   u_dong: '4. Ụ động & Mũi tâm (Hình 8.7): Đỡ đầu tự do của phôi dài hoặc lắp mũi khoan tâm trên máy tiện.',
   dao_phay: '1. Trục chính & Dao phay nhiều răng (Hình 8.9–8.10): Quay tròn tạo chuyển động cắt chính V (m/phút).',
   ban_may_phay: 'Bàn máy phay, Ê-tô & Tay quay 3 phương (Hình 8.9): Điều chỉnh chiều sâu t, chiều rộng và tiến phôi S.',
-  tay_quay: 'Tay quay 3 chấu đầu khoan (Hình 8.6): Dùng để điều chỉnh chiều sâu tịnh tiến S (mm/vg) khi khoan.',
+  tay_quay: 'Đầu khoan & Tay quay 3 chấu (Hình 8.6): Puly, đai và bánh răng làm quay trục chính; tay quay đưa mũi khoan tiến xuống S (mm/vg).',
   mui_khoan: 'Mũi khoan ruột gà 2 me xoắn (Hình 8.5): Vừa quay tròn (Vc) vừa tịnh tiến xuống (S) tạo đáy lỗ côn 118°.',
   phoi_khoan: 'Phôi thép kẹp chặt trên ê-tô bàn khoan: Đứng yên cố định trong suốt quá trình khoan.',
   vat_duc: 'Hòm khuôn cát, Ống rót, Đậu hơi & Vật đúc (Hình 8.2): Rót kim loại lỏng điền đầy lòng khuôn tạo phôi.',
@@ -100,7 +100,7 @@ export const PART_INFO = {
   be_may: '5. Thân & Đế máy: Đỡ toàn bộ các cụm chi tiết máy, đảm bảo độ cứng vững khi cắt gọt.',
 };
 
-export function computeCutting({station, rpm, sd, sng, depth, amp: rawAmp}) {
+export function computeCutting({station, rpm, sd, sng, depth, amp: rawAmp, sk}) {
   const n = clamp(rpm, 120, 2400), Sd = clamp(sd, 0, 2.0), Sng = clamp(sng, 0, 2.0), t = clamp(depth, 0.2, 6.0);
   if (station === 'turning') {
     const Vc = (Math.PI * 80 * n) / 1000, Sch = Math.hypot(Sd, Sng);
@@ -114,17 +114,17 @@ export function computeCutting({station, rpm, sd, sng, depth, amp: rawAmp}) {
   if (station === 'milling') {
     const Vc = (Math.PI * 80 * n) / 1000, feedMmin = (Math.max(0.05, Sd) * 0.12 * 8 * n) / 1000;
     return {Vc, feedMmin, depth: t, overload: t > 4.2 && feedMmin > 1.2,
-      summary: `Dao phay quay V=${Vc.toFixed(0)} m/ph · Bàn tiến S=${feedMmin.toFixed(2)} m/ph · t=${t.toFixed(1)} mm`};
+      summary: `Dao phay quay V=${Vc.toFixed(0)} m/ph · Bàn tiến S=${feedMmin.toFixed(2).replace('.', ',')} m/ph · t=${t.toFixed(1).replace('.', ',')} mm`};
   }
   if (station === 'drilling') {
-    const Vc = (Math.PI * 16 * n) / 1000, feedMmRev = Math.max(0.05, Sd);
-    return {Vc, Sd: feedMmRev, depth: t, overload: feedMmRev > 1.2 && n > 1400,
-      summary: `Mũi khoan Ø16: Vc=${Vc.toFixed(0)} m/ph · Chạy dao S=${feedMmRev.toFixed(2)} mm/vg`};
+    const Vc = (Math.PI * 16 * n) / 1000, feedMmRev = clamp(sk ?? 0.25, 0.05, 0.6), overload = feedMmRev > 0.45; // Ø16 khoan thép thường chạy khoảng 0,2–0,35 mm/vg
+    return {Vc, Sd: feedMmRev, depth: t, overload,
+      summary: `Mũi khoan Ø16: Vc=${Vc.toFixed(0)} m/ph · Chạy dao S=${feedMmRev.toFixed(2).replace('.', ',')} mm/vg${overload ? ' · quá lớn, dễ gãy mũi khoan!' : ''}`};
   }
   if (station === 'welding') {
     const amp = rawAmp !== undefined ? clamp(Math.round(rawAmp), 70, 260) : Math.round(70 + t * 32);
     const warpDeg = amp > 195 ? +((amp - 180) * 0.09).toFixed(1) : 0.4;
-    return {amp, warpDeg, overload: amp > 210, summary: amp > 195 ? `Dòng ${amp} A quá cao → cong vênh ${warpDeg}°!` : `Hồ quang ổn định (${amp} A)`};
+    return {amp, warpDeg, overload: amp > 210, summary: amp > 195 ? `Dòng ${amp} A quá cao → cong vênh ${String(warpDeg).replace('.', ',')}°!` : `Hồ quang ổn định (${amp} A)`};
   }
   return {Vc: 0, Sd, Sng, Sch: 0, depth: t, overload: false, summary: 'Quy trình chuẩn SGK Công nghệ 11'};
 }
@@ -135,11 +135,11 @@ export const PREDICTIONS = {
     options: ['Tiện: phôi quay, dao tịnh tiến; Phay: dao quay, bàn mang phôi tịnh tiến 3 phương', 'Cả hai đều cho phôi quay tròn tốc độ cao', 'Tiện: dao quay tròn; Phay: phôi quay tròn'],
     ans: 0, conclusion: 'Kiểm chứng Đối sánh 3D: Trái — mâm cặp quay phôi khi dao tiến dọc Sd; Phải — dao phay quay còn bàn máy mang phôi tịnh tiến!'},
   milling: {prompt: 'DỰ ĐOÁN PHAY: Tăng chiều sâu cắt t và lượng chạy dao S quá lớn cùng lúc sẽ gây ra gì?',
-    setup: {compareMode: true, sd: 1.5, depth: 4.8},
+    setup: {compareMode: false, sd: 1.6, depth: 4.8, rpm: 900},
     options: ['Quá tải lưỡi cắt dao phay, rung động mạnh và dễ mẻ răng dao', 'Bề mặt bóng mịn hơn nhiều', 'Không ảnh hưởng tới chế độ cắt'],
     ans: 0, conclusion: 'Kiểm chứng 3D: Lực cắt vượt ngưỡng báo đỏ QUÁ TẢI! Giảm chiều sâu t hoặc lượng chạy dao S hợp lí.'},
   drilling: {prompt: 'DỰ ĐOÁN KHOAN ĐỨNG: Trên máy khoan đứng, mũi khoan ruột gà thực hiện đồng thời mấy chuyển động?',
-    setup: {compareMode: false, sd: 0.7, depth: 2.0},
+    setup: {compareMode: false, sk: 0.25},
     options: ['Chỉ quay tròn tại chỗ', '2 chuyển động đồng thời: quay tròn (Vc) và tịnh tiến xuống (S); phôi đứng yên', 'Phôi quay tròn, mũi khoan đứng yên'],
     ans: 1, conclusion: 'Kiểm chứng 3D: Mũi khoan vừa quay vừa ăn sâu vào phôi kẹp trên ê-tô, tạo đáy lỗ côn 118° (Hình 8.5 SGK tr.42).'},
   casting: {prompt: 'DỰ ĐOÁN ĐÚC KHUÔN CÁT: Vật đúc trong khuôn cát sau khi nguội, dỡ khuôn thường có đặc điểm gì?',
@@ -176,3 +176,18 @@ export const PROC_QUIZ = [
     options: ['Đường kính ngoài của vít', 'Đường kính trong (chân ren) của vít', 'Lớn hơn đường kính ngoài vít'], ans: 1,
     explain: 'SGK tr.50: Khi khoan lỗ mồi để taro bắt vít cần khoan lỗ có đường kính bằng đường kính trong của vít.'},
 ];
+
+/** Vị trí mũi dao tiện mặt bích (mm): x tính từ vai bậc ra phía đầu đang gia công, r là khoảng cách tới đường tâm. Mô hình 3D, phôi và nhãn dùng chung. */
+export function daoTien(st, p) {
+  const xR = st.lenRight;
+  if (st.step === 1 || st.step === 4) return {x: xR, r: Math.max(0, 53 * (1 - p))};
+  if (st.step === 2 || st.step === 5) return {x: xR * (1 - p), r: st.step === 2 ? 50 : 25};
+  if (st.step === 6) return p < 0.5 ? {x: 0, r: 50} : {x: xR, r: 25};
+  return {x: xR, r: 50};
+}
+
+/** Số đo đọc được ngay sau bước đang xem, không báo trước kích thước chưa gia công. */
+export function soDo(st) {
+  const d = st.step >= 5 ? 'Ø100/Ø50' : st.step >= 2 ? 'Ø100 (một đầu)' : 'Ø105';
+  return `${d} · L = ${String(st.lenTotal).replace('.', ',')}${st.step === 7 ? ' · 4×Ø9' : st.step === 8 ? ' · 4×Ø14/Ø9' : ''}`;
+}

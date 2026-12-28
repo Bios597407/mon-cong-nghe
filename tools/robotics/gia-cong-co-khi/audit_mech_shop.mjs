@@ -21,7 +21,7 @@ export function runShopMechanical3DAudit(shop = buildShop()) {
     assert.ok(visCnt >= (S.station === 'flange' && S.fStep === 0 ? 2 : 7), `${label}: quá ít mesh (${visCnt})`);
     assert.ok(Math.abs(rootBox.min.y) < 1e-5, `${label}: bệ xưởng lệch sàn 0.0000 m (${rootBox.min.y})`);
     const sz = rootBox.getSize(new THREE.Vector3());
-    assert.ok(sz.x <= 0.92 && sz.y <= 0.48 && sz.z <= 0.52, `${label}: khung bao vượt bàn studio (${sz.toArray()})`);
+    assert.ok(sz.x <= (S.compareMode ? 1.02 : 0.92) && sz.y <= 0.48 && sz.z <= 0.52, `${label}: khung bao vượt bàn studio (${sz.toArray()})`);
     for (let i = 1; i < shop.root.children.length; i++) {
       const c = shop.root.children[i]; if (!c.visible) continue;
       const b = new THREE.Box3();
@@ -65,7 +65,28 @@ export function runShopMechanical3DAudit(shop = buildShop()) {
   const holePositions = new Set();
   for (const p of [0.1, 0.35, 0.6, 0.85]) {
     shop.update({station: 'flange', compareMode: false, defectId: 'none', prog: p, rpm: 800, sd: 0.6, sng: 0, depth: 2, fStep: 8}, 1.0);
-    holePositions.add(`${drillHead.position.x.toFixed(3)},${drillHead.position.z.toFixed(3)}`);
+    const g = shop.root.getObjectByName('phan_do').rotation.y; holePositions.add(Math.round((g / Math.PI) * 180));
+    assert.ok(Math.abs(drillHead.position.x - 37.5 * 0.00115) < 1e-9 && drillHead.position.z === 0, 'Trục khoan phải đứng yên, phôi mới xoay');
   }
-  assert.equal(holePositions.size, 4, 'Bước 8 mũi khoan bậc phải chạy qua đủ 4 lỗ trên vòng Ø75');
+  assert.equal(holePositions.size, 4, 'Bước 8 phải lần lượt đưa đủ 4 lỗ trên vòng Ø75 vào dưới mũi khoan');
+
+  // 3. Đúng nguyên lí: khoan suốt, bậc sâu 9 mm, phôi rèn chỉ bẹp khi búa đã chạm, bàn phay không chạm băng máy tiện
+  const nen = {compareMode: false, defectId: 'none', rpm: 800, sd: 0.6, sng: 0, depth: 2}, MM = 0.00115, yTop = 0.098 + 40 * MM;
+  shop.update({...nen, station: 'flange', fStep: 7, prog: 0.45 / 4}, 1);
+  assert.ok(drillHead.position.y + 0.001 < yTop - 20 * MM, 'Bước 7 mũi Ø9 phải xuyên hết vành dày 20 mm');
+  shop.update({...nen, station: 'flange', fStep: 8, prog: 0.45 / 4}, 1);
+  assert.ok(Math.abs(yTop - (drillHead.position.y + 0.014) - 9 * MM) < 2e-4, 'Bước 8 bậc Ø14 phải sâu đúng 9 mm');
+  const box = (o) => new THREE.Box3().setFromObject(o), tim = (part, ok) => { let r = null; shop.root.traverse((o) => { if (!r && o.isMesh && o.userData.part === part && ok(o)) r = o; }); return r; };
+  for (const forgeMode of ['free', 'die']) {
+    let truoc = null;
+    for (let i = 0; i <= 40; i++) {
+      shop.update({...nen, station: 'casting', forgeMode, prog: i / 40}, 1); shop.root.updateMatrixWorld(true);
+      const phoi = tim('bua_ren', (o) => o.material.emissiveIntensity > 0.1 && o.material.color.getHexString() === 'ff6b1a'), b = box(phoi), dau = box(phoi.parent.children.find((c) => c.isGroup && c.children[1]?.position.y === 0.088).children[0]);
+      const ho = dau.min.y - b.max.y, cao = b.max.y - b.min.y; assert.ok(ho > -1e-6, `Rèn ${forgeMode}: búa lún vào phôi`);
+      if (truoc !== null && cao < truoc - 1e-6) assert.ok(ho < 1e-6, `Rèn ${forgeMode}: phôi bẹp khi búa chưa chạm (hở ${ho})`);
+      truoc = cao;
+    }
+  }
+  const [tien, phay] = [shop.root.children[1], shop.root.children[2]];
+  for (let i = 0; i <= 40; i++) { shop.update({...nen, station: 'turning', compareMode: true, prog: i / 40}, 1); shop.root.updateMatrixWorld(true); const a = box(tien), b = box(phay); assert.ok(b.min.x - a.max.x > 0, `Đối sánh: bàn phay chạm máy tiện (${(b.min.x - a.max.x).toFixed(4)})`); }
 }

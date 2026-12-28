@@ -66,7 +66,7 @@ html,body{margin:0;background:#f4f5f7;overflow:hidden}
 .vl-dopt{text-align:left;padding:5px 8px;border-radius:8px;border:1px solid #d9dde3;background:#fff;font-size:12px;color:#1e293b;line-height:1.28}
 .vl-dopt.ok{background:#f0fdf4;border-color:#22c55e;color:#166534;font-weight:600}.vl-dopt.bad{background:#fef2f2;border-color:#ef4444;color:#991b1b}
 .vl-ctrls{display:flex;flex-direction:column;gap:5px;min-width:295px}
-.vl-slgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.vl-slgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.vl-slgrid.hai{grid-template-columns:1fr 1fr!important}
 .vl-slrow{display:flex;align-items:center;gap:5px;font-size:11.6px;font-weight:600;background:#f8fafc;border:1px solid #e2e8f0;padding:3px 8px;border-radius:999px}
 .vl-slrow input{flex:1;min-width:52px;cursor:pointer}.vl-slrow b{min-width:48px;text-align:right;color:#e3562a;font-size:11.6px;font-family:var(--bg-mono,'JetBrains Mono',monospace)}
 .vl-acts{display:flex;gap:5px;flex-wrap:wrap}

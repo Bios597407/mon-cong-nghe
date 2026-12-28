@@ -46,6 +46,13 @@ test('Bản vẽ 2D TCVN Hình 9.2: không có nét liền đè trục y0, đủ
   assert.ok(!bp2.includes('data-fstep="8"><path'), 'Bước 2 chưa khoan không được khoét lỗ lên vùng gạch mặt cắt');
 });
 
+test('Bản vẽ theo từng bước: tô đúng cạnh đang gia công, không báo trước kích thước chưa có', () => {
+  const ve = (fStep) => renderShopPanelHtml({tab: 'blueprint', station: 'flange', sd: 0.6, sng: 0, rpm: 800, depth: 2, fStep, weldIdx: 0, defectId: 'none', qIdx: 0, qPick: null});
+  for (const b of [1, 2, 3, 4, 5, 6]) assert.ok(!ve(b).includes('Ø14') && !ve(b).includes('4 lỗ Ø9'), `Bước ${b} chưa khoan mà đã ghi kích thước lỗ`);
+  assert.ok(ve(1).includes('Ø105 · L = 42,5') && ve(5).includes('Ø100/Ø50 · L = 40') && ve(7).includes('4×Ø9') && ve(8).includes('4×Ø14/Ø9'));
+  assert.match(ve(1), /<line x1="193" y1="53" x2="193" y2="263" stroke="#e3562a"/, 'Bước 1 phải tô mặt đầu bên phải, bên có dao');
+});
+
 test('Đầy đủ Sơ đồ Hình 17.2b (Phôi/Phoi), Hình 8.10 (Dao phay đĩa có răng vàng) & Hình 8.2 (Đúc cát)', () => {
   const vTurn = renderShopPanelHtml({tab: 'vectors', station: 'turning', sd: 0.6, sng: 0.4, rpm: 800, depth: 2, fStep: 5, weldIdx: 0, defectId: 'none', qIdx: 0, qPick: null});
   const vMill = renderShopPanelHtml({tab: 'vectors', station: 'milling', sd: 0.6, sng: 0, rpm: 800, depth: 2, fStep: 5, weldIdx: 0, defectId: 'none', qIdx: 0, qPick: null});
@@ -84,4 +91,4 @@ test('Bản đóng gói HTML tồn tại và chứa slug gia-cong-co-khi', () =>
   assert.ok(getShopCallouts({station: 'turning', compareMode: true, rpm: 800, sd: 0.8, sng: 0, depth: 2, fStep: 8}).items.length >= 5);
 });
 
-console.log(`\nKẾT QUẢ: ${passed}/7 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 2 ĐẠT 100%`);
+console.log(`\nKẾT QUẢ: ${passed}/8 NHÓM KIỂM THỬ CHUYÊN SÂU CHẶNG 2 ĐẠT 100%`);

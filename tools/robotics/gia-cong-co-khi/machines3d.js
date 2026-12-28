@@ -1,7 +1,7 @@
 // Cụm 3 máy cắt gọt 3D chuẩn cơ khí: Tiện (côn chuẩn tanφ, mảnh dao α/γ, ụ động), Phay (ê-tô & tay quay 3 phương), Khoan (2 me xoắn thật).
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
-import {rbox, roundCyl, alongX, alongY, ringOf} from '../kit/shapes.js';
+import {rbox, roundCyl, alongX, alongY, ringOf, merge} from '../kit/shapes.js';
 
 const cylX = (r, l, f = 0.002, seg = 28) => alongX(roundCyl(r, -l / 2, l / 2, f, f, seg));
 const cylY = (r, h, f = 0.002, seg = 28) => alongY(roundCyl(r, -h / 2, h / 2, f, f, seg));
@@ -27,6 +27,18 @@ function makeWedgeTipGeo() {
   return g;
 }
 
+/** Côn đúng góc: độ dốc mặt côn bằng Sng/Sd, dao đi tới khi hết vật liệu cần cắt thì dừng. */
+const conTien = (R0, sd, sng) => { const doc = sng / Math.max(0.05, sd), dai = Math.min(0.11, (R0 - 0.011) / doc); return {doc, dai, rDau: R0 - dai * doc}; };
+
+const R0 = 0.034, r1Tien = (S) => Math.max(0.013, R0 - (0.003 + S.depth * 0.0026));
+/** Vị trí mũi dao tiện trong cảnh, dùng chung cho mô hình và nhãn. */
+export function viTriDao(S) {
+  const p = S.prog, doc = S.sd > 0.03, ngang = S.sng > 0.03, con = doc && ngang ? conTien(R0, S.sd, S.sng) : null;
+  const x = ngang && !doc ? 0.159 : con ? 0.165 - p * con.dai : doc ? 0.165 - p * 0.11 : 0.165;
+  const z = ngang && !doc ? Math.max(0.003, R0 * (1 - p * 0.90)) : con ? con.rDau + p * con.dai * con.doc : doc ? r1Tien(S) : R0 + 0.014;
+  return [-0.105 + x, 0.158, -0.01 + z];
+}
+
 function makeTurningGeo(R0, R1, p, sd, sng) {
   const L0 = 0.01, L1 = 0.165, pts = [new THREE.Vector2(0, L0), new THREE.Vector2(R0, L0)];
   if (sng > 0.03 && sd <= 0.03) {
@@ -34,8 +46,7 @@ function makeTurningGeo(R0, R1, p, sd, sng) {
     if (p > 0.02) pts.push(new THREE.Vector2(R0, xFace), new THREE.Vector2(rCut, xFace), new THREE.Vector2(rCut, L1), new THREE.Vector2(0, L1));
     else pts.push(new THREE.Vector2(R0, L1), new THREE.Vector2(0, L1));
   } else if (sd > 0.03 && sng > 0.03) {
-    const slope = Math.min(0.20, (sng / Math.max(0.05, sd)) * 0.11), rEnd = Math.max(0.011, R0 - 0.11 * slope);
-    const xT = L1 - p * 0.11, rT = rEnd + p * 0.11 * slope;
+    const {doc, dai, rDau: rEnd} = conTien(R0, sd, sng), xT = L1 - p * dai, rT = rEnd + p * dai * doc;
     if (p > 0.02) pts.push(new THREE.Vector2(R0, xT), new THREE.Vector2(rT, xT), new THREE.Vector2(rEnd, L1), new THREE.Vector2(0, L1));
     else pts.push(new THREE.Vector2(R0, L1), new THREE.Vector2(0, L1));
   } else if (sd > 0.03) {
@@ -43,9 +54,7 @@ function makeTurningGeo(R0, R1, p, sd, sng) {
     if (p > 0.02) pts.push(new THREE.Vector2(R0, xCut), new THREE.Vector2(R1, xCut), new THREE.Vector2(R1, L1), new THREE.Vector2(0, L1));
     else pts.push(new THREE.Vector2(R0, L1), new THREE.Vector2(0, L1));
   } else pts.push(new THREE.Vector2(R0, L1), new THREE.Vector2(0, L1));
-  const geo = new THREE.LatheGeometry(pts, 32);
-  geo.rotateZ(-Math.PI / 2);
-  return geo;
+  return tronXoay(pts);
 }
 
 export function buildTurningRig() {
@@ -70,34 +79,34 @@ export function buildTurningRig() {
   const tip = new THREE.Mesh(makeWedgeTipGeo(), tipMat);
   const sparkGeo = new THREE.TorusGeometry(0.0065, 0.0018, 7, 14, Math.PI * 1.4); sparkGeo.rotateY(Math.PI / 4);
   const spark = new THREE.Mesh(sparkGeo, hot);
-  car.add(post, shank, tip, spark); setDrag(car);
+  const xeDao = new THREE.Mesh(rbox(0.056, 0.033, 0.13, 0.003), MAT.anod('#384250')); xeDao.position.set(0, -0.0595, 0.028); // bàn xe dao tì lên băng máy
+  car.add(post, shank, tip, spark, xeDao); setDrag(car);
   g.add(tag(bed, 'be_may'), tag(hs, 'hop_toc_do'), tag(tsGrp, 'u_dong'), tag(chuck, 'mam_cap'), tag(car, 'ban_ga_dao'));
   let lastKey = '';
   return {group: g, update(S, T) {
-    const spin = T * (S.rpm / 60) * 0.48, p = S.prog, R0 = 0.034, R1 = Math.max(0.013, R0 - (0.003 + S.depth * 0.0026));
+    const spin = T * (S.rpm / 60) * 0.48, p = S.prog, R1 = r1Tien(S);
     chuck.rotation.x = spin;
-    const faceMode = S.sng > 0.03 && S.sd <= 0.03, taperMode = S.sd > 0.03 && S.sng > 0.03;
+    const faceMode = S.sng > 0.03 && S.sd <= 0.03;
     tsGrp.position.x = faceMode ? 0.155 : 0.126;
     const k = `${p.toFixed(3)}|${S.depth.toFixed(2)}|${S.sd.toFixed(2)}|${S.sng.toFixed(2)}`;
     if (k !== lastKey) { lastKey = k; wpMesh.geometry.dispose(); wpMesh.geometry = makeTurningGeo(R0, R1, p, S.sd, S.sng); }
-    const slope = Math.min(0.20, (S.sng / Math.max(0.05, S.sd)) * 0.11), rEnd = Math.max(0.011, R0 - 0.11 * slope);
-    const xTip = faceMode ? 0.159 : (S.sd > 0.03 ? 0.165 - p * 0.11 : 0.165);
-    const zTip = faceMode ? Math.max(0.003, R0 * (1 - p * 0.90)) : taperMode ? rEnd + p * 0.11 * slope : (S.sd > 0.03 ? R1 : R0 + 0.014);
-    car.position.set(-0.105 + xTip, 0.158, -0.01 + zTip);
+    car.position.set(...viTriDao(S));
     spark.visible = p > 0.02 && p < 0.98 && (S.sd > 0.03 || S.sng > 0.03); spark.rotation.z = T * 14;
   }};
 }
 
-function makeMillingBlock(p, depth) {
-  const L = 0.08, H0 = 0.048, cutH = Math.min(0.022, 0.003 + depth * 0.0032), H1 = H0 - cutH;
-  const xCut = Math.max(-L + 0.003, Math.min(L - 0.003, -L + p * (L * 2)));
-  const s = new THREE.Shape(); s.moveTo(-L, 0); s.lineTo(L, 0); s.lineTo(L, H0);
-  if (p > 0.02) { s.lineTo(xCut, H0); s.quadraticCurveTo(xCut, H1, xCut - 0.008, H1); s.lineTo(-L, H1); }
-  else s.lineTo(-L, H0);
-  s.closePath();
-  const geo = new THREE.ExtrudeGeometry(s, {depth: 0.072, bevelEnabled: false});
-  geo.translate(0, 0, -0.036);
-  return {geo, cutTop: H1};
+/** Dao phay mặt đầu: bán kính quét tới mép răng và quãng đường tâm dao đi so với tâm phôi (từ lúc chưa chạm tới lúc phay hết mặt). */
+const R_PHAY = 0.0355, C0 = -0.1165, C1 = 0.075;
+function makeMillingBlock(c, depth) {
+  const L = 0.08, W = 0.033, H0 = 0.048, cutH = Math.min(0.022, 0.003 + depth * 0.0032), H1 = H0 - cutH;
+  const parts = [new THREE.BoxGeometry(L * 2, H1, W * 2).toNonIndexed()]; parts[0].translate(0, H1 / 2, 0);
+  // Lớp chưa phay: mép trước là cung tròn đúng bằng vết quét của răng dao
+  const mep = Array.from({length: 17}, (_, i) => { const z = -W + (W * 2 * i) / 16; return [Math.max(-L, Math.min(L, c + Math.sqrt(R_PHAY * R_PHAY - z * z))), z]; });
+  if (mep.some(([x]) => x < L - 1e-4)) {
+    const s = new THREE.Shape(); s.moveTo(L, -W); s.lineTo(L, W); for (const [x, z] of [...mep].reverse()) s.lineTo(x, z); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, {depth: cutH, bevelEnabled: false}); g.rotateX(-Math.PI / 2); g.translate(0, H1, 0); parts.push(g.index ? g.toNonIndexed() : g);
+  }
+  return {geo: parts.length > 1 ? merge(parts) : parts[0], cutTop: H1};
 }
 
 export function buildMillingRig() {
@@ -114,13 +123,13 @@ export function buildMillingRig() {
   const millSpark = new THREE.Mesh(mSparkGeo, sparkMat); millSpark.position.y = -0.026; millSpark.visible = false;
   teeth.position.y = -0.025; cutter.add(arbor, body, teeth, millSpark);
   const tbl = new THREE.Group(); tbl.position.set(0, 0.085, 0.02);
-  const top = new THREE.Mesh(rbox(0.32, 0.022, 0.14, 0.004), MAT.steel());
+  const top = new THREE.Mesh(rbox(0.26, 0.022, 0.14, 0.004), MAT.steel());
   const viseBase = new THREE.Mesh(rbox(0.185, 0.008, 0.108, 0.002), MAT.dark()); viseBase.position.y = 0.014;
   const jaw1 = new THREE.Mesh(rbox(0.18, 0.022, 0.014, 0.002), MAT.dark()); jaw1.position.set(0, 0.026, -0.044);
   const jaw2 = new THREE.Mesh(rbox(0.18, 0.022, 0.014, 0.002), MAT.dark()); jaw2.position.set(0, 0.026, 0.044);
-  const hwX = new THREE.Mesh(cylX(0.018, 0.008, 0.002), MAT.steel()); hwX.position.set(0.168, 0, 0);
+  const hwX = new THREE.Mesh(cylX(0.018, 0.008, 0.002), MAT.steel()); hwX.position.set(0.138, 0, 0);
   const hwZ = new THREE.Mesh(cylY(0.018, 0.008, 0.002), MAT.steel()); hwZ.rotation.x = Math.PI / 2; hwZ.position.set(0, -0.012, 0.078);
-  const blk = new THREE.Mesh(makeMillingBlock(0, 2.0).geo, c45); blk.position.y = 0.018;
+  const blk = new THREE.Mesh(makeMillingBlock(C0, 2.0).geo, c45); blk.position.y = 0.018;
   tbl.add(top, viseBase, jaw1, jaw2, hwX, hwZ, blk); setDrag(tbl);
   g.add(tag(col, 'be_may'), tag(knee, 'ban_may_phay'), head, tag(cutter, 'dao_phay'), tag(tbl, 'ban_may_phay'));
   let lastKey = '';
@@ -128,10 +137,10 @@ export function buildMillingRig() {
     cutter.rotation.y = -T * (S.rpm / 60) * 0.7;
     const p = S.prog, k = `${p.toFixed(3)}|${S.depth.toFixed(2)}`;
     let cutTop = 0.048 - Math.min(0.022, 0.003 + S.depth * 0.0032);
-    if (k !== lastKey) { lastKey = k; const m = makeMillingBlock(p, S.depth); blk.geometry.dispose(); blk.geometry = m.geo; cutTop = m.cutTop; }
-    tbl.position.x = 0.08 - p * 0.16;
+    if (k !== lastKey) { lastKey = k; const m = makeMillingBlock(C0 + p * (C1 - C0), S.depth); blk.geometry.dispose(); blk.geometry = m.geo; cutTop = m.cutTop; }
+    tbl.position.x = -(C0 + p * (C1 - C0));
     cutter.position.y = 0.085 + 0.018 + cutTop + 0.031;
-    millSpark.visible = p > 0.02 && p < 0.98 && S.depth > 0.2;
+    millSpark.visible = p > 0.03 && p < 0.99 && S.depth > 0.2;
   }};
 }
 
@@ -172,4 +181,19 @@ export function buildDrillingRig() {
     drillChip.visible = pen > 0.002 && p < 0.98; drillChip.rotation.y = -spin * 1.4;
     if (hole.visible) { hole.scale.y = Math.max(0.03, pen / 0.044); hole.position.y = 0.151 - pen / 2 + 0.0005; }
   }};
+}
+
+/** Khối tròn xoay quanh trục X từ biên dạng (bán kính, vị trí): mỗi đoạn biên dạng có pháp tuyến riêng nên cạnh vai, cạnh vát hiện sắc nét. */
+export function tronXoay(pts, seg = 48) {
+  const pos = [], nor = [], idx = [];
+  for (let k = 0; k < pts.length - 1; k++) {
+    const a = pts[k], b = pts[k + 1], dr = b.x - a.x, dx = b.y - a.y, len = Math.hypot(dr, dx); if (len < 1e-7) continue;
+    const nr = dx / len, nx = -dr / len, goc = pos.length / 3;
+    for (let i = 0; i <= seg; i++) {
+      const g = (i / seg) * Math.PI * 2, c = Math.cos(g), s = Math.sin(g);
+      for (const q of [a, b]) { pos.push(q.y, q.x * c, q.x * s); nor.push(nx, nr * c, nr * s); }
+      if (i < seg) { const o = goc + i * 2; idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
 }

@@ -12,7 +12,7 @@ export const STEPS = [
     coach: 'So sánh Phôi quay (Tiện) vs Dao quay (Phay)',
     ask: {q: 'Điểm khác nhau cốt lõi về chuyển động của phôi khi Tiện và khi Phay là gì?', o: ['Khi tiện phôi quay tròn; khi phay phôi tịnh tiến trên bàn máy', 'Cả hai đều cho phôi đứng yên', 'Khi phay phôi quay tròn'], a: 0, e: 'SGK tr.43–44: Tiện phôi quay + dao tiến; Phay dao quay + phôi tịnh tiến.'}},
   {id: 'khoan', badge: '2', label: 'Khoan đứng (Bài 8)', station: 'drilling', compareMode: false, tab: 'vectors',
-    doNow: 'Kéo mũi khoan 3D ăn sâu xuống phôi kẹp trên ê-tô, quan sát tay quay trục đứng & đáy lỗ côn 118°.',
+    doNow: 'Kéo mũi khoan 3D ăn sâu xuống phôi kẹp trên ê-tô, quan sát tay quay quay theo & đáy lỗ côn 118°.',
     title: 'Gia công Khoan đứng & Chế độ cắt (Vc, S)',
     body: 'Trên máy khoan đứng (Hình 8.6), phôi kẹp chặt đứng yên trên bàn máy; mũi khoan ruột gà thực hiện đồng thời quay tròn (Vc m/ph) và tịnh tiến xuống (S mm/vg).',
     coach: 'Kéo mũi khoan xuống phôi thép',

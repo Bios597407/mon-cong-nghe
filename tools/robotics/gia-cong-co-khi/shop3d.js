@@ -34,8 +34,9 @@ export function buildShop() {
     const cmp = !!S.compareMode;
     turn.group.visible = cmp || S.station === 'turning';
     mill.group.visible = cmp || S.station === 'milling';
-    turn.group.position.x = cmp ? -0.19 : 0;
-    mill.group.position.x = cmp ? 0.20 : 0;
+    pad.scale.x = cmp ? 1.18 : 1; // hai máy đứng cách nhau đủ rộng để bàn phay chạy hết hành trình không chạm băng máy tiện
+    turn.group.position.x = cmp ? -0.25 : 0;
+    mill.group.position.x = cmp ? 0.21 : 0;
     drill.group.visible = !cmp && S.station === 'drilling';
     cw.gCast.visible = !cmp && S.station === 'casting';
     cw.gWeld.visible = !cmp && S.station === 'welding';
@@ -81,7 +82,7 @@ export function createShopScene(canvas) {
     const c = box.getCenter(new THREE.Vector3());
     return [c.x, box.max.y + 0.018, c.z];
   }
-  const VIEWS = {hero: {t: [0, 0.14, 0], az: 24, el: 20, d: 1.02}, close: {t: [0.01, 0.15, 0], az: 12, el: 14, d: 0.62}, top: {t: [0, 0.11, 0], az: 0, el: 62, d: 0.88}, compare: {t: [0.01, 0.14, 0], az: 8, el: 20, d: 1.15}};
+  const VIEWS = {hero: {t: [0, 0.14, 0], az: 24, el: 20, d: 1.02}, close: {t: [0.01, 0.15, 0], az: 12, el: 14, d: 0.62}, top: {t: [0, 0.11, 0], az: 0, el: 62, d: 0.88}, compare: {t: [0, 0.14, 0], az: 8, el: 20, d: 1.32}, tienMB: {t: [-0.005, 0.160, 0], az: 40, el: 27, d: 0.56}};
   const cam = {t: [...VIEWS.hero.t], az: VIEWS.hero.az, el: VIEWS.hero.el, d: VIEWS.hero.d};
   let goal = null, need = 3, size = {w: 0, h: 0}, lowSpec = false;
   const dirty = () => { need = Math.max(need, 3); };

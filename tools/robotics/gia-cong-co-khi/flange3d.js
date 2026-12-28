@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, roundCyl, alongX, alongY} from '../kit/shapes.js';
-import {FLANGE_STEPS} from './process_db.js';
-import {makeTwistDrillGeo} from './machines3d.js';
+import {FLANGE_STEPS, daoTien} from './process_db.js';
+import {makeTwistDrillGeo, tronXoay} from './machines3d.js';
 import {makeCutHousing, makeGear} from '../kit/cad_cut.js';
 
 const MM = 0.00115;
@@ -17,7 +17,7 @@ function makeFlangeLatheGeo(st, df, p) {
   const k = df === 'no_allowance' && st.step >= 2 ? 0.94 : 1, ch = 1.6 * MM;
   const rRaw = 52.5 * MM * k, rL = st.dLeft * 0.5 * MM * k, rR = st.dRight * 0.5 * MM * k;
   const xL = -st.lenLeft * MM * (df === 'no_allowance' && st.step >= 2 ? 0.95 : 1);
-  const xR = (st.step === 1 || st.step === 4 ? 22.5 - p * 2.5 : st.lenRight) * MM;
+  const xR = st.lenRight * MM;
   const pts = [new THREE.Vector2(0, xL)];
   if (st.chamfLeft) pts.push(new THREE.Vector2(rL - ch, xL), new THREE.Vector2(rL, xL + ch)); else pts.push(new THREE.Vector2(rL, xL));
   if (st.step === 2 || st.step === 5) {
@@ -32,10 +32,16 @@ function makeFlangeLatheGeo(st, df, p) {
     if (cStep) pts.push(new THREE.Vector2(rL, -ch), new THREE.Vector2(rL - ch, 0)); else pts.push(new THREE.Vector2(rL, 0));
     if (df === 'wrong_tool_step5' && st.step >= 5) pts.push(new THREE.Vector2(rR + 0.0055, 0), new THREE.Vector2(rR, 0.0055));
     else pts.push(new THREE.Vector2(rR, 0));
-    if (cRight) pts.push(new THREE.Vector2(rR, xR - ch), new THREE.Vector2(rR - ch, xR)); else pts.push(new THREE.Vector2(rR, xR));
+    if (cRight) pts.push(new THREE.Vector2(rR, xR - ch), new THREE.Vector2(rR - ch, xR));
+    else {
+      // Khoả mặt đầu: chỗ dao đã qua thì phẳng ở 20 mm, chỗ dao chưa tới vẫn còn lượng dư 2,5 mm
+      const rc = st.step === 1 || st.step === 4 ? daoTien(st, p).r * MM * k : 0, xTho = 22.5 * MM;
+      if (rc >= rR) pts.push(new THREE.Vector2(rR, xTho), new THREE.Vector2(0, xTho));
+      else { pts.push(new THREE.Vector2(rR, xR)); if (rc > 0.001) pts.push(new THREE.Vector2(rc, xR), new THREE.Vector2(rc, xTho), new THREE.Vector2(0, xTho)); }
+    }
     pts.push(new THREE.Vector2(0, xR));
   }
-  const geo = new THREE.LatheGeometry(pts, 36); geo.rotateZ(-Math.PI / 2);
+  const geo = tronXoay(pts, 48);
   // Gá lần 2 kẹp lệch: dao cắt cổ Ø50 đồng tâm trục máy, còn vành Ø100 lệch. Dời phần cổ đã tiện về đúng tâm máy.
   if (df === 'unclamp_early' && st.step >= 5) {
     const a = geo.attributes.position;
@@ -95,11 +101,18 @@ export function buildFlangeRig() {
   const badTapRing = new THREE.Mesh(new THREE.TorusGeometry(9 * MM, 0.0022, 6, 18), errMat); badTapRing.rotation.x = Math.PI / 2; badTapRing.position.set(37.5 * MM, yTop + 0.001, 0);
   drillStand.add(tag(drillTbl, 'be_may'), fixture, tag(drBoss, 'mat_bich'), tag(drBackRing, 'mat_bich'), tag(drTopRing, 'mat_bich'), badTapRing);
 
+  // Trục chính máy khoan đứng yên một chỗ; muốn sang lỗ khác thì xoay phôi 90° (phân độ), như làm ở xưởng
+  const phanDo = new THREE.Group(); phanDo.name = 'phan_do'; phanDo.add(drBoss, drBackRing, drTopRing, badTapRing); drillStand.add(phanDo);
+  const xK = 37.5 * MM, cotK = new THREE.Mesh(rbox(0.046, 0.40, 0.040, 0.004), MAT.anod('#424d5c')); cotK.position.set(xK, 0.226, -0.128);
+  const dauK = new THREE.Mesh(rbox(0.074, 0.062, 0.176, 0.005), MAT.dark()); dauK.position.set(xK, 0.372, -0.055);
+  drillStand.add(tag(cotK, 'be_may'), tag(dauK, 'tay_quay'));
   const drillHead = new THREE.Group();
+  const bauKep = new THREE.Mesh(cylY(0.0135, 0.026, 0.002), MAT.dark()); bauKep.position.y = 0.074;
+  const trucK = new THREE.Mesh(cylY(0.008, 0.130, 0.001), MAT.steel()); trucK.position.y = 0.150;
   const dFlutes = new THREE.Mesh(makeTwistDrillGeo(4.5 * MM, 0.062, 2.2), tipMat); dFlutes.position.y = 0.032;
   const dStepCollar = new THREE.Mesh(makeTwistDrillGeo(7.0 * MM, 0.032, 1.4), tipMat); dStepCollar.position.y = 0.030;
   const dTip = new THREE.Mesh(new THREE.ConeGeometry(4.5 * MM, 0.006, 16), tipMat); dTip.rotation.x = Math.PI; dTip.position.y = -0.002;
-  drillHead.add(dFlutes, dStepCollar, dTip); setDrag(drillHead);
+  drillHead.add(dFlutes, dStepCollar, dTip, bauKep, trucK); setDrag(drillHead);
   gFlange.add(tag(hsStand, 'hop_toc_do'), tag(flChuck, 'mam_cap'), tag(flLatheWrap, 'mat_bich'), tag(latheTool, 'dao_gia_cong'), drillStand, tag(drillHead, 'mui_khoan'));
 
   let lastLKey = '', lastDKey = '';
@@ -109,7 +122,7 @@ export function buildFlangeRig() {
     flLatheWrap.visible = !inDrill; hsStand.visible = flChuck.visible = latheTool.visible = st.step >= 1 && !inDrill;
     drillStand.visible = drillHead.visible = inDrill;
     if (!inDrill) {
-      const qp = Math.round(p * 25) / 25, lKey = `${st.step}|${df}|${qp}`;
+      const qp = Math.round(p * 50) / 50, lKey = `${st.step}|${df}|${qp}`;
       if (lKey !== lastLKey) { lastLKey = lKey; flLatheMesh.geometry.dispose(); flLatheMesh.geometry = makeFlangeLatheGeo(st, df, qp); }
       flLatheMesh.material = df === 'no_allowance' && st.step < 2 ? rawSkin : c45;
       const wob = df === 'unclamp_early' && st.step >= 4 ? LECH : 0;
@@ -118,11 +131,7 @@ export function buildFlangeRig() {
       hsStand.position.x = flChuck.position.x - 0.062; hsGear.rotation.x = spin;
       chJaws.forEach((jw) => { jw.position.y = st.dLeft * 0.5 * MM + 0.007; });
       const bend = [1, 3, 4, 6].includes(st.step); lTip.rotation.y = bend ? 0.55 : 0;
-      const xR = st.lenRight * MM;
-      const tX = st.step === 2 || st.step === 5 ? xR * (1 - p) : (st.step === 6 && p < 0.5 ? 0 : xR);
-      const tZ = st.step === 1 || st.step === 4 ? Math.max(2 * MM, 53 * MM * (1 - p))
-        : st.step === 2 ? 50 * MM : st.step === 5 ? 25 * MM : (st.step === 6 && p >= 0.5 ? 25 * MM : 50 * MM);
-      latheTool.position.set(0.004 + tX, 0.165, tZ);
+      const dt = daoTien(st, p); latheTool.position.set(0.004 + dt.x * MM, 0.165, dt.r * MM);
     } else {
       const hDone = Math.min(4, Math.max(1, Math.ceil(p * 4))), dKey = `${st.step}|${hDone}`;
       if (dKey !== lastDKey) {
@@ -133,10 +142,13 @@ export function buildFlangeRig() {
         drTopRing.geometry.dispose(); drTopRing.geometry = makeHorizontalRing(50 * MM, 9 * MM, yMid, topR);
       }
       badTapRing.visible = df === 'wrong_tap_drill'; dStepCollar.visible = st.step === 8;
-      const idx = Math.min(3, Math.floor(p * 3.999)), sub = (p * 4) - idx, ang = (idx * Math.PI) / 2;
-      const plunge = sub < 0.65 ? (sub / 0.65) : (1 - (sub - 0.65) / 0.35);
+      // Mỗi lỗ: 0–45% khoan xuống, 45–70% rút lên, phần còn lại xoay phôi sang lỗ kế
+      const idx = Math.min(3, Math.floor(p * 3.999)), sub = (p * 4) - idx, q = idx < 3 ? Math.max(0, (sub - 0.7) / 0.3) : 0;
+      const plunge = sub < 0.45 ? sub / 0.45 : Math.max(0, 1 - (sub - 0.45) / 0.25);
+      phanDo.rotation.y = (idx + q * q * (3 - 2 * q)) * Math.PI / 2;
       drillHead.rotation.y = -spin * 1.5;
-      drillHead.position.set(Math.cos(ang) * 37.5 * MM, yTop + 0.022 - plunge * (st.step === 7 ? 0.026 : 0.014), Math.sin(ang) * 37.5 * MM);
+      // Bước 7 khoan suốt bề dày 20 mm; Bước 8 bậc Ø14 (đáy bậc cao hơn gốc mũi 14 mm mô hình) xuống đúng 9 mm
+      drillHead.position.set(xK, yTop + 0.022 - plunge * (st.step === 7 ? 0.050 : 0.036 + 9 * MM), 0);
     }
   }
   return {gFlange, updateFlange};
