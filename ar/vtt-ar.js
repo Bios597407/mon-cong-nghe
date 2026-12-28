@@ -121,7 +121,7 @@ html[data-ar] .vl-zb{width:44px!important;height:44px!important}
 }`;
   const el = (tag, attrs, html) => { const e = D.createElement(tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const slug = (location.pathname.match(/cong-nghe\/([^/]+)/) || [])[1] || '';
+  const slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '';
   let stage, canvas, video, hand, hctx, bar, say, start, rooms, input, micBtn;
 
   function build() {

@@ -2,6 +2,11 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-28] — Sửa nhận nhầm tên bài trên GitHub Pages (`v2026-43`)
+
+### Fixed
+- Địa chỉ GitHub Pages có `mon-cong-nghe/cong-nghe/…` làm mã nhận nhầm tên bài: nút Phim hướng dẫn không hiện, Lớp học AR thiếu nút Gạt số bằng hai tay và Cầm động cơ bằng tay.
+
 > **2026-12-28:** đưa toàn bộ nhánh thử `lop-hoc-ar` (Lớp học AR, đợt 2, đợt 3, bản sửa Hình chiếu vuông góc, phim hướng dẫn) lên trang chính. Mốc để quay về: `8183879` (`v2026-38`).
 
 ## [2026-12-28] — Phim hướng dẫn nằm ngay trong bài (`v2026-42`)

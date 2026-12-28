@@ -11,7 +11,7 @@
       [511.23, 'Công cụ khi lên lớp', 0], [540.7, 'Màn hình giáo viên', 0],
       [559.7, 'Lớp học AR: bật camera', 0], [585.47, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [610.67, 'Lớp học AR: chiếu và trải phẳng bằng tay', 0], [634.87, 'Lớp học AR: cắt vật và ghép khối bằng tay', 0], [658, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [688.47, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
   };
-  const D = document, slug = (location.pathname.match(/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
+  const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;
   const ROOT = D.currentScript.src.replace(/phim\/vtt-phim\.js.*$/, ''), TEP = `${ROOT}phim/${slug}.mp4?v=${P.v}`, C = P.chuong;
   const CSS = `
