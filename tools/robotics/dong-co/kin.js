@@ -51,7 +51,7 @@ export const liftIn = (ps, real) => bump(ps, (real ? TIMING.real : TIMING.ideal)
 export const liftEx = (ps, real) => bump(ps, (real ? TIMING.real : TIMING.ideal).ex);
 
 /** áp suất trong xi lanh, bar (tuyệt đối). spark=false: không có tia lửa, khí nén chỉ dãn ngược lại, không sinh công. */
-export const pressure = (ps, {eps = E.eps, spark = true} = {}) => {
+export const pressure = (ps, {eps = E.eps, spark = true, knock = false} = {}) => {
   ps = mod(ps, 720);
   const V = vol(ps, eps);
   if (ps < 180) return 0.92;
@@ -63,8 +63,13 @@ export const pressure = (ps, {eps = E.eps, spark = true} = {}) => {
   const pc = 0.95 * Math.pow(eps, 1.32);
   const burn = 4.0 * pc * Math.pow(1 / V, 1.28);
   const k = Math.min(1, (ps - 360) / 12);
-  return Math.max(1.05, comp + (burn - comp) * (k * k * (3 - 2 * k)));
+  // kích nổ: phần hoà khí ở xa bugi tự bốc cháy ngay SAU khi bugi đã đánh lửa, sinh sóng áp suất dao động rồi tắt dần (minh hoạ)
+  const rung = knock && ps > 366 && ps < 440 ? 1 + 0.17 * Math.sin((ps - 366) * 0.6) * Math.exp(-(ps - 366) / 24) : 1;
+  return Math.max(1.05, (comp + (burn - comp) * (k * k * (3 - 2 * k))) * rung);
 };
+
+/** bugi phóng tia lửa ở cuối kì nén: 350°..364° của chu trình (đánh lửa sớm khoảng 10°, minh hoạ) */
+export const coTiaLua = (ps, spark = true) => { const k = mod(ps, 720); return spark && k >= 350 && k < 364; };
 
 /** công chỉ thị của một chu trình W = ∮p dV (J), áp suất chỉ thị trung bình p_tb = W / Vct (bar) */
 export const cycleWork = (o = {}) => {

@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {E, VCT, cm3, vbc, vol, fromTDC, pressure, liftIn, liftEx, strokeIdx, cycleWork, otto, pistonSpeed} from './kin.js';
+import {E, VCT, cm3, vbc, vol, fromTDC, pressure, liftIn, liftEx, strokeIdx, cycleWork, otto, pistonSpeed, pinDist, coTiaLua} from './kin.js';
+import {YC} from './engine.js';
+import {getEngineCallouts} from './callouts3d.js';
 import {UNITS, ORDER} from './cum.js';
 import {runEngineSelfCheck} from './lecture_data.js';
 import {runEngineMechanical3DAudit} from './audit_mech_engine.mjs';
@@ -38,6 +40,21 @@ suite('3. Nhiệt động lực học chu trình Otto, công chỉ thị p-V & t
   assert.ok(Math.abs(pistonSpeed(6000) - 2 * E.S * 100) < 1e-9);
 });
 
+suite('3b. Nhãn bám đúng chi tiết, tia lửa một mốc duy nhất, kích nổ sinh sóng áp suất sau khi đánh lửa', () => {
+  const goi = (S) => getEngineCallouts({psi: 0, rpm: 20, eps: 9, spark: true, real: false, play: true, step: 0, goc: 'whole', ...S}).items;
+  for (let psi = 0; psi < 720; psi += 30) {
+    const it = goi({psi}), p = it.find((x) => x.part === 'pitong').pos[1], k = it.find((x) => x.part === 'khuyu').pos[1];
+    const dinh = YC + pinDist(psi) + E.ch;
+    assert.ok(p < dinh && p > dinh - 0.04 && p > k + 0.05, `nhãn pít-tông lệch tại ${psi}°`);
+  }
+  for (const s of ['crank', 'valve', 'fuel', 'ign', 'cool', 'lube', 'start']) assert.ok(goi({sys: s}).length >= 1 && goi({sys: s}).length < 6, `nhãn hệ ${s}`);
+  assert.ok(coTiaLua(355) && !coTiaLua(340) && !coTiaLua(370) && !coTiaLua(355, false));
+  const f = (a, knock) => pressure(a, {eps: 9, spark: true, knock}); let lech = 0;
+  for (let a = 0; a < 720; a++) { if (a <= 366 || a >= 440) assert.equal(f(a, true), f(a, false)); else lech = Math.max(lech, Math.abs(f(a, true) - f(a, false))); }
+  assert.ok(lech > 3, 'kích nổ phải làm áp suất dao động thấy được');
+  assert.ok(!fs.readFileSync(path.join(HERE, 'callouts3d.js'), 'utf8').includes('trước ĐCT!'));
+});
+
 suite('4. Đồ thị phụ thuộc lắp ráp 15 cụm & Kiểm toán Cơ học 3D (Cam–Cò mổ–Xupap, Thìa dầu, Bánh răng đề, Box3=0,000m)', () => {
   assert.equal(UNITS.length, 15);
   assert.equal(ORDER.length, 15);
@@ -69,4 +86,4 @@ suite('5. Mọi file nguồn <= 200 dòng, cỡ chữ >= 11,5px, runEngineSelfCh
   assert.ok(html.includes('<!--BG-TOKENS:start-->') && html.includes('<!--BG-STD:start-->') && html.includes('aria-label') && html.includes('bg-chieu') && html.includes('pause') && html.includes('vl-stage'));
 });
 
-console.log(`=== KẾT QUẢ: ${passed}/5 BỘ TEST & KIỂM TOÁN 3D ĐỘNG CƠ 4 KÌ ĐẠT 100% ===`);
+console.log(`=== KẾT QUẢ: ${passed}/6 BỘ TEST & KIỂM TOÁN 3D ĐỘNG CƠ 4 KÌ ĐẠT 100% ===`);

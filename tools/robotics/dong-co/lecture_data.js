@@ -1,5 +1,5 @@
 // Dữ liệu Bài giảng 12 bước, Góc máy quay, Bảng thông số soi chi tiết & Tự kiểm định cho Động cơ xăng 4 kì (Honda Wave Alpha 110).
-import {E, VCT, cm3, fromTDC, liftIn, liftEx, strokeIdx, STROKES, cycleWork} from './kin.js';
+import {E, VCT, cm3, fromTDC, liftIn, liftEx, strokeIdx, STROKES, cycleWork, coTiaLua} from './kin.js';
 import {ORDER} from './cum.js';
 
 export const SYSMAP = {sys_crank: 'crank', sys_valve: 'valve', sys_fuel: 'fuel', sys_ign: 'ign', sys_cool: 'cool', sys_lube: 'lube', sys_start: 'start'};
@@ -14,7 +14,7 @@ export function makeLiveRows(S, vn, vnInt) {
     como: [['Tỉ số đòn cò mổ', '1 : 1 (đồng phẳng vấu cam)'], ['Khe hở nhiệt đuôi xupap', 'phải có khi máy nguội, chỉnh bằng thước lá theo sổ tay của hãng (mô hình không vẽ khe này)']],
     nap: [['Tỉ số nén ε', () => `${vn(S.eps, 1)} : 1`]],
     cam: [['Góc trục cam', () => `${vnInt(S.psi / 2)}° / 360°`], ['Tỉ số truyền xích', '2 : 1']],
-    bugi: [['Trạng thái', () => (!S.spark ? 'đã tắt' : S.psi % 720 >= 350 && S.psi % 720 < 364 ? 'đang phóng tia lửa' : 'chờ cuối kì nén')]],
+    bugi: [['Trạng thái', () => (!S.spark ? 'đã tắt' : coTiaLua(S.psi) ? 'đang phóng tia lửa' : 'chờ cuối kì nén')]],
     khoidong: [['Truyền động đề', 'Mô-tơ → BR trung gian → Vành đề trục khuỷu']],
     dau: [['Nguyên lí bôi trơn', 'Mô hình minh hoạ vung té (Bài 20); xe thật dùng bơm dầu kết hợp vung té']],
     cacte: [['Dung tích xi lanh', '109,2 cm³ (Honda)']],

@@ -13,7 +13,7 @@ const BORE = E.D / 2;
 const lat = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(r, 0), y)), seg);
 
 export function buildEngine() {
-  const root = new THREE.Group(), clipPlane = new THREE.Plane(new V3(0, 0, -1), CUT_Z), ALL = [];
+  const root = new THREE.Group(), clipPlane = new THREE.Plane(new V3(0, 0, -1), CUT_Z), clipGiua = new THREE.Plane(new V3(0, 0, -1), 0), ALL = []; // clipGiua: cắt đúng giữa ống nạp, bộ chế hoà khí, ống xả để thấy dòng khí
   const SYS = {frame: [], crank: [], valve: [], fuel: [], ign: [], cool: [], lube: [], start: [], gas: []};
   const mesh = (geo, mat0, sys, {clip = false, parent = root, cast = true, shell = false} = {}) => {
     const mat = mat0.userData.shared ? mat0 : mat0.clone(); if (clip) mat.side = THREE.DoubleSide;
@@ -42,11 +42,12 @@ export function buildEngine() {
 
   // 2. Cơ cấu Trục khuỷu – Thanh truyền – Pít-tông
   const crank = new THREE.Group(); crank.position.set(0, YC, 0); root.add(crank);
-  mesh(new THREE.CylinderGeometry(0.0115, 0.0115, 0.17, 32).rotateX(Math.PI / 2).translate(0, 0, -0.02), steel, 'crank', {parent: crank});
+  // Hai cổ khuỷu nằm ngoài hai má khuỷu; khoảng giữa để trống cho đầu to và thân thanh truyền đi qua
+  for (const [a, b] of [[-0.105, -0.0205], [0.0205, 0.065]]) mesh(new THREE.CylinderGeometry(0.0115, 0.0115, b - a, 32).rotateX(Math.PI / 2).translate(0, 0, (a + b) / 2), steel, 'crank', {parent: crank});
   const web = () => { const s = new THREE.Shape(); s.absarc(0, 0, 0.044, 0, Math.PI * 2, false); return slab(s, 0.009, 0.0012, 48); };
-  for (const z of [-0.0185, 0.0185]) mesh(web().translate(0, 0, z), MAT.satin('#7d8287'), 'crank', {parent: crank});
+  for (const z of [-0.0185, 0.0185]) mesh(web().translate(0, 0, z), MAT.satin('#7d8287'), 'crank', {parent: crank}).userData.maTruoc = z > 0;
   const cw = new THREE.Shape(); cw.absarc(0, 0, 0.0435, Math.PI * 0.18, Math.PI * 0.82, false); cw.lineTo(0, -0.004);
-  for (const z of [-0.0185, 0.0185]) mesh(slab(cw, 0.0115, 0.001, 32).rotateZ(Math.PI).translate(0, 0, z), MAT.satin('#6f7479'), 'crank', {parent: crank});
+  for (const z of [-0.0185, 0.0185]) mesh(slab(cw, 0.0115, 0.001, 32).rotateZ(Math.PI).translate(0, 0, z), MAT.satin('#6f7479'), 'crank', {parent: crank}).userData.maTruoc = z > 0;
   mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.028, 24).rotateX(Math.PI / 2).translate(0, R, 0), steel, 'crank', {parent: crank});
   mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.014, 64).rotateX(Math.PI / 2).translate(0, 0, -0.088), MAT.satin('#4a4e53'), 'crank', {parent: crank});
   for (let k = 0; k < 6; k++) mesh(new THREE.BoxGeometry(0.014, 0.008, 0.003).translate(0, 0.042, -0.0805).rotateZ((k * Math.PI) / 3), MAT.satin('#c9a227'), 'crank', {parent: crank});
@@ -139,7 +140,7 @@ export function buildEngine() {
     gas.position.y = crown; gas.scale.y = Math.max(0.0005, DECK - crown); gasMat.color.set(GAS[ch]);
     let op = [0.42, 0.55, 0.8, 0.38][ch];
     if (ch === 2) { const f = Math.max(0, 1 - (k - 360) / 60); gasMat.color.lerp(new THREE.Color('#ffd27a'), f); op = 0.55 + 0.35 * f; }
-    if (s.knock && k >= 350 && k < 380) { op = 0.95; gasMat.color.set(Math.floor(k * 3) % 2 ? '#ff3b2f' : '#ffd27a'); }
+    if (s.knock && s.spark && k >= 364 && k < 392) { op = 0.95; gasMat.color.set(Math.floor(k * 3) % 2 ? '#ff3b2f' : '#ffd27a'); }
     gasMat.opacity = op * (s.gasK ?? 1) * (look.sys && look.sys !== 'gas' && look.sys !== 'crank' ? 0.15 : 1);
 
     if (s.real !== lastReal) { buildLobes(s.real); lastReal = s.real; }
@@ -170,9 +171,10 @@ export function buildEngine() {
         if (m === gasMat) { m.clippingPlanes = mode === 'cut' ? [clipPlane] : []; continue; }
         const b = m.userData.o || {op: 1, tr: false, dw: true}; let op = b.op, tr = b.tr, dw = b.dw;
         if (u.shell && mode === 'glass') { op = 0.2; tr = true; dw = false; }
-        if (!on) { op = Math.min(op, 0.07); tr = true; dw = false; }
+        if (u.maTruoc && mode !== 'whole' && !out) { op = 0.16; tr = true; dw = false; } // má khuỷu trước trong suốt để thấy chốt khuỷu và đầu to thanh truyền
+        if (!on) { op = Math.min(op, own === 'crank' && (sys === 'lube' || sys === 'start') ? 0.3 : 0.07); tr = true; dw = false; } // bôi trơn, khởi động: giữ bóng mờ trục khuỷu để thấy chúng ăn vào đâu
         if (out) { op = b.op; tr = b.tr; dw = b.dw; }
-        m.opacity = op; m.transparent = tr; m.depthWrite = dw; m.clippingPlanes = u.clip && mode === 'cut' && !out ? [clipPlane] : []; m.needsUpdate = true;
+        m.opacity = op; m.transparent = tr; m.depthWrite = dw; m.clippingPlanes = u.clip && mode === 'cut' && !out ? [u.clip === 'giua' ? clipGiua : clipPlane] : []; m.needsUpdate = true;
       }
       o.castShadow = (on || out) && u.cast !== false;
     }
@@ -182,7 +184,7 @@ export function buildEngine() {
   const UNIT = {}, put = (id, ...objs) => { const g = UNIT[id] || (UNIT[id] = new THREE.Group()); g.name = id; root.add(g); for (const o of objs) { g.add(o); o.traverse((x) => { x.userData.part = id; }); } };
   put('cacte', mFeet, mCase); put('khuyu', crank); put('truyen', rod, aux.dipper); put('pitong', pist); put('xilanh', mBarrel, mFins);
   put('xupap', vIn, vEx, spIn, spEx); put('nap', mHead, mHf); put('cam', cam, camWheel, links); put('como', rkIn, rkEx); put('napday', mCover);
-  put('bugi', aux.plug, aux.mCoil, aux.mLead); put('nap_nl', aux.mIn, aux.mCarb, aux.mFloat, aux.mAir, aux.dIn); put('xa', aux.mEx, aux.dEx);
+  put('bugi', aux.plug, aux.mCoil, aux.mLead); put('nap_nl', aux.mIn, aux.mCarb, aux.mHong, aux.mVoi, aux.mFloat, aux.mAir, aux.dIn); put('xa', aux.mEx, aux.dEx);
   put('khoidong', aux.startGrp); put('dau', aux.mOil, aux.oilSplash);
   gas.userData.part = null; aux.spark.userData.part = null;
 
@@ -193,5 +195,5 @@ export function buildEngine() {
     col ? lit.add(id) : lit.delete(id);
   };
   const hideFx = (on) => { gas.visible = !on; aux.spark.visible = !on; aux.dIn.visible = !on; aux.dEx.visible = !on; aux.oilSplash.visible = !on; };
-  return {root, update, look, SYS, UNIT, box, flash, hideFx, STEM_H, parts: {vIn, vEx, rkIn, rkEx, lobes, plug: aux.plug, cam, pist, crank, rod, dipper: aux.dipper, stPinion: aux.stPinion, stRing: aux.stRing, mDe: aux.mDe, stIdler: aux.stIdler}};
+  return {root, update, look, matCat: [clipPlane, clipGiua], SYS, UNIT, box, flash, hideFx, STEM_H, parts: {vIn, vEx, rkIn, rkEx, lobes, plug: aux.plug, cam, pist, crank, rod, dipper: aux.dipper, stPinion: aux.stPinion, stRing: aux.stRing, mDe: aux.mDe, stIdler: aux.stIdler}};
 }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
 import {rangZ, theoTru, huongZ} from '../kit/banh_rang.js';
-import {E, R, pinDist} from './kin.js';
+import {E, R, pinDist, coTiaLua} from './kin.js';
 
 const V3 = THREE.Vector3;
 const lat = (pts, seg = 36) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(r, 0), y)), seg);
@@ -27,21 +27,24 @@ export function buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX}) {
 
   // 2. Hệ thống nhiên liệu & không khí: Cổ nạp, Chế hòa khí họng khuếch tán, Bầu lọc gió & Ống xả
   const intakePts = [[-VX, DECK + 0.006, 0], [-0.032, DECK + 0.02, 0], [-0.062, DECK + 0.03, 0], [-0.09, DECK + 0.034, 0]];
-  const mIn = mesh(tube(intakePts, 0.0092), pipeMat, 'fuel', {clip: true});
-  const mCarb = mesh(rbox(0.040, 0.046, 0.044, 0.007).translate(-0.11, DECK + 0.034, 0), carbMat, 'fuel', {clip: true});
-  const mFloat = mesh(rbox(0.032, 0.020, 0.036, 0.004).translate(-0.11, DECK + 0.004, 0), MAT.anod('#ca8a04'), 'fuel', {clip: true});
-  const mAir = mesh(rbox(0.058, 0.068, 0.068, 0.014).translate(-0.165, DECK + 0.04, 0), MAT.satin('#3b3f44'), 'fuel', {clip: true});
+  const mIn = mesh(tube(intakePts, 0.0092), pipeMat, 'fuel', {clip: 'giua'});
+  const mCarb = mesh(rbox(0.040, 0.046, 0.044, 0.007).translate(-0.11, DECK + 0.034, 0), carbMat, 'fuel', {clip: 'giua'});
+  // Họng khuếch tán (chỗ thắt làm không khí tăng tốc, áp suất giảm, hút xăng lên) và vòi phun nối xuống buồng phao
+  const mHong = mesh(lat([[0.0205, -0.0195], [0.0094, -0.0195], [0.0088, -0.012], [0.0056, 0], [0.0088, 0.012], [0.0094, 0.0195], [0.0205, 0.0195]], 40).rotateZ(Math.PI / 2).translate(-0.11, DECK + 0.034, 0), MAT.satin('#8d9298'), 'fuel', {clip: 'giua'});
+  const mVoi = mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 0.030, 12).translate(-0.11, DECK + 0.017, 0), MAT.anod('#ca8a04'), 'fuel');
+  const mFloat = mesh(rbox(0.032, 0.020, 0.036, 0.004).translate(-0.11, DECK + 0.004, 0), MAT.anod('#ca8a04'), 'fuel', {clip: 'giua'});
+  const mAir = mesh(rbox(0.058, 0.068, 0.068, 0.014).translate(-0.165, DECK + 0.04, 0), MAT.satin('#3b3f44'), 'fuel', {clip: 'giua'});
   const exPts = [[VX, DECK + 0.006, 0], [0.042, DECK + 0.014, 0], [0.086, DECK, 0], [0.122, DECK - 0.055, 0], [0.132, YC + 0.02, 0], [0.19, YC - 0.032, 0]];
-  const mEx = mesh(tube(exPts, 0.0102, 72), MAT.satin('#4a4f55'), 'fuel', {clip: true});
+  const mEx = mesh(tube(exPts, 0.0102, 72), MAT.satin('#4a4f55'), 'fuel', {clip: 'giua'});
 
-  const curveIn = new THREE.CatmullRomCurve3([...intakePts].reverse().map((p) => new V3(...p)).concat([new V3(-VX, DECK - 0.004, 0)]));
+  const curveIn = new THREE.CatmullRomCurve3([[-0.19, DECK + 0.034, 0], ...[...intakePts].reverse()].map((p) => new V3(...p)).concat([new V3(-VX, DECK - 0.004, 0)]));
   const curveEx = new THREE.CatmullRomCurve3([new V3(VX, DECK - 0.004, 0), ...exPts.map((p) => new V3(...p))]);
   const NP = 36;
   const pdot = (col) => {
     const m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0022, 8, 6), new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: 0.9}), NP);
     m.frustumCulled = false; root.add(m); return m;
   };
-  const dIn = pdot('#3c79a8'), dEx = pdot('#6f675f');
+  const dIn = pdot('#3c79a8'), dEx = pdot('#d8d0c4');
 
   // 3. Hệ thống bôi trơn vung té (KNTT Bài 20 tr.99): Dầu các-te + Thìa múc dầu đầu to thanh truyền + Tia dầu vung té động
   const mOil = mesh(rbox(0.168, 0.024, 0.098, 0.006).translate(0, YC - 0.062, -0.004), oilMat, 'lube', {cast: false, clip: true});
@@ -70,7 +73,7 @@ export function buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX}) {
     const px = R * Math.sin(rad), py = YC + R * Math.cos(rad), pinY = YC + pinDist(th);
     dipper.position.set(px, py, 0); dipper.rotation.z = Math.atan2(px, pinY - py);
 
-    sparkMat.opacity = s.spark && k >= 350 && k < 364 ? 0.95 * Math.sin(((k - 350) / 14) * Math.PI) : 0;
+    sparkMat.opacity = coTiaLua(k, s.spark) ? 0.95 * Math.sin(((k - 350) / 14) * Math.PI) : 0;
     spark.scale.setScalar(1 + 0.6 * Math.sin(k * 5));
 
     const flow = (inst, curve, open) => {
@@ -82,7 +85,7 @@ export function buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX}) {
     };
     flow(dIn, curveIn, li / E.lift); flow(dEx, curveEx, le / E.lift);
 
-    const splashOn = !s.stalled && (s.rpm || 0) > 250;
+    const splashOn = !s.stalled && (s.rpm || 0) >= 10 && s.play !== false; // máy đang quay thì thìa mới vung dầu lên
     for (let i = 0; i < NOIL; i++) {
       const ph = ((i / NOIL + s.psi / 360) % 1 + 1) % 1;
       const ang = 0.35 + (i % 7) * 0.34, radS = 0.022 + ph * 0.058;
@@ -98,7 +101,7 @@ export function buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX}) {
   }
 
   return {
-    plug, spark, mCoil, mLead, mIn, mCarb, mFloat, mAir, mEx, dIn, dEx,
+    plug, spark, mCoil, mLead, mIn, mCarb, mFloat, mAir, mHong, mVoi, mEx, dIn, dEx,
     mOil, dipper, oilSplash, startGrp, stPinion, stIdler, stRing, mDe, updateAux,
   };
 }

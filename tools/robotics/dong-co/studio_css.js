@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;background:var(--bg-canvas,#f4f2ee);color:var(--b
 .vl-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,430px);min-height:0;overflow:hidden}
 .vl-stage{position:relative;min-width:0;min-height:0;background:linear-gradient(180deg,#ebe7df 0%,#e2ddd3 100%);overflow:hidden}
 .vl-stage canvas{display:block;width:100%;height:100%;cursor:grab}
-.vl-stage canvas:active{cursor:grabbing}
+.vl-stage canvas:active{cursor:grabbing}.vl-stage canvas.grip{cursor:ew-resize}
 .vl-paper{display:flex;flex-direction:column;min-height:0;background:#faf8f4;border-left:1px solid var(--bg-line,#dcd6cc);overflow:hidden}
 .vl-guide{flex:0 0 auto;background:#fff;border-bottom:1px solid var(--bg-line);padding:10px 12px 9px}
 .vl-ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -83,7 +83,7 @@ html[data-chieu] .vl-guide .vl-gbody{display:none}
   .vl{grid-template-rows:44px minmax(0,1fr)}
   .vl-main{grid-template-columns:minmax(0,1fr) 395px}
   .vl-guide{padding:7px 10px 6px}
-  .vl-gbody,.vl-gquiz{display:none}
+  .vl-paper{overflow-y:auto}.vl-pbody{flex:none;overflow:visible}
   .eng-cockpit{grid-template-columns:126px minmax(0,1fr)}
 }
 @media (max-width:900px){

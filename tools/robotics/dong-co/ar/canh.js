@@ -59,9 +59,8 @@ export function dungCanh(canvas) {
     fragmentShader: 'uniform vec3 c;uniform float a,n;varying vec3 N,V;void main(){float f=pow(1.-abs(dot(normalize(N),normalize(V))),2.6);gl_FragColor=vec4(mix(c,vec3(.93,1.,1.),f*.75),(n+f*.72)*a);}'});
   const KINH = {}, goc = new Map();
   for (const id of VO) { KINH[id] = kinh(); G.UNIT[id].traverse((o) => { if (o.isMesh) goc.set(o, o.material); }); }
-  let catPlane = null; G.look('cut', null);
-  G.root.traverse((o) => { if (!catPlane && o.isMesh && o.material.clippingPlanes?.length) catPlane = o.material.clippingPlanes[0]; });
-  const catGoc = catPlane.clone();
+  G.look('cut', null);
+  const catGoc = G.matCat.map((p) => p.clone());
   let vo = '';
   function datVo(v) {
     if (v === vo) return; vo = v;
@@ -117,7 +116,7 @@ export function dungCanh(canvas) {
         for (const u of c.tv) { const g = G.UNIT[u], r = g.position.clone().sub(t).applyQuaternion(q).add(t); g.position.copy(r); g.quaternion.copy(q); }
       }
     }
-    catPlane.copy(catGoc).applyMatrix4(G.root.matrixWorld);
+    G.matCat.forEach((p, i) => p.copy(catGoc[i]).applyMatrix4(G.root.matrixWorld));
   }
   const hop = (c, ra) => { ra.makeEmpty(); for (const id of c.tv) for (const o of G.UNIT[id].children) { if (noiCum.includes(o)) continue; o.updateWorldMatrix(true, true); bx.setFromObject(o); ra.union(bx); } return ra; };
   const ra2d = (p) => { v.copy(p).project(cam); return {x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H}; };

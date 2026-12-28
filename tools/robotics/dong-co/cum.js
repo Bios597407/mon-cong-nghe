@@ -21,7 +21,7 @@ export const UNITS = [
     note: 'Đầu to ôm chốt khuỷu, đầu nhỏ chờ chốt pít-tông.'},
   {id: 'pitong', name: 'Pít-tông, xéc măng, chốt', k: 'Cơ cấu trục khuỷu – thanh truyền', sys: 'crank', needs: ['truyen'], from: [0, 0.1, 0], tool: 'kìm tháo lắp phanh hãm chốt pít-tông',
     blocks: [['xilanh', 'chốt pít-tông và phanh hãm phải lắp khi pít-tông còn lộ ra ngoài; xi lanh trùm xuống rồi thì kìm không với tới.']],
-    b: 'Nhận áp lực khí cháy và truyền xuống thanh truyền. Ba xéc măng làm kín khe giữa pít-tông và xi lanh.',
+    b: 'Nhận áp lực khí cháy và truyền xuống thanh truyền. Hai xéc măng khí phía trên bao kín buồng cháy; xéc măng dầu phía dưới gạt dầu thừa trên thành xi lanh về cácte.',
     note: 'Chốt pít-tông nối pít-tông với đầu nhỏ thanh truyền.'},
   {id: 'xilanh', name: 'Xi lanh, cánh tản nhiệt', k: 'Thân máy · làm mát bằng không khí', sys: 'cool', needs: ['pitong'], from: [0, 0.12, 0], tool: 'vòng bó xéc măng',
     b: 'Ống dẫn hướng cho pít-tông. Cánh tản nhiệt bên ngoài toả nhiệt ra không khí khi xe chạy.',

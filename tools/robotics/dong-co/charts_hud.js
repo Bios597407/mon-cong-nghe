@@ -23,9 +23,9 @@ export function createStrokeWheel(svg, inkColor, onPickStroke) {
     const path = svgEl('path', {d, fill: st.c, opacity: '0.24', stroke: '#fff', 'stroke-width': '2'});
     path.style.cursor = 'pointer';
     const title = svgEl('title');
-    title.textContent = `Bấm để khóa / mở giảng riêng ${st.t}`;
+    title.textContent = `Bấm để đưa máy tới ${st.t}`;
     path.appendChild(title);
-    path.addEventListener('click', (ev) => { ev.stopPropagation(); if (onPickStroke) onPickStroke(i); });
+    path.addEventListener('click', (ev) => { ev.stopPropagation(); if (onPickStroke) onPickStroke(i * 180 + 25); });
     svg.appendChild(path);
     arcs.push(path);
 
@@ -130,7 +130,7 @@ export function createValvePressureHud(svg, W, H, colors) {
     const x = xAt(i * 180).toFixed(1);
     svg.appendChild(svgEl('line', {x1: x, y1: pad.t, x2: x, y2: pad.t + gh, stroke: colors.line, 'stroke-dasharray': '3,3'}));
   }
-  const labels = [['Nạp', 90], ['Nén', 270], ['Nổ', 450], ['Thải', 630]];
+  const labels = [['Nạp', 90], ['Nén', 270], ['Cháy', 450], ['Thải', 630]];
   for (const [txt, deg] of labels) {
     const t = svgEl('text', {
       x: xAt(deg).toFixed(1), y: H - 5, 'text-anchor': 'middle',
@@ -159,7 +159,7 @@ export function createValvePressureHud(svg, W, H, colors) {
         key = k;
         let dI = '', dE = '', dP = '', maxP = 1;
         const pts = [];
-        for (let a = 0; a <= 720; a += 12) {
+        for (let a = 0; a <= 720; a += a >= 340 && a < 440 ? 2 : 10) {
           const p = pressureFn(a);
           if (p > maxP) maxP = p;
           pts.push([a, liftInFn(a, real), liftExFn(a, real), p]);
@@ -179,7 +179,7 @@ export function createValvePressureHud(svg, W, H, colors) {
       cur.setAttribute('x1', x);
       cur.setAttribute('x2', x);
       let maxP = 1;
-      for (let a = 340; a <= 420; a += 10) maxP = Math.max(maxP, pressureFn(a));
+      for (let a = 340; a <= 440; a += 2) maxP = Math.max(maxP, pressureFn(a));
       dot.setAttribute('cx', x);
       dot.setAttribute('cy', yPres(pressureFn(psi) / maxP).toFixed(1));
     },
