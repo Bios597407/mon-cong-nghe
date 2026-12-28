@@ -19,7 +19,7 @@
 #phimOpen:hover{background:#eef2f7}#phimOpen:active{background:#dfe6ef}
 #phimOpen.noi{position:fixed;right:14px;bottom:62px;z-index:60}
 html[data-ar] #phimOpen{display:none}
-#phim{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#10151d;color:#fff;font-family:var(--bg-font,system-ui,sans-serif);overflow:hidden}
+#phim{width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#10151d;color:#fff;font-family:var(--bg-font,system-ui,sans-serif);overflow:hidden}
 #phim::backdrop{background:#10151d}
 #phim[open]{display:grid;grid-template:"d d" 60px "v m" minmax(0,1fr) "n m" auto / minmax(0,1fr) 372px}
 #phim *{box-sizing:border-box}#phim i{font-style:normal}
