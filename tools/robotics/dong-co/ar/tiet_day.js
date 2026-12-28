@@ -43,7 +43,7 @@ export function dungTiet({canh, may, theo, tt, tayCo, chu, g}) {
     if (doiPha) { B.ten.clear(); T.daHoc.clear(); $('hoc').textContent = ''; T.tongXoay = 0; T.theCum = null; }
     B.xich = !!v.xich; datMay(v, true); veChu();
   }
-  function dapAn() { const q = cau(); if (!q.d || B.hien) return false; B.hien = true; if (B.p === 1) $('the').hidden = true; if (B.p === 0) N.vo = pha().vo; datMay({...(q.ra || {})}); if (q.ra?.xich) B.xich = true; if (q.d === 'KI') B.kiDung = Math.floor(mod(S.psi, 720) / 180); veChu(); return true; }
+  function dapAn() { const q = cau(); if (!q.d || B.hien) return false; B.hien = true; if (B.p === 1) $('the').hidden = true; if (B.p === 0) N.vo = pha().vo; if (q.vao?.psi >= 0 && q.ra?.psi && mod(q.ra.psi - S.psi, 720) > q.ra.psi - q.vao.psi + 5) S.psi = q.vao.psi; /* lớp đã quay quá thì chiếu lại đúng kì này từ đầu, không chạy ngang qua ba kì khác */ datMay({...(q.ra || {})}); if (q.ra?.xich) B.xich = true; if (q.d === 'KI') B.kiDung = Math.floor(mod(S.psi, 720) / 180); veChu(); return true; }
   function den(p, c) {
     if (p < 0 || p >= PHA.length) return; const doi = p !== B.p || !B.vao; const now = performance.now();
     if (doi) { if (B.vao) B.qua[B.p] += now - B.moc; B.moc = now; }
