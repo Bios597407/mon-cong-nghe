@@ -20,7 +20,7 @@ const N = {
   xich: {part: 'cam', pos: [0.018, (YC + CAMY) / 2, -0.05], side: 'R', title: 'Xích cam', sub: () => 'Khuỷu kéo cam quay'},
   xichLon: {part: 'cam', pos: [0, CAMY, -0.053], side: 'L', title: 'Đĩa xích cam · 32 răng', sub: (S) => `Quay ${((S.psi / 2) % 360).toFixed(0)}°, bằng ½ trục khuỷu`, tone: () => 'on'},
   locgio: {part: 'nap_nl', pos: [-0.165, DECK + 0.062, 0], side: 'L', title: 'Bầu lọc gió', sub: () => 'Lọc bụi trong không khí'},
-  hoakhi: {part: 'nap_nl', pos: [-0.11, DECK + 0.034, 0], side: 'L', title: 'Bộ chế hoà khí', sub: () => 'Chỗ thắt hút xăng từ buồng phao', tone: () => 'on'},
+  hoakhi: {part: 'nap_nl', pos: [-0.11, DECK + 0.034, 0], side: 'L', title: 'Bộ chế hoà khí', sub: () => 'Chỗ thắt hút xăng lên', tone: () => 'on'},
   ongxa: {part: 'xa', pos: [0.122, DECK - 0.055, 0], side: 'R', title: 'Ống xả', sub: (S) => (moXupap(S)[1] ? 'Khí cháy đang đi ra' : 'Xupap thải đang đóng')},
   cuon: {part: 'bugi', pos: [-0.035, CAMY + 0.02, -0.058], side: 'L', title: 'Cuộn đánh lửa', sub: () => 'Tạo điện áp cao cho bugi'},
   canh: {part: 'xilanh', pos: [0.040, DECK - 0.022, 0.010], side: 'R', title: 'Cánh tản nhiệt', sub: () => 'Tăng diện tích toả nhiệt ra gió', tone: () => 'ok'},
