@@ -52,8 +52,8 @@ export const STATION_PHASES = {
 
 // Chương trình PHAY CNC 3 TRỤC X–Y–Z (KNTT Bài 5–7: Gốc phôi W G54, Thay dao đôi ATC M06, Phay rãnh biên dạng Thanh liên kết).
 export const GCODE_MILL = [
-  {n: 'N10', cmd: 'G21 G90 G54', desc: 'Hệ mét (mm), tọa độ tuyệt đối, gọi gốc phôi W (G54)', x: -40, y: -26, z: 20, rapid: true, tool: 1},
-  {n: 'N20', cmd: 'T01 M06 S2800 M03', desc: 'Tay gắp đôi ATC nạp dao phay ngón Ø12, quay trục chính (thay dao ở vị trí cao, xa phôi)', x: -40, y: -26, z: 20, rapid: true, tool: 1, atc: true},
+  {n: 'N10', cmd: 'G21 G90 G54', desc: 'Hệ mét (mm), tọa độ tuyệt đối, gọi gốc phôi W (G54)', x: -62, y: 0, z: 34, rapid: true, tool: 1},
+  {n: 'N20', cmd: 'T01 M06 S2800 M03', desc: 'Tay gắp đôi ATC nạp dao phay ngón Ø12, quay trục chính (thay dao ở vị trí cao, xa phôi)', x: -62, y: 0, z: 34, rapid: true, tool: 1, atc: true},
   {n: 'N30', cmd: 'G00 X-30 Y-18 Z3 M08', desc: 'Chạy nhanh tới điểm vào phôi trên Ê-tô, bật tưới nguội', x: -30, y: -18, z: 3, rapid: true, tool: 1},
   {n: 'N40', cmd: 'G01 Z-6 F180', desc: 'Ăn dao thẳng đứng xuống chiều sâu t = 6 mm (dao phay ngón có lưỡi cắt tới tâm)', x: -30, y: -18, z: -6, rapid: false, tool: 1},
   {n: 'N50', cmd: 'G01 X30 Y-18 F360', desc: 'Phay rãnh bậc thẳng dọc trục X (bóc lớp kim loại 6 mm)', x: 30, y: -18, z: -6, rapid: false, tool: 1},

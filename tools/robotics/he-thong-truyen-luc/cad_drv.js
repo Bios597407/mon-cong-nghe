@@ -105,26 +105,25 @@ export function makeEngineCut(nCyl = 4, sc = 1) {
   const pulley = cylX(0.015 * sc, 0.015 * sc, 0.007 * sc, 16, MAT.dark()); pulley.position.set(-len * 0.5 - 0.008 * sc, -bh * 0.24, 0.003 * sc);
   const fan = makeGearX(0.020 * sc, 0.004 * sc, 6, MAT.anod('#64748b'), 0.005 * sc); fan.position.set(-len * 0.5 - 0.012 * sc, 0.004 * sc, 0.003 * sc);
   grp.add(blk, head, camCov, sump, crank, pulley, fan);
-  const cyls = [];
+  const cyls = [], RK = 0.0085 * sc, LT = 0.030 * sc, yK = -bh * 0.24;
   for (let i = 0; i < nCyl; i++) {
     const cx = (-(nCyl - 1) * 0.5 + i) * 0.030 * sc;
     const liner = latY([[0.0105 * sc, 0], [0.0125 * sc, 0], [0.0125 * sc, 0.036 * sc], [0.0105 * sc, 0.036 * sc]], 18, Math.PI * 0.28, Math.PI * 1.44, MAT.steel());
     liner.position.set(cx, -0.004 * sc, 0.003 * sc);
     const pist = new THREE.Mesh(new THREE.CylinderGeometry(0.0095 * sc, 0.0095 * sc, 0.014 * sc, 14), MAT.alu()); pist.position.set(cx, 0.012 * sc, 0.003 * sc);
-    const rod = new THREE.Mesh(rbox(0.0045 * sc, 0.024 * sc, 0.0045 * sc, 0.001 * sc), MAT.gold()); rod.position.set(cx, -0.002 * sc, 0.003 * sc);
-    grp.add(liner, pist, rod); cyls.push({pist, rod, ph: (i === 1 || i === 2) ? Math.PI : 0});
+    const rodG = rbox(0.0045 * sc, LT, 0.0045 * sc, 0.001 * sc); rodG.translate(0, LT / 2, 0); const rod = new THREE.Mesh(rodG, MAT.gold());
+    const khuyu = new THREE.Group(); khuyu.position.set(cx, yK, 0.003 * sc); const chot = cylX(0.0032 * sc, 0.0032 * sc, 0.010 * sc, 10, MAT.gold()); chot.position.y = RK; const ma = new THREE.Mesh(rbox(0.004 * sc, RK + 0.010 * sc, 0.009 * sc, 0.001 * sc), MAT.steel()); ma.position.set(-0.006 * sc, RK * 0.5, 0); khuyu.add(chot, ma);
+    grp.add(liner, pist, rod, khuyu); cyls.push({cx, pist, rod, khuyu, ph: nCyl === 3 ? (i * 2 * Math.PI) / 3 : (i === 1 || i === 2) ? Math.PI : 0});
   }
   markKeepXray(head); tagCut(grp, 'flywheel_1', null, true);
   const spin = (ang) => {
     crank.rotation.x = ang; pulley.rotation.x = ang; fan.rotation.x = ang * 1.3;
     cyls.forEach((c) => {
-      const s = Math.sin(ang + c.ph);
-      c.pist.position.y = (0.014 + s * 0.011) * sc;
-      c.rod.position.y = (-0.002 + s * 0.006) * sc;
-      c.rod.rotation.x = Math.cos(ang + c.ph) * 0.22;
+      const a = ang + c.ph, z = Math.sin(a) * RK, y = yK + Math.cos(a) * RK, yp = y + Math.sqrt(LT * LT - z * z); // tay quay – con trượt thật
+      c.khuyu.rotation.x = a; c.pist.position.y = yp; c.rod.position.set(c.cx, y, 0.003 * sc + z); c.rod.rotation.x = Math.atan2(-z, yp - y);
     });
   };
-  return {group: grp, spin};
+  return {group: grp, spin, cyls, RK, LT, yK};
 }
 
 /** Nạng chữ U pre-aligned trên Geometry (flipX=true mở về -X, false mở về +X; quay quanh X chuẩn 0% Euler). */

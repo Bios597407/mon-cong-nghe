@@ -12,6 +12,17 @@ const tag = (o, p) => { o.traverse((x) => { if (!x.userData.part) x.userData.par
 
 const R0 = 0.039, LMAX = 0.022, R_ROL = 0.010;
 
+/** Bán kính mặt cam phẳng tại góc φ của cam, đã tính phần vát mép 1,4 mm. */
+export const banKinhCam = (profId, liftScale, spanDeg, phi) => R0 + LMAX * liftScale * evalCamLift(profId, phi - Math.PI / 2, spanDeg) + 0.0014;
+export const CAM = {R0, LMAX, R_ROL, X: 0, Y: 0.130, XC: 0.095, YC: 0.192, TAY: 0.095, R_RANH: 0.0315, R_CHOT: 0.0046};
+/** Góc cần lắc để con lăn vừa chạm mặt cam, cam đã quay góc theta. Con lăn đi theo cung tròn quanh chốt chứ không đi thẳng đứng. */
+export function gocCanLac(profId, liftScale, spanDeg, theta) {
+  const N = 240, P = []; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, r = banKinhCam(profId, liftScale, spanDeg, a); P.push([Math.cos(a - theta) * r, CAM.Y + Math.sin(a - theta) * r]); }
+  const kc = (g) => { const x = CAM.XC - CAM.TAY * Math.cos(g), y = CAM.YC + CAM.TAY * Math.sin(g); let m = 9; for (let i = 0; i < N; i++) { const [ax, ay] = P[i], [bx, by] = P[(i + 1) % N], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); m = Math.min(m, Math.hypot(x - ax - t * dx, y - ay - t * dy)); } return m; };
+  let a = -0.35, b = 0.75; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; if (kc(m) < R_ROL && Math.hypot(CAM.XC - CAM.TAY * Math.cos(m), CAM.YC + CAM.TAY * Math.sin(m) - CAM.Y) > 0) a = m; else b = m; }
+  return (a + b) / 2;
+}
+
 function makePlanarCamGeo(profId, liftScale, spanDeg) {
   const s = new THREE.Shape(), N = 96;
   for (let i = 0; i <= N; i++) {
@@ -37,13 +48,15 @@ function makeHelicalSpringGeo(radius = 0.0068, turns = 7.5, wireR = 0.0013) {
 
 // Chế tạo 2 má trụ tạo rãnh phay chìm thực sự sâu vào trống cam theo đúng quy luật evalCamLift!
 function makeGroovedBarrelGeo(profId, liftScale, spanDeg) {
-  const N = 64, R_OUT = 0.036, R_IN = 0.027, HALF_L = 0.058, GW = 0.0056;
+  const N = 64, R_OUT = 0.036, R_IN = 0.027, HALF_L = 0.058, KHE = 0.0049;
   const pos = [], idx = [];
   function addCheek(isLeft) {
     const base = pos.length / 3;
     for (let i = 0; i <= N; i++) {
       const a = (i / N) * Math.PI * 2, cy = Math.cos(a), cz = Math.sin(a);
       const xCenter = (evalCamLift(profId, a, spanDeg) - 0.5) * 0.044 * liftScale;
+      // Rãnh nghiêng thì bề rộng đo dọc trục phải lớn hơn, để bề rộng đo vuông góc với rãnh không đổi và ôm khít chốt lăn
+      const x1 = ((evalCamLift(profId, a + 0.01, spanDeg) - evalCamLift(profId, a - 0.01, spanDeg)) / 0.02) * 0.044 * liftScale, GW = KHE * Math.sqrt(1 + (x1 / CAM.R_RANH) ** 2);
       const xOuter = isLeft ? -HALF_L : HALF_L;
       const xWall = isLeft ? xCenter - GW : xCenter + GW;
       // 4 vòng đỉnh cho mỗi lát góc: outerEnd, outerWall, innerWall, innerEnd
@@ -79,7 +92,7 @@ export function buildCamRig() {
   const camShaft = new THREE.Mesh(cylZ(0.009, 0.052), steel); camShaft.position.set(0, 0.130, -0.012);
   const camDisk = new THREE.Mesh(makePlanarCamGeo('single', 18 / 20, 220), orange); camDisk.position.set(0, 0.130, 0.006);
   const camHub = new THREE.Mesh(cylZ(0.015, 0.024), dark); camHub.position.set(0, 0.130, 0.006);
-  const pivotX = 0.095, pivotY = 0.192, armLen = 0.095;
+  const pivotX = CAM.XC, pivotY = CAM.YC, armLen = CAM.TAY;
   const rocker = new THREE.Group(); rocker.position.set(pivotX, pivotY, 0.006);
   const armBar = new THREE.Mesh(rbox(armLen + 0.018, 0.013, 0.014, 0.002), steel); armBar.position.set(-armLen / 2, 0, 0);
   const pivotPin = new THREE.Mesh(cylZ(0.007, 0.036), gold); pivotPin.position.set(0, 0, -0.012);
@@ -100,7 +113,7 @@ export function buildCamRig() {
   const barrel = new THREE.Group(); barrel.position.set(0, 0.125, 0);
   const bShaft = new THREE.Mesh(cylX(0.009, 0.19), steel);
   const bCore = new THREE.Mesh(cylX(0.0272, 0.116, 0.001, 36), grooveDark);
-  const bCheeks = new THREE.Mesh(makeGroovedBarrelGeo('single', 18 / 20, 220), orange);
+  const camTrong = orange.clone(); camTrong.side = THREE.DoubleSide; const bCheeks = new THREE.Mesh(makeGroovedBarrelGeo('single', 18 / 20, 220), camTrong);
   barrel.add(bShaft, bCore, bCheeks); setDrag(barrel);
 
   const follower = new THREE.Group(); follower.position.set(0, 0.192, 0);
@@ -113,6 +126,8 @@ export function buildCamRig() {
   root.add(tag(pGrp, 'cam_phang'), tag(sGrp, 'cam_khong_gian'));
 
   let lastSig = 'single:18:220';
+  let sigG = '', bangG = [], bangS = [];
+  root.userData = {camDisk, rocker, roller, barrel, follower, springMesh, fPin};
   function update(S, cmp = false) {
     const prof = CAM_PROFILES[S.camIdx || 0] || CAM_PROFILES[0];
     const liftMm = S.camIdx === 3 ? (S.customLift ?? 19) : prof.liftMm;
@@ -127,16 +142,14 @@ export function buildCamRig() {
     pGrp.position.x = cmp ? 0 : -0.138;
     const theta = (S.prog || 0) * Math.PI * 2;
     camDisk.rotation.z = -theta;
-    let yRoller = 0.130 + R0 + R_ROL;
-    for (let k = -14; k <= 14; k++) {
-      const dAng = (k / 14) * 0.44, phi = theta + Math.PI / 2 + dAng;
-      const rCam = R0 + LMAX * liftScale * evalCamLift(prof.id, phi - Math.PI / 2, spanDeg) + 0.0014;
-      const xc = Math.cos(phi - theta) * rCam, yc = Math.sin(phi - theta) * rCam;
-      if (Math.abs(xc) < R_ROL) yRoller = Math.max(yRoller, 0.130 + yc + Math.sqrt(R_ROL * R_ROL - xc * xc));
+    // Bảng góc cần lắc và quãng lăn, tính một lần cho mỗi dạng cam
+    if (sig !== sigG) {
+      sigG = sig; bangG = []; bangS = [0]; for (let i = 0; i <= 180; i++) bangG.push(gocCanLac(prof.id, liftScale, spanDeg, (i / 180) * Math.PI * 2));
+      for (let i = 1; i <= 180; i++) bangS.push(bangS[i - 1] + banKinhCam(prof.id, liftScale, spanDeg, ((i - 0.5) / 180) * Math.PI * 2 + Math.PI / 2) * (Math.PI / 90));
     }
-    const ang = Math.asin(Math.max(-0.82, Math.min(0.82, (yRoller - pivotY) / armLen)));
+    const vt = ((((S.prog || 0) % 1) + 1) % 1) * 180, i0 = Math.min(179, Math.floor(vt)), f0 = vt - i0, ang = bangG[i0] * (1 - f0) + bangG[i0 + 1] * f0;
     rocker.rotation.z = -ang;
-    roller.rotation.z = theta * 2.4;
+    roller.rotation.z = (bangS[i0] * (1 - f0) + bangS[i0 + 1] * f0) / R_ROL + ang; // lăn không trượt: cung lăn trên con lăn bằng cung cam đã đi qua
     // Co giãn lò xo hồi vị chạm khít 0,000 mm giữa gối trên (y = 0.252) và mặt lưng cần lắc (dày 13 mm -> bán dày 6,5 mm)!
     const yBack = pivotY + Math.sin(ang) * armLen + 0.0065;
     springMesh.scale.y = Math.max(0.018, 0.252 - yBack);

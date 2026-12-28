@@ -65,5 +65,6 @@ export function runEngineMechanical3DAudit() {
 
   const dCrkIdl = Math.hypot(stIdler.position.x, stIdler.position.y - YC);
   const dIdlPin = Math.hypot(stPinion.position.x - stIdler.position.x, stPinion.position.y - stIdler.position.y);
-  assert.ok(dCrkIdl > 0.049 && dCrkIdl < 0.052 && dIdlPin > 0.0285 && dIdlPin < 0.0308, 'Cặp bánh răng truyền khởi động phải ăn khớp đúng chiều sâu răng');
+  const {mDe} = eng.parts;
+  assert.ok(Math.abs(dCrkIdl - 20 * mDe) < 1e-4 && Math.abs(dIdlPin - 13 * mDe) < 1e-4, 'Cặp bánh răng truyền khởi động phải ăn khớp đúng chiều sâu răng');
 }

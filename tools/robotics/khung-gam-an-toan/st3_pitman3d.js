@@ -45,9 +45,10 @@ export function buildPitman11Group(yTop, zFront, kpX) {
     // → đòn kéo dọc (5) kéo/đẩy đầu đòn quay ngang (6) về phía trước (-Z) → khớp trái xoay ngược chiều kim đồng hồ (rẽ trái)
     // → đòn ngang (9) dịch sang PHẢI (+X) kéo khớp phải rẽ trái cùng chiều!
     const pitBase = [-0.091, yTop + 0.094, zFront + 0.115];
-    const pitSwing = (st.raw / 35) * 0.44; // raw < 0 → pitSwing < 0 → sin < 0 → đầu đòn đứng (4) tiến về phía TRƯỚC (-Z)!
-    const pitLen = 0.024;
-    const pPitTip = [-0.091, pitBase[1] - Math.cos(pitSwing) * pitLen, pitBase[2] + Math.sin(pitSwing) * pitLen];
+    // Đòn kéo dọc dài không đổi: tìm góc đòn quay đứng sao cho đầu đòn cách đầu đòn quay ngang đúng LK
+    const pitLen = 0.036, LK = 0.1168, dau = (a) => [-0.091, pitBase[1] - Math.cos(a) * pitLen, pitBase[2] + Math.sin(a) * pitLen];
+    let a = -1.2, b = 1.2; for (let i = 0; i < 40; i++) { const m = (a + b) / 2, p = dau(m); if (Math.hypot(p[0] - pSteerArm6[0], p[1] - pSteerArm6[1], p[2] - pSteerArm6[2]) < LK) a = m; else b = m; }
+    const pPitTip = dau((a + b) / 2);
     orientLink(pitman, pitBase, pPitTip, 0.0048);
     orientLink(dragLink, pPitTip, pSteerArm6, 0.0040);
     orientLink(tieRod, pTrapL, pTrapR, 0.0046);

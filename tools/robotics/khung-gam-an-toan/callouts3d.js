@@ -193,7 +193,7 @@ export function getStationCallouts(S) {
       L([-0.24, Y0 + 0.11, 0.12], 'L', '(1,3,4) Ắc quy, Ổn áp & Khóa', `${es.battV}V · Khóa ${es.ign}`, 'alt_battery_12', es.weakBatt ? 'bad' : 'ok'),
       L([-0.14, Y0 + 0.21, 0.06], 'L', '(2) Máy phát & Đai trước', es.altCharging ? `Nạp +${es.ampA}A @${es.engRpm}v/p` : 'Puly đai đầu trước khuỷu', 'alt_battery_12', es.altCharging ? 'ok' : ''),
       L([0.04, Y0 + 0.24, -0.02], 'R', '(2–5) Rơ-le & Chốt gạt giữa', es.bendixEngaged ? 'Lõi hút trái → Chân đẩy phải' : 'Lò xo (2) đẩy nhả về', 'starter_bendix_56', es.bendixEngaged ? 'on' : ''),
-      L([0.15, Y0 + 0.16, -0.02], 'R', '(6–9) Bendix & Bánh đà (8)', es.bendixEngaged ? 'ĐANG GÀI QUAY BÁNH ĐÀ!' : 'Tách hở vành răng >24 mm', 'starter_bendix_56', es.bendixEngaged ? 'on' : 'ok'),
+      L([0.15, Y0 + 0.16, -0.02], 'R', '(6–9) Bendix & Bánh đà (8)', es.bendixEngaged ? 'ĐANG GÀI QUAY BÁNH ĐÀ!' : 'Đã tách khỏi vành răng', 'starter_bendix_56', es.bendixEngaged ? 'on' : 'ok'),
     ],
   };
 }

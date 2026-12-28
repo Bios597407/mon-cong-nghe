@@ -26,7 +26,7 @@ export function buildSteerStation() {
   const kpX = 0.125, B_sim = kpX * 2, L_sim = B_sim / (1.48 / 2.65); // 0.44764 m
   const zFront = -0.205, zRear = zFront + L_sim; // +0.2426 m (cầu trước ở -Z, cầu sau ở +Z!)
   const trapAng = Math.atan2(kpX, L_sim); // 15,6° hội tụ đúng về tâm cầu sau (hình thang lái chuẩn Jeantaud!)
-  const armLen = 0.058;
+  const armLen = 0.034, RA = 0.022; // bánh đặt lệch ra ngoài trụ đứng RA để đòn bên không chạm lốp
 
   g.add(makeRoadbed(0.88, 0.56, hRoad, false));
   // Vạch tim đường dọc theo hướng xe chạy (-Z) để đồng nhất trực quan chiều tiến của xe
@@ -36,19 +36,20 @@ export function buildSteerStation() {
   }
 
   // Cầu sau cố định & 2 bánh sau không dẫn hướng tại z = zRear (đường tâm cầu sau thực sự chứa tâm quay tức thời O!)
-  const rearAxle = cylX(0.009, 0.009, B_sim, 14, MAT.anod('#475569'));
+  const rearAxle = cylX(0.009, 0.009, B_sim + 0.044, 14, MAT.anod('#475569'));
   rearAxle.position.set(0, yTop + R, zRear);
   const rearLine = cylX(0.0024, 0.0024, 0.84, 8, MAT.satin('#64748b'));
   rearLine.position.set(0, yTop + 0.005, zRear);
-  const wRearL = makeChassisWheel(R, 0.030, 'x', '#94a3b8'); wRearL.position.set(-kpX, yTop + R, zRear);
-  const wRearR = makeChassisWheel(R, 0.030, 'x', '#94a3b8'); wRearR.position.set(kpX, yTop + R, zRear);
+  const wRearL = makeChassisWheel(R, 0.030, 'x', '#94a3b8'); wRearL.position.set(-kpX - RA, yTop + R, zRear);
+  const wRearR = makeChassisWheel(R, 0.030, 'x', '#94a3b8'); wRearR.position.set(kpX + RA, yTop + R, zRear);
   tagCut(rearAxle, 'ackermann_trap_89', null, true);
   g.add(rearAxle, rearLine, wRearL, wRearR);
 
   // Cụm 2 bánh dẫn hướng cầu trước đặt trên chốt đứng kingpin (7) tại (±kpX, zFront) — LẮP ĐÚNG TRỤC X!
   const mkFrontKnuckle = (side) => {
     const kn = new THREE.Group(); kn.position.set(side * kpX, yTop + R, zFront);
-    const wheel = makeChassisWheel(R, 0.032, 'x', '#cbd5e1');
+    const wheel = makeChassisWheel(R, 0.032, 'x', '#cbd5e1'); wheel.position.x = side * RA;
+    const ngong = cylX(0.0075, 0.0075, RA, 14, MAT.steel()); ngong.position.x = (side * RA) / 2; kn.add(ngong);
     const kingpin = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.052, 12), MAT.accent());
     // (8) Đòn bên hình thang lái hướng VỀ PHÍA SAU (+Z) và NGHIÊNG HỘI TỤ vào tâm cầu sau góc trapAng (15,6°)!
     const tipLocal = [-side * Math.sin(trapAng) * armLen, -0.004, Math.cos(trapAng) * armLen];
@@ -90,6 +91,7 @@ export function buildSteerStation() {
   // 2 Tia hình học Ackermann THẬT (tính từ phương vuông góc bánh xe cắt đúng tâm O trên đường cầu sau!) + Quả cầu tâm O
   const rayL = makeLinkRod(MAT.plastic('#16a34a'), 0.0025), rayR = makeLinkRod(MAT.plastic('#16a34a'), 0.0025);
   const rayRearExt = makeLinkRod(MAT.plastic('#16a34a'), 0.0022);
+  for (const t of [rayL, rayR, rayRearExt]) t.userData.tia = true; // đường dựng hình, không phải chi tiết cứng
   const centerO = new THREE.Mesh(new THREE.SphereGeometry(0.011, 14, 12), MAT.plastic('#eab308')); centerO.visible = false;
 
   g.add(knL, knR, colSupport, steerCol, uJoint1, uJoint2, midShaft, lowShaft, rackHps.group, pitman11.group, rayL, rayR, rayRearExt, centerO);
@@ -112,7 +114,7 @@ export function buildSteerStation() {
     knR.userData.wheel.userData.spin.rotation.x = -T * 2.2;
     wRearL.userData.spin.rotation.x = -T * 2.2; wRearR.userData.spin.rotation.x = -T * 2.2;
     // Vô-lăng quay ngược chiều kim đồng hồ (+Z) khi rẽ trái (raw < 0)
-    wheelSpin.rotation.z = -st.raw * 0.095;
+    wheelSpin.rotation.z = -st.raw * 0.075; // với thanh răng, góc này được thay bằng đúng góc bánh răng ở cuối trục lái
 
     knL.updateMatrixWorld(true); knR.updateMatrixWorld(true);
     const pTrapL = toWorldPt(knL, knL.userData.tipLocal);
@@ -127,7 +129,7 @@ export function buildSteerStation() {
     orientLink(midShaft, pColEnd, pMidJ, 0.0044);
     orientLink(lowShaft, pMidJ, pTarget, 0.0042);
 
-    if (!pit) rackHps.update(st, T, pTrapL, pTrapR);
+    if (!pit) wheelSpin.rotation.z = rackHps.update(st, T, pTrapL, pTrapR);
     else pitman11.update(st, pArm6, pTrapL, pTrapR);
 
     // TÍNH TÂM QUAY TỨC THỜI O THẬT 100% TỪ ĐỘNG HỌC ACKERMANN: x_O = sgn * (kpX + L_sim / tan(|δ_in|))

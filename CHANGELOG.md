@@ -2,7 +2,56 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
-## [2026-12-27] — Sửa chữ, số, đáp án sai về kĩ thuật, đợt 1 (`v2026-38`)
+> **2026-12-28:** đưa toàn bộ nhánh thử `lop-hoc-ar` (Lớp học AR, đợt 2, đợt 3, bản sửa Hình chiếu vuông góc, phim hướng dẫn) lên trang chính. Mốc để quay về: `8183879` (`v2026-38`).
+
+## [2026-12-28] — Phim hướng dẫn nằm ngay trong bài (`v2026-42`)
+
+### Added
+- **Nút Phim hướng dẫn** dùng chung cho 9 bài (`phim/vtt-phim.js`): mở đúng đoạn của bước đang học, mục lục nhảy tới từng bước, nút "Làm thử bước N" đưa về đúng bước trong bài, tải phim về máy, báo khi mất mạng. Bút trình chiếu chuyển đoạn phim, không làm nhảy bước của bài.
+- **Phim bài Hình chiếu vuông góc** (12 phút, 32 MB): 19 bước, công cụ lên lớp, Lớp học AR. Bài nào chưa có phim thì chưa hiện nút.
+- Trang thư viện: nút Phim hướng dẫn ở thẻ bài Hình chiếu vuông góc.
+
+## [2026-12-27] — Hình chiếu vuông góc: sửa lỗi bản vẽ phát hiện khi quay phim (`v2026-41`, nhánh thử)
+
+### Fixed
+- **Hình cắt**: hết nét liền giả giữa hai khối con của vật liền khối; mọi hình cắt gạch cùng một chiều; đường tâm chỉ vẽ cho lỗ còn thấy; vết cắt C–C nằm ngoài đường bao.
+- **Hình chiếu trục đo**: hết nét nối giả trên mặt phẳng liền; nét dừng đúng chỗ bị che.
+- **Xuất, nhập STL**: không xuất kèm bàn kính (trước đây giá chữ L đọc lại ra 100×88×100 mm, nay đúng 90×70×60 mm); lưới nhiều khối áp nhau không sinh nét nối giả.
+- **Chọn hướng chiếu chính**: chấm thêm hình dạng đặc trưng, vật chữ L chọn đúng hướng thấy chữ L.
+- **Kích thước**: bài thẩm định có mũi tên và đường gióng vượt quá; kích thước không đè khung và tên hình chiếu.
+- **Bước 6**: đường gióng đậm, chữ to hơn; rê gần đỉnh thì ưu tiên hiện đường gióng.
+- **Bước 7**: nét đang hỏi nhấp nháy ngay từ câu đầu. **Bước 5**: chỗ nét chồng nhau thì bấm trúng cạnh dài.
+- **Phiếu A4**: bỏ ký hiệu Ø ghi nhầm cho ô lưới; tỉ lệ phóng theo dãy TCVN (2:1 thay 1,5:1).
+
+## [2026-12-27] — Sửa các chuyển động còn lại, bộ kiểm cơ cấu, đợt 3 (`v2026-40`, nhánh thử)
+
+### Fixed
+- **Truyền lực**: truyền lực chính và vi sai dùng bánh côn ăn khớp thật (10–41, i₀ = 4,1); các-đăng nghiêng đúng góc ghi trên màn hình, trục then hoa cứng, không co giãn; động cơ trong cảnh toàn xe và xe máy có khuỷu, thanh truyền, xích đúng tỉ số.
+- **Hệ thống động cơ**: hộp số nhỏ truyền qua trục trung gian; cam, con đội, đũa đẩy, cò mổ, xupap liền nhau, xupap nạp mở lớn nhất sau ĐCT 110°; trục cam dẫn động xích quay cùng chiều, bánh răng quay ngược chiều trục khuỷu; cửa khí động cơ 2 kì mở đúng góc ghi trong bài; bơm dầu xếp lại đúng cửa hút, cửa đẩy; trục cam song song trục khuỷu; quạt, chân vịt nghiêng đúng chiều; bơm nước và đai đồng trục; Diesel phun đúng thứ tự 1–3–4–2, gần ĐCT; dây cao áp bộ chia điện nối theo thứ tự nổ; cần gạt máy khởi động không rời vành gạt.
+- **Khung gầm**: càng chữ A, thanh ổn định, thanh giằng, đòn lái, ty đẩy phanh dài không đổi; bánh răng lăn không trượt trên thanh răng, vành lái quay đúng góc bánh răng; bàn đạp, màng trợ lực, pít-tông chính đi cùng hành trình; bánh xe lăn đúng quãng đường; cần gạt Bendix như trên.
+- **Chuyên đề**: tay gắp có hành trình pít-tông đúng số ghi trên màn hình, ngàm khép vừa chạm lon, bệ đỡ đúng cao độ, chu trình khép kín; tay đôi thay dao quay quanh trục đứng, tới đúng trục chính và dao chờ; máy tiện quay xong đầu dao rồi mới chạy bàn dao.
+- **Dây chuyền tự động**: con lăn luôn chạm cam; rãnh cam trụ ôm khít chốt; rô-bốt đi liền mạch, tay ra hẳn thì cửa mới đóng và mới cắt; tấm gạt chạm rồi mới đẩy phế phẩm vào thùng.
+- **Gia công**: hộp tốc độ tiện, phay ăn khớp đúng; bánh răng trong hộp quay bằng trục chính; máy khoan có thanh răng, ống trục chính, đai vòng thật.
+- **Vật liệu**: hai vít me máy kéo quay cùng chiều qua dãy 5 bánh răng, dầm lên đúng một bước ren mỗi vòng; pít-tông búa rèn gắn liền đầu búa; mẫu giòn vỡ đúng lúc búa chạm.
+- **Động cơ xe máy**: bộ bánh răng đề 10–16–24 ăn khớp; chỉ quay khi xem hệ thống khởi động, máy nổ thì đứng yên.
+
+### Added
+- `tools/robotics/kit/do_co_cau.js`, `tools/robotics/test_co_cau.mjs`: 29 phép thử đo thẳng trên hình 3D (răng ăn khớp, tỉ số truyền, thanh cứng, khe hở, bánh lăn, chi tiết nhảy vị trí), có đối chứng ở các loại đo chính.
+
+## [2026-12-27] — Dựng lại hộp số và li hợp cho đúng nguyên lí, đợt 2 (`v2026-39`, nhánh thử)
+
+### Fixed
+- **Hộp số 3 trục**: bánh răng thân khai cùng một mô-đun, răng lọt đúng rãnh; bỏ ống gài đồng tốc giả ở số lùi, G3 chỉ đẩy bánh răng (11) vào giữa (9) và (10); bánh răng (10) lắp cố định trên trục III. Cần số đẩy thanh trượt, càng gạt rồi mới tới ống gài.
+- **Hộp số 2 trục**: thêm cặp số lùi 9–14–28, ống gài khoá đúng bánh răng, đường truyền đi đúng theo từng số.
+- **Li hợp**: nhả bàn đạp thì ba mặt áp khít; đạp hết thì đĩa ma sát hở đều hai bên. Đòn mở tựa trên vỏ, vòng bi tì đẩy đầu trong. Đĩa ép lùi khoảng 2 mm (trước ghi 3,2 mm).
+- **Đạp li hợp**: trục ra không đứng khựng mà quay theo đà xe.
+- **Gạt số bằng hai tay**: khe số chữ H (1–2, 3–4, R) thay cho khe thẳng; đang chạy tới thì phải dừng xe mới vào được số lùi; có li hợp cắt dọc nối liền hộp số.
+- Sơ đồ 2D của li hợp, hộp số 3 trục và 2 trục vẽ lại khớp với cảnh 3D.
+
+### Added
+- Bộ đo cơ khí cho li hợp và hộp số: độ lún răng, tỉ số đo từ góc quay, khe hở li hợp, va chạm càng gạt với bánh răng; có phép đối chứng.
+
+## [2026-12-27] — Sửa chữ, số, đáp án sai về kĩ thuật, đợt 1 (`v2026-38`, nhánh thử)
 
 ### Fixed
 - **Truyền lực**: tỉ số số 1 trong lời giải 3,81 → 3,71. Bánh răng số lùi lắp cố định trên trục thứ cấp. Bộ vi sai: nhìn từ đầu xe nên đổi lại nhãn bánh trái, bánh phải (cảnh 3D, ảnh động, phim).
@@ -17,6 +66,47 @@ Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` đư�
 
 ### Added
 - `tools/robotics/test_ky_thuat.mjs`: 17 phép thử kĩ thuật, mỗi phép ứng với một lỗi đã gặp.
+
+## [2026-12-27] — Bảng khe số đứng yên (`v2026-37`, nhánh thử)
+
+### Fixed
+- **`cong-nghe/he-thong-truyen-luc/ar/`**: bảng khe số trước đây mọc ra ở chỗ chụm tay và trôi theo tay, khó gạt trúng. Nay bảng đứng yên một chỗ, cỡ không đổi, luôn hiện sẵn bên phải hộp số (điện thoại: phía trên hộp số); chỉ núm vàng chạy trong khe.
+- Nắm tay trên vùng bảng khe số (xa núm) là xoay hộp số, không cầm nhầm cần số.
+
+## [2026-12-27] — Gạt số bằng hai tay, bản làm thử (`v2026-35`, nhánh thử)
+
+### Added
+- **`cong-nghe/he-thong-truyen-luc/ar/`**: chặng Hộp số của Bài 22. Tay trái chụm là đạp li hợp, tay phải cầm cần số kéo theo khe N, 1, 2, 3, 4, R; chưa đạp li hợp thì cần không đi. Có 3 câu hỏi và bảng chốt, đáp án ẩn cho tới khi bấm. Dùng được bằng nút, chuột, bàn phím, giọng nói và cảm ứng.
+- Nguồn: `tools/robotics/he-thong-truyen-luc/ar/` (đóng gói `build.mjs`, kiểm thử `test_hop_so.mjs`).
+
+### Changed
+- `ar/vtt-ar.js`: bài Hệ thống truyền lực có thêm nút "Gạt số bằng hai tay".
+
+## [2026-12-27] — Tiết dạy 5 pha cho bài Động cơ xăng 4 kì (`v2026-34`, nhánh thử)
+
+### Added
+- **`cong-nghe/dong-co-4-ki/ar/`**: chế độ "Dạy cả tiết, 5 pha" (45 phút, 21 câu hỏi, đồng hồ từng pha). Trình tự đoán, quan sát, trả lời, chốt: chưa bấm Hiện đáp án thì máy không lộ tên kì. Mỗi pha chỉ mở động tác của pha đó.
+- Chỉ ngón trỏ giữ 1 giây để hiện tên hoặc chọn ô, khung soi buồng cháy, vòng góc trục khuỷu 720°, viền hai đĩa xích cam, bảng chốt bốn kì. Điều khiển được bằng bút trình chiếu và giọng nói.
+- Nội dung nằm riêng ở `tools/robotics/dong-co/ar/kich_ban.js`; trình tự ở `tiet_day.js`.
+
+## [2026-12-27] — Cầm động cơ bằng tay (`v2026-33`, nhánh thử)
+
+### Added
+- **`cong-nghe/dong-co-4-ki/ar/`**: trang toàn màn hình, động cơ trong suốt nổi trên hình camera. Nắm tay để xoay, chụm núm vàng để quay trục khuỷu, chụm chỗ trống kéo ngang để bung ráp bảy cụm, chụm bugi kéo ra để thấy máy dừng. Có giọng nói, chuột và cảm ứng.
+- Nguồn: `tools/robotics/dong-co/ar/` (đóng gói `build.mjs`, kiểm thử `test_cam_tay.mjs`).
+
+### Changed
+- `ar/vtt-ar.js`: riêng bài Động cơ xăng 4 kì có thêm nút "Cầm động cơ bằng tay".
+
+## [2026-12-26] — Lớp học AR cho cả 9 phòng Lab (`v2026-32`)
+
+### Added
+- **`ar/vtt-ar.js`**: lớp AR dùng chung, mở bằng nút "Lớp học AR" hoặc `?ar`. Mô hình 3D hiện trên hình camera; điều khiển bằng tay (chụm để bấm và kéo, nắm tay để xoay, hai tay để thu phóng), giọng nói tiếng Việt hoặc gõ lệnh; có chế độ không cần camera và chế độ Đố lớp.
+- **`ar/hands/`**: MediaPipe Hands 0.4 lưu ngay trong kho, chỉ tải khi bật camera; hình camera không gửi đi đâu.
+- `index.html`: nút "Lớp học AR" trên từng thẻ bài.
+
+### Changed
+- `tools/robotics/kit/stage.js`: nền và sàn lưới trong suốt khi bật camera (`data-ar-cam`), chế độ thường giữ nguyên.
 
 ## [2026-12-10] — Hoàn tất Chuỗi Đại tu 4 Đợt Toàn Hệ thống 9 Phòng Lab 3D (`v2026-30`)
 

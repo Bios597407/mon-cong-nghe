@@ -13,7 +13,7 @@ export const STEPS = [
     ask: {q: 'Khi đóng ly hợp bắt đầu khởi hành xe, người lái cần thao tác như thế nào (KNTT tr.119)?', opts: ['Thả đột ngột cho xe giật mạnh', 'Mở ly hợp nhanh dứt khoát nhưng đóng ly hợp phải từ từ, êm dịu', 'Giữ nguyên côn 100% suốt đường'], ans: 1}},
   {station: 'gearbox', tab: 'diagram', title: 'Bài 22 · Hộp số 3 trục & Số lùi (H22.4 / H24.3)',
     doNow: 'Bấm lần lượt Số 1 → 2 → 3 → 4 (truyền thẳng i=1) → R (đảo chiều qua BR 11) và đổi sang Hộp số 2 trục FF!',
-    body: 'Các cặp bánh răng kích thước khác nhau tạo nhiều tỉ số truyền thay đổi mô-men/vận tốc. Đồng tốc G1–G3 giúp gài số êm; bánh răng trung gian (11) đảo chiều quay ở số R.',
+    body: 'Các cặp bánh răng kích thước khác nhau tạo nhiều tỉ số truyền thay đổi mô-men/vận tốc. Đồng tốc G1, G2 giúp gài số êm; G3 đẩy bánh răng (11) xen vào giữa (9) và (10) để đảo chiều quay ở số R.',
     ask: {q: 'Đâu là đường truyền mô-men đúng ở Số 4 (Số truyền thẳng, Hình 24.7)?', opts: ['I → II → III qua cặp nhỏ nhất', 'G2 nối thẳng trục sơ cấp (I) với trục thứ cấp (III) không truyền tải qua trục trung gian (II)', 'Đi qua bánh răng lùi (11)'], ans: 1}},
   {station: 'cardan', tab: 'diagram', title: 'Bài 24 · Truyền lực Các-đăng & Khớp trượt (H24.9)',
     doNow: 'Bật [Qua mô gập ghềnh], kéo [Góc β] lên 24° xem Khớp trượt then hoa (7) co giãn, rồi thử [Lệch pha 90°]!',
@@ -48,7 +48,7 @@ export function openPrintDrivetrainSheet(S) {
   <h1>PHIẾU THÍ NGHIỆM 3D: Ô TÔ &amp; HỆ THỐNG TRUYỀN LỰC (CHƯƠNG VII · BÀI 21–22)</h1>
   <p>Họ và tên học sinh: .......................................................... Lớp: 11...... Ngày: ....../....../202...</p>
   <table><tr><th>Cụm Truyền lực</th><th>Thông số đo trực tiếp trên Phòng Lab 3D</th><th>Trạng thái Kĩ thuật</th></tr>
-  <tr><td>Ly hợp ma sát (H22.3)</td><td>Bàn đạp: <b>${cl.pct}%</b> · Truyền mô-men: ${Math.round(cl.engageK * 100)}%</td><td>Nhiệt đĩa: ${cl.discTempC}°C (Khe ${cl.gapMm} mm)</td></tr>
+  <tr><td>Ly hợp ma sát (H22.3)</td><td>Bàn đạp: <b>${cl.pct}%</b> · Truyền mô-men: ${Math.round(cl.engageK * 100)}%</td><td>Nhiệt đĩa: ${cl.discTempC}°C (Đĩa ép lùi ${cl.gapMm} mm)</td></tr>
   <tr><td>Hộp số &amp; Các-đăng</td><td>Tay số: <b>${gb.spec.label} (i = ${gb.ratio})</b> · Góc β: ${cd.betaDeg}°</td><td>Khớp trượt: +${cd.splineSlideMm} mm (${cd.badPhase ? 'Lệch pha!' : 'Đồng tốc'})</td></tr>
   <tr><td>Vi sai &amp; Băng tải</td><td>n_vỏ = <b>${Math.round(df.caseRpm)}</b> · nL = ${Math.round(df.leftRpm)} · nR = ${Math.round(df.rightRpm)} v/p</td><td>iΣ = ${vm.totalRatio} · M_bx = ${vm.wheelTorqueNm} N·m · N_ĐC ≥ ${vm.nReqKw} kW</td></tr></table>
   <h3>Câu hỏi chẩn đoán &amp; vận dụng thực tiễn (5 SGK)</h3>

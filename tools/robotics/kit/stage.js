@@ -27,7 +27,7 @@ export function createStage({canvas, extent = 1.6, grid = 0.1, fade = 6, fov = 2
   const P = pal;
   // preserveDrawingBuffer tắt: không gì đọc lại khung vẽ (chụp ảnh dùng Playwright), mà bật thì GPU điện thoại (kiến trúc ô)
   // phải chép giữ nguyên khung hình mỗi lần vẽ, tốn băng thông bộ nhớ. Hình không đổi.
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: false, powerPreference: 'high-performance'});
+  const renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: false, preserveDrawingBuffer: false, powerPreference: 'high-performance'});
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
@@ -60,7 +60,8 @@ export function createStage({canvas, extent = 1.6, grid = 0.1, fade = 6, fov = 2
     constructor(fn) { super(); this.needsSwap = false; this.fn = fn; }
     render() { this.fn(); }
   }
-  const floorVis = (v) => () => { ground.visible = v; shade.visible = v; for (const o of noAO) o.visible = v && o.userData.on !== false; };
+  let arOn = false; // chế độ AR: bỏ nền trắng và sàn lưới để thấy hình camera phía sau, giữ lại bóng đổ
+  const floorVis = (v) => () => { ground.visible = v && !arOn; shade.visible = v; for (const o of noAO) o.visible = v && o.userData.on !== false; };
   const noAO = [];
   composer.addPass(new Toggle(floorVis(false)));
   composer.addPass(gtao);
@@ -130,6 +131,13 @@ export function createStage({canvas, extent = 1.6, grid = 0.1, fade = 6, fov = 2
     if (aoOn !== undefined) gtao.enabled = isSw ? false : aoOn;
     if (shadow !== undefined) { const sm = isSw ? Math.min(1024, shadow) : shadow; sun.shadow.mapSize.set(sm, sm); sun.shadow.map?.dispose(); sun.shadow.map = null; texel = (2 * extent) / sm; }
   };
+  const bg0 = scene.background, fog0 = scene.fog;
+  const arSync = () => {
+    arOn = document.documentElement.hasAttribute('data-ar-cam');
+    scene.background = arOn ? null : bg0; scene.fog = arOn ? null : fog0; ground.visible = !arOn;
+    renderer.setClearColor(0x000000, arOn ? 0 : 1);
+  };
+  addEventListener('vtt-ar', arSync); arSync();
   return {renderer, scene, camera, composer, gtao, sun, ground, resize, frame, project, size, setQuality, noAO, framing};
 }
 

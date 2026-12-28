@@ -11,22 +11,27 @@ export function makeWorldPt(viewKey, u, v, wCoord) {
   return [-wCoord, v, u];
 }
 
-export function computeCrossSection(inWorld, bbox, planeKey, pos, hatchStep = 4.0) {
+export function computeCrossSection(inRaw, bbox, planeKey, pos, hatchStep = 4.0) {
   const wCoord = planeKey === 'side' ? -pos : pos;
+  // Vật liền khối được khai báo bằng nhiều khối con áp mặt vào nhau. Điểm nằm đúng trên mặt áp chung hay đúng trên mép
+  // phải tính là "trong vật"; nếu không hình cắt sẽ hiện nét liền không có thật giữa hai khối con và góc bị vẹt.
+  const NH = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => { const o = makeWorldPt(planeKey, 0, 0, 0), q = makeWorldPt(planeKey, a * 1e-3, b * 1e-3, 0); return [q[0] - o[0], q[1] - o[1], q[2] - o[2]]; });
+  const inWorld = (p) => inRaw(p) || NH.some((d) => inRaw([p[0] + d[0], p[1] + d[1], p[2] + d[2]]));
   const uMin = planeKey === 'side' ? bbox.min[2] : bbox.min[0];
   const uMax = planeKey === 'side' ? bbox.max[2] : bbox.max[0];
   const vMin = planeKey === 'top' ? bbox.min[2] : bbox.min[1];
   const vMax = planeKey === 'top' ? bbox.max[2] : bbox.max[1];
 
   const hatch2D = [], hatch3D = [];
-  const cMin = uMin - vMax - 1, cMax = uMax - vMin + 1;
+  const sg = planeKey === 'top' ? -1 : 1; // hình chiếu bằng có trục v hướng xuống: đổi dấu để mọi hình cắt gạch nghiêng cùng một chiều
+  const cMin = (sg > 0 ? uMin - vMax : uMin + vMin) - 1, cMax = (sg > 0 ? uMax - vMin : uMax + vMax) + 1;
   const ds = 0.4;
   for (let c = Math.ceil(cMin / hatchStep) * hatchStep; c <= cMax; c += hatchStep) {
-    const t0 = Math.max(vMin - 0.5, uMin - c - 0.5);
-    const t1 = Math.min(vMax + 0.5, uMax - c + 0.5);
+    const t0 = Math.max(vMin - 0.5, (sg > 0 ? uMin - c : c - uMax) - 0.5);
+    const t1 = Math.min(vMax + 0.5, (sg > 0 ? uMax - c : c - uMin) + 0.5);
     let inside = false, s0 = 0;
     for (let v = t0; v <= t1 + ds * 0.5; v += ds) {
-      const u = v + c;
+      const u = sg * v + c;
       const p = makeWorldPt(planeKey, u, v, wCoord);
       const on = v <= t1 && inWorld(p);
       if (on && !inside) { inside = true; s0 = v; }
@@ -34,7 +39,7 @@ export function computeCrossSection(inWorld, bbox, planeKey, pos, hatchStep = 4.
         inside = false;
         const vEnd = v - ds * 0.5, vBeg = s0 - ds * 0.5;
         if (vEnd - vBeg > 0.35) {
-          const a2 = [vBeg + c, vBeg], b2 = [vEnd + c, vEnd];
+          const a2 = [sg * vBeg + c, vBeg], b2 = [sg * vEnd + c, vEnd];
           hatch2D.push({t: 'x', a: a2, b: b2});
           hatch3D.push([makeWorldPt(planeKey, a2[0], a2[1], wCoord), makeWorldPt(planeKey, b2[0], b2[1], wCoord)]);
         }

@@ -49,6 +49,7 @@ export function createLabsSliceCut(ctx) {
     const prep = prepOf(S.cadId), def = CUT_DEF[S.cut.plane], ax = def.axis;
     S.cut.pos = Math.max(S.bb.min[ax] + 2, Math.min(S.bb.max[ax] - 2, S.cut.pos));
     const res = computeSectionResult({prep, R: S.R, baseViews: S.views, bbox: S.bb, planeKey: S.cut.plane, pos: S.cut.pos, mode: S.cut.mode});
+    if (S.dims && res.cutMark?.code === 'B') res.cutMark.a[0] -= 11; // chừa chỗ cho kích thước chiều cao
     scene.setSection3D({planeKey: S.cut.plane, pos: S.cut.pos, hatch3D: res.hatch3D, contour3D: res.contour3D});
     scene.setDrawings(res.views);
     sheet.set({

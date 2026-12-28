@@ -18,7 +18,7 @@ const $ = (id) => document.getElementById(id);
 document.getElementById('app').innerHTML = `<div class="vl" id="vl">
   <nav class="vl-tabs" id="vlTabs" aria-label="Các chặng bài học"></nav>
   <section class="vl-stage vl-card" id="vlStage" aria-label="Phòng thí nghiệm Hệ thống Truyền lực 3D">
-    <canvas id="gl" role="img" tabindex="0" aria-label="Mô phỏng 3D cắt dọc Hệ thống Truyền lực Ô tô: FR, FF, 4WD, EV, Xe máy, Ly hợp ma sát 1 đĩa, Hộp số sàn 3 trục 4 cấp + số lùi đồng tốc, Các-đăng chữ thập & Khớp trượt then hoa, Truyền lực chính & Bộ Vi sai."></canvas>
+    <canvas id="gl" role="img" tabindex="0" aria-label="Mô phỏng 3D cắt dọc Hệ thống Truyền lực Ô tô: FR, FF, 4WD, EV, Xe máy, Ly hợp ma sát 1 đĩa, Hộp số sàn 3 trục 4 cấp + số lùi, Các-đăng chữ thập & Khớp trượt then hoa, Truyền lực chính & Bộ Vi sai."></canvas>
     <aside class="vl-insp" id="inspCard" aria-live="polite"></aside>
     <div class="vl-zc"><button class="vl-zb" data-z="in" title="Phóng to (+)">+</button><button class="vl-zb" data-z="out" title="Thu nhỏ (−)">−</button>
       <button class="vl-zb" data-z="fit" title="Góc chuẩn (Esc)" style="font-size:12px">1:1</button><button class="vl-zb" id="panBtn" data-z="pan" title="Kéo di chuyển cảnh" style="font-size:14px">✥</button></div>
@@ -148,7 +148,7 @@ gl.addEventListener('pointermove', (e) => {
   if (!drag) { const h = scn.pick(e.clientX, e.clientY); gl.classList.toggle('grip', !!(h && h.dragRole)); return; }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (drag.role === 'clutch') { S.clutchPct = Math.max(0, Math.min(100, Math.round(S.clutchPct + dx * 0.6))); syncAll(); }
-  else if (drag.role === 'cardan') { S.cardanDeg = Math.max(0, Math.min(32, Math.round(S.cardanDeg + dy * 0.25))); syncAll(); }
+  else if (drag.role === 'cardan') { S.cardanDeg = Math.max(0, Math.min(24, Math.round(S.cardanDeg + dy * 0.25))); syncAll(); }
   else if (drag.pan) scn.pan(dx, dy); else scn.orbit(dx, dy);
   drag.x = e.clientX; drag.y = e.clientY;
 });

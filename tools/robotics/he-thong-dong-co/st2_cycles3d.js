@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
-import {computeTwoStrokeState, computeDiesel4State} from './thermo_sim.js';
+import {computeTwoStrokeState, computeDiesel4State, nangXupap, VX4} from './thermo_sim.js';
 import {Y0, tagPart, latY, makeFlange, makePiston, makeConRod, makeCrankThrow, poseSliderCrank, makePoppetValve, makeHelix, makePipe, makeFlowStream} from './cad_parts.js';
 
 export function buildCyclesStation() {
@@ -26,12 +26,12 @@ export function buildCyclesStation() {
   const plug2 = latY([[0, -0.005], [0.005, -0.005], [0.005, 0.014], [0.008, 0.014], [0.008, 0.026], [0.004, 0.042], [0, 0.042]], 18, 0, Math.PI * 2, MAT.shell('#f8fafc'));
   plug2.position.set(0, Y0 + 0.218, 0); tagPart(plug2, 'cdi_coil'); g2.add(plug2);
 
-  // 3 Cửa khí gắn Mặt bích bu-lông vào thành xi lanh
-  const trfPipe = makePipe([[-0.033, yc + 0.015, 0], [-0.068, yc + 0.025, 0], [-0.068, Y0 + 0.158, 0], [-0.033, Y0 + 0.162, 0]], 0.0105, MAT.glass('#0284c7'), 28);
-  const exhPipe = makePipe([[0.033, Y0 + 0.172, 0], [0.088, Y0 + 0.172, 0], [0.106, Y0 + 0.145, 0]], 0.0115, MAT.anod('#dc2626'), 24);
-  const inlPipe = makePipe([[0.033, Y0 + 0.130, 0], [0.095, Y0 + 0.130, 0]], 0.0105, MAT.anod('#16a34a'), 16);
-  for (const [fx, fy, mt] of [[-0.044, Y0 + 0.162, '#0284c7'], [0.044, Y0 + 0.172, '#dc2626'], [0.044, Y0 + 0.130, '#16a34a']]) {
-    const fl = makeFlange(0.016, 0.006, 4, MAT.anod(mt)); fl.rotation.z = Math.PI / 2; fl.position.set(fx, fy, 0); g2.add(fl);
+  // 3 cửa khí đặt đúng cao độ để mép đỉnh và mép dưới pít-tông mở, đóng đúng góc ghi trong bài: thải 112–248°, quét 128–232°, nạp 305–55°
+  const trfPipe = makePipe([[-0.033, yc + 0.015, 0], [-0.068, yc + 0.025, 0], [-0.068, Y0 + 0.146, 0], [-0.033, Y0 + 0.1553, 0]], 0.0055, MAT.glass('#0284c7'), 28);
+  const exhPipe = makePipe([[0.033, Y0 + 0.1572, 0], [0.072, Y0 + 0.166, 0], [0.108, Y0 + 0.176, 0]], 0.0085, MAT.anod('#dc2626'), 24);
+  const inlPipe = makePipe([[0.033, Y0 + 0.1397, 0], [0.068, Y0 + 0.134, 0], [0.100, Y0 + 0.126, 0]], 0.0064, MAT.anod('#16a34a'), 16);
+  for (const [fx, fy, mt] of [[-0.044, Y0 + 0.1553, '#0284c7'], [0.044, Y0 + 0.1590, '#dc2626'], [0.044, Y0 + 0.1385, '#16a34a']]) {
+    const fl = makeFlange(0.0102, 0.005, 4, MAT.anod(mt)); fl.rotation.z = Math.PI / 2; fl.position.set(fx, fy, 0); g2.add(fl);
   }
   tagPart(trfPipe.mesh, 'port_transfer'); tagPart(exhPipe.mesh, 'port_exhaust'); tagPart(inlPipe.mesh, 'piston_2t');
   g2.add(trfPipe.mesh, exhPipe.mesh, inlPipe.mesh);
@@ -71,7 +71,17 @@ export function buildCyclesStation() {
   spIn4.position.set(-0.018, Y0 + 0.224, 0); spEx4.position.set(0.018, Y0 + 0.224, 0);
   const inj4 = latY([[0, -0.006], [0.004, -0.006], [0.004, 0.012], [0.009, 0.018], [0.009, 0.056], [0, 0.056]], 20, 0, Math.PI * 2, MAT.gold());
   inj4.position.set(0, Y0 + 0.214, 0); tagPart(inj4, 'diesel_inj');
-  const cam4 = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.068, 12), MAT.steel()); cam4.rotation.z = Math.PI / 2; cam4.position.set(0, Y0 + 0.272, 0);
+  const cam4 = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.068, 12), MAT.steel()); cam4.rotation.z = Math.PI / 2; cam4.position.set(0, Y0 + 0.278, 0);
+  // Trục cam có hai vấu thật, tì lên con lăn ở đuôi xupap; quay bằng nửa trục khuỷu
+  const yCam4 = Y0 + 0.278, yDuoi4 = Y0 + 0.212 + 0.046, rLan4 = 0.003, rNen4 = yCam4 - yDuoi4 - 2 * rLan4, NANG4 = 0.0085, vau4 = [];
+  for (const [k, x, vv] of [['nap', -0.018, vIn4], ['thai', 0.018, vEx4]]) {
+    const [mo, dong] = VX4[k], giua = (mo + dong) / 2, sh = new THREE.Shape(), f = (u) => rNen4 + rLan4 + NANG4 * nangXupap(giua + (u * 360) / Math.PI, VX4[k]);
+    // Quỹ đạo tâm con lăn dời vào trong đúng một bán kính con lăn thì ra biên dạng cam
+    for (let i = 0; i <= 240; i++) { const c = (i / 240) * Math.PI * 2, h = f(c), d = (f(c + 1e-3) - f(c - 1e-3)) / 2e-3, l = Math.hypot(h, d), nx = (Math.cos(c) * h + Math.sin(c) * d) / l, ny = (Math.sin(c) * h - Math.cos(c) * d) / l, px = Math.cos(c) * h - nx * rLan4, py = Math.sin(c) * h - ny * rLan4; i ? sh.lineTo(px, py) : sh.moveTo(px, py); }
+    const geo = new THREE.ExtrudeGeometry(sh, {depth: 0.007, bevelEnabled: false}); geo.translate(0, 0, -0.0035); geo.rotateY(Math.PI / 2); // góc 0 của biên dạng nằm theo −Z
+    const v = new THREE.Mesh(geo, MAT.accent()); v.position.set(x, yCam4, 0); v.castShadow = true; g4.add(v);
+    const lan = new THREE.Mesh(new THREE.CylinderGeometry(rLan4, rLan4, 0.008, 14), MAT.gold()); lan.rotation.z = Math.PI / 2; lan.position.y = 0.046 + rLan4; vv.add(lan); vau4.push({v, giua, k});
+  }
   g4.add(vIn4, vEx4, spIn4, spEx4, inj4, cam4);
 
   const crank4 = makeCrankThrow(R, 0.024); crank4.position.set(0, yc, 0); tagPart(crank4, 'diesel_inj', 'prog');
@@ -89,6 +99,7 @@ export function buildCyclesStation() {
 
   g.add(g2, g4);
 
+  g.userData = {pist2, crank2, pist4, crank4, vIn4, vEx4, vau4, cam4, Y0, yc, yCam4, yDuoi4, rLan4, STEM: 0.046, CUA: {thai: [0.1572, 0.0085], quet: [0.1553, 0.0055], nap: [0.1397, 0.0064]}};
   function update(S) {
     const s2 = computeTwoStrokeState(S.prog * 360), a2 = (s2.deg * Math.PI) / 180;
     poseSliderCrank(a2, R, L, yc, 0, crank2, rod2, pist2);
@@ -108,10 +119,10 @@ export function buildCyclesStation() {
     const hotComp = s4.stroke === 2 && s4.deg > 300;
     gas4Mat.color.set(s4.stroke === 1 ? '#60a5fa' : hotComp ? '#fb923c' : s4.stroke === 2 ? '#3b82f6' : s4.stroke === 3 ? '#ea580c' : '#64748b');
     gas4Mat.opacity = s4.stroke === 3 && s4.deg < 440 ? 0.78 : hotComp ? 0.65 : 0.40;
-    const inLift = s4.inOpen ? 0.0085 : 0, exLift = s4.exOpen ? 0.0085 : 0;
+    const inLift = nangXupap(s4.deg, VX4.nap) * NANG4, exLift = nangXupap(s4.deg, VX4.thai) * NANG4;
     vIn4.position.set(-0.018, Y0 + 0.212 - inLift, 0); spIn4.scale.y = 1 - inLift * 28;
     vEx4.position.set(0.018, Y0 + 0.212 - exLift, 0); spEx4.scale.y = 1 - exLift * 28;
-    cam4.rotation.x = a4 * 0.5;
+    cam4.rotation.x = -a4 * 0.5; vau4.forEach(({v, giua}) => { v.rotation.x = -(((s4.deg - giua) / 2) * Math.PI) / 180 - Math.PI / 2; });
     spray4.visible = s4.inject || (s4.stroke === 3 && s4.deg < 415);
     const f4 = (S.prog * 6) % 1;
     sIn4.update(f4, s4.inOpen, '#38bdf8', 1); sEx4.update(f4, s4.exOpen, '#94a3b8', 1);

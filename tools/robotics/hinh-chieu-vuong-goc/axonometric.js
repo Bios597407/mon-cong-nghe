@@ -2,7 +2,7 @@
 //   1. Hình chiếu trục đo vuông góc đều (Isometric): góc trục 120°–120°–120°, hệ số biến dạng p = q = r = 1.
 //   2. Hình chiếu trục đo xiên góc cân (Cabinet): mặt đứng giữ nguyên 90° (p = r = 1), trục chiều rộng nghiêng 45° với hệ số biến dạng q = 0,5!
 // Kèm bộ sinh lưới trục đo (isometric / cabinet grid) để học sinh tự tay kẻ hình chiếu trục đo từ 3 hình chiếu vuông góc và máy chấm từng cạnh.
-import {insideLocal, apply3, I3} from './projector.js';
+import {insideLocal, featureEdges, apply3, I3} from './projector.js';
 
 const DEG = Math.PI / 180;
 
@@ -60,7 +60,7 @@ export function computeAxonometric({prep, R = I3, voxAnalysis = null, modeKey = 
       };
 
   const rawEdges = prep
-    ? prep.cands.filter((c) => c.smp.some((s) => s.crease)).map((c) => [apply3(R, c.a), apply3(R, c.b)])
+    ? featureEdges(prep).map(([a, b]) => [apply3(R, a), apply3(R, b)]) // cạnh thật, bỏ mối nối giữa các khối con đồng phẳng
     : (voxAnalysis?.edges3 || []);
 
   const lines = [];
@@ -69,27 +69,27 @@ export function computeAxonometric({prep, R = I3, voxAnalysis = null, modeKey = 
     const L = Math.hypot(dx, dy, dz);
     if (L < 0.2) continue;
     const n = Math.max(2, Math.ceil(L / 2.5));
+    const che = (t) => {
+      const p = [a[0] + dx * t, a[1] + dy * t, a[2] + dz * t];
+      for (let d = 0.8; d < 180; d += 0.9) if (inWorld([p[0] + w[0] * d, p[1] + w[1] * d, p[2] + w[2] * d])) return true; // dò tia theo hướng nhìn w
+      return false;
+    };
+    const mep = (t0, t1, h0) => { for (let k = 0; k < 6; k++) { const m = (t0 + t1) / 2; if (che(m) === h0) t0 = m; else t1 = m; } return (t0 + t1) / 2; };
     let cur = null, s0 = 0;
     for (let i = 0; i <= n; i++) {
       let tp = null;
       if (i < n) {
-        const t = (i + 0.5) / n;
-        const p = [a[0] + dx * t, a[1] + dy * t, a[2] + dz * t];
-        // dò tia theo hướng nhìn trục đo w
-        let hid = false;
-        for (let d = 0.8; d < 180; d += 0.9) {
-          if (inWorld([p[0] + w[0] * d, p[1] + w[1] * d, p[2] + w[2] * d])) { hid = true; break; }
-        }
-        tp = hid ? 'h' : 'v';
+        tp = che((i + 0.5) / n) ? 'h' : 'v';
       }
       if (tp !== cur) {
+        const te = i === n ? 1 : cur ? mep((i - 0.5) / n, (i + 0.5) / n, cur === 'h') : 0;
         if (cur && (cur === 'v' || includeHidden)) {
-          const t0 = s0 / n, t1 = i / n;
+          const t0 = s0, t1 = te;
           const p0 = [a[0] + dx * t0, a[1] + dy * t0, a[2] + dz * t0];
           const p1 = [a[0] + dx * t1, a[1] + dy * t1, a[2] + dz * t1];
           lines.push({t: cur, a: projectAxoPoint(modeKey, p0), b: projectAxoPoint(modeKey, p1)});
         }
-        cur = tp; s0 = i;
+        cur = tp; s0 = te;
       }
     }
   }

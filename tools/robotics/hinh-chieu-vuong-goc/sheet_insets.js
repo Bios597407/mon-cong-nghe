@@ -55,7 +55,7 @@ export function renderCutMark(el, gLines, L, cm) {
 export function renderAxoInset(el, svg, L, axo) {
   const g = el('g', {class: 'cv-axo'}, svg);
   const bx = Math.max(696, L ? L.fx0 + L.L * L.sk + 40 : 720);
-  const by = Math.max(384, L ? L.fy0 + L.H * L.sk + 24 : 384);
+  const by = Math.max(384, L ? L.fy0 + L.H * L.sk + 50 : 384);
   const bw = Math.max(240, 1160 - bx), bh = Math.max(184, 692 - by);
   el('rect', {x: bx, y: by, width: bw, height: bh, rx: 8, fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.4, 'stroke-dasharray': '8 4.8'}, g);
   const {u0, u1, v0, v1} = axo.bounds;
@@ -78,6 +78,7 @@ export function renderAxoInset(el, svg, L, axo) {
 export function renderDimChallenge(el, svg, L, dc) {
   const g = el('g', {class: 'cv-dimch'}, svg);
   const sel = new Set(dc.selectedIds || []), bad = new Set(dc.badIds || []), good = new Set(dc.goodIds || []);
+  const mui = (x, y, ux, uy, col, p) => el('polygon', {points: `${x},${y} ${x + ux * 13 - uy * 3.4},${y + uy * 13 + ux * 3.4} ${x + ux * 13 + uy * 3.4},${y + uy * 13 - ux * 3.4}`, fill: col}, p);
   for (const s of dc.slots) {
     const on = sel.has(s.id), isBad = on && bad.has(s.id), isGood = on && good.has(s.id);
     const col = isBad ? '#dc2626' : isGood ? '#16a34a' : on ? '#1d4ed8' : '#94a3b8';
@@ -85,16 +86,18 @@ export function renderDimChallenge(el, svg, L, dc) {
     if (s.kind === 'lin') {
       const [x1, y1] = L.map[s.view](...s.a), [x2, y2] = L.map[s.view](...s.b), off = s.off * K_SVG;
       if (s.dir === 'h') {
-        const yd = y1 - off;
-        el('line', {x1, y1, x2: x1, y2: yd, stroke: col, 'stroke-width': 0.88}, item);
-        el('line', {x1: x2, y1: y2, x2, y2: yd, stroke: col, 'stroke-width': 0.88}, item);
+        const yd = y1 - off, vt = yd - Math.sign(off) * 6;
+        el('line', {x1, y1, x2: x1, y2: vt, stroke: col, 'stroke-width': 0.88}, item);
+        el('line', {x1: x2, y1: y2, x2, y2: vt, stroke: col, 'stroke-width': 0.88}, item);
+        if (on) { mui(x1, yd, 1, 0, col, item); mui(x2, yd, -1, 0, col, item); }
         el('line', {x1, y1: yd, x2, y2: yd, stroke: col, 'stroke-width': on ? 1.52 : 1.04, 'stroke-dasharray': on ? '' : '6 4'}, item);
         el('line', {x1, y1: yd, x2, y2: yd, stroke: 'transparent', 'stroke-width': 18}, item);
         el('text', {x: (x1 + x2) / 2, y: yd - 8.5, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: col, 'font-family': 'JetBrains Mono,monospace'}, item).textContent = on ? s.val : `+ ${s.val}`;
       } else {
-        const xd = x1 + off, my = (y1 + y2) / 2;
-        el('line', {x1, y1, x2: xd, y2: y1, stroke: col, 'stroke-width': 0.88}, item);
-        el('line', {x1: x2, y1: y2, x2: xd, y2, stroke: col, 'stroke-width': 0.88}, item);
+        const xd = x1 + off, my = (y1 + y2) / 2, vt = xd + Math.sign(off) * 6, dy = Math.sign(y2 - y1);
+        el('line', {x1, y1, x2: vt, y2: y1, stroke: col, 'stroke-width': 0.88}, item);
+        el('line', {x1: x2, y1: y2, x2: vt, y2, stroke: col, 'stroke-width': 0.88}, item);
+        if (on) { mui(xd, y1, 0, dy, col, item); mui(xd, y2, 0, -dy, col, item); }
         el('line', {x1: xd, y1, x2: xd, y2, stroke: col, 'stroke-width': on ? 1.52 : 1.04, 'stroke-dasharray': on ? '' : '6 4'}, item);
         el('line', {x1: xd, y1, x2: xd, y2, stroke: 'transparent', 'stroke-width': 18}, item);
         el('text', {x: xd - 9, y: my, transform: `rotate(-90 ${xd - 9} ${my})`, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: col, 'font-family': 'JetBrains Mono,monospace'}, item).textContent = on ? s.val : `+ ${s.val}`;
@@ -104,6 +107,7 @@ export function renderDimChallenge(el, svg, L, dc) {
       const lx = cx + rr + 24, ly = cy - rr - 16;
       el('line', {x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy, stroke: col, 'stroke-width': on ? 1.44 : 1, 'stroke-dasharray': on ? '' : '4.8 4'}, item);
       el('line', {x1: cx + dx, y1: cy + dy, x2: lx, y2: ly, stroke: col, 'stroke-width': 1.2}, item);
+      if (on) { mui(cx - dx, cy - dy, 0.707, -0.707, col, item); mui(cx + dx, cy + dy, -0.707, 0.707, col, item); }
       el('line', {x1: lx, y1: ly, x2: lx + 44, y2: ly, stroke: col, 'stroke-width': 1.2}, item);
       el('circle', {cx: lx + 20, cy: ly - 8, r: 20, fill: 'transparent'}, item);
       const txtVal = dc.variantOf?.[s.id] || s.variants[0];
@@ -129,7 +133,7 @@ export function renderSliceSheet(el, svg, ss) {
   });
 }
 
-export function renderDims(el, svg, L) {
+export function renderDims(el, svg, L, cach = 38) {
   const g = el('g', {class: 'cv-dim'}, svg);
   const line = (x1, y1, x2, y2, txt, vert) => {
     el('line', {x1, y1, x2, y2, 'marker-start': 'url(#cv-ar)', 'marker-end': 'url(#cv-ar)'}, g);
@@ -137,12 +141,13 @@ export function renderDims(el, svg, L) {
     t.textContent = txt;
   };
   const ext = (x1, y1, x2, y2) => el('line', {x1, y1, x2, y2, class: 'ext'}, g);
-  const {fx0, fy0, sx0, sk, L: Lx, H, W} = L, y = fy0 - 32, x = fx0 - 32;
-  ext(fx0, fy0 - 4, fx0, y - 6); ext(fx0 + Lx * sk, fy0 - 4, fx0 + Lx * sk, y - 6);
+  const {fx0, fy0, sx0, sk, L: Lx, H, W} = L, yb = fy0 + H * sk, y = yb + cach, x = fx0 - 32;
+  // Dài và rộng ghi ở khoảng trống dưới hình chiếu đứng và hình chiếu cạnh: phía trên đã có tên hình chiếu và khung bản vẽ.
+  ext(fx0, yb + 4, fx0, y + 6); ext(fx0 + Lx * sk, yb + 4, fx0 + Lx * sk, y + 6);
   line(fx0, y, fx0 + Lx * sk, y, f1(Lx));
   ext(fx0 - 4, fy0, x - 6, fy0); ext(fx0 - 4, fy0 + H * sk, x - 6, fy0 + H * sk);
   line(x, fy0 + H * sk, x, fy0, f1(H), true);
-  ext(sx0, fy0 - 4, sx0, y - 6); ext(sx0 + W * sk, fy0 - 4, sx0 + W * sk, y - 6);
+  ext(sx0, yb + 4, sx0, y + 6); ext(sx0 + W * sk, yb + 4, sx0 + W * sk, y + 6);
   line(sx0, y, sx0 + W * sk, y, f1(W));
 }
 

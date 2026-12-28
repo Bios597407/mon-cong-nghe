@@ -4,7 +4,7 @@ import {MAT} from '../kit/stage.js';
 import {rbox, slab, hole, merge} from '../kit/shapes.js';
 import {tagCut, markKeepXray} from '../kit/cad_cut.js';
 import {Y0, cylX, cylZ, makeRoadbed, makeCoilSpring, makeLinkRod, orientLink, makePipe, makeFlowStream} from './cad_chs.js';
-import {computeHydBrakeState} from './kinematics_sim.js';
+import {computeHydBrakeState, gocBanDap} from './kinematics_sim.js';
 import {buildDrumBrakeGroup} from './st4_drum3d.js';
 
 // Hệ tọa độ chuẩn H25.3 (Phải +X -> Trái -X), căn giữa vùng trống không bị nhãn phải che bàn đạp:
@@ -96,17 +96,17 @@ export function buildHydBrakeStation() {
   const wall = new THREE.Mesh(wGeo, MAT.anod('#334155')); wall.position.set(WALL_X, yTop, 0.01);
 
   // (1) BÀN ĐẠP PHANH BÊN PHẢI ĐẠP SANG TRÁI (chuẩn KNTT H25.3): tay đòn cong vươn sang phải (+X), mặt bàn đạp ngửa lên-phải đón mũi bàn chân, dừng cách vách >26 mm!
-  const pedBrk = new THREE.Mesh(rbox(0.046, 0.014, 0.028, 0.003), MAT.anod('#475569')); pedBrk.position.set(WALL_X + 0.023, yTop + 0.184, 0.01);
-  const pedPivot = new THREE.Group(); pedPivot.position.set(0.164, yTop + 0.184, 0.01);
-  const pedUpper = new THREE.Mesh(rbox(0.010, 0.064, 0.013, 0.003), MAT.steel()); pedUpper.position.set(0.002, -0.030, 0);
+  const pedBrk = new THREE.Mesh(rbox(0.046, 0.014, 0.028, 0.003), MAT.anod('#475569')); pedBrk.position.set(WALL_X + 0.023, yTop + 0.1895, 0.01);
+  const pedPivot = new THREE.Group(); pedPivot.position.set(0.164, yTop + 0.1895, 0.01);
+  const pedUpper = new THREE.Mesh(rbox(0.010, 0.068, 0.013, 0.003), MAT.steel()); pedUpper.position.set(0.002, -0.032, 0);
   const pedLower = new THREE.Mesh(rbox(0.010, 0.072, 0.013, 0.003), MAT.steel()); pedLower.position.set(0.024, -0.088, 0); pedLower.rotation.z = 0.54;
   const pedPad = new THREE.Mesh(rbox(0.012, 0.032, 0.038, 0.004), MAT.dark()); pedPad.position.set(0.050, -0.120, 0); pedPad.rotation.z = 0.54;
   const padTrim = new THREE.Mesh(rbox(0.004, 0.028, 0.034, 0.001), MAT.accent()); padTrim.position.set(0.055, -0.118, 0); padTrim.rotation.z = 0.54;
-  const clevisPin = cylZ(0.0044, 0.0044, 0.020, 12, MAT.gold()); clevisPin.position.set(0, -0.056, 0);
+  const clevisPin = cylZ(0.0044, 0.0044, 0.020, 12, MAT.gold()); clevisPin.position.set(0, -0.0615, 0);
   pedPivot.add(pedUpper, pedLower, pedPad, padTrim, clevisPin); tagCut(pedPivot, 'tandem_mc_234', 'brake', true);
 
   // Bầu trợ lực chân không cắt bổ (nằm bên trái vách ngăn, lò xo hồi bên trái màng ngăn đúng y hệt H25.3!)
-  const booster = cutTubeX(0.038, 0.034, 0.034, MAT.anod('#334155'), Math.PI * 0.48, Math.PI * 1.10); booster.position.set(0.098, yMC, 0.01);
+  const booster = cutTubeX(0.038, 0.034, 0.048, MAT.anod('#334155'), Math.PI * 0.48, Math.PI * 1.10); booster.position.set(0.099, yMC, 0.01);
   const bDiaph = cylX(0.033, 0.033, 0.0035, 18, MAT.dark());
   const bSpring = makeCoilSpring(0.014, 0.0020, 4, MAT.steel()); bSpring.rotation.z = -Math.PI / 2;
 
@@ -155,14 +155,14 @@ export function buildHydBrakeStation() {
     const hb = computeHydBrakeState(S), drumMode = S.hydMode === 'drum_park';
     discGrp.visible = !drumMode; drumAssy.group.visible = drumMode;
     // Đạp phanh từ PHẢI sang TRÁI (-X): pedPivot xoay cùng chiều KĐH (-pedalDeg) đưa mặt bàn đạp xuống-trái, dừng cách vách >26 mm (0% xuyên vách)!
-    pedPivot.rotation.z = -(hb.pedalDeg * Math.PI) / 180;
+    pedPivot.rotation.z = -gocBanDap(hb.x1Mm); // bàn đạp, ty đẩy, màng trợ lực và pít-tông P1 nối cứng nên cùng một hành trình
     pedPivot.updateMatrixWorld(true); clevisPin.getWorldPosition(_pC);
     const dx1 = hb.x1Mm * S_MM, dx2 = hb.x2Mm * S_MM;
-    const bShift = Math.min(0.012, dx1 * 0.42);
-    bDiaph.position.set(0.107 - bShift, yMC, 0.01);
-    const bSprLen = Math.max(0.005, (bDiaph.position.x - 0.002) - 0.083);
-    bSpring.position.set(0.083, yMC, 0.01); bSpring.scale.y = bSprLen;
-    orientLink(pushRod, [_pC.x, _pC.y, 0.01], [0.109 - bShift, yMC, 0.01], 0.0036);
+    const bShift = dx1;
+    bDiaph.position.set(0.118 - bShift, yMC, 0.01);
+    const bSprLen = Math.max(0.005, (bDiaph.position.x - 0.002) - 0.077);
+    bSpring.position.set(0.077, yMC, 0.01); bSpring.scale.y = bSprLen;
+    orientLink(pushRod, [_pC.x, _pC.y, 0.01], [0.120 - bShift, yMC, 0.01], 0.0036);
 
     const x1 = X1_0 - dx1, x2 = X2_0 - dx2, xEnd = -0.072;
     p1.position.set(x1, yMC, 0.01); p2.position.set(x2, yMC, 0.01);

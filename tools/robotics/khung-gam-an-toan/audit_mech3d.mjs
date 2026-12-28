@@ -47,7 +47,8 @@ export function runMechanical3DAudit(world) {
   world.update({station: 'steering', steerMode: 'pitman_11', steerDeg: 0}, 1.0); world.root.updateMatrixWorld(true);
   const tL0 = new THREE.Vector3(...knL.userData.tipLocal).applyMatrix4(knL.matrixWorld);
   const tR0 = new THREE.Vector3(...knR.userData.tipLocal).applyMatrix4(knR.matrixWorld);
-  assert.ok((tR0.x - tL0.x) < kpX * 2 - 0.025, 'Trạm 3: Hình thang lái chưa hội tụ!');
+  // Kéo dài đòn bên từ trụ đứng qua đầu đòn phải cắt trục dọc xe đúng ở cầu sau
+  for (const [t, s] of [[tL0, -1], [tR0, 1]]) assert.ok(Math.abs(zFront + (kpX / (kpX - s * t.x)) * (t.z - zFront) - zRear) < 1e-3, 'Trạm 3: Hình thang lái chưa hội tụ về tâm cầu sau!');
   for (const deg of [-32, -20, 20, 32]) {
     world.update({station: 'steering', steerMode: 'rack_hps', steerDeg: deg}, 1.0); world.root.updateMatrixWorld(true);
     const fL = new THREE.Vector3(0, 0, -1).transformDirection(knL.matrixWorld);
@@ -147,9 +148,9 @@ export function runMechanical3DAudit(world) {
   world.update({station: 'elec_safety', elecMode: 'bendix_supply', ignState: 'AUTO_CRANK', prog: 0.32}, 1.0); world.root.updateMatrixWorld(true);
   const fTopSt = new THREE.Vector3(), fBotSt = new THREE.Vector3();
   b6.forkTopPin.getWorldPosition(fTopSt); b6.forkBotPin.getWorldPosition(fBotSt);
-  assert.ok(b6.solCore.position.x < coreOn - 0.02 && b6.bendixAssy.position.x > pinOn + 0.04, 'Trạm 6A: Lõi hút trái nhưng Bendix không trượt phải!');
+  assert.ok(b6.solCore.position.x < coreOn - 0.02 && b6.bendixAssy.position.x > pinOn + 0.02 && Math.abs((b6.bendixAssy.position.x - pinOn) - (fBotSt.x - fBotOn.x)) < 1e-6, 'Trạm 6A: Lõi hút trái nhưng Bendix không trượt phải!');
   assert.ok(fTopSt.x < fTopOn.x - 0.015 && fBotSt.x > fBotOn.x + 0.015, 'Trạm 6A: Cần gạt (5) không xoay ngược chiều quanh chốt giữa!');
-  assert.ok(Math.abs(b6.bendixAssy.position.x - b6.xFly) < 0.006 && (b6.xFly - pinOn) > 0.04, 'Trạm 6A: Khớp Bendix không ăn khớp/tách chuẩn Bánh đà!');
+  assert.ok(Math.abs(b6.bendixAssy.position.x - b6.xFly) < 0.006 && (b6.xFly - pinOn) > 0.017, 'Trạm 6A: Khớp Bendix không ăn khớp/tách chuẩn Bánh đà!');
 
   // 10) TRẠM 6B (CD H26.3): Đèn Cốt chúc xuống vạch 50 m & ngắn hơn Đèn Pha 100 m; Đường đêm đổi độ tối thực!
   const l6 = s6B.group.userData;

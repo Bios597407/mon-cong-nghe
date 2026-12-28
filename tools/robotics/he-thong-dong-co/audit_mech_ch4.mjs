@@ -42,7 +42,7 @@ export function runCh4Mechanical3DAudit(world) {
   assert.ok(plEng - plOff < -0.020, 'Khi đóng khóa (8), lõi rơ-le (10) phải hút SANG TRÁI (-X)');
   assert.ok(Math.abs(bridgeEngX - u6A.xTermK) <= 0.011, `Đĩa đồng phải đóng khít cặp tiếp điểm K–K (Δx=${Math.abs(bridgeEngX - u6A.xTermK).toFixed(4)}m)`);
   assert.ok(topEngX < topOffX - 0.015 && botEngX > botOffX + 0.015, 'Cần gạt (11) phải xoay quanh chốt giữa: đỉnh sang trái, chân gạt sang phải');
-  assert.ok(pinEng - pinOff > 0.050 && Math.abs(pinEng - u6A.xFly) < 0.005, 'Khớp 1 chiều (12) phải trượt sang phải ăn khớp đúng mặt phẳng vành răng bánh đà (14)');
+  assert.ok(pinEng - pinOff > 0.021 && Math.abs((pinEng - pinOff) - (botEngX - botOffX)) < 1e-6 && Math.abs((plOff - plEng) - (topOffX - topEngX)) < 1e-3 && Math.abs(pinEng - u6A.xFly) < 0.005, 'Khớp 1 chiều (12) phải trượt sang phải ăn khớp đúng mặt phẳng vành răng bánh đà (14)');
 
   world.update({station: 'ign_start', st6Mode: 'starter', startSeq: 'manual', cranking: true, battNomV: 12.6}, 1.4);
   assert.ok((u6A.rotor4.rotation.x - rot0) * (u6A.flywheel14.parent.rotation.x - fly0) < 0, 'Bánh răng đề ăn khớp ngoài phải quay ngược chiều với bánh đà');
@@ -52,7 +52,7 @@ export function runCh4Mechanical3DAudit(world) {
   const autoEngX = u6A.bendix12.position.x;
   world.update({station: 'ign_start', st6Mode: 'starter', startSeq: 'auto', prog: 0.82}, 1.8);
   const autoOffX = u6A.bendix12.position.x;
-  assert.ok(autoEngX - autoOffX > 0.050, 'Chu trình đề tự trả phải tự động rút tách khớp 1 chiều sau khi động cơ nổ');
+  assert.ok(autoEngX - autoOffX > 0.021, 'Chu trình đề tự trả phải tự động rút tách khớp 1 chiều sau khi động cơ nổ');
 
   // 3. Kiểm toán Không gian 6B: CDI Không tiếp điểm (H29.2) & Chia điện 4 Bugi đúng thứ tự nổ 1–3–4–2 (KNTT H20.10)
   const u6B = s6B.group.userData;

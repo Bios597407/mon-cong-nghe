@@ -10,6 +10,9 @@ const cylY = (r, h, f = 0.0015, seg = 22) => alongY(roundCyl(r, -h / 2, h / 2, f
 const setDrag = (obj, role) => { obj.traverse((o) => { o.userData.dragRole = role; }); return obj; };
 const tag = (obj, p) => { obj.traverse((o) => { if (!o.userData.part) o.userData.part = p; }); return obj; };
 
+/** Độ nhấc đầu búa: hạ từ vị trí chờ xuống nhát đầu (1/12 chu trình), đập 6 nhát, sau nhát cuối (11/12) nhấc êm về vị trí chờ. */
+const nhacBua = (p, dap) => { const e = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); }; return p < 1 / 12 ? 0.050 * (1 - e(p * 12)) : p > 11 / 12 ? 0.050 * e((p - 11 / 12) * 12) : (1 - dap) * 0.045; };
+
 export function createRigUnit(label) {
   const root = new THREE.Group(), dark = MAT.dark(), steel = MAT.steel();
   const sampleMat = new THREE.MeshStandardMaterial({color: '#8e959e', metalness: 0.72, roughness: 0.45});
@@ -47,7 +50,7 @@ export function createRigUnit(label) {
   const guideHead = new THREE.Mesh(rbox(0.068, 0.030, 0.132, 0.004), MAT.anod('#384250')); guideHead.position.set(0, 0.312, -0.042);
   const ramGrp = new THREE.Group(); ramGrp.position.y = 0.235;
   const ramBlock = new THREE.Mesh(rbox(0.092, 0.054, 0.092, 0.004), steel);
-  const ramRod = new THREE.Mesh(cylY(0.013, 0.13), steel); ramRod.position.y = 0.075;
+  const ramRod = new THREE.Mesh(cylY(0.013, 0.180), steel); ramRod.position.y = 0.100;
   ramGrp.add(ramBlock, ramRod); setDrag(ramGrp, 'prog');
   const billet = new THREE.Mesh(cylY(0.028, 0.068, 0.003), sampleMat); billet.position.y = 0.130;
   const shards = Array.from({length: 6}, (_, i) => {
@@ -148,7 +151,7 @@ export function createRigUnit(label) {
       const fs = forgeState(mat, S.prog, S.tempC), strike = Math.abs(Math.sin(S.prog * Math.PI * 6));
       const h = 0.068 * (1 - fs.flatRatio), rs = 1 / Math.sqrt(Math.max(0.35, 1 - fs.flatRatio));
       billet.visible = !fs.shattered; billet.scale.set(rs, Math.max(0.25, 1 - fs.flatRatio), rs); billet.position.y = 0.096 + h / 2;
-      ramGrp.position.y = 0.096 + (fs.shattered ? 0.022 : h) + 0.027 + (S.prog > 0.01 && S.prog < 0.98 ? (1 - strike) * 0.068 : 0.075);
+      ramGrp.position.y = 0.096 + (fs.shattered ? Math.max(0.022, h - (h - 0.022) * Math.min(1, (S.prog - 5 / 12) / 0.05)) : h) + 0.027 + nhacBua(S.prog, strike);
       shards.forEach((sh) => { sh.visible = fs.shattered; const r = 0.026 + S.prog * 0.048; sh.position.set(Math.cos(sh.userData.ang) * r, 0.105, Math.sin(sh.userData.ang) * r); sh.rotation.y = sh.userData.ang + S.prog * 3; });
       forgeGlow.visible = S.prog > 0.02 && S.prog < 0.98 && !fs.shattered;
       if (forgeGlow.visible) { forgeGlow.scale.setScalar(0.88 + strike * 0.32); forgeGlowMat.opacity = 0.35 + strike * 0.55; }

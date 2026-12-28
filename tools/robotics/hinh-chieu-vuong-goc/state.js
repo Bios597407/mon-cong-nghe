@@ -79,7 +79,7 @@ export function bestScore(id) {
       const t0 = performance.now();
       while (i < O.length && performance.now() - t0 < 25) {
         const s = frontScore(prep, O[i]).score;
-        if (s > best) { best = s; bestR = O[i]; }
+        if (s > best + 1) { /* bằng điểm thì giữ tư thế ban đầu của vật */ best = s; bestR = O[i]; }
         i++;
       }
       if (i < O.length) setTimeout(tick, 0);

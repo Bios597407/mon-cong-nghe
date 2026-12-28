@@ -112,14 +112,12 @@ export function buildSafety50m3D() {
   hillGrp.add(terrainScaleGrp, rampGrp);
 
   g.add(headonGrp, hillGrp); markKeepXray(g);
-  g.userData = {headonGrp, hillGrp, sedan, truck, truckCab, truckBox, hillCar, rotorMat, terrainScaleGrp, rampGrp};
+  g.userData = {headonGrp, hillGrp, sedan, truck, truckCab, truckBox, hillCar, rotorMat, terrainScaleGrp, rampGrp, sedWhs, trkWhs, hcWhs};
 
-  let spinAcc = 0, prevU = 0;
   function update(es, T, S) {
     const isHill = es.roadScene === 'downhill_gear';
     headonGrp.visible = !isHill; hillGrp.visible = isHill;
     const u = Math.max(0, Math.min(1, S.prog ?? 0.35));
-    const du = u >= prevU ? (u - prevU) : 0; prevU = u;
 
     if (!isHill) {
       wetFilm.visible = es.wet;
@@ -129,9 +127,9 @@ export function buildSafety50m3D() {
       const laneZ = es.safe50m ? (0.048 + 0.028 * Math.min(1, tM * 1.4)) : (0.042 - 0.016 * tM);
       sedan.position.set(-0.25 + sedTravel, yTop, laneZ);
       truck.position.set(0.25 - trkTravel, yTop, -0.068);
-      spinAcc += du * (1 - tM) * 28;
-      for (const w of sedWhs) w.userData.spin.rotation.z = -spinAcc;
-      for (const w of trkWhs) w.userData.spin.rotation.z = spinAcc * 0.85;
+      // Bánh lăn không trượt: góc quay = quãng đường / bán kính
+      for (const w of sedWhs) w.userData.spin.rotation.z = -sedTravel / 0.017;
+      for (const w of trkWhs) w.userData.spin.rotation.z = trkTravel / 0.020;
 
       const lenR = Math.max(0.02, Math.min(0.24, es.reactM * 0.0052));
       const lenB = Math.max(0.02, Math.min(0.38, es.brakeM * 0.0052));
@@ -145,7 +143,7 @@ export function buildSafety50m3D() {
       rampGrp.rotation.z = -th;
       const span = es.lowGearOn ? 0.34 : 0.52;
       hillCar.position.x = -0.24 + u * span;
-      for (const w of hcWhs) w.userData.spin.rotation.z = -u * (es.lowGearOn ? 16 : 34);
+      for (const w of hcWhs) w.userData.spin.rotation.z = -(u * span) / 0.022;
       const hot = !es.lowGearOn;
       rotorMat.color.set(hot ? '#fb923c' : '#94a3b8');
       rotorMat.emissiveIntensity = hot ? (1.25 + 0.35 * Math.sin(T * 10)) : 0;

@@ -1,5 +1,5 @@
 // Service Worker Offline 100% — Học liệu Mô phỏng 3D Trường THPT Võ Trường Toản
-const CACHE = 'vtt-cong-nghe-v2026-38';
+const CACHE = 'vtt-cong-nghe-v2026-42';
 const CORE = [
   './',
   './index.html',
@@ -11,6 +11,9 @@ const CORE = [
   './design/logo/mark.png',
   './design-system/mon-cong-nghe/tokens.css',
   './shell/dist/bg-shell.min.js?v=vtt2026d',
+  './ar/vtt-ar.js?v=1',
+  './phim/vtt-phim.js?v=1',
+  './phim/hinh-chieu-vuong-goc.jpg?v=1',
   './shell/vendor/qrcode.js',
   './shell/vendor/peerjs.min.js',
   './design/fonts/be-vietnam-pro-latin-400-normal.woff2',
@@ -32,8 +35,10 @@ const EXTRA_LABS = [
   './cong-nghe/gia-cong-co-khi/index.html',
   './cong-nghe/day-chuyen-tu-dong/index.html',
   './cong-nghe/dong-co-4-ki/index.html',
+  './cong-nghe/dong-co-4-ki/ar/index.html',
   './cong-nghe/he-thong-dong-co/index.html',
   './cong-nghe/he-thong-truyen-luc/index.html',
+  './cong-nghe/he-thong-truyen-luc/ar/index.html',
   './cong-nghe/he-thong-truyen-luc/bo-vi-sai-3d-10s.gif',
   './cong-nghe/he-thong-truyen-luc/bo-vi-sai-3d-12s.mp4',
   './cong-nghe/khung-gam-an-toan/index.html',
@@ -51,6 +56,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;
+  // Phim hướng dẫn: để trình duyệt tự tải từng đoạn (tua được), không chép cả phim vào bộ nhớ máy
+  if (/\/phim\/[^/]+\.mp4$/.test(new URL(req.url).pathname)) return;
   const netFirst = req.mode === 'navigate' || req.destination === 'document' || req.destination === 'script' || req.destination === 'style';
   if (netFirst) {
     e.respondWith(fetch(req).then((res) => {

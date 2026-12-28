@@ -1,21 +1,13 @@
 // Các hệ thống phụ trợ 3D Động cơ xăng 4 kì (Wave Alpha 110): Đánh lửa, Nạp – Chế hòa khí – Thải, Bôi trơn vung té & Khởi động điện.
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
-import {rbox, slab} from '../kit/shapes.js';
+import {rbox} from '../kit/shapes.js';
+import {rangZ, theoTru, huongZ} from '../kit/banh_rang.js';
 import {E, R, pinDist} from './kin.js';
 
 const V3 = THREE.Vector3;
 const lat = (pts, seg = 36) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(r, 0), y)), seg);
 const tube = (pts, r, seg = 56) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new V3(...p))), seg, r, 14, false);
-
-const gearZ = (rOut, nTeeth, thick, zPos) => {
-  const s = new THREE.Shape();
-  for (let i = 0; i <= nTeeth * 2; i++) {
-    const a = (i / (nTeeth * 2)) * Math.PI * 2, rr = i % 2 ? rOut : rOut - 0.0022;
-    i ? s.lineTo(rr * Math.sin(a), rr * Math.cos(a)) : s.moveTo(0, rr);
-  }
-  const g = slab(s, thick, 0.0004, 4); g.translate(0, 0, zPos); return g;
-};
 
 export function buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX}) {
   const steel = MAT.steel(), black = MAT.rubber(), ceramic = MAT.shell('#f1eee8');
@@ -58,18 +50,22 @@ export function buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX}) {
   const oilSplash = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0020, 7, 5), new THREE.MeshBasicMaterial({color: '#f59e0b', transparent: true, opacity: 0.85}), NOIL);
   oilSplash.frustumCulled = false; oilSplash.userData.sys = 'lube'; root.add(oilSplash);
 
-  // 4. Hệ thống khởi động điện: Mô-tơ đề + Bánh răng mô-tơ + Bánh răng trung gian truyền tới vành răng vô lăng điện (z = -0.074)
+  // 4. Hệ thống khởi động điện: mô-tơ đề 10 răng → bánh trung gian 16 răng → vành đề 24 răng, cùng mô-đun; vành đề nối trục khuỷu qua khớp một chiều
+  const IX = 0.045, IY = -0.022, mDe = (2 * Math.hypot(IX, IY)) / 40, PX = 0.0747, PY = -0.0354;
   const startGrp = new THREE.Group(); root.add(startGrp);
-  const stBody = new THREE.CylinderGeometry(0.017, 0.017, 0.058, 28); stBody.rotateX(Math.PI / 2); stBody.translate(0.0715, YC - 0.034, -0.032);
+  const stBody = new THREE.CylinderGeometry(0.017, 0.017, 0.058, 28); stBody.rotateX(Math.PI / 2); stBody.translate(PX, YC + PY, -0.032);
   mesh(stBody, MAT.satin('#30353a'), 'start', {parent: startGrp, clip: true});
-  const stPinion = new THREE.Group(); stPinion.position.set(0.0715, YC - 0.034, -0.070); startGrp.add(stPinion);
-  mesh(gearZ(0.011, 10, 0.007, 0), steel, 'start', {parent: stPinion});
-  // Tâm trục khuỷu (0, YC) có bánh răng khởi động R_crk = 0.032; đặt bánh răng trung gian R_idl = 0.019 tại (0.045, YC - 0.022) -> tiếp xúc khít cả hai!
-  const stIdler = new THREE.Group(); stIdler.position.set(0.045, YC - 0.022, -0.070); startGrp.add(stIdler);
-  mesh(gearZ(0.0195, 16, 0.007, 0), MAT.anod('#ca8a04'), 'start', {parent: stIdler});
+  const stPinion = new THREE.Group(); stPinion.position.set(PX, YC + PY, -0.070); startGrp.add(stPinion);
+  const banhDe = (z, mat, lo, parent) => { const g = rangZ(z, mDe, 0.007, mat, lo); mesh(g.geometry, mat, 'start', {parent}).userData.rang = g.userData.rang; };
+  banhDe(10, steel, 0.004, stPinion);
+  const stRing = new THREE.Group(); stRing.position.set(0, YC, -0.070); startGrp.add(stRing);
+  banhDe(24, steel, 0.0135, stRing);
+  const stIdler = new THREE.Group(); stIdler.position.set(IX, YC + IY, -0.070); startGrp.add(stIdler);
+  banhDe(16, MAT.anod('#ca8a04'), 0.004, stIdler);
 
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new V3(), Sc = new V3(1, 1, 1);
-  function updateAux(s, li, le) {
+  let psiCu = null, gocDe = 0;
+  function updateAux(s, li, le, dangDe) {
     const k = ((s.psi % 720) + 720) % 720, th = s.psi % 360, rad = (th * Math.PI) / 180;
     const px = R * Math.sin(rad), py = YC + R * Math.cos(rad), pinY = YC + pinDist(th);
     dipper.position.set(px, py, 0); dipper.rotation.z = Math.atan2(px, pinY - py);
@@ -96,13 +92,13 @@ export function buildAuxEngineSystems({root, mesh, YC, DECK, CAMY, VX}) {
     }
     Sc.setScalar(1); oilSplash.instanceMatrix.needsUpdate = true;
 
-    const aCrk = (s.psi * Math.PI) / 180;
-    stIdler.rotation.z = aCrk * (0.032 / 0.0195);
-    stPinion.rotation.z = -stIdler.rotation.z * (0.0195 / 0.011);
+    // Chỉ lúc đề máy (đang xem hệ thống khởi động) mô-tơ mới kéo trục khuỷu. Máy nổ rồi thì khớp một chiều nhả, cả bộ bánh răng đề đứng yên
+    const d = psiCu === null ? 0 : s.psi - psiCu; psiCu = s.psi; if (dangDe && Math.abs(d) < 300) gocDe += (d * Math.PI) / 180;
+    stRing.rotation.z = -gocDe; stIdler.rotation.z = theoTru(-gocDe, 24, 16, huongZ(0, 0, IX, IY)); stPinion.rotation.z = theoTru(stIdler.rotation.z, 16, 10, huongZ(IX, IY, PX, PY));
   }
 
   return {
     plug, spark, mCoil, mLead, mIn, mCarb, mFloat, mAir, mEx, dIn, dEx,
-    mOil, dipper, oilSplash, startGrp, stPinion, stIdler, updateAux,
+    mOil, dipper, oilSplash, startGrp, stPinion, stIdler, stRing, mDe, updateAux,
   };
 }

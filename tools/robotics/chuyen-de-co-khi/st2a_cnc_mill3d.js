@@ -116,11 +116,12 @@ export function buildCncMill2A() {
   // Đầu trục chính Z + Dao phay ngón Ø12 + Vòi tưới nguội M08 + Chùm phoi kim loại khi cắt
   const headZ = new THREE.Group(); headZ.position.set(-0.04, 0.1704, 0); gMill.add(headZ);
   const spHousing = new THREE.Mesh(rbox(0.074, 0.094, 0.092, 0.005), MAT.anod('#1e3a8a')); spHousing.position.set(0, 0.068, -0.012);
-  const spindleRot = new THREE.Group();
-  const holder = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.026, 18), MAT.dark()); holder.geometry.rotateX(Math.PI); holder.position.y = 0.017;
-  const cutter = new THREE.Mesh(new THREE.CylinderGeometry(0.0084, 0.0084, 0.032, 16), MAT.gold()); cutter.position.y = -0.012;
+  // Một bộ dao: bầu kẹp côn và dao phay ngón. Dao cũ màu thép, dao T01 màu vàng
+  const lamDao = (mau) => { const g = new THREE.Group(), h = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.026, 18), MAT.dark()), d = new THREE.Mesh(new THREE.CylinderGeometry(0.0084, 0.0084, 0.032, 16), mau); h.geometry.rotateX(Math.PI); h.position.y = 0.017; d.position.y = -0.012; const con = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0125, 0.022, 18), MAT.steel()); con.position.y = 0.041; g.add(h, d, con); // chuôi côn cắm lên trục chính
+    g.userData.dao = d; return g; };
+  const spindleRot = new THREE.Group(), daoTC = lamDao(MAT.gold().clone()), cutter = daoTC.userData.dao;
   const cutterTip = new THREE.Object3D(); cutterTip.position.set(0, -0.028, 0);
-  spindleRot.add(holder, cutter, cutterTip);
+  spindleRot.add(daoTC, cutterTip);
   const chipSwarm = new THREE.Group();
   for (let i = 0; i < 6; i++) {
     const ch = new THREE.Mesh(rbox(0.004, 0.0018, 0.0025, 0.0004), MAT.gold());
@@ -134,21 +135,26 @@ export function buildCncMill2A() {
   headZ.add(spHousing, spindleRot, chipSwarm, coolNoz, coolJet); tagCut(headZ, 'truc_chinh_dao', 'prog', true);
 
   // Ổ tích 8 dao + TAY GẮP ĐÔI THAY DAO TỰ ĐỘNG CHỮ S (ATC — KNTT Hình 6.6b & Hình 6.7!)
-  const atcUnit = new THREE.Group(); atcUnit.position.set(-0.21, 0.285, -0.03); gMill.add(atcUnit);
-  const atcMag = new THREE.Group(); atcUnit.add(atcMag);
+  // Dao chờ đã lật thẳng đứng ở x = −0,21; trục chính ở x = −0,04; trục quay của tay đôi thẳng đứng, ở đúng giữa hai dao
+  const X_CHO = -0.21, X_TC = -0.04, Y_THAY = 0.1704 + 34 * K, DON = (X_TC - X_CHO) / 2, HA = 0.032;
+  const atcUnit = new THREE.Group(); gMill.add(atcUnit);
+  const atcMag = new THREE.Group(); atcMag.position.set(X_CHO - 0.022, Y_THAY + 0.031 + 0.038, 0); atcUnit.add(atcMag);
   const atcDisc = makeGear(0.054, 0.013, 8, MAT.anod('#ea580c'), 0.013); atcDisc.geometry.rotateY(Math.PI / 2);
-  atcMag.add(atcDisc);
+  atcMag.add(atcDisc); const daoO = [];
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2, tl = new THREE.Mesh(new THREE.CylinderGeometry(i % 2 ? 0.0038 : 0.006, 0.007, 0.032, 12), i % 2 ? MAT.steel() : MAT.gold());
     tl.geometry.rotateZ(Math.PI / 2); tl.position.set(0.020, Math.cos(a) * 0.038, Math.sin(a) * 0.038);
-    atcMag.add(tl);
+    atcMag.add(tl); daoO.push(tl);
   }
-  const atcArm = new THREE.Group(); atcArm.position.set(0.068, -0.042, 0.025); atcUnit.add(atcArm);
-  const armHub = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.020, 14), MAT.dark()); armHub.geometry.rotateX(Math.PI / 2);
-  const armBar = new THREE.Mesh(rbox(0.082, 0.012, 0.010, 0.003), MAT.anod('#f97316'));
-  const clawL = new THREE.Mesh(rbox(0.014, 0.018, 0.014, 0.002), MAT.dark()); clawL.position.x = -0.040;
-  const clawR = clawL.clone(); clawR.position.x = 0.040;
-  atcArm.add(armHub, armBar, clawL, clawR);
+  const daoCho = lamDao(MAT.steel().clone()); daoCho.position.set(X_CHO, Y_THAY, 0); const oLat = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.026, 18), MAT.dark()); oLat.position.y = 0.043; daoCho.add(oLat); atcUnit.add(daoCho);
+  const atcArm = new THREE.Group(); atcArm.position.set((X_CHO + X_TC) / 2, Y_THAY + 0.010, 0); atcUnit.add(atcArm);
+  const armHub = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.014, 16), MAT.dark()), trucTay = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.150, 14), MAT.steel()); trucTay.position.y = 0.078;
+  const armBar = new THREE.Mesh(rbox(2 * DON - 0.040, 0.008, 0.012, 0.003), MAT.anod('#f97316')); atcArm.add(armHub, trucTay, armBar);
+  const hopTay = new THREE.Mesh(rbox(0.034, 0.030, 0.034, 0.003), MAT.anod('#475569')); hopTay.position.set(atcArm.position.x, Y_THAY + 0.135, 0); const doTay = new THREE.Mesh(rbox(0.024, 0.024, 0.150, 0.003), MAT.anod('#334155')); doTay.position.set(atcArm.position.x, Y_THAY + 0.135, -0.090); atcUnit.add(hopTay, doTay);
+  const daoTay = [-1, 1].map((s) => {
+    const mo = new THREE.Mesh(new THREE.TorusGeometry(0.0175, 0.0035, 8, 20, Math.PI * 1.1), MAT.dark()); mo.geometry.rotateZ(s < 0 ? -Math.PI * 0.55 : Math.PI * 0.45); mo.geometry.rotateX(Math.PI / 2); mo.position.x = s * DON; // mỏ kẹp hở nửa vòng nên vào ra được cổ bầu dao
+    const d = lamDao(MAT.gold().clone()); d.position.set(s * DON, -0.010, 0); atcArm.add(mo, d); return d;
+  });
   tagCut(atcUnit, 'atc_u_dao', null, true);
 
   function update(st, T = 0) {
@@ -156,13 +162,16 @@ export function buildCncMill2A() {
     tableX.position.x = -st.xMm * K;
     // Mặt trên phôi ở world Y = 0.1424 m, cutterTip ở local -0.028 => khi zMm = 0, headZ.y = 0.1704 m -> vTip.y === 0.1424 m (0.00 mm!)
     headZ.position.y = 0.1704 + st.zMm * K;
-    spindleRot.rotation.y = -T * 20; // M03: quay thuận chiều kim đồng hồ khi nhìn từ trục chính xuống phôi
-    cutter.scale.set(st.toolD / 12, 1, st.toolD / 12);
+    spindleRot.rotation.y = st.daThay ? -T * 20 : 0; // trục chính quay thuận kim đồng hồ khi nhìn từ trục chính xuống phôi; đứng yên trong lúc thay dao
+    cutter.scale.set(st.toolD / 12, 1, st.toolD / 12); daoTC.visible = !st.atcCam; cutter.material.color.set(st.daThay ? '#d4a017' : '#94a3b8');
     screwY.rotation.z = st.yMm * 0.28;
     screwX.rotation.x = st.xMm * 0.28;
     screwZ.rotation.y = st.zMm * 0.30;
-    atcMag.rotation.x = (st.blk.tool - 1) * (Math.PI / 4);
-    atcArm.rotation.z = st.atcSwing * Math.PI;
+    atcMag.rotation.x = st.oDao * (Math.PI / 4);
+    const dangXoay = st.oDao > 0.01 && st.oDao < 0.99, day = (4 - Math.round(st.oDao) + 8) % 8; daoO.forEach((t, i) => { t.visible = dangXoay || i !== day; });
+    daoCho.visible = !st.atcCam && !dangXoay; daoCho.userData.dao.material.color.set(st.daThay ? '#94a3b8' : '#d4a017');
+    atcArm.rotation.y = Math.PI / 2 - st.atcSwing * Math.PI; atcArm.position.y = Y_THAY + 0.010 - st.atcHa * HA;
+    daoTay.forEach((d, i) => { d.visible = st.atcCam; d.userData.dao.material.color.set(i === 0 ? '#d4a017' : '#94a3b8'); });
     coolJet.visible = st.coolantOn;
     chipSwarm.visible = st.cutting;
     chipSwarm.rotation.y = -T * 24;
@@ -176,5 +185,5 @@ export function buildCncMill2A() {
       cutBlocks[i].material = done ? slotMatCut : slotMatRaw;
     }
   }
-  return {group: gMill, update, parts: {saddleY, tableX, headZ, cutterTip, billet, cutBlocks, wOrigin, atcArm}};
+  return {group: gMill, update, parts: {saddleY, tableX, headZ, cutterTip, billet, cutBlocks, wOrigin, atcArm, daoTay, daoCho, daoTC, atcMag}};
 }

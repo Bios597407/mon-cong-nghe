@@ -75,7 +75,7 @@ export function getStationCallouts(S) {
         bannerDetail: 'Quạt (1) thổi qua vỏ bọc (4), tấm hướng gió (3) chia đều gió qua cánh tản nhiệt (2) ra cửa (5).',
         bannerTone: '',
         items: [
-          L([-0.21, Y0 + 0.115, 0.02], 'L', '(1) Quạt gió ly tâm', 'Tạo luồng khí mạnh', 'air_baffle', 'ok'),
+          L([-0.21, Y0 + 0.115, 0.02], 'L', '(1) Quạt gió', 'Tạo luồng khí mạnh', 'air_baffle', 'ok'),
           L([-0.06, Y0 + 0.105, 0.03], 'L', '(2) Cánh tản nhiệt', 'Tăng diện tích tỏa nhiệt', 'air_baffle'),
           L([0.04, Y0 + 0.165, 0.02], 'R', '(3–4) Tấm hướng gió & Vỏ', 'Chia gió đều 3 xi lanh', 'air_baffle', 'on'),
           L([0.24, Y0 + 0.10, 0.02], 'R', '(5) Cửa thoát gió nóng', 'Xả khí nóng ra ngoài', 'air_baffle'),
@@ -88,10 +88,10 @@ export function getStationCallouts(S) {
       bannerTone: cl.boiling || S.stuckThermostat ? 'bad' : cl.radShare > 0.5 ? 'on' : '',
       items: [
         L([-0.26, Y0 + 0.14, 0.04], 'L', '(5–6) Két & Giàn tản nhiệt', cl.radShare > 0.1 ? 'Hạ nhiệt đỏ → xanh' : 'Đóng (<80°C)', 'radiator_fan', cl.radShare > 0.5 ? 'ok' : ''),
-        L([-0.19, Y0 + 0.135, 0.02], 'L', '(7–9) Quạt hút & Bộ đai', `${cl.fanRpm} v/p`, 'radiator_fan'),
-        L([-0.04, Y0 + 0.068, 0.02], 'L', '(10–11) Bơm ly tâm & Ống (11)', 'Bơm nước mát vào máy', 'radiator_fan'),
+        L([-0.19, Y0 + 0.135, 0.02], 'L', '(7) Quạt gió hút qua két', `${cl.fanRpm} v/p`, 'radiator_fan'),
+        L([-0.04, Y0 + 0.130, 0.02], 'L', '(10–11) Bơm ly tâm & Ống (11)', 'Bơm nước mát vào máy', 'radiator_fan'),
         L([-0.04, Y0 + 0.214, 0.02], 'R', '(4) Van hằng nhiệt KÉP', S.stuckThermostat ? 'KẸT ĐÓNG KÉT!' : `Mở két ${Math.round(cl.radShare * 100)}%`, 'thermostat', S.stuckThermostat ? 'bad' : 'on'),
-        L([-0.04, Y0 + 0.135, 0.01], 'R', '(8) Ống tắt về bơm', `Lưu lượng ${Math.round(cl.bypassShare * 100)}%`, 'thermostat'),
+        L([-0.046, Y0 + 0.170, 0.01], 'R', '(8) Ống tắt về bơm', `Lưu lượng ${Math.round(cl.bypassShare * 100)}%`, 'thermostat'),
         L([0.19, Y0 + 0.125, 0.04], 'R', '(1–3) Áo nước Thân & Nắp', `${cl.effectiveTemp}°C ${cl.boiling ? '· SÔI!' : ''}`, 'thermostat', cl.boiling ? 'bad' : ''),
       ],
     };

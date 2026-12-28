@@ -3,27 +3,12 @@ import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, merge} from '../kit/shapes.js';
 import {tagCut, markKeepXray} from '../kit/cad_cut.js';
+import {rangCon, theoRang} from '../kit/banh_rang.js';
 import {computeDiffState} from './kinematics_sim.js';
-import {Y0, cylX, cylZ, makeBevelGear, makeWheelAssy, makePipe} from './cad_drv.js';
+import {Y0, cylX, cylZ, makeWheelAssy, makePipe} from './cad_drv.js';
 
-function makeCrownRingPosX(rOut, rIn, xBack, xOut, xIn, teeth, mat) {
-  const V2 = THREE.Vector2, dx = xOut - xIn, dr = rOut - rIn, L = Math.hypot(dx, dr), nx = dr / L, nr = -dx / L;
-  const body = new THREE.LatheGeometry([new V2(0.017, xBack), new V2(rOut, xBack), new V2(rOut, xOut), new V2(rIn, xIn), new V2(rIn * 0.96, xBack + 0.008), new V2(0.017, xBack + 0.008), new V2(0.017, xBack)], 44).toNonIndexed();
-  body.deleteAttribute('uv'); body.rotateZ(-Math.PI / 2);
-  const kTap = rIn / rOut, hO = 0.0072, hI = hO * kTap, sk = 0.0014;
-  const wOB = ((Math.PI * 2 * rOut) / teeth) * 0.31, wOT = wOB * 0.44, wIB = wOB * kTap, wIT = wOT * kTap;
-  const P = [
-    [xOut - nx * sk, -wOB, rOut - nr * sk], [xOut - nx * sk, wOB, rOut - nr * sk], [xOut + nx * hO, wOT, rOut + nr * hO], [xOut + nx * hO, -wOT, rOut + nr * hO],
-    [xIn - nx * sk, -wIB, rIn - nr * sk], [xIn - nx * sk, wIB, rIn - nr * sk], [xIn + nx * hI, wIT, rIn + nr * hI], [xIn + nx * hI, -wIT, rIn + nr * hI],
-  ];
-  const idx = [0, 3, 2, 0, 2, 1, 4, 5, 6, 4, 6, 7, 3, 6, 2, 3, 7, 6, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5, 0, 1, 5, 0, 5, 4];
-  const pos = new Float32Array(idx.length * 3);
-  idx.forEach((vi, k) => { pos[k * 3] = P[vi][0]; pos[k * 3 + 1] = P[vi][1]; pos[k * 3 + 2] = P[vi][2]; });
-  const oneT = new THREE.BufferGeometry(); oneT.setAttribute('position', new THREE.BufferAttribute(pos, 3)); oneT.computeVertexNormals();
-  const parts = [body];
-  for (let i = 0; i < teeth; i++) { const tg = oneT.clone(); tg.rotateX((i / teeth) * Math.PI * 2); parts.push(tg); }
-  const m = new THREE.Mesh(merge(parts), mat); m.castShadow = true; m.receiveShadow = true; m.userData.keepXray = true; return m;
-}
+// Răng côn răng thẳng, hai bánh chung một đỉnh nón: truyền lực chính 10–41 (i₀ = 4,1 đúng bằng số trong bài tính), bán trục 14, hành tinh 10.
+export const VS = {zChu: 10, zVanh: 41, mVanh: 0.004, bVanh: 0.030, zBan: 14, zHt: 10, mHt: 0.060 / 14, bHt: 0.014};
 
 function makeUJointForkZ(sz, phaseZ, flipZ, mat) {
   const b1 = new THREE.CylinderGeometry(sz * 0.50, sz * 0.54, sz * 0.36, 18); b1.rotateX(Math.PI / 2); b1.translate(0, 0, -sz * 0.62);
@@ -81,11 +66,11 @@ export function buildDiffStation() {
     g.add(post, brg);
   }
 
-  // 1. Cụm BR Chủ động (12 răng) + Khớp chữ thập + Trục các-đăng hướng Trái-Dưới
+  // 1. Cụm BR Chủ động (10 răng) + Khớp chữ thập + Trục các-đăng hướng Trái-Dưới
   const matPinDark = MAT.anod('#15803d'), matPinMid = MAT.anod('#16a34a'), matPinLight = MAT.anod('#4ade80');
-  const pinionMount = new THREE.Group(); pinionMount.position.set(xPin, yc - 0.006, 0);
+  const pinionMount = new THREE.Group(); pinionMount.position.set(xPin, yc, 0);
   const pinionGrp = new THREE.Group(); pinionMount.add(pinionGrp);
-  const pinion1 = makeBevelGear(0.025, 0.015, 0.032, 12, matPinMid, '-z', 0.006, true); pinion1.position.z = 0.064; pinion1.rotation.z = Math.PI / 12;
+  const pinion1 = rangCon({z: VS.zChu, zDoi: VS.zVanh, m: VS.mVanh, b: VS.bVanh, truc: [0, 0, 1], goc: [0, 1, 0], lo: 0.004, mat: matPinMid});
   const pinNeck = cylZ(0.0110, 0.0110, 0.038, 18, matPinLight); pinNeck.position.z = 0.096;
   const uForkIn = makeUJointForkZ(0.023, 0, true, matPinDark); uForkIn.position.z = 0.125;
   const crossY = new THREE.Mesh(new THREE.CylinderGeometry(0.0046, 0.0046, 0.028, 14), matPinLight); crossY.position.z = 0.127;
@@ -103,7 +88,7 @@ export function buildDiffStation() {
   propAngleGrp.add(arrProp); pinionMount.add(propAngleGrp);
   tagCut(pinionGrp, 'final_pinion_1', null, true); tagCut(propSpinGrp, 'final_pinion_1', null, true);
 
-  // 2. Vỏ vi sai đỏ QUAY THẬT đồng khối với Vành chậu 36 răng (+X), cắt mở mặt trước cố định bằng clipFront để luôn lộ rõ 4 bánh răng bên trong!
+  // 2. Vỏ vi sai đỏ QUAY THẬT đồng khối với Vành chậu 41 răng (+X), cắt mở mặt trước cố định bằng clipFront để luôn lộ rõ 4 bánh răng bên trong!
   const cageProf = [[-0.044, 0.036], [-0.044, 0.056], [-0.034, 0.056], [-0.034, 0.048], [0.056, 0.048], [0.098, 0.020], [0.112, 0.020], [0.112, 0.013], [0.092, 0.013], [0.054, 0.039], [-0.034, 0.039], [-0.034, 0.036]];
   const matCageCut = new THREE.MeshStandardMaterial({color: '#ea580c', roughness: 0.30, metalness: 0.08, side: THREE.DoubleSide});
   const matCageSpin = new THREE.MeshStandardMaterial({color: '#991b1b', roughness: 0.42, metalness: 0.25, side: THREE.DoubleSide, clippingPlanes: clipFront});
@@ -121,11 +106,11 @@ export function buildDiffStation() {
     const rib = new THREE.Mesh(rbox(0.068, 0.0055, 0.0055, 0.0015), matRibSpin);
     rib.position.set(0.012, Math.cos(a) * 0.0485, Math.sin(a) * 0.0485); carrierGrp.add(rib);
   }
-  const crown2 = makeCrownRingPosX(0.082, 0.050, -0.052, -0.042, -0.032, 36, new THREE.MeshStandardMaterial({color: '#f59e0b', roughness: 0.32, metalness: 0.22}));
+  const crown2 = rangCon({z: VS.zVanh, zDoi: VS.zChu, m: VS.mVanh, b: VS.bVanh, truc: [-1, 0, 0], goc: [0, 1, 0], lo: 0.036, lung: 0.010, mat: new THREE.MeshStandardMaterial({color: '#f59e0b', roughness: 0.32, metalness: 0.22})}); crown2.position.x = xPin;
   const matDot = new THREE.MeshBasicMaterial({color: '#ffffff'});
   const makePlanet = (sy) => {
     const pGrp = new THREE.Group(); pGrp.position.set(xDiff, sy * 0.025, 0);
-    const gear = makeBevelGear(0.021, 0.012, 0.013, 10, matPinMid, sy > 0 ? '-y' : '+y', 0.005, true);
+    const gear = rangCon({z: VS.zHt, zDoi: VS.zBan, m: VS.mHt, b: VS.bHt, truc: [0, sy, 0], goc: [0, 0, 1], lo: 0.005, lung: 0.003, mat: matPinMid}); gear.position.y = -sy * 0.025; // đỉnh nón trùng tâm vi sai
     // Chốt trục lắp khít đúng thành trong–ngoài vỏ đỏ (r = 0.039..0.047), không bao giờ thò xuyên ra ngoài vỏ đỏ!
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.0068, 0.0068, 0.016, 16), matPinLight); pin.position.y = sy * 0.014;
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 12, 10), matDot); dot.position.set(0, sy * 0.002, 0.0205);
@@ -137,14 +122,13 @@ export function buildDiffStation() {
   tagCut(cageSpinMesh, 'crown_wheel_2'); tagCut(crown2, 'crown_wheel_2', null, true);
   tagCut(pTopGrp, 'planet_spider_3', null, true); tagCut(pBotGrp, 'planet_spider_3', null, true);
 
-  // 3. Hai BR bán trục (20 răng — lưng trụ tròn phẳng dày + lòng chén sâu) + Vạch màu sáng trên bán trục + 2 Bánh xe Ø228 mm chạm đất!
+  // 3. Hai BR bán trục (14 răng) + Vạch màu sáng trên bán trục + 2 Bánh xe Ø228 mm chạm đất!
   const matLargeG = new THREE.MeshStandardMaterial({color: '#60a5fa', roughness: 0.32, metalness: 0.22}), matShaft = MAT.anod('#93c5fd');
   const matMark = new THREE.MeshBasicMaterial({color: '#fef08a'});
   const makeHalfShaftWithWheel = (sideSign, wx) => {
     const hGrp = new THREE.Group(); hGrp.position.set(0, yc, 0);
     const gx = xDiff + sideSign * 0.024;
-    const largeG = makeBevelGear(0.030, 0.017, 0.017, 20, matLargeG, sideSign < 0 ? '+x' : '-x', 0.0095, true);
-    largeG.position.x = gx; largeG.rotation.x = Math.PI / 20;
+    const largeG = rangCon({z: VS.zBan, zDoi: VS.zHt, m: VS.mHt, b: VS.bHt, truc: [sideSign, 0, 0], goc: [0, 1, 0], lo: 0.0095, lung: 0.006, mat: matLargeG}); largeG.position.x = xDiff;
     const innerX = gx + sideSign * 0.009, shLen = Math.abs(wx - innerX);
     const shaft = cylX(0.0118, 0.0118, shLen, 22, matShaft); shaft.position.x = (wx + innerX) * 0.5;
     const keyStripe = new THREE.Mesh(rbox(shLen * 0.72, 0.0036, 0.0036, 0.001), matMark);
@@ -171,14 +155,16 @@ export function buildDiffStation() {
   carrierGrp.add(arrSmallT, arrSmallB);
   g.add(cageCapsStatic, darkCore, pinionMount, carrierGrp, leftGrp, rightGrp, lockCollar, arrCrown, arrHalfL, arrHalfR);
 
-  let aPin = 0, aCase = 0, aL = 0, aR = 0, aPlan = 0;
+  let aCase = 0, aL = 0, aR = 0; const goc = {chu: 0, tren: 0, duoi: 0}, H = Math.PI / 2;
+  g.userData = {goc, get aCase() { return aCase; }, get aL() { return aL; }, get aR() { return aR; }, pinionGrp, carrierGrp, crown2, pinion1, pTopGrp, pBotGrp, leftGrp, rightGrp, xPin, xDiff, yc};
   function update(S, T, dt = 0.016) {
     const df = computeDiffState(S), sp = S.speed || 0.5, kdt = S.auto ? dt : 0;
     const wCase = (df.caseRpm / 150) * sp, wL = (df.leftRpm / 150) * sp, wR = (df.rightRpm / 150) * sp;
-    aCase += wCase * kdt; aPin += wCase * (36 / 12) * kdt;
-    aL += wL * kdt; aR += wR * kdt; aPlan += ((wL - wR) * (20 / 10) * 0.5) * kdt;
-    pinionGrp.rotation.z = aPin; propSpinGrp.rotation.z = aPin; carrierGrp.rotation.x = aCase;
-    pTopGrp.rotation.y = -aPlan; pBotGrp.rotation.y = aPlan;
+    aCase += wCase * kdt; aL += wL * kdt; aR += wR * kdt;
+    // Góc các bánh tính ngược từ chỗ ăn khớp, nên tỉ số truyền và chiều quay luôn đúng theo số răng.
+    goc.chu = theoRang(aCase, VS.zVanh, 1, H, VS.zChu, 1, H);
+    const d = aL - aCase; goc.tren = theoRang(d, VS.zBan, 1, 0, VS.zHt, -1, H); goc.duoi = theoRang(d, VS.zBan, -1, Math.PI, VS.zHt, -1, H);
+    pinionGrp.rotation.z = goc.chu; propSpinGrp.rotation.z = goc.chu; carrierGrp.rotation.x = aCase; pTopGrp.rotation.y = goc.tren; pBotGrp.rotation.y = goc.duoi;
     leftGrp.rotation.x = aL; rightGrp.rotation.x = aR;
     const spinning = Math.abs(df.planetSpinRpm) > 1;
     arrSmallT.visible = spinning; arrSmallB.visible = spinning;

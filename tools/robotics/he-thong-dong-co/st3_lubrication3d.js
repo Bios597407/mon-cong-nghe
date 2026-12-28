@@ -1,9 +1,10 @@
 // Trạm 3 (3D Cutaway CAD Công nghiệp): Bài 20 (Hình 20.2 KNTT) — Bôi trơn cưỡng bức 14 chi tiết chuẩn lõi giấy lọc xếp nếp & cơ cấu trục khuỷu.
 import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
-import {rbox} from '../kit/shapes.js';
+import {rbox, slab} from '../kit/shapes.js';
+import {rangZ, theoTru} from '../kit/banh_rang.js';
 import {computeLubeMetrics} from './thermo_sim.js';
-import {Y0, tagPart, latY, makeCutHousing, makeFlange, makeGear, makePiston, makeConRod, makeCrankThrow, poseSliderCrank, makeCheckValve, makePipe, makeFlowStream} from './cad_parts.js';
+import {Y0, tagPart, latY, makeCutHousing, makeFlange, makePiston, makeConRod, makeCrankThrow, poseSliderCrank, makeCheckValve, makePipe, makeFlowStream} from './cad_parts.js';
 
 export function buildLubeStation() {
   const g = new THREE.Group();
@@ -35,18 +36,21 @@ export function buildLubeStation() {
   }
   engSub.add(cylSleeve, crankThrow, rod12, pistonGrp);
   const cam13 = new THREE.Group(); cam13.position.set(0.242, Y0 + 0.208, 0.004);
-  const camBar = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.12, 14), MAT.steel()); camBar.rotation.z = Math.PI / 2; cam13.add(camBar);
-  for (const cx of [-0.042, -0.014, 0.014, 0.042]) {
-    const lb = new THREE.Mesh(rbox(0.012, 0.022, 0.016, 0.005), MAT.plastic('#dc2626')); lb.position.set(cx, 0.004, 0); cam13.add(lb);
+  const camBar = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.108, 14), MAT.steel()); camBar.rotation.x = Math.PI / 2; cam13.add(camBar); // trục cam song song trục khuỷu
+  for (const [i, cz] of [-0.040, -0.014, 0.014, 0.040].entries()) {
+    const o = new THREE.Group(), lb = new THREE.Mesh(rbox(0.016, 0.022, 0.012, 0.005), MAT.plastic('#dc2626')); lb.position.set(0, 0.004, cz); o.rotation.z = (i * Math.PI) / 2; o.add(lb); cam13.add(o);
   }
   cam13.traverse((x) => { if (x.isMesh) x.userData.keepXray = true; });
   g.add(engSub, cam13);
 
   // 2. Bơm dầu bánh răng ăn khớp ngoài (3) + Van an toàn bơm (4) có đường xả hồi về TRƯỚC bơm đúng Hình 20.2!
   const pPod = new THREE.Mesh(rbox(0.092, 0.036, 0.06, 0.004), MAT.anod('#334155')); pPod.position.set(-0.055, Y0 + 0.030, 0); g.add(pPod);
-  const pBoxCut = makeCutHousing(0.090, 0.058, 0.046, 0.005, MAT.anod('#475569'), true); pBoxCut.position.set(-0.055, Y0 + 0.082, 0);
-  const gp1 = makeGear(0.017, 0.018, 10, MAT.gold(), 0.005); gp1.position.set(-0.072, Y0 + 0.082, 0.004);
-  const gp2 = makeGear(0.017, 0.018, 10, MAT.steel(), 0.005); gp2.position.set(-0.038, Y0 + 0.082, 0.004);
+  const pBoxCut = makeCutHousing(0.090, 0.070, 0.046, 0.005, MAT.anod('#475569'), true); pBoxCut.position.set(-0.055, Y0 + 0.082, 0);
+  // Hai bánh xếp chồng: cửa hút bên phải, cửa đẩy bên trái. Dầu đi vòng theo rãnh răng sát vỏ, không đi qua chỗ ăn khớp
+  const mP = 0.0026, gp1 = rangZ(10, mP, 0.018, MAT.gold(), 0.005); gp1.position.set(-0.055, Y0 + 0.095, 0.004);
+  const gp2 = rangZ(10, mP, 0.018, MAT.steel(), 0.005); gp2.position.set(-0.055, Y0 + 0.069, 0.004);
+  const voP = new THREE.Shape(), rV = 0.0155, gV = Math.asin(0.0075 / rV); voP.moveTo(-0.034, 0.0055); voP.lineTo(-rV * Math.cos(gV), 0.0055); voP.absarc(0, 0.013, rV, Math.PI + gV, -gV, true); voP.lineTo(0.034, 0.0055); voP.lineTo(0.034, 0.0305); voP.lineTo(-0.034, 0.0305); voP.closePath();
+  for (const k of [0, Math.PI]) { const v = new THREE.Mesh(slab(voP, 0.018, 0.0004, 24), MAT.anod('#94a3b8')); v.position.set(-0.055, Y0 + 0.082, 0.004); v.rotation.z = k; v.userData.keepXray = true; tagPart(v, 'oil_pump'); g.add(v); }
   const valve4 = makeCheckValve({r: 0.011, len: 0.038, ballCol: '#ef4444', sprCol: '#f59e0b'});
   valve4.group.position.set(-0.055, Y0 + 0.132, 0.014); valve4.group.rotation.z = -Math.PI / 2;
   tagPart(pBoxCut, 'oil_pump'); tagPart(gp1, 'oil_pump'); tagPart(gp2, 'oil_pump'); tagPart(valve4.group, 'oil_pump');
@@ -97,12 +101,12 @@ export function buildLubeStation() {
   // 5. Hệ thống đường ống chuẩn thủy lực Hình 20.2 (có đủ nhánh hồi van 4 về trước bơm & nhánh nối tắt van 5)
   const pSuck = makePipe([[0.065, Y0 + 0.030, 0], [0.005, Y0 + 0.036, 0], [-0.022, Y0 + 0.082, 0]], 0.006, MAT.gold());
   const pPumpToFlt = makePipe([[-0.088, Y0 + 0.082, 0], [-0.142, Y0 + 0.082, 0]], 0.006, MAT.gold(), 12);
-  const pRelief4 = makePipe([[-0.082, Y0 + 0.095, 0.014], [-0.082, Y0 + 0.132, 0.014], [-0.015, Y0 + 0.132, 0.014], [0.002, Y0 + 0.042, 0.008]], 0.0048, MAT.anod('#dc2626'));
+  const pRelief4 = makePipe([[-0.084, Y0 + 0.084, 0.014], [-0.084, Y0 + 0.132, 0.014], [-0.015, Y0 + 0.132, 0.014], [0.002, Y0 + 0.042, 0.008]], 0.0048, MAT.anod('#dc2626'));
   const pBypass5 = makePipe([[-0.125, Y0 + 0.086, 0.020], [-0.135, Y0 + 0.168, 0.020], [-0.215, Y0 + 0.168, 0.020]], 0.0048, MAT.anod('#dc2626'));
   const pDirect7 = makePipe([[-0.175, Y0 + 0.146, 0], [-0.225, Y0 + 0.156, 0.006], [-0.225, Y0 + 0.232, 0]], 0.0058, MAT.gold(), 16);
   const pCooler8 = makePipe([[-0.225, Y0 + 0.156, 0], [-0.285, Y0 + 0.065, 0], [-0.318, Y0 + 0.065, 0], [-0.318, Y0 + 0.195, 0], [-0.225, Y0 + 0.232, 0]], 0.0058, MAT.anod('#0284c7'));
   const pMain10 = makePipe([[-0.225, Y0 + 0.232, 0], [0.28, Y0 + 0.232, 0]], 0.0072, MAT.gold(), 16);
-  const pBr11 = makePipe([[0.125, Y0 + 0.232, 0], [0.125, yc + 0.012, 0]], 0.0046, MAT.gold(), 10);
+  const pBr11 = makePipe([[0.125, Y0 + 0.232, -0.002], [0.125, Y0 + 0.214, -0.036], [0.125, yc + 0.030, -0.036], [0.125, yc, -0.014]], 0.0046, MAT.gold(), 24); // rãnh dầu đi trong thành máy, phía sau xi lanh, tới cổ trục khuỷu
   const pBr13 = makePipe([[0.242, Y0 + 0.232, 0], [0.242, Y0 + 0.212, 0]], 0.0046, MAT.gold(), 8);
   const pRet14 = makePipe([[0.28, Y0 + 0.232, 0], [0.28, Y0 + 0.095, 0], [0.25, Y0 + 0.032, 0]], 0.005, MAT.anod('#64748b'));
   for (const p of [pSuck, pPumpToFlt, pRelief4, pBypass5, pDirect7, pCooler8, pMain10, pBr11, pBr13, pRet14]) g.add(p.mesh);
@@ -113,12 +117,12 @@ export function buildLubeStation() {
   const fBr11 = makeFlowStream(pBr11.curve, 6, 0.0036, '#fde047'), fRet14 = makeFlowStream(pRet14.curve, 8, 0.0038, '#f59e0b');
   g.add(fSuck.mesh, fRel4.mesh, fByp5.mesh, fDir7.mesh, fCool8.mesh, fMain10.mesh, fBr11.mesh, fRet14.mesh);
 
-  g.userData = {fltPaperMat, fltCartridge, perfTube, gp1, gp2, valve4, valve5, valve7, gNeedle, pistonGrp, crankThrow};
+  g.userData = {cam13, mP, fltPaperMat, fltCartridge, perfTube, gp1, gp2, valve4, valve5, valve7, gNeedle, pistonGrp, crankThrow};
 
   function update(S, T) {
     const lb = computeLubeMetrics(S), sp = (S.speed || 0.5) * ((S.rpm || 2400) / 2400);
     const ph = (T * 0.72 * sp) % 1, w = T * 6.2 * sp;
-    gp1.rotation.z = w; gp2.rotation.z = -w; cam13.rotation.x = w * 0.5;
+    gp1.rotation.z = w; gp2.rotation.z = theoTru(w, 10, 10, Math.PI); cam13.rotation.z = -w * 0.5;
     poseSliderCrank(w, R, L, yc, 0, crankThrow, rod12, pistonGrp);
     valve4.setOpen(lb.reliefPumpOpen ? 1 : 0);
     valve5.setOpen(lb.bypassFilterOpen ? 1 : 0);

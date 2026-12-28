@@ -1,6 +1,6 @@
 // Tiến trình Sư phạm 6 Chặng, Xuất Phiếu Báo cáo A4 & Tự kiểm thử ?kiemthu=1 Phòng Lab số 9 (Chuyên đề CN11).
 import {STATIONS, PART_INFO, GCODE_MILL, GCODE_LATHE, CD_QUIZ} from './chuyende_db.js';
-import {computeProjectState, computeCncState, computePrint3dState} from './kinematics_cd.js';
+import {HYD_GEOM, computeProjectState, computeCncState, computePrint3dState} from './kinematics_cd.js';
 import {renderCdPanelHtml} from './analysis_panel.js';
 
 export const STEPS = [
@@ -57,7 +57,7 @@ export function openPrintCdSheet(S) {
 export function runSelfCheck() {
   const checks = [
     ['Đủ 3 Chuyên đề (7 máy 3D độc lập), ≥19 Thẻ Giải phẫu, G-code Phay & Tiện X–Z riêng (0% trục Y trong Tiện)', Object.keys(STATIONS).length === 3 && Object.keys(PART_INFO).length >= 19 && GCODE_MILL.length === 8 && GCODE_LATHE.length === 12 && GCODE_LATHE.every((g) => !/\bY[-0-9.]/.test(g.cmd)) && CD_QUIZ.length === 8],
-    ['Pascal A₁·s₁ === A₂·s₂ & Tay quay – con trượt giữ nguyên chiều dài thanh truyền L₈ === 68,000 mm', (() => { const p = computeProjectState({cylRatio: 1.6, handForceN: 20, prog: 0.62}); return Math.abs(p.volMasterMm3 - p.volSlaveMm3) < 1e-6 && Math.abs(Math.hypot(p.crankX - p.sliderX, p.crankZ - 0.048) - 0.068) < 1e-7; })()],
+    ['Pascal A₁·s₁ === A₂·s₂ & Tay quay – con trượt giữ nguyên chiều dài thanh truyền L₈ === 68,000 mm', (() => { const p = computeProjectState({cylRatio: 1.6, handForceN: 20, prog: 0.62}); return Math.abs(p.volMasterMm3 - p.volSlaveMm3) < 1e-6 && Math.abs(Math.hypot(p.crankX - p.sliderX, p.crankZ - HYD_GEOM.sliderZ) - HYD_GEOM.link8Len) < 1e-7; })()],
     ['Nội suy Phay G01/G03 bóc rãnh & Tiện X–Z bóc phôi 40 lát Ø48 → Ø36 → Ø24 mm chuẩn xác', (() => { const m = computeCncState({cncMode: 'mill_3axis', prog: 0.7}); const l = computeCncState({cncMode: 'lathe_revolve', prog: 0.9}); return m.cutFrac > 0.5 && l.yMm === null && l.sliceRadiiMm[35] === 12 && l.sliceRadiiMm[10] === 18; })()],
     ['Cắt lớp In 3D 16 lớp có chu trình phủ lớp SLA/SLS & biến thiên mật độ Infill %', computePrint3dState({printMode: 'sla', prog: 0.251}).recoating && !computePrint3dState({printMode: 'sls', prog: 0.5}).needSupport],
     ['Cả 6/6 chặng có câu hỏi ask & kết xuất đủ 7 chế độ SVG hợp lệ', STEPS.length === 6 && STEPS.every((s) => !!s.ask) && renderCdPanelHtml({station: 'cd2_cnc', cncMode: 'lathe_revolve', tab: 'diagram', prog: 0.5}).includes('X–Z')],

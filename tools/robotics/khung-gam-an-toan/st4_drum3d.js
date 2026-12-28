@@ -102,7 +102,7 @@ export function buildDrumBrakeGroup(yTop, rC) {
 
   grp.add(stand, axleStub, backing, wcShell, wcOil, wcPistL, wcPistR, pinL, pinR, drumLocal, drum360, hbBase, hbPivot, cableCore, cableSheath.mesh);
   markKeepXray(grp);
-  grp.userData = {shoePivotL, shoePivotR, pinL, pinR, hbPivot, parkLever, strutBar, drum360, R_DRUM_IN, R_PAD_REST, PIV_MAX, rC};
+  grp.userData = {wcPistL, wcPistR, wcY, shoePivotL, shoePivotR, pinL, pinR, hbPivot, parkLever, strutBar, drum360, R_DRUM_IN, R_PAD_REST, PIV_MAX, rC};
 
   const _pJ = new THREE.Vector3();
   function update(hb, omega) {
@@ -116,10 +116,11 @@ export function buildDrumBrakeGroup(yTop, rC) {
     shoePivotL.rotation.z = pivRad;
     shoePivotR.rotation.z = -pivRad;
 
-    const pOut = hydRatio * 0.0065;
-    wcPistL.position.set(rC[0] - 0.015 - pOut, wcY, -0.004);
-    wcPistR.position.set(rC[0] + 0.015 + pOut, wcY, -0.004);
-    const oilW = Math.max(0.006, 0.014 + pOut * 2);
+    // Đầu guốc ở độ cao xi lanh cách chốt tựa 112 mm nên pít-tông đi ra đúng quãng đường đầu guốc đi
+    const pOut = 0.112 * Math.sin(hydRatio * PIV_MAX), xP = 0.0186 + pOut;
+    wcPistL.position.set(rC[0] - xP, wcY, -0.004);
+    wcPistR.position.set(rC[0] + xP, wcY, -0.004);
+    const oilW = 2 * (xP - 0.0075);
     wcOil.scale.x = oilW; wcOilMat.opacity = hb.pBBar > 3 ? 0.62 : 0.16;
     retSpring.scale.y = 0.092 + eff * 0.009;
 

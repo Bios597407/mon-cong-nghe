@@ -2,7 +2,8 @@
 // Phép thử KĨ THUẬT cho các bài Công nghệ: không kiểm giao diện mà kiểm sự kiện, phép tính và sự khớp nhau giữa chữ với mô hình.
 // Mỗi phép thử ứng với một lỗi từng có thật (soát ngày 27/12/2026). Chạy: node tools/robotics/test_ky_thuat.mjs
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
-import {computeGearboxState, computeDiffState} from './he-thong-truyen-luc/kinematics_sim.js';
+import {computeGearboxState, computeDiffState, computeClutchState} from './he-thong-truyen-luc/kinematics_sim.js';
+import * as THREE from 'three'; import {KHE, TI2, TI3, buildGearboxStation} from './he-thong-truyen-luc/st3_gearbox3d.js'; import {VITRI} from './he-thong-truyen-luc/ar/hop_so.js'; import {vongChia} from './kit/banh_rang.js'; import {viTriLiHop} from './he-thong-truyen-luc/li_hop_loi.js';
 import * as DRV from './he-thong-truyen-luc/drivetrain_db.js';
 import {MATERIALS, BY_ID} from './vat-lieu-co-khi/materials_db.js';
 import {probeMystery} from './vat-lieu-co-khi/physics.js';
@@ -18,10 +19,10 @@ let n = 0; const thu = (ten, f) => { f(); n++; console.log('  ✓ ' + ten); };
 const doc = (f) => fs.readFileSync(path.join(HERE, f), 'utf8');
 
 thu('Truyền lực: lời giải số 1 ghi đúng tỉ số mà mô hình tính', () => {
-  const i1 = computeGearboxState({gear: '1', rpm: 2000}).ratio ?? computeGearboxState({gear: '1', rpm: 2000}).iHs;
+  const i1 = computeGearboxState({station: 'gearbox', gear: '1', rpm: 2000}).ratio; assert.ok(i1 > 3.7);
   const src = doc('he-thong-truyen-luc/drivetrain_db.js');
   assert.ok(src.includes('i_hs ≈ 3,71') && !src.includes('3,81'));
-  if (i1 !== undefined) assert.ok(Math.abs(Math.abs(i1) - 3.71) < 0.02, `tỉ số số 1 = ${i1}`);
+  assert.ok(Math.abs(Math.abs(i1) - 3.71) < 0.02, `tỉ số số 1 = ${i1}`);
 });
 thu('Vi sai: rẽ trái thì bánh trái chậm, bánh phải nhanh, tổng bằng hai lần vỏ; nhãn 3D đặt đúng phía xe', () => {
   const d = computeDiffState({rpm: 2400, gear: '2', diffMode: 'left'});
@@ -29,6 +30,20 @@ thu('Vi sai: rẽ trái thì bánh trái chậm, bánh phải nhanh, tổng bằ
   const s = doc('he-thong-truyen-luc/st5_diff3d.js'), c = doc('he-thong-truyen-luc/callouts3d.js');
   // các-đăng nằm ở +Z là phía đầu xe, trục Y hướng lên, nên bên phải của xe là -X
   assert.match(s, /xWheelR = -0\.310, xWheelL = 0\.340/); assert.match(c, /L\(\[-0\.310[^\n]*Bánh Phải xe[^\n]*n_Phải/); assert.match(c, /L\(\[0\.340[^\n]*Bánh Trái xe[^\n]*n_Trái/);
+});
+thu('Hộp số: cảnh 3D và bảng khe số cùng một chữ H; cặp răng nào cũng đúng mô-đun, đúng khoảng cách trục; số lùi thêm đúng một lần ăn khớp', () => {
+  assert.deepEqual(KHE, VITRI); const m = 0.14 / 38; for (const [a, b] of [[14, 24], [18, 20], [22, 16], [26, 12]]) assert.ok(Math.abs(vongChia(a, m) + vongChia(b, m) - 0.07) < 1e-12);
+  assert.ok(TI3.R < 0 && ['1', '2', '3', '4'].every((s) => TI3[s] > 0) && TI3[1] > TI3[2] && TI3[2] > TI3[3] && TI3[3] > TI3[4]); for (const s of ['1', '2', '3', '4', 'R']) { assert.ok(Math.abs(computeGearboxState({station: 'gearbox', gbMode: '3shaft', gear: s}).ratio - TI3[s]) < 0.006); assert.ok(Math.abs(computeGearboxState({station: 'gearbox', gbMode: '2shaft', gear: s}).ratio - TI2[s]) < 0.006); }
+});
+thu('Hộp số: càng gạt và thanh trượt không xuyên vào bánh răng nào ở cả sáu tay số', () => {
+  const st = buildGearboxStation(), U = st.group.userData, br = ['g4', 'g3Top', 'g2Top', 'g1Top', 'g10Top', 'g5', 'g6', 'g7', 'g8', 'g9', 'g11Rev'], v = new THREE.Vector3(), M4 = () => new THREE.Matrix4(); br.forEach((k) => assert.ok(U[k], k));
+  const sau = () => { let max = 0; st.group.updateMatrixWorld(true); U.thanh.forEach((t, ti) => t.traverse((o) => { if (!o.isMesh) return; const P = o.geometry.attributes.position; for (const k of br) { if (k === 'g11Rev' && ti === 2) continue; const G = U[k], inv = M4().copy(G.matrixWorld).invert(), b = new THREE.Box3(); G.traverse((m) => { if (m.isMesh) b.union(new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).applyMatrix4(M4().multiplyMatrices(inv, m.matrixWorld))); });
+    const s = b.getSize(new THREE.Vector3()), [ax, a1, a2] = ['x', 'y', 'z'].sort((a, c) => s[a] - s[c]), R = Math.max(s[a1], s[a2]) / 2; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); max = Math.max(max, Math.min(R - Math.hypot(v[a1], v[a2]), v[ax] - b.min[ax], b.max[ax] - v[ax])); } } })); return max * 1000; };
+  for (const gear of ['N', '1', '2', '3', '4', 'R']) { for (let i = 0; i < 90; i++) st.update({station: 'gearbox', gbMode: '3shaft', gear, rpm: 2000, clutchPct: 0}, i / 30, 1 / 30); const d = sau(); assert.ok(d < 0.1, `số ${gear}: càng gạt lún vào bánh răng ${d.toFixed(2)} mm`); }
+  U.thanh[0].position.x += 0.026; assert.ok(sau() > 1, 'phép đo phải bắt được càng gạt bị đẩy lệch 26 mm');
+});
+thu('Li hợp: nhả bàn đạp thì ba mặt áp khít, đạp hết thì hở đều hai bên; đĩa ép lùi thật khoảng 2 mm', () => {
+  const a = viTriLiHop(0), b = viTriLiHop(100); assert.ok(Math.abs(a.khe1) < 1e-9 && Math.abs(a.khe2) < 1e-9 && b.khe1 > 0.005 && Math.abs(b.khe1 - b.khe2) < 1e-9 && a.matVong - a.dauTrong > 0.0015); assert.equal(computeClutchState({clutchPct: 100}).gapMm, 2);
 });
 thu('Động cơ: có khe hở nhiệt xupap, công thức Otto dùng số mũ 0,4', () => {
   const l = doc('dong-co/lecture_data.js'), p = doc('dong-co/engine_panel.js');

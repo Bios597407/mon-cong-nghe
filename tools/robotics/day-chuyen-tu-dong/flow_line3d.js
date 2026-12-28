@@ -16,8 +16,12 @@ function makeCupWheelGeo(rOut = 0.026, rIn = 0.012, h = 0.018) {
   g.rotateX(-Math.PI / 2); return g; // Đáy phẳng tại y = 0, đỉnh tại y = +h
 }
 
-function makePortalUFrame(wX, hY, spanZ, mat) {
+function makePortalUFrame(wX, hY, spanZ, mat, ho = 0) {
   const g = new THREE.Group(), legW = 0.012;
+  if (ho) { // hai cổng trước và sau chừa khoảng hở ở giữa để cần đẩy và phế phẩm đi qua
+    for (const z of [spanZ / 2 - legW / 2, -spanZ / 2 + legW / 2]) for (const s of [-1, 1]) { const w = (wX - ho) / 2, c = new THREE.Mesh(rbox(w, hY, legW, 0.002), mat); c.position.set(s * (ho + w) / 2, 0.090 + hY / 2, z); g.add(c); }
+    const mai = new THREE.Mesh(rbox(wX, 0.014, spanZ, 0.002), mat); mai.position.set(0, 0.090 + hY + 0.005, 0); g.add(mai); return g;
+  }
   const legF = new THREE.Mesh(rbox(wX, hY, legW, 0.002), mat); legF.position.set(0, 0.090 + hY / 2, spanZ / 2 - legW / 2);
   const legB = new THREE.Mesh(rbox(wX, hY, legW, 0.002), mat); legB.position.set(0, 0.090 + hY / 2, -spanZ / 2 + legW / 2);
   const roof = new THREE.Mesh(rbox(wX, 0.014, spanZ, 0.002), mat); roof.position.set(0, 0.090 + hY + 0.005, 0);
@@ -52,21 +56,25 @@ export function buildFlowLineRig() {
   // Bước 2 (x = -0.13): Buồng tôi cảm ứng cao tần KHUNG VÒM CHỮ U RỖNG LÒNG (nhìn rõ 2 vòng đồng cảm ứng!)
   const furnace = new THREE.Group(); furnace.position.set(-0.13, 0, 0);
   const furArch = makePortalUFrame(0.068, 0.072, 0.094, MAT.anod('#1e293b'));
-  const coil1 = new THREE.Mesh(new THREE.TorusGeometry(0.023, 0.0036, 10, 24), heatMat); coil1.rotation.y = Math.PI / 2; coil1.position.set(-0.014, 0.106, 0);
-  const coil2 = new THREE.Mesh(new THREE.TorusGeometry(0.023, 0.0036, 10, 24), heatMat); coil2.rotation.y = Math.PI / 2; coil2.position.set(0.014, 0.106, 0);
+  // Vòng cảm ứng hình vòm úp qua băng chuyền, chân nối nhau dọc băng: chi tiết chạy lọt bên dưới, vòng không cắt mặt băng
+  const vom = () => { const g = new THREE.TorusGeometry(0.0255, 0.0032, 10, 24, Math.PI); g.rotateY(Math.PI / 2); return g; };
+  const coil1 = new THREE.Mesh(vom(), heatMat); coil1.position.set(-0.014, 0.102, 0);
+  const coil2 = new THREE.Mesh(vom(), heatMat); coil2.position.set(0.014, 0.102, 0);
+  for (const z of [-0.0255, 0.0255]) { const th = new THREE.Mesh(rbox(0.032, 0.006, 0.006, 0.002), heatMat); th.position.set(0, 0.101, z); furnace.add(th); }
   furnace.add(furArch, coil1, coil2);
 
   // Bước 4 (x = +0.095): Cổng đo Laser QC VÒM CHỮ U RỖNG LÒNG + Xy-lanh khí nén gạt phế phẩm
   const qcGrp = new THREE.Group(); qcGrp.position.set(0.095, 0, 0);
-  const qcArch = makePortalUFrame(0.034, 0.078, 0.096, MAT.anod('#0f172a'));
+  const qcArch = makePortalUFrame(0.060, 0.078, 0.096, MAT.anod('#0f172a'), 0.044);
   const qcLaser = new THREE.Mesh(rbox(0.002, 0.072, 0.068, 0.0005), laserMat); qcLaser.position.y = 0.128;
   const qcLamp = new THREE.Mesh(cylY(0.010, 0.016), okLed); qcLamp.position.y = 0.184;
-  const pneuCyl = new THREE.Mesh(cylZ(0.010, 0.046), dark); pneuCyl.position.set(0, 0.106, -0.064);
+  const pneuCyl = new THREE.Mesh(cylZ(0.010, 0.074), dark); pneuCyl.position.set(0, 0.106, -0.078);
   const pneuRod = new THREE.Group(); pneuRod.position.set(0, 0.106, -0.044);
-  const rodShaft = new THREE.Mesh(cylZ(0.0045, 0.042), steel);
+  const rodShaft = new THREE.Mesh(cylZ(0.0045, 0.075), steel); rodShaft.position.z = -0.0165;
   const rodPad = new THREE.Mesh(rbox(0.026, 0.016, 0.005, 0.001), MAT.plastic('#eab308')); rodPad.position.z = 0.021;
   pneuRod.add(rodShaft, rodPad);
-  const scrapBin = new THREE.Mesh(rbox(0.084, 0.044, 0.068, 0.003), MAT.plastic('#dc2626')); scrapBin.position.set(0, 0.048, 0.088);
+  const scrapBin = new THREE.Group(), doT = MAT.plastic('#dc2626'); scrapBin.position.set(0, 0.026, 0.088); // thùng hở miệng, rỗng lòng
+  for (const [w, h, d, x, y, z] of [[0.084, 0.004, 0.068, 0, 0.002, 0], [0.084, 0.034, 0.004, 0, 0.017, -0.032], [0.084, 0.034, 0.004, 0, 0.017, 0.032], [0.004, 0.034, 0.068, -0.040, 0.017, 0], [0.004, 0.034, 0.068, 0.040, 0.017, 0]]) { const m = new THREE.Mesh(rbox(w, h, d, 0.001), doT); m.position.set(x, y, z); scrapBin.add(m); }
   qcGrp.add(qcArch, qcLaser, qcLamp, pneuCyl, pneuRod, scrapBin);
 
   // Bước 5 (x = +0.195): Đầu ép Lắp lẫn hoàn toàn đồng tâm tại p = 0.87 + Thùng carton mở miệng rỗng lòng (x = +0.268)
@@ -75,10 +83,10 @@ export function buildFlowLineRig() {
   const assyOver = new THREE.Mesh(rbox(0.024, 0.015, 0.068, 0.002), dark); assyOver.position.set(0, 0.194, -0.024);
   const assyHead = new THREE.Group(); assyHead.position.set(0, 0.168, 0);
   const assyRam = new THREE.Mesh(cylY(0.006, 0.048), steel); assyRam.position.y = 0.016;
-  const mateRing = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0048, 10, 24), MAT.plastic('#16a34a')); mateRing.rotation.x = Math.PI / 2;
+  const mateRing = new THREE.Mesh(new THREE.TorusGeometry(0.0194, 0.0038, 10, 28), MAT.plastic('#16a34a')); mateRing.rotation.x = Math.PI / 2;
   assyHead.add(assyRam, mateRing); assyGrp.add(assyPost, assyOver, assyHead);
 
-  const packBox = new THREE.Group(); packBox.position.set(0.268, 0.092, 0);
+  const packBox = new THREE.Group(); packBox.position.set(0.268, 0.0885, 0);
   const boxMat = MAT.plastic('#d97706');
   const bBot = new THREE.Mesh(rbox(0.062, 0.004, 0.064, 0.001), boxMat); bBot.position.y = 0.002;
   const bBack = new THREE.Mesh(rbox(0.062, 0.042, 0.004, 0.001), boxMat); bBack.position.set(0, 0.022, -0.030);
@@ -89,12 +97,13 @@ export function buildFlowLineRig() {
   const partMat = alu.clone(); partMat.emissive = new THREE.Color('#ea580c'); partMat.emissiveIntensity = 0;
   const partItem = new THREE.Group(); partItem.position.set(-0.24, 0.104, 0);
   const partBody = new THREE.Mesh(cylY(0.0155, 0.024), partMat);
-  const fittedRing = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0048, 10, 24), MAT.plastic('#16a34a'));
+  const fittedRing = new THREE.Mesh(new THREE.TorusGeometry(0.0194, 0.0038, 10, 28), MAT.plastic('#16a34a'));
   fittedRing.rotation.x = Math.PI / 2; fittedRing.position.y = 0.006; fittedRing.visible = false;
   partItem.add(partBody, fittedRing); setDrag(partItem);
 
   gFlow.add(tag(lineBed, 'bang_tai'), beltTop, tag(chute, 'bang_tai'), tag(grinder, 'da_mai'), tag(furnace, 'lo_nhiet'), tag(qcGrp, 'cong_qc'), tag(assyGrp, 'cum_lap_lan'), packBox, tag(partItem, 'cum_lap_lan'));
 
+  gFlow.userData = {partItem, pneuRod, assyHead, fittedRing, scrapBin};
   function update(S, T) {
     const p = S.prog || 0, reject = (S.tolMm || 0.02) > 0.05;
     grWheel.rotation.y = T * 14; // Quay đúng quanh trục thẳng đứng chuẩn Hình 11.4!
@@ -104,21 +113,23 @@ export function buildFlowLineRig() {
     partMat.emissiveIntensity = heatK * 1.15;
     qcLamp.material = reject ? badLed : okLed;
 
+    const em = (a, b) => { const x = Math.max(0, Math.min(1, (p - a) / (b - a))); return x * x * (3 - 2 * x); };
     if (reject && p > 0.67) {
-      const u = Math.min(1, (p - 0.67) / 0.20);
-      pneuRod.position.z = -0.044 + Math.sin(Math.min(1, u * 1.8) * Math.PI) * 0.040;
-      partItem.position.set(0.095, 0.104 - u * 0.048, u * 0.088);
-      partItem.rotation.x = u * 1.1; fittedRing.visible = false;
+      // Tấm gạt chạm rồi mới đẩy phôi; phôi ra quá mép băng thì rơi vào thùng, sau đó cần gạt rút về
+      const day = 0.046 * (em(0.67, 0.76) - em(0.79, 0.87)), matGat = -0.044 + day + 0.0235, r = Math.max(0, Math.min(1, (p - 0.76) / 0.09));
+      pneuRod.position.z = -0.044 + day;
+      const zDay = Math.max(0, (p < 0.76 ? matGat : 0.0255) + 0.0155);
+      partItem.position.set(0.095, 0.104 - r * r * 0.0585, zDay + r * 0.047);
+      partItem.rotation.x = r * (Math.PI / 2); fittedRing.visible = false; fittedRing.scale.setScalar(0.5);
       assyHead.position.y = 0.168; mateRing.visible = true;
     } else {
       pneuRod.position.z = -0.044; partItem.rotation.x = 0;
-      partItem.position.set(-0.24 + p * 0.50, 0.104, 0); // Tại p = 0.87 -> x = +0.195 trùng tâm assyGrp!
-      if (p > 0.81 && p < 0.93) {
-        const w = Math.sin(((p - 0.81) / 0.12) * Math.PI);
-        assyHead.position.y = 0.168 - w * 0.058;
-      } else assyHead.position.y = 0.168;
-      fittedRing.visible = p >= 0.87;
-      mateRing.visible = p < 0.87;
+      // Băng chạy theo nhịp: dừng dưới đầu ép (x = 0,195) đủ lâu để lắp vòng rồi mới chạy tiếp vào thùng
+      const x = p < 0.80 ? -0.24 + p * 0.50 : p < 0.84 ? 0.16 + em(0.80, 0.84) * 0.035 : 0.195 + em(0.915, 1) * 0.070;
+      partItem.position.set(x, 0.104, 0);
+      assyHead.position.y = 0.168 - 0.058 * (em(0.825, 0.87) - em(0.874, 0.912)); // vòng (6 mm trên tâm phôi) tới đúng y = 0,110
+      fittedRing.visible = p >= 0.872; fittedRing.scale.setScalar(1);
+      mateRing.visible = p < 0.872;
     }
   }
   return {group: gFlow, update};

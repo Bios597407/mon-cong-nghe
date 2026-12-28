@@ -41,7 +41,7 @@ export const ENGINE_SYS = [
   ['ign', 'Hệ thống đánh lửa', 'Bô-bin, dây cao áp, bugi đánh lửa cuối kì nén'],
   ['cool', 'Hệ thống làm mát', 'Cánh tản nhiệt xi lanh & nắp máy bằng gió'],
   ['lube', 'Hệ thống bôi trơn', 'Mô hình minh hoạ vung té; xe thật có bơm dầu kết hợp vung té'],
-  ['start', 'Hệ thống khởi động điện', 'Mô-tơ đề, bánh răng trung gian & vành đề'],
+  ['start', 'Hệ thống khởi động điện', 'Mô-tơ đề → bánh trung gian → vành đề. Máy nổ thì khớp một chiều nhả'],
 ];
 
 const SPECS = [['Động cơ', 'Xăng 4 kì, 1 xi lanh, làm mát gió'], ['Đường kính × Hành trình', '50,0 × 55,6 mm'], ['Dung tích công tác', '109,2 cm³'], ['Tỉ số truyền cam', '2 : 1 (xích cam)'], ['Công suất / Mô-men (Honda)', '6,12 kW @ 7500 · 8,44 N·m @ 5500']];

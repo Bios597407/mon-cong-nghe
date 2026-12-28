@@ -83,11 +83,12 @@ export async function loadMeshFile(file) {
 
 // Xuất một nhóm/mesh Three.js ra mảng byte STL nhị phân (đơn vị mm) để tải về hoặc kiểm thử vòng kín
 export function exportBinarySTL(object3D) {
+  const hien = (o) => { for (let x = o; x; x = x.parent) { if (!x.visible) return false; if (x === object3D) return true; } return true; };
   const tris = [];
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), ab = new THREE.Vector3(), ac = new THREE.Vector3();
   object3D.updateMatrixWorld(true);
   object3D.traverse((o) => {
-    if (!o.isMesh || !o.geometry || o.userData.noPick) return;
+    if (!o.isMesh || !o.geometry || o.userData.noPick || o.userData.part === 'plate' || !hien(o)) return; // chỉ xuất vật đang thấy, bỏ bàn kính và khối đang ẩn
     const g = o.geometry, pos = g.getAttribute('position'), idx = g.getIndex();
     const cnt = idx ? idx.count : pos.count;
     for (let i = 0; i < cnt; i += 3) {
