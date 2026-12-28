@@ -1,5 +1,5 @@
 // Hệ thống Sơ đồ Kỹ thuật & Đồ thị động chuẩn 100% PDF gốc Chương IV: Đồ thị Cam, Điểm hòa vốn, Chu trình 5 pha, H11.2, H13.2–13.3 & H14.3a/b/c (Font >= 11.5px).
-import {CAM_PROFILES, evalCamLift, computeFactoryMetrics, flowStage} from './automation_db.js';
+import {CAM_PROFILES, evalCamLift, computeFactoryMetrics, flowStage, phaThu} from './automation_db.js';
 
 const vn = (v, n = 1) => (Number.isFinite(v) ? v.toFixed(n).replace('.', ',') : '—');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -169,7 +169,7 @@ export function renderDiagramTab(S) {
     </svg><div class="vl-metrics"><div><small>CHẤT LƯỢNG KHÔNG KHÍ XƯỞNG</small><b class="mono" style="color:${S.filterOn ? '#15803d' : '#b91c1c'}">${S.filterOn ? 'Đã lọc sạch (AQI 28, số minh hoạ)' : 'Ô NHIỄM CO/NO (AQI 188, số minh hoạ)'}</b></div>
       <div class="hi"><small>RÈM CẢM BIẾN QUANG 6 TIA</small><b style="color:${m.unsafe ? '#b91c1c' : '#15803d'}">${S.guardOn && cut ? 'ĐÃ CẮT TIA → KHÓA DỪNG ROBOT!' : m.unsafe ? 'CẢNH BÁO MẤT AN TOÀN!' : 'Đủ rèm, lọc khí, PPE'}</b></div></div>`;
   }
-  const phIdx = p < 0.20 ? 0 : p < 0.38 ? 1 : p < 0.62 ? 2 : p < 0.82 ? 3 : 4;
+  const phIdx = phaThu({station: 'robot_line', prog: p});
   return `<svg class="vl-svg" data-robph="${phIdx}" viewBox="0 0 680 300" aria-label="Sơ đồ Chu trình 5 pha Dây chuyền tự động mềm có Robot">
     <defs><marker id="rArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#2563eb"/></marker></defs>
     <rect width="680" height="300" fill="#fffdf8"/>

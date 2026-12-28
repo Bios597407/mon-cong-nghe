@@ -1,5 +1,5 @@
 // Giao diện Split-Studio Xưởng Sản xuất Cơ khí Tự động, Robot & Nhà máy 4.0 (SGK CN11 — Chương IV, Bài 11–14).
-import {STATIONS, mocPha, CAM_PROFILES, PRODUCTS, PART_INFO, computeFactoryMetrics, PREDICTIONS} from './automation_db.js';
+import {STATIONS, phaThu, CAM_PROFILES, PRODUCTS, PART_INFO, computeFactoryMetrics, PREDICTIONS} from './automation_db.js';
 import {autoAudio} from './auto_audio.js';
 import {createFactoryScene} from './factory3d.js';
 import {mountCalloutsOverlay, syncCalloutsOverlay, CALLOUT_CSS} from '../kit/callouts_ui.js';
@@ -51,8 +51,8 @@ const syncSize = () => { const b = $('gl').getBoundingClientRect(); fac.resize(M
 const applyLayout = () => { $('vl').className = `vl${S.layout === '3d' ? ' l-3d' : S.layout === 'a4' ? ' l-a4' : ''}`; syncSize(); requestAnimationFrame(syncSize); };
 function renderInspector() { const box = $('inspCard'), h = renderInspectorHtml(S.inspKey); box.classList.toggle('on', !!h); box.innerHTML = h; fac.dirty(); }
 function updatePhaseHighlights() {
-  const phs = mocPha(S);
-  document.querySelectorAll('.vl-phbtn').forEach((el, i) => { if (!phs[i]) return; const n = phs[i + 1] ? phs[i + 1][0] : 1.01; el.classList.toggle('on', S.prog >= phs[i][0] - 0.04 && S.prog < n - 0.04); });
+  const k = phaThu(S, computeFactoryMetrics(S).interchangeable === false);
+  document.querySelectorAll('.vl-phbtn').forEach((el, i) => el.classList.toggle('on', i === k));
 }
 function renderTopAndOverlays() {
   $('vlTabs').innerHTML = renderTopBarHtml(S, STEPS);
@@ -123,7 +123,7 @@ const khoa = () => S.station === 'safety_env' && !S.compareMode && S.estop; // R
 $('vl').addEventListener('input', (e) => {
   const v = +e.target.value, id = e.target.id;
   if (id === 'slProg') { if (khoa()) { e.target.value = Math.round(S.prog * 100); return; } S.prog = v / 100; S.auto = false; e.target.nextElementSibling.textContent = `${v}%`; updatePhaseHighlights(); updateLiveDom(S); fac.dirty(); return; }
-  if (id === 'slSpeed') { S.speed = v / 100; e.target.nextElementSibling.textContent = `×${S.speed.toFixed(1).replace('.', ',')}`; }
+  if (id === 'slSpeed') { S.speed = v / 100; e.target.nextElementSibling.textContent = `×${String(+S.speed.toFixed(2)).replace('.', ',')}`; }
   else if (id === 'slTol') { S.tolMm = v / 100; e.target.nextElementSibling.textContent = `±${S.tolMm.toFixed(2).replace('.', ',')} mm`; }
   else if (id === 'slWear') { S.wear = v; e.target.nextElementSibling.textContent = `${v}%`; }
   else if (id === 'slCLift' || id === 'slCLiftG') { S.customLift = v; e.target.nextElementSibling.textContent = `${v} mm`; }
@@ -143,7 +143,8 @@ gl.addEventListener('pointermove', (e) => {
     const azDir = Math.cos(fac.cam.az * Math.PI / 180) >= 0 ? 1 : -1;
     datNguoi(Math.max(0.055, Math.min(0.210, S.workerX + dx * azDir * 0.00055))); renderTopAndOverlays(); renderPaper(); renderGuide(); fac.dirty();
   } else if (drag.role === 'prog' && !khoa()) {
-    S.prog = (((S.prog + (Math.abs(dx) > Math.abs(dy) ? dx : dy) / 170) % 1) + 1) % 1; S.auto = false;
+    const q = S.prog + (Math.abs(dx) > Math.abs(dy) ? dx : dy) / 320; S.auto = false; // cam quay tròn nên đi tiếp vòng mới; các trạm khác dừng ở đầu và cuối chu trình
+    S.prog = S.station === 'cam' ? ((q % 1) + 1) % 1 : Math.max(0, Math.min(0.995, q));
     const sl = $('slProg'); if (sl) { sl.value = Math.round(S.prog * 100); sl.nextElementSibling.textContent = `${sl.value}%`; }
     updatePhaseHighlights(); updateLiveDom(S); fac.dirty();
   } else if (drag.pan) fac.pan(dx, dy); else fac.orbit(dx, dy);

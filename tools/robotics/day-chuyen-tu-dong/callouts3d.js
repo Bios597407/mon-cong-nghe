@@ -1,5 +1,5 @@
 // Dữ liệu Nhãn gióng 3D Chặng 3 (5 trạm Tự động hóa & Nhà máy 4.0 + Đối sánh Cứng vs Mềm).
-import {STATIONS, CAM_PROFILES, PRODUCTS, computeFactoryMetrics} from './automation_db.js';
+import {STATIONS, CAM_PROFILES, PRODUCTS, computeFactoryMetrics, phaThu} from './automation_db.js';
 
 const vn = (v, n = 1) => v.toFixed(n).replace('.', ',');
 const L = (pos, side, title, sub, part, tone = '') => ({pos, side, title, sub, part, tone});
@@ -36,7 +36,7 @@ export function getAutoCallouts(S) {
     };
   }
   if (S.station === 'robot_line') {
-    const ph = p < 0.20 ? 'Băng tải đưa phôi' : p < 0.38 ? 'Robot hỗ trợ nạp CNC' : p < 0.62 ? 'CNC phay theo chương trình' : p < 0.82 ? 'Robot chức năng lấy SP' : 'AGV chở kho';
+    const ph = ['Gắp phôi trên băng tải', 'Robot hỗ trợ nạp CNC', 'CNC phay theo chương trình', 'Robot chức năng đặt chi tiết lên AGV', 'AGV chở kho'][phaThu(S)];
     return {
       station: S.station,
       bannerTitle: `TRẠM 2 · Ô ROBOT–CNC–AGV MỀM (${prd.name} · ${ph})`,
@@ -45,8 +45,8 @@ export function getAutoCallouts(S) {
       items: [
         L([-0.108, 0.175, -0.04], 'L', 'Robot hỗ trợ', 'Gắp phôi từ băng tải → CNC', 'robot_ho_tro', p >= 0.18 && p < 0.45 ? 'on' : ''),
         L([-0.140, 0.098, 0.032], 'L', 'Băng tải cấp phôi', 'Đưa phôi đồng bộ nhịp', 'bang_tai'),
-        L([0, 0.215, -0.08], 'R', 'Buồng máy CNC', p >= 0.50 && p < 0.57 ? ['ĐANG PHAY RÃNH THEN', 'ĐANG KHOÉT LỖ TÂM', 'ĐANG PHAY HỐC'][S.prodIdx || 0] : 'Trục chính & mâm cặp', 'may_cong_tac', p >= 0.38 && p < 0.62 ? 'on' : ''),
-        L([0.108, 0.175, -0.01], 'R', 'Robot chức năng', 'Lấy chi tiết → đặt AGV', 'robot_chuc_nang', p >= 0.61 && p < 0.85 ? 'on' : ''),
+        L([0, 0.215, -0.08], 'R', 'Buồng máy CNC', p >= 0.50 && p < 0.57 ? ['ĐANG PHAY RÃNH THEN', 'ĐANG KHOÉT LỖ TÂM', 'ĐANG PHAY HỐC'][S.prodIdx || 0] : 'Trục chính & mâm cặp', 'may_cong_tac', phaThu(S) === 2 ? 'on' : ''),
+        L([0.108, 0.175, -0.01], 'R', 'Robot chức năng', 'Lấy chi tiết → đặt AGV', 'robot_chuc_nang', phaThu(S) === 3 ? 'on' : ''),
         L([p < 0.5 ? 0.05 : 0.05 - 0.2 * Math.max(0, Math.min(1, (p - 0.87) / 0.13)), 0.055, 0.112], 'R', 'Xe AGV quét LiDAR 360°', 'Bám vạch từ linh hoạt', 'xe_agv', 'ok'),
       ],
     };

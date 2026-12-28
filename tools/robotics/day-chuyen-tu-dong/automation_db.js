@@ -31,6 +31,17 @@ export function mocPha(S) {
   const f = id === 'custom' ? clamp(S.customSpan ?? 200, 110, 310) : 225; return [m(f / 4, 'Đẩy lên'), m(f / 2, 'Đỉnh cam'), m(f * 0.75, 'Hạ xuống'), m((f + 360) / 2, 'Nghỉ')];
 }
 
+/** Lúc bắt đầu từng pha, lấy đúng theo chuyển động 3D; nút pha, sơ đồ và tiêu đề đều dùng chung mốc này. */
+export function dauPha(S, loai = false) {
+  if (S.station === 'robot_line') return [0, 0.25, 0.46, 0.585, 0.87]; // gắp phôi · đưa vào máy · đóng cửa phay · lấy ra đặt lên xe · xe chạy
+  if (S.station === 'prod_flow') return [0, 0.10, 0.36, 0.60, loai ? 2 : 0.76];
+  if (S.station === 'safety_env') return [0, 0.18, 0.70, 0.80];
+  if (S.station !== 'cam') return [0, 0.30, 0.60, 0.85];
+  const id = (CAM_PROFILES[S.camIdx || 0] || CAM_PROFILES[0]).id, f = id === 'custom' ? clamp(S.customSpan ?? 200, 110, 310) : 225;
+  return (id === 'double' ? [0, 70, 110, 250] : id === 'dwell' ? [0, 66, 163, 229] : [0, f / 2 - 10, f / 2 + 10, f]).map((d) => d / 360);
+}
+export function phaThu(S, loai = false) { const d = dauPha(S, loai); let i = 0; while (i + 1 < d.length && (S.prog || 0) >= d[i + 1]) i++; return i; }
+
 // Chỉ số ô trên sơ đồ H11.2 ứng với vị trí chi tiết trên tuyến 3D: 1 gia công tạo hình (kể cả mài tinh), 2 xử lí (tôi), 3 lắp ráp, 4 đóng gói, 5 kiểm tra, 6 loại vào thùng phế phẩm.
 export function flowStage(p, loai = false) { return p < 0.10 ? 1 : p < 0.36 ? 2 : p < 0.60 ? 1 : p < 0.76 ? 5 : loai ? 6 : p < 0.93 ? 3 : 4; }
 

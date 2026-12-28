@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as THREE from 'three';
-import {STATIONS, STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, mocPha, flowStage, evalCamLift, computeFactoryMetrics, AUTO_QUIZ} from './automation_db.js';
+import {STATIONS, STATION_PHASES, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, mocPha, phaThu, flowStage, evalCamLift, computeFactoryMetrics, AUTO_QUIZ} from './automation_db.js';
 import {autoAudio} from './auto_audio.js';
 import {buildFactory} from './factory3d.js';
 import {runAutoMechanical3DAudit} from './audit_mech_auto.mjs';
@@ -75,6 +75,8 @@ test('Nguyên lý an toàn, CPS và tôi: rèm quang giữ dừng, tay không v�
   assert.ok(computeFactoryMetrics({dryRunTwin: true}).vibMmS < 0.3); const hong = computeFactoryMetrics({faultM1: true, wear: 22}); assert.ok(hong.vibMmS > 5.5 && hong.tempC > 72 && hong.aiRisk > 65);
   assert.equal(flowStage(0.70), 5); assert.equal(flowStage(0.85, true), 6); assert.equal(flowStage(0.85), 3);
   for (const camIdx of [0, 1, 2, 3]) { const S = {station: 'cam', camIdx, customSpan: 260}, dinh = mocPha(S).find(([, t]) => /đỉnh/i.test(t)); assert.ok(evalCamLift(CAM_PROFILES[camIdx].id, dinh[0] * Math.PI * 2, 260) > 0.999, `mốc đỉnh cam ${camIdx} không trúng đỉnh`); }
+  const bo = [{station: 'robot_line'}, {station: 'prod_flow'}, {station: 'cps_40'}, {station: 'safety_env'}, ...[0, 1, 2, 3].map((camIdx) => ({station: 'cam', camIdx, customSpan: 260}))];
+  for (const S of bo) mocPha(S).forEach(([p, ten], i) => assert.equal(phaThu({...S, prog: p}), i, `bấm "${ten}" ở ${S.station} mà sáng nút khác`));
 });
 
 test('6 câu hỏi Kỹ sư, runSelfCheck(), giới hạn nghiêm ngặt ≤ 200 dòng mọi file nguồn & Bundle HTML hợp lệ', () => {

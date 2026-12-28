@@ -1,5 +1,5 @@
 // Bảng Điều hành SCADA 4 Tab, Cập nhật sống Zero-DOM-Thrashing, Cam Designer trực tiếp & Sự cố Ngẫu nhiên.
-import {mocPha, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, evalCamLift, computeFactoryMetrics, AUTO_QUIZ, flowStage} from './automation_db.js';
+import {mocPha, CAM_PROFILES, PRODUCTS, PART_INFO, PREDICTIONS, evalCamLift, computeFactoryMetrics, AUTO_QUIZ, flowStage, phaThu} from './automation_db.js';
 import {renderDiagramTab} from './diagrams_svg.js';
 
 const vn = (v, n = 1) => (Number.isFinite(v) ? v.toFixed(n).replace('.', ',') : '—');
@@ -55,7 +55,7 @@ export function updateLiveDom(S) {
   const stg = flowStage(p, m.interchangeable === false), to = (el, on, mau) => { el.setAttribute('stroke', on ? '#ea580c' : mau); el.setAttribute('stroke-width', on ? '3' : '1.2'); };
   document.querySelectorAll('.fl-box').forEach((el, i) => to(el, stg === i, '#334155'));
   document.querySelectorAll('.fl-qc').forEach((el) => to(el, stg === 5, '#3f6212')); document.querySelectorAll('.fl-loai').forEach((el) => to(el, stg === 6, m.interchangeable ? '#0284c7' : '#dc2626'));
-  const phIdx = p < 0.20 ? 0 : p < 0.38 ? 1 : p < 0.62 ? 2 : p < 0.82 ? 3 : 4;
+  const phIdx = phaThu({station: 'robot_line', prog: p});
   document.querySelectorAll('.rb-box').forEach((el, i) => { el.setAttribute('stroke', phIdx === i ? '#ea580c' : '#334155'); el.setAttribute('stroke-width', phIdx === i ? '3' : '1.4'); });
   const rTxt = document.getElementById('robPhaseTxt');
   if (rTxt) rTxt.textContent = `Chương trình G-code: ${m.prod.name} · Pha hiện tại: ${phIdx + 1}/5 · Năng suất ${m.throughput} sp/h`;
@@ -67,7 +67,7 @@ function renderScadaTab(S) {
     <div class="vl-chhead"><span>🖥️ TRUNG TÂM GIÁM SÁT SÓNG IIoT &amp; DIGITAL TWIN (BÀI 13)</span><span class="mono" style="color:${S.faultM1 ? '#dc2626' : '#15803d'}">${S.dryRunTwin ? '🧪 CHẠY THỬ ẢO CPS' : S.faultM1 ? '⚠️ ĐANG RẼ NHÁNH AGV' : '🟢 ĐỒNG BỘ 1:1'}</span></div>
     ${renderLiveOscilloscope(S, m)}
     <div class="vl-metrics">
-      <div><small>CÔNG SUẤT TIÊU THỤ (H13.4)</small><b class="mono">${vn(m.powerKw, 1)} kW · Nhịp ×${vn(S.speed, 1)}</b></div>
+      <div><small>CÔNG SUẤT TIÊU THỤ (H13.4)</small><b class="mono">${vn(m.powerKw, 1)} kW · Nhịp ×${String(+S.speed.toFixed(2)).replace('.', ',')}</b></div>
       <div class="hi"><small>NĂNG SUẤT TOÀN XƯỞNG</small><b class="mono">${m.throughput} sản phẩm/giờ</b></div>
     </div>
     <div class="vl-chgrid" style="margin-top:4px">
@@ -124,15 +124,15 @@ export function renderStationControls(S) {
     return `<div style="display:flex;gap:4px;flex-wrap:wrap">${CAM_PROFILES.map((c, i) => `<button class="vl-mini ${S.camIdx === i ? 'pri' : ''}" data-cam="${i}">${i === 3 ? '✨ Tự thiết kế' : esc(c.name)}</button>`).join('')}</div>
       ${S.camIdx === 3 ? `<div class="vl-slgrid"><label class="vl-slrow"><span>Hành trình H</span><input type="range" id="slCLiftG" min="8" max="24" value="${Math.round(S.customLift ?? 19)}"><b class="mono">${Math.round(S.customLift ?? 19)} mm</b></label>
         <label class="vl-slrow"><span>Góc Φ</span><input type="range" id="slCSpanG" min="110" max="310" value="${Math.round(S.customSpan ?? 200)}"><b class="mono">${Math.round(S.customSpan ?? 200)}°</b></label></div>`
-        : `<label class="vl-slrow"><span>Tốc độ cam</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${vn(S.speed, 1)}</b></label>`}`;
+        : `<label class="vl-slrow"><span>Tốc độ cam</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${String(+S.speed.toFixed(2)).replace('.', ',')}</b></label>`}`;
   }
   if (S.station === 'robot_line') {
     return `<div style="display:flex;gap:4px;flex-wrap:wrap">${['Mã A·Trục bậc', 'Mã B·Mặt bích', 'Mã C·Vỏ hộp'].map((lb, i) => `<button class="vl-mini ${S.prodIdx === i ? 'pri' : ''}" data-prod="${i}">${lb}</button>`).join('')}</div>
-      <label class="vl-slrow"><span>Nhịp Robot</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${vn(S.speed, 1)}</b></label>`;
+      <label class="vl-slrow"><span>Nhịp Robot</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${String(+S.speed.toFixed(2)).replace('.', ',')}</b></label>`;
   }
   if (S.station === 'prod_flow') {
     return `<label class="vl-slrow"><span>Sai số phôi</span><input type="range" id="slTol" min="1" max="35" value="${Math.round(S.tolMm * 100)}"><b class="mono">±${S.tolMm.toFixed(2).replace('.', ',')} mm</b></label>
-      <label class="vl-slrow"><span>Nhịp băng</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${vn(S.speed, 1)}</b></label>`;
+      <label class="vl-slrow"><span>Nhịp băng</span><input type="range" id="slSpeed" min="30" max="220" value="${Math.round(S.speed * 100)}"><b class="mono">×${String(+S.speed.toFixed(2)).replace('.', ',')}</b></label>`;
   }
   if (S.station === 'cps_40') {
     return `<label class="vl-slrow"><span>Độ mòn dao</span><input type="range" id="slWear" min="5" max="98" value="${Math.round(S.wear)}"><b class="mono">${Math.round(S.wear)}%</b></label>
