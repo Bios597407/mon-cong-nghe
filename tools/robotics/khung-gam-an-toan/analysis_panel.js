@@ -59,7 +59,7 @@ export function renderStationControlsHtml(S) {
     + [['bendix_supply', '⚡ 6A · Điện & Đề'], ['ext_lights', '💡 6B · Đèn & Tablo'], ['cockpit_srs', '🛡️ 6C · Đai & SRS'], ['safety_50m', '🛣️ 6D · 50m & Đèo']].map(([k, lb]) => `<button class="${es.mode === k ? 'on' : ''}" data-emode="${k}">${lb}</button>`).join('') + `</div>`;
   if (es.mode === 'bendix_supply') {
     return bar + `<div style="display:flex;gap:5px;flex-wrap:wrap">`
-      + [['AUTO_CRANK', '▶ Đề nổ tự trả (OFF→START→ON)'], ['OFF', '🔒 Khóa OFF'], ['START', '🔑 Giữ START (Soi Bendix)'], ['ON', '⚡ ON Máy nổ & Nạp']].map(([k, lb]) => `<button class="vl-mini ${S.ignState === k ? 'on' : ''}" data-ign="${k}">${lb}</button>`).join('') + `</div>`;
+      + [['AUTO_CRANK', '▶ Đề nổ tự trả'], ['OFF', '🔒 Khóa OFF'], ['START', '🔑 Giữ START'], ['ON', '⚡ ON · Máy nổ']].map(([k, lb]) => `<button class="vl-mini ${S.ignState === k ? 'on' : ''}" data-ign="${k}">${lb}</button>`).join('') + `</div>`;
   }
   if (es.mode === 'ext_lights') {
     const cam = S.lightCam || 'ext_lights';
