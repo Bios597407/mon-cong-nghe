@@ -47,7 +47,7 @@ if (S.lowSpec) scn.setLowSpec(true);
 let toastT = 0;
 function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = `vl-toast on ${kind}`; clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'vl-toast'; }, 3400); }
 const chuTien = () => (S.station === 'two_diesel' ? `${Math.round(S.prog * 720)}°` : `${Math.round(S.prog * 100)}%`);
-const syncSize = () => { const b = $('gl').getBoundingClientRect(); scn.resize(Math.round(b.width), Math.round(b.height)); scn.dirty(); };
+const syncSize = () => { const b = $('gl').getBoundingClientRect(); if (scn.resize(Math.round(b.width), Math.round(b.height))) scn.frame(S, performance.now() / 1000, S.auto); scn.dirty(); }; // đổi cỡ thì vẽ lại ngay, không để lộ khung trống
 function applyLayout() {
   const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
   syncSize(); requestAnimationFrame(syncSize);

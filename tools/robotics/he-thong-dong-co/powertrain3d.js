@@ -113,7 +113,7 @@ export function createSystemsScene(canvas) {
     cam.t[1] = Math.max(0.03, Math.min(0.4, cam.t[1])); dirty();
   };
   const setXray = (on) => { xray(world.root, on ? 0.72 : 0, (o) => o.userData.part === 'be_san' || !!o.userData.keepXray); dirty(); };
-  const resize = (w, h) => { if ((w === size.w && h === size.h) || w < 10 || h < 10) return; size = {w, h}; st.resize(w, h, lowSpec ? 1 : Math.min(2, devicePixelRatio || 1)); dirty(); };
+  const resize = (w, h) => { if ((w === size.w && h === size.h) || w < 10 || h < 10) return; size = {w, h}; st.resize(w, h, lowSpec ? 1 : Math.min(2, devicePixelRatio || 1)); dirty(); return true; };
   const setLowSpec = (on) => {
     lowSpec = !!on; st.renderer.shadowMap.enabled = !lowSpec; st.sun.castShadow = !lowSpec;
     st.setQuality(lowSpec ? {samples: 0, ao: false, shadow: 512} : {samples: 8, ao: true, shadow: 2048});
