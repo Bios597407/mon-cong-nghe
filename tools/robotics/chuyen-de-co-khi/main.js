@@ -6,7 +6,7 @@ import {createChuyenDeScene} from './chuyende3d.js';
 import {getCdCallouts} from './callouts3d.js';
 import {mountCalloutsOverlay, syncCalloutsOverlay} from '../kit/callouts_ui.js';
 import {getActiveModeKey, renderTopBarHtml, renderInspectorHtml, renderCdPanelHtml, updateLiveDom, renderGuideHtml} from './analysis_panel.js';
-import {STUDIO_CSS} from './studio_css.js';
+import {STUDIO_CSS} from './studio_css.js'; import {capNhatThanh} from '../kit/thanh.js';
 import {STEPS, openPrintCdSheet, runSelfCheck} from './curriculum.js';
 
 const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
@@ -139,7 +139,7 @@ $('vl').addEventListener('input', (e) => {
   else if (id === 'slLayerH') S.layerHmm = v / 100;
   else if (id === 'slInfill') S.infillPct = v;
   else if (id === 'slPrSpd') S.printSpeed = v;
-  syncAll();
+  renderTopAndOverlays(); $('pBody').innerHTML = renderCdPanelHtml(S); capNhatThanh($('guide'), renderGuideHtml(S, STEPS)); scn.dirty();
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
 
