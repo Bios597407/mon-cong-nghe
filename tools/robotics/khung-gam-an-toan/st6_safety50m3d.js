@@ -7,6 +7,7 @@ import {Y0, cylZ, makeRoadbed, makeChassisWheel} from './cad_chs.js';
 
 const D2R = Math.PI / 180;
 
+export const viTri50 = {con: [-0.31, 0.05], deo: [0, 0.1]}; // chỗ xe đang đứng, cho nhãn bám theo
 export function buildSafety50m3D() {
   const g = new THREE.Group();
   const hRoad = 0.030, yTop = Y0 + hRoad;
@@ -122,17 +123,17 @@ export function buildSafety50m3D() {
     if (!isHill) {
       wetFilm.visible = es.wet;
       const tM = Math.min(1, u / 0.80), sF = 1 - (1 - tM) * (1 - tM);
-      const sedTravel = Math.min(0.46, es.totalStopM * 0.0052) * sF;
+      const sedTravel = Math.min(0.67, es.totalStopM * 0.01) * sF; // cùng tỉ lệ với cọc mốc: 0,01 đơn vị là 1 m, mũi xe xuất phát ở cọc 0;
       const trkTravel = Math.min(0.20, 0.16 * sF);
       const laneZ = es.safe50m ? (0.048 + 0.028 * Math.min(1, tM * 1.4)) : (0.042 - 0.016 * tM);
-      sedan.position.set(-0.25 + sedTravel, yTop, laneZ);
-      truck.position.set(0.25 - trkTravel, yTop, -0.068);
+      sedan.position.set(-0.31 + sedTravel, yTop, laneZ); viTri50.con = [-0.31 + sedTravel, laneZ];
+      truck.position.set(0.322 - trkTravel, yTop, -0.068);
       // Bánh lăn không trượt: góc quay = quãng đường / bán kính
       for (const w of sedWhs) w.userData.spin.rotation.z = -sedTravel / 0.017;
       for (const w of trkWhs) w.userData.spin.rotation.z = trkTravel / 0.020;
 
-      const lenR = Math.max(0.02, Math.min(0.24, es.reactM * 0.0052));
-      const lenB = Math.max(0.02, Math.min(0.38, es.brakeM * 0.0052));
+      const lenR = Math.max(0.02, Math.min(0.46, es.reactM * 0.01));
+      const lenB = Math.max(0.02, Math.min(0.68 - lenR, es.brakeM * 0.01));
       barReact.scale.x = lenR / 0.10; barReact.position.set(-0.25 + lenR * 0.5, yTop + 0.004, 0.132);
       barBrake.scale.x = lenB / 0.10; barBrake.position.set(-0.25 + lenR + lenB * 0.5, yTop + 0.004, 0.132);
       barBrake.material.color.set(es.safe50m ? '#16a34a' : '#dc2626');
@@ -142,7 +143,7 @@ export function buildSafety50m3D() {
       rampGrp.position.set(0, yTop + 0.37 * Math.tan(th), 0);
       rampGrp.rotation.z = -th;
       const span = es.lowGearOn ? 0.34 : 0.52;
-      hillCar.position.x = -0.24 + u * span;
+      hillCar.position.x = -0.24 + u * span; viTri50.deo = [hillCar.position.x * Math.cos(th), 0.03 + 0.37 * Math.tan(th) - hillCar.position.x * Math.sin(th) + 0.07];
       for (const w of hcWhs) w.userData.spin.rotation.z = -(u * span) / 0.022;
       const hot = !es.lowGearOn;
       rotorMat.color.set(hot ? '#fb923c' : '#94a3b8');

@@ -1,5 +1,5 @@
 // Giao diện Split-Studio Chặng 6: Khung gầm, Trang bị điện & Hệ thống An toàn Ô tô (Hoàn tất 100% SGK Công nghệ 11).
-import {STATION_PHASES, PART_INFO, PREDICTIONS, CHS_QUIZ} from './chassis_db.js';
+import {STATION_PHASES, PART_INFO, PREDICTIONS, CHS_QUIZ, GOC, FAULTS} from './chassis_db.js';
 import {computeSuspState, computeSteerState, computeHydBrakeState, computeAirAbsState, computeElecSafetyState} from './kinematics_sim.js';
 import {chsAudio} from './chassis_audio.js';
 import {createChassisScene} from './chassis3d.js';
@@ -7,6 +7,7 @@ import {getStationCallouts} from './callouts3d.js';
 import {mountCalloutsOverlay, syncCalloutsOverlay} from '../kit/callouts_ui.js';
 import {renderTopBarHtml, renderInspectorHtml, renderChsPanelHtml, updateLiveDom, renderGuideHtml} from './analysis_panel.js';
 import {STUDIO_CSS} from './studio_css.js';
+import {vn} from '../kit/vn.js';
 import {STEPS, openPrintChassisSheet, runSelfCheck} from './curriculum.js';
 
 const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
@@ -49,7 +50,8 @@ const scn = createChassisScene($('gl'));
 if (S.lowSpec) scn.setLowSpec(true);
 let toastT = 0;
 function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = `vl-toast on ${kind}`; clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'vl-toast'; }, 3400); }
-const syncSize = () => { const b = $('gl').getBoundingClientRect(); scn.resize(Math.round(b.width), Math.round(b.height)); scn.dirty(); };
+const GOCNHIN = () => (S.station === 'elec_safety' ? (S.elecMode === 'ext_lights' ? S.lightCam || 'ext_lights' : S.elecMode) : S.station === 'suspension' && S.suspMode === 'damper_cut' ? 'damper_cut' : S.station);
+const syncSize = () => { const b = $('gl').getBoundingClientRect(); if (scn.resize(Math.round(b.width), Math.round(b.height))) scn.frame(S, performance.now() / 1000, S.auto); scn.dirty(); }; // đổi cỡ thì vẽ lại ngay, không để lộ khung trống
 function applyLayout() {
   const r = $('vl'); r.classList.remove('l-3d', 'l-a4'); if (S.layout === '3d') r.classList.add('l-3d'); if (S.layout === 'a4') r.classList.add('l-a4');
   syncSize(); requestAnimationFrame(syncSize);
@@ -61,28 +63,23 @@ function renderTopAndOverlays() {
   renderInspector();
 }
 function syncAll() { renderTopAndOverlays(); $('pBody').innerHTML = renderChsPanelHtml(S); $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
-function goStep(idx) {
+function goStep(idx, tuKhung = false) {
   S.step = Math.max(0, Math.min(STEPS.length - 1, idx)); S.visited.add(S.step);
   const st = STEPS[S.step];
   Object.assign(S, {station: st.station, tab: st.tab, auto: true, prog: 0.02, inspKey: null});
-  if (st.station === 'hyd_brake' || (st.station === 'air_abs' && S.airMode === 'pneumatic_12')) S.brakePct = 4;
-  scn.setView(st.station === 'elec_safety' ? S.elecMode : S.station); syncAll();
+  if (st.station === 'hyd_brake' || (st.station === 'air_abs' && S.airMode === 'pneumatic_12')) S.brakePct = 4; else if (st.station === 'air_abs') vaoSaBan();
+  scn.setView(GOCNHIN()); syncAll(); if (!tuKhung) window.BGShell?.update?.(S.step); // báo bước đang học cho phim hướng dẫn và màn hình giáo viên
 }
+function vaoSaBan() { S.brakePct = 92; S.speedKmh = Math.max(40, Math.min(100, S.speedKmh)); }
 
 const ov = mountCalloutsOverlay($('vlStage'), (op, val) => {
   if (op === 'play') { S.auto = !S.auto; $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
   else if (op === 'xray') { S.xrayOn = !S.xrayOn; scn.setXray(S.xrayOn); }
   else if (op === 'labels') { S.labelsOn = S.labelsOn === false; scn.dirty(); }
   else if (op === 'inspect' && PART_INFO[val]) { S.inspKey = val; chsAudio.stepDone(); renderInspector(); }
-});
+}, {hang: true, chu: vn});
 
-const FAULTS = [
-  [{station: 'wheel_tire', wheelMode: 'cutaway_7', tireBar: 1.72, tab: 'diagram'}, '🚨 SỰ CỐ: Lốp non hơi 25% (1,72 bar) — tốn xăng +5%, giảm tuổi thọ lốp −25%!'],
-  [{station: 'suspension', suspMode: 'damper_cut', wornDamper: true, bumpMm: 45, tab: 'diagram'}, '🚨 SỰ CỐ: Giảm chấn xì dầu thủy lực — thân xe dao động bồng bềnh mất kiểm soát!'],
-  [{station: 'hyd_brake', hydMode: 'disc_cut', brakePct: 90, leakCircuitA: true, tab: 'diagram'}, '🚨 SỰ CỐ: Đứt ống dầu phanh Khoang A! Kiểm tra pít-tông Khoang B giữ xe dừng an toàn!'],
-  [{station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'headon_50m', speedKmh: 85, wetRoad: true, tab: 'diagram'}, '🚨 SỰ CỐ: Chạy 85 km/h đường mưa trơn gặp xe tải ngược chiều cách 50 m!'],
-];
-function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, p, {auto: true, prog: 0.05}); scn.setView(p.elecMode || S.station); chsAudio.alarm(); toast(msg, 'bad'); syncAll(); }
+function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, GOC, p, {auto: true, prog: 0.05}); S.visited.add(S.step); scn.setView(GOCNHIN()); chsAudio.alarm(); toast(msg, 'bad'); syncAll(); window.BGShell?.update?.(S.step); }
 
 $('vl').addEventListener('click', (e) => {
   const tb = e.target.closest('[data-tablo]');
@@ -90,24 +87,24 @@ $('vl').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeInsp') { S.inspKey = null; renderInspector(); return; }
   if (b.dataset.step !== undefined) { goStep(+b.dataset.step); return; }
-  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); if (it[1].elecMode) scn.setView(it[1].elecMode); S.auto = it[1].brakePct === undefined || S.airMode === 'abs_wet'; if (S.station === 'air_abs' && S.airMode === 'pneumatic_12') chsAudio.airHiss(); else if (it[1].ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); } return; }
+  if (b.dataset.phidx !== undefined) { const it = (STATION_PHASES[S.station] || [])[+b.dataset.phidx]; if (it) { Object.assign(S, it[1]); if (it[1].elecMode || it[1].suspMode) scn.setView(GOCNHIN()); S.auto = it[1].brakePct === undefined || S.airMode === 'abs_wet'; if (S.station === 'air_abs' && S.airMode === 'pneumatic_12') chsAudio.airHiss(); else if (it[1].ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; renderTopAndOverlays(); $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.lay) { S.layout = b.dataset.lay; try { localStorage.setItem('kgat:layout', S.layout); } catch {} applyLayout(); syncAll(); return; }
   if (b.id === 'sndBtn') { S.soundOn = !S.soundOn; chsAudio.enabled = S.soundOn; renderTopAndOverlays(); return; }
   if (b.id === 'ecoBtn') { S.lowSpec = !S.lowSpec; try { localStorage.setItem('kgat:low', S.lowSpec ? '1' : '0'); } catch {} scn.setLowSpec(S.lowSpec); renderTopAndOverlays(); return; }
   if (b.id === 'helpBtn') { $('helpModal').classList.add('on'); return; }
   if (b.dataset.wmode) { if (b.dataset.wmode === 'x_rotate') S.wheelMode = 'x_rotate'; else { S.wheelMode = 'cutaway_7'; S.rimType = b.dataset.wmode; } chsAudio.click(); syncAll(); return; }
-  if (b.dataset.smode) { S.suspMode = b.dataset.smode; chsAudio.click(); syncAll(); return; }
+  if (b.dataset.smode) { S.suspMode = b.dataset.smode; scn.setView(GOCNHIN()); chsAudio.click(); syncAll(); return; }
   if (b.dataset.stmode) { S.steerMode = b.dataset.stmode; chsAudio.click(); syncAll(); return; }
   if (b.dataset.hmode) { S.hydMode = b.dataset.hmode; chsAudio.click(); syncAll(); return; }
-  if (b.dataset.amode) { S.airMode = b.dataset.amode; if (S.airMode === 'abs_wet') S.prog = 0.05; if (S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); return; }
+  if (b.dataset.amode) { S.airMode = b.dataset.amode; if (S.airMode === 'abs_wet') { S.prog = 0.05; vaoSaBan(); } if (S.airMode === 'pneumatic_12') chsAudio.airHiss(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.emode) { S.elecMode = b.dataset.emode; if (S.elecMode === 'safety_50m' || (S.elecMode === 'cockpit_srs' && S.crashTest)) S.prog = 0.05; scn.setView(S.elecMode === 'ext_lights' ? (S.lightCam || 'ext_lights') : S.elecMode); chsAudio.click(); syncAll(); return; }
   if (b.dataset.lcam) { S.lightCam = b.dataset.lcam; scn.setView(S.lightCam); chsAudio.click(); syncAll(); return; }
   if (b.dataset.ign) { S.ignState = b.dataset.ign; if (S.ignState === 'AUTO_CRANK') { S.prog = 0.02; S.auto = true; chsAudio.starter(); } else if (S.ignState === 'START') chsAudio.starter(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.beam) { S.lightBeam = b.dataset.beam; S.lightsOn = S.lightBeam !== 'off'; if (S.lightBeam === 'low') S.tabloPick = 1; chsAudio.click(); syncAll(); return; }
   if (b.dataset.rscene) { S.roadScene = b.dataset.rscene; S.prog = 0.05; S.auto = true; chsAudio.click(); syncAll(); return; }
   const TOG = {toggle_damper: 'wornDamper', toggle_hps: 'hpsOff', toggle_park: 'parkOn', toggle_fog: 'fogOn', toggle_hazard: 'hazardOn', toggle_wet: 'wetRoad'};
-  if (TOG[b.dataset.a]) { S[TOG[b.dataset.a]] = !S[TOG[b.dataset.a]]; chsAudio.click(); syncAll(); return; }
+  if (TOG[b.dataset.a]) { S[TOG[b.dataset.a]] = !S[TOG[b.dataset.a]]; if (b.dataset.a === 'toggle_damper' && S.wornDamper) { S.suspMode = 'damper_cut'; scn.setView('damper_cut'); } chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_leak') { S.leakCircuitA = !S.leakCircuitA; if (S.leakCircuitA) chsAudio.alarm(); syncAll(); return; }
   if (b.dataset.a === 'toggle_hill') { S.hillFade = !S.hillFade; if (S.hillFade) chsAudio.alarm(); else chsAudio.click(); syncAll(); return; }
   if (b.dataset.a === 'toggle_abs') { S.absOn = S.absOn === false; S.prog = 0.05; chsAudio.absPulse(); syncAll(); return; }
@@ -119,7 +116,7 @@ $('vl').addEventListener('click', (e) => {
   if (b.dataset.qp !== undefined) { S.qPick = +b.dataset.qp; $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.a === 'q_prev' || b.dataset.a === 'q_next') { S.qIdx = (S.qIdx + (b.dataset.a === 'q_next' ? 1 : CHS_QUIZ.length - 1)) % CHS_QUIZ.length; S.qPick = null; $('pBody').innerHTML = renderChsPanelHtml(S); return; }
   if (b.dataset.a === 'print_a4') { openPrintChassisSheet(S); return; }
-  if (b.dataset.z) { if (b.dataset.z === 'in') scn.zoom(0.84); else if (b.dataset.z === 'out') scn.zoom(1.18); else if (b.dataset.z === 'fit') scn.setView(S.station === 'elec_safety' ? S.elecMode : S.station); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return; }
+  if (b.dataset.z) { if (b.dataset.z === 'in') scn.zoom(0.84); else if (b.dataset.z === 'out') scn.zoom(1.18); else if (b.dataset.z === 'fit') scn.setView(GOCNHIN()); else { S.pan3d = !S.pan3d; $('panBtn').classList.toggle('on', S.pan3d); } return; }
   if (b.dataset.dp !== undefined) { const i = +b.dataset.dp, p = PREDICTIONS[S.station]; S.diagPick[S.station] = i; Object.assign(S, p.setup); if (p.setup.elecMode) scn.setView(p.setup.elecMode); toast(i === p.ans ? '✅ Chẩn đoán chính xác!' : '💡 Quan sát mô hình 3D & sơ đồ để kiểm chứng!', i === p.ans ? 'ok' : 'bad'); syncAll(); return; }
   if (b.id === 'runBtn') { S.auto = !S.auto; $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); return; }
   if (b.id === 'prevBtn') goStep(S.step - 1); else if (b.id === 'nextBtn') goStep(S.step + 1);
@@ -136,24 +133,26 @@ $('vl').addEventListener('input', (e) => {
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
 const gl = $('gl'); let drag = null;
-gl.addEventListener('pointerdown', (e) => { gl.setPointerCapture(e.pointerId); const h = scn.pick(e.clientX, e.clientY); drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: S.pan3d || e.button === 2 || e.shiftKey, role: h?.dragRole || null, part: h?.part || ''}; gl.classList.add('drag'); });
+// Chỗ nắm kéo: trúng bàn đạp, hoặc lệch tối đa 16 px (ngón tay và bàn tay AR không chính xác như chuột)
+const timVai = (x, y, h) => { if (h?.dragRole) return h.dragRole; for (let i = 0; i < 8; i++) { const r = scn.pick(x + 16 * Math.cos(i * Math.PI / 4), y + 16 * Math.sin(i * Math.PI / 4))?.dragRole; if (r) return r; } return null; };
+gl.addEventListener('pointerdown', (e) => { gl.setPointerCapture(e.pointerId); const h = scn.pick(e.clientX, e.clientY); drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: S.pan3d || e.button === 2 || e.shiftKey, role: timVai(e.clientX, e.clientY, h), part: h?.part || '', dap0: S.brakePct}; gl.classList.add('drag'); });
 gl.addEventListener('pointermove', (e) => {
   if (!drag) { const h = scn.pick(e.clientX, e.clientY); gl.classList.toggle('grip', !!(h && h.dragRole)); return; }
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) >= 5) drag.di = true;
   if (drag.role === 'brake') {
     const sgn = S.station === 'hyd_brake' ? -1 : 1;
-    S.brakePct = Math.max(0, Math.min(100, Math.round(S.brakePct + (dx * sgn + dy) * 0.5)));
+    S.brakePct = Math.max(0, Math.min(100, Math.round(drag.dap0 + ((e.clientX - drag.x0) * sgn + e.clientY - drag.y0) * 0.5)));
     S.auto = false; syncAll();
   }
   else if (drag.pan) scn.pan(dx, dy); else scn.orbit(dx, dy);
   drag.x = e.clientX; drag.y = e.clientY;
 });
-gl.addEventListener('pointerup', (e) => { if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5 && drag.part && PART_INFO[drag.part]) { S.inspKey = drag.part; chsAudio.stepDone(); renderInspector(); } gl.classList.remove('drag'); drag = null; });
+gl.addEventListener('pointerup', (e) => { if (drag && !drag.di && drag.part && PART_INFO[drag.part]) { S.inspKey = drag.part; chsAudio.stepDone(); renderInspector(); } gl.classList.remove('drag'); drag = null; });
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => { e.preventDefault(); scn.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
 new ResizeObserver(syncSize).observe($('vlStage'));
-addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); S.inspKey = null; renderInspector(); scn.setView(S.station); }
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input:not([type=range]),textarea,select')) return;
+  if (e.key === 'Escape') { $('helpModal').classList.remove('on'); S.inspKey = null; renderInspector(); scn.setView(GOCNHIN()); }
   if (e.key >= '1' && e.key <= '6') goStep(+e.key - 1);
   if (e.key === ' ') { e.preventDefault(); S.auto = !S.auto; $('guide').innerHTML = renderGuideHtml(S, STEPS); scn.dirty(); }
   if (e.key.toLowerCase() === 'f') triggerFault();
@@ -162,10 +161,10 @@ addEventListener('keydown', (e) => {
 if (window.BGShell) {
   window.BGShell.mount({id: 'khung-gam-an-toan', title: 'Khung gầm, Trang bị điện & An toàn Ô tô', subject: 'Công nghệ 11', variant: 'pho-thong',
     objectives: ['Giải phẫu lốp 7 lớp, đảo lốp chữ X, hệ thống treo Độc lập/Phụ thuộc & giảm chấn (Bài 23).', 'Phân tích trợ lực lái thủy lực, hình thang lái Ackermann & phanh thủy lực/khí nén/ABS (Bài 24–25).', 'Vận dụng sơ đồ điện ô tô, khởi động Bendix, đèn cảnh báo Tablo và quy tắc an toàn 50 m (Bài 26–27).'],
-    steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask || null})), go: (i) => goStep(i), end: () => {}});
+    steps: STEPS.map((s) => ({t: s.title, note: s.body, ask: s.ask || null})), go: (i) => goStep(i, true), end: () => {}});
 }
 
-applyLayout(); syncAll();
+applyLayout(); syncAll(); window.LIVE = {step: goStep, S, man: scn.toScreen, sync: syncAll, scn};
 let lastT = performance.now(), uiCool = 0, hissed = false;
 function sampleTelemetry(T) {
   if (S.station === 'hyd_brake') { const h = computeHydBrakeState(S); return {w: (h.pABar / 95) * 34, b: (h.pBBar / 95) * 34 - 2}; }

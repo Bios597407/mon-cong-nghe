@@ -115,8 +115,8 @@ export function renderChassisSvg(S) {
       <rect x="224" y="${spY}" width="44" height="11" rx="3" fill="#ea580c"/>
       <text x="246" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">4. Van PP 2 dòng</text>
       <text x="246" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="${k <= 0.08 ? '#0284c7' : '#16a34a'}">${k <= 0.08 ? '↓ Cửa xả khí mở!' : '→ Mở cấp khí 2 cầu'}</text>
-      <path d="M308 114 H336 V68 H356 M308 148 H336 V188 H366" fill="none" stroke="#0284c7" stroke-width="2.6"/>
-      <rect x="366" y="172" width="108" height="32" rx="6" fill="#f0f9ff" stroke="#0284c7"/><text x="420" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">6. Bầu phanh Cầu 2</text>
+      <path d="M308 114 H336 V68 H356 M308 148 H336 V188 H360" fill="none" stroke="#0284c7" stroke-width="2.6"/>
+      <rect x="360" y="172" width="122" height="32" rx="6" fill="#f0f9ff" stroke="#0284c7"/><text x="420" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">6. Bầu phanh Cầu 2</text>
       <rect x="356" y="46" width="64" height="44" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
       <line x1="${(372 + pushX).toFixed(1)}" y1="48" x2="${(372 + pushX).toFixed(1)}" y2="88" stroke="#1e293b" stroke-width="4"/>
       <line x1="${(374 + pushX).toFixed(1)}" y1="68" x2="${(542 + pushX * 0.9).toFixed(1)}" y2="68" stroke="#475569" stroke-width="4"/>

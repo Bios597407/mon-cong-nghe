@@ -7,6 +7,7 @@ import {makeChassisWheel} from './cad_chs.js';
 
 const R_WH = 0.019, X_START = -0.34, X_BRAKE = -0.19, X_CONE = 0.018, U_BRAKE = 0.22;
 
+export const viTriAbs = {do: [X_START, -0.092], xanh: [X_START, 0.056]}; // chỗ hai xe đang đứng, cho nhãn bám theo
 function makeAbsCar(col, zLane, hasAbsMod = false) {
   const cg = new THREE.Group(); cg.position.set(X_START, 0, zLane);
   const body = new THREE.Mesh(rbox(0.136, 0.023, 0.062, 0.006), MAT.glossy(col)); body.position.y = 0.024;
@@ -104,7 +105,7 @@ export function buildAbsWetGroup(yTop) {
     const yawNo = isBraking ? Math.pow(tauLock, 1.15) * yawMax : 0;
     const zNo = -0.092 - (isBraking ? Math.pow(tauLock, 1.5) * 0.026 : 0);
     carNoAbs.cg.position.set(xNo, yTop, zNo);
-    carNoAbs.cg.rotation.y = yawNo;
+    carNoAbs.cg.rotation.y = yawNo; viTriAbs.do = [xNo, zNo];
     carNoAbs.bLMat.emissiveIntensity = isBraking && vRed > 0 ? 1.5 : 0.15;
     // QUAN TRỌNG: Tài xế Xe Đỏ CŨNG ĐÁNH LÁI BÁNH TRƯỚC (-18°) để tránh cọc, nhưng do 4 bánh BÓ CỨNG (Δspin = 0) nên mất sạch lực bám ngang, xe trượt thẳng đâm đổ cọc!
     const redSteer = isBraking ? -0.31 : 0;
@@ -137,7 +138,7 @@ export function buildAbsWetGroup(yTop) {
     const laneShift = isBraking ? 0.064 * (0.5 - 0.5 * Math.cos(Math.min(1, tauAbs * 1.25) * Math.PI)) : 0;
     const dShift = isBraking && tauAbs < 0.80 ? Math.sin(tauAbs * 1.25 * Math.PI) * 0.36 : 0;
     const lai = isBraking && tauAbs < 0.80 ? Math.sin(tauAbs * 2.5 * Math.PI) * 0.34 : 0; // đánh lái sang phải rồi trả ngược lại để xe về song song mặt đường
-    carAbs.cg.position.set(xAb, yTop, 0.056 + laneShift);
+    carAbs.cg.position.set(xAb, yTop, 0.056 + laneShift); viTriAbs.xanh = [xAb, 0.056 + laneShift];
     carAbs.cg.rotation.y = -dShift * 0.62;
     carAbs.bLMat.emissiveIntensity = isBraking && vBlue > 0 ? 1.5 : 0.15;
     carAbs.frontPivots.forEach((pv) => { pv.rotation.y = -lai; });

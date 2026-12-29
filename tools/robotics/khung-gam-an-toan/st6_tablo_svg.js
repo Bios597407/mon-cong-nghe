@@ -53,7 +53,7 @@ export function renderStation6Svg(S) {
       <path d="M140 63 H166 M294 63 H346" stroke="${st ? '#ea580c' : '#94a3b8'}" stroke-width="3" stroke-dasharray="${st ? 'none' : '4 3'}"/>
       <path d="M140 140 H166 M230 114 V90 M79 114 V90" stroke="${on ? '#16a34a' : '#94a3b8'}" stroke-width="2.8"/>
       <rect x="346" y="32" width="316" height="192" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
-      <text x="504" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Cắt bổ Đề Bendix (H30.1): Chốt bản lề (5) cố định ở GIỮA</text>
+      <text x="504" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Đề Bendix (H30.1): chốt cần gạt (5) đứng yên ở giữa</text>
       <text x="424" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">2.Lò xo · 3.Lõi ←hút</text>
       <rect x="368" y="70" width="114" height="24" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
       <path d="M372 82 L382 76 L392 88 L402 76 L412 88 L${coreX - 4} 82" fill="none" stroke="#475569" stroke-width="2"/>
@@ -91,7 +91,7 @@ export function renderStation6Svg(S) {
       ${cells}
       <rect x="22" y="183" width="632" height="67" rx="10" fill="${cur.bg}" stroke="${cur.col}" stroke-width="2"/>
       <text x="36" y="203" font-size="11.6" font-weight="700" fill="${cur.col}">[ĐÈN ${cur.grp}] ${cur.name} — Chuỗi H26.5: ${cur.sensor} → ECU → Tablo</text>
-      <text x="36" y="223" font-size="11.5" font-weight="700" fill="#0f172a">Hành động: ${cur.action}</text>
+      <text x="36" y="223" font-size="11.5" font-weight="700" fill="#0f172a">${idx === 1 && es.beam !== 'low' ? 'Đèn này chỉ sáng khi bật đèn cốt. Hiện ' + (es.beam === 'high' ? 'đang bật đèn pha: có xe ngược chiều thì phải chuyển về cốt.' : 'đèn trước đang tắt.') : 'Hành động: ' + cur.action}</text>
       <text x="36" y="242" font-size="11.5" fill="#475569">Đèn ngoài (H26.3): ${es.beam === 'high' ? 'Chiếu xa Pha (~100 m — coi chừng chói xe đối diện!)' : es.beam === 'low' ? 'Chiếu gần Cốt (ít nhất 50 m, chúc xuống an toàn)' : 'Đang tắt'} · Đêm ${es.nightPct}%</text></svg>`;
   }
 
@@ -110,9 +110,9 @@ export function renderStation6Svg(S) {
       <circle cx="${msX.toFixed(1)}" cy="${(126 - es.srsDeploy * 34).toFixed(1)}" r="6" fill="#dc2626"/>
       <text x="340" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Độ phồng túi khí: ${Math.round(es.srsDeploy * 100)}% · Góc gập thân người: ${degLean}° (${es.seatbeltOn ? 'Đai 3 điểm giữ an toàn' : 'BỎ ĐAI — LAO ĐẬP VÔ-LĂNG!'})</text>
       <rect x="34" y="168" width="612" height="78" rx="10" fill="${es.seatbeltOn ? '#f0fdf4' : '#fef2f2'}" stroke="${es.seatbeltOn ? '#16a34a' : '#dc2626'}" stroke-width="2"/>
-      <text x="50" y="191" font-size="11.5" font-weight="700" fill="${es.seatbeltOn ? '#166534' : '#991b1b'}">${es.seatbeltOn ? 'ĐÚNG KỸ THUẬT (H25.6): Dây chéo giữ ngực + Dây ngang giữ xương chậu + Túi khí SRS đỡ êm đầu mặt!' : 'CẢNH BÁO NGUY HIỂM: Không thắt đai khiến người ngồi lao đập thẳng vào túi khí đang nổ cực mạnh!'}</text>
+      <text x="50" y="191" font-size="11.5" font-weight="700" fill="${es.seatbeltOn ? '#166534' : '#991b1b'}">${!es.srsTriggered && es.crashTest ? 'Va chạm nhẹ: túi khí không bung, dây đai 3 điểm là thứ duy nhất giữ người ngồi!' : es.seatbeltOn ? 'ĐÚNG KỸ THUẬT (H25.6): Dây chéo giữ ngực, dây ngang giữ hông, túi khí đỡ đầu mặt!' : 'NGUY HIỂM: Không thắt đai, người lao thẳng vào túi khí đang nổ rất mạnh!'}</text>
       <text x="50" y="213" font-size="11.5" fill="#0f172a">• Tư thế chuẩn (KNTT tr.136): Ghế lùi vừa đủ xa nơi lắp túi khí, lưng thẳng, ngồi ngay ngắn.</text>
-      <text x="50" y="233" font-size="11.5" fill="#334155">• Khi dừng rời xe (CD H27.3): Kéo hết phanh đỗ, tắt máy &amp; quan sát kỹ trước–sau trước khi mở cửa bên trái.</text></svg>`;
+      <text x="50" y="233" font-size="11.5" fill="#334155">• Khi dừng rời xe (CD H27.3): Kéo hết phanh đỗ, tắt máy, nhìn trước sau rồi mới mở cửa trái.</text></svg>`;
   }
 
   if (es.roadScene === 'downhill_gear') {
@@ -132,7 +132,7 @@ export function renderStation6Svg(S) {
       <text x="509" y="106" text-anchor="middle" font-size="11.5" fill="#14532d">Sức cản nén động cơ ghìm xe, phanh chính luôn mát</text>
       <rect x="362" y="136" width="294" height="82" rx="10" fill="#fef2f2" stroke="${!es.lowGearOn ? '#dc2626' : '#fca5a5'}" stroke-width="${!es.lowGearOn ? 2.8 : 1.2}"/>
       <text x="509" y="159" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">SAI: Để số cao / số N &amp; rà phanh chân liên tục</text>
-      <text x="509" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">Xe lao ${!es.lowGearOn ? es.downhillSpeedKmh : Math.round(54 + es.slopeDeg * 2.4)} km/h · Đĩa đỏ rực ${Math.round(255 + es.slopeDeg * 14)}°C!</text>
+      <text x="509" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">Xe lao ${!es.lowGearOn ? es.downhillSpeedKmh : Math.round(54 + es.slopeDeg * 2.4)} km/h · Đĩa nóng ${Math.round(255 + es.slopeDeg * 14)}°C!</text>
       <text x="509" y="200" text-anchor="middle" font-size="11.5" fill="#7f1d1d">Cháy má &amp; sôi dầu gây MẤT PHANH hoàn toàn</text>
       <text x="340" y="244" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Rời ghế lái: Kéo hết mức cần phanh đỗ &amp; tắt động cơ (KNTT tr.137)</text></svg>`;
   }
@@ -152,5 +152,6 @@ export function renderStation6Svg(S) {
     <rect x="${(54 + wR).toFixed(1)}" y="154" width="${wB.toFixed(1)}" height="22" rx="3" fill="${es.safe50m ? '#16a34a' : '#dc2626'}"/>
     <line x1="394" y1="146" x2="394" y2="188" stroke="#0f172a" stroke-width="2.6" stroke-dasharray="4 3"/>
     <text x="394" y="204" text-anchor="middle" font-size="11.5" font-weight="700" fill="${es.safe50m ? '#166534' : '#dc2626'}">Mốc 50 m · ${es.safe50m ? `Dừng an toàn (dư ${es.gapRemainM} m) &amp; giữ đúng làn phải!` : `NGUY HIỂM: Quãng dừng vượt mốc ${Math.abs(es.gapRemainM).toFixed(1)} m!`}</text>
-    <text x="340" y="242" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Xử lý H25.1: Giảm tốc &amp; đi sát phần đường bên phải · Bảo dưỡng định kì (Bảng 27.1): 5.000–10.000 km / 6 tháng</text></svg>`;
+    <text x="340" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">Xe tải cũng đang lao tới: nếu hai xe cùng chạy ${es.speedKmh} km/h thì 50 m hết sau ${es.tGapS} giây!</text>
+    <text x="340" y="251" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Xử lý H25.1: Giảm tốc &amp; đi sát phần đường bên phải · Bảo dưỡng định kì (Bảng 27.1): 5.000–10.000 km / 6 tháng</text></svg>`;
 }

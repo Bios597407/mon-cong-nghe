@@ -24,9 +24,9 @@ export function renderSvgPartA(S) {
         <text x="558" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">↔ Sau Phải</text>
         <text x="340" y="242" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Hoán đổi chéo 2 chiều: Trước Trái ↔ Sau Phải &amp; Trước Phải ↔ Sau Trái giúp 4 lốp mòn đều</text></svg>`;
     }
-    const twiCol = ts.wornTwi ? '#dc2626' : '#16a34a';
+    const twiCol = ts.wornTwi || ts.bar < 1.85 ? '#dc2626' : '#16a34a';
     return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Mặt cắt chữ U 7 lớp lốp không săm Hình 23.4">
-      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H23.4 — Mặt cắt chữ U Lốp 7 lớp (${ts.bar} bar · Gai ${ts.treadMm} mm · Xăng +${ts.fuelExtraPct}%)</text>
+      <text x="340" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">KNTT H23.4 — Mặt cắt chữ U Lốp 7 lớp (${ts.barThuc} bar · Gai ${ts.treadMm} mm · Xăng +${ts.fuelExtraPct}%)</text>
       <path d="M138 192 C110 160 112 96 146 66 Q244 44 342 66 C376 96 378 160 350 192" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
       <path d="M168 58 Q244 43 320 58" fill="none" stroke="#d97706" stroke-width="7"/>
       <path d="M144 192 C122 160 124 102 154 74 Q244 56 334 74 C364 102 366 160 344 192" fill="none" stroke="#eab308" stroke-width="6"/>
@@ -35,7 +35,7 @@ export function renderSvgPartA(S) {
       <circle cx="140" cy="193" r="8" fill="#d97706" stroke="#78350f" stroke-width="2"/><circle cx="348" cy="193" r="8" fill="#d97706" stroke="#78350f" stroke-width="2"/>
       <path d="M124 186 V202 H178 L200 220 H288 L310 202 H364 V186" fill="none" stroke="#64748b" stroke-width="7" stroke-linejoin="round"/>
       <rect x="239" y="196" width="10" height="34" rx="2" fill="#eab308" stroke="#854d0e"/>
-      <text x="244" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">Khoang khí nén (${ts.bar} bar)</text>
+      <text x="244" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">Khoang khí nén (${ts.barThuc} bar)</text>
       <text x="244" y="160" text-anchor="middle" font-size="11.5" fill="#475569">Lòng vành trũng &amp; Van (3)</text>
       <text x="396" y="56" font-size="11.5" font-weight="700" fill="#0f172a">1. Hoa lốp &amp; TWI (${ts.treadMm} mm)</text>
       <text x="396" y="80" font-size="11.5" font-weight="700" fill="#b45309">2. Đai thép (chỉ phủ vùng đỉnh)</text>
@@ -101,7 +101,7 @@ export function renderSvgPartA(S) {
         <line x1="456" y1="74" x2="502" y2="${yWR + 16}" stroke="#0284c7" stroke-width="7"/><line x1="456" y1="74" x2="502" y2="${yWR + 16}" stroke="#ea580c" stroke-width="14" stroke-dasharray="4 4"/>
         <line x1="205" y1="128" x2="475" y2="128" stroke="#dc2626" stroke-width="4"/>
         <circle cx="276" cy="128" r="5" fill="#0f172a"/><circle cx="404" cy="128" r="5" fill="#0f172a"/>
-        <text x="340" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Lò xo–Giảm chấn đồng trục · Nghiêng ${sp.bodyRollDeg}°</text>`}
+        <text x="340" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Thân xe nghiêng ${sp.bodyRollDeg}°</text>`}
       <text x="340" y="244" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">3 bộ phận (H23.6): 1. Đàn hồi (lò xo/nhíp/khí nén) · 2. Giảm chấn · 3. Liên kết &amp; Ổn định</text></svg>`;
   }
   const st = computeSteerState(S), pit = S.steerMode === 'pitman_11';
@@ -132,7 +132,7 @@ export function renderSvgPartA(S) {
     const pRx = xR - Math.sin(tAng + aR) * 26, pRy = yF + Math.cos(tAng + aR) * 26;
     const bx = st.raw < -2 ? 32 : 430;
     return `<svg class="vl-svg" viewBox="0 0 680 260" role="img" aria-label="Sơ đồ Hình thang lái 11 chi tiết CD Hình 25.3">
-      <text x="340" y="19" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">CD H25.3 — Đòn quay đứng &amp; Hình thang Ackermann 11 CT (δ_in=${st.degIn}° &gt; δ_out=${st.degOut}°)</text>
+      <text x="340" y="19" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">CD H25.3 — Đòn quay đứng &amp; Hình thang Ackermann 11 CT (δ_trong=${st.degIn}° &gt; δ_ngoài=${st.degOut}°)</text>
       <line x1="${xL.toFixed(1)}" y1="${yR}" x2="${xR.toFixed(1)}" y2="${yR}" stroke="#94a3b8" stroke-width="4"/>
       <rect x="${(xL - 7).toFixed(1)}" y="${yR - 16}" width="14" height="32" rx="3" fill="#475569"/><rect x="${(xR - 7).toFixed(1)}" y="${yR - 16}" width="14" height="32" rx="3" fill="#475569"/>
       <line x1="${xL.toFixed(1)}" y1="${yF}" x2="${xR.toFixed(1)}" y2="${yF}" stroke="#64748b" stroke-width="5"/>
@@ -175,6 +175,6 @@ export function renderSvgPartA(S) {
     <text x="${infoX + 10}" y="58" font-size="11.5" font-weight="700" fill="#0f172a">δ_Trái=${st.leftDeg}° · δ_Phải=${st.rightDeg}°</text>
     <text x="${infoX + 10}" y="78" font-size="11.5" font-weight="700" fill="#c2410c">Áp T:${st.pLeftBar}b · P:${st.pRightBar}b</text>
     <text x="${infoX + 10}" y="98" font-size="11.5" font-weight="700" fill="#0369a1">Thanh răng: ${st.rackShiftMm > 0 ? '+' : ''}${st.rackShiftMm} mm</text>
-    <text x="${infoX + 10}" y="118" font-size="11.5" font-weight="700" fill="#166534">Lực lái: ${st.handForceN} N · R=${st.turnRadiusM} m</text>
+    <text x="${infoX + 10}" y="118" font-size="11.5" font-weight="700" fill="#166534">Lực: ${st.handForceN} N${hasTurn ? ` · R=${st.turnRadiusM} m` : ''}</text>
     <text x="340" y="244" text-anchor="middle" font-size="11.5" fill="#166534">${st.raw < -1 ? 'Rẽ trái → dầu đẩy pít-tông &amp; thanh răng sang PHẢI → 2 bánh xoay TRÁI cắt Tâm O (90°)' : st.raw > 1 ? 'Rẽ phải → dầu đẩy pít-tông &amp; thanh răng sang TRÁI → 2 bánh xoay PHẢI cắt Tâm O (90°)' : 'Đi thẳng → van phân phối cân bằng, dầu tuần hoàn hồi về bơm · Hai bánh song song 0°'}</text></svg>`;
 }

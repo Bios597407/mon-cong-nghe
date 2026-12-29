@@ -1,6 +1,5 @@
 // Bộ Giải phương trình Vật lý & Động học Ô tô Chặng 6 (Bám sát 5 SGK PDF & Chuẩn cơ học thực tế).
-const D2R = Math.PI / 180;
-const R2D = 180 / Math.PI;
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function computeTireState(S) {
@@ -13,9 +12,10 @@ export function computeTireState(S) {
   const deflectMm = +(7 + Math.max(0, 2.5 - bar) * 14).toFixed(1);
   const contactLenMm = Math.round(135 + Math.max(0, 2.3 - bar) * 75);
   const wornTwi = treadMm <= 1.65;
+  const xeTai = S.rimType === 'truck_steel' && S.wheelMode !== 'x_rotate', chuanBar = xeTai ? 8.0 : 2.3, barThuc = +((bar / 2.3) * chuanBar).toFixed(2); // lốp xe tải bơm căng hơn nhiều lốp xe con
   const status = wornTwi ? 'Mòn chạm TWI 1,6 mm — Phải thay lốp!'
-    : bar < 1.85 ? 'Non hơi nguy hiểm' : bar > 2.65 ? 'Quá căng mòn giữa' : 'Đạt chuẩn 2,3 bar';
-  return {bar: +bar.toFixed(2), treadMm: +treadMm.toFixed(1), diffPct, fuelExtraPct, lifeLossPct, deflectMm, contactLenMm, wornTwi, status};
+    : bar < 1.85 ? 'Non hơi nguy hiểm' : bar > 2.65 ? 'Quá căng mòn giữa' : `Đạt chuẩn ${xeTai ? '8' : '2,3'} bar`;
+  return {bar: +bar.toFixed(2), barThuc, chuanBar, xeTai, treadMm: +treadMm.toFixed(1), diffPct, fuelExtraPct, lifeLossPct, deflectMm, contactLenMm, wornTwi, status};
 }
 
 export function bumpSurfaceY(z, zBump, hBump, halfL) {
@@ -76,8 +76,9 @@ export function computeSteerState(S) {
     degOut = Math.atan(1 / (cotIn + kBL)) * R2D;
     leftDeg = raw < 0 ? -degIn : degOut;   // Steer < 0 -> rẽ trái -> bánh trái là bánh trong
     rightDeg = raw < 0 ? -degOut : degIn;
-    turnRadiusM = +(L / Math.tan(((degIn + degOut) * 0.5) * D2R)).toFixed(2);
+    turnRadiusM = +(L * cotIn + B / 2).toFixed(2); // tính tới giữa cầu sau
   }
+  const vanhDeg = Math.round(raw * 16); // tỉ số truyền cơ cấu lái khoảng 16 : 1, vành lái quay nhiều hơn bánh xe
   const rackShiftMm = +((-raw / 35) * 62).toFixed(1);
   const hpsOff = !!S.hpsOff;
   const assistBar = hpsOff ? 0 : +(Math.min(72, absIn * 2.1)).toFixed(1);
@@ -85,7 +86,7 @@ export function computeSteerState(S) {
   const pRightBar = raw > 1 && !hpsOff ? +(12 + assistBar).toFixed(1) : 4.0;
   const handForceN = Math.round((8 + absIn * 0.55) * (hpsOff ? 4.4 : 1));
   return {
-    raw, L, B, kBL: +kBL.toFixed(4), degIn: +degIn.toFixed(2), degOut: +degOut.toFixed(2),
+    raw, vanhDeg, vanhVong: +(Math.abs(vanhDeg) / 360).toFixed(1), L, B, kBL: +kBL.toFixed(4), degIn: +degIn.toFixed(2), degOut: +degOut.toFixed(2),
     leftDeg: +leftDeg.toFixed(2), rightDeg: +rightDeg.toFixed(2), turnRadiusM,
     rackShiftMm, pLeftBar, pRightBar, handForceN, hpsOff,
   };
@@ -125,7 +126,7 @@ export function computeHydBrakeState(S) {
   const status = drumMode
     ? (parkOn && pct > 8 ? 'Phanh chân + Phanh đỗ khóa cứng trống!'
       : parkOn ? 'Đang kéo Phanh đỗ cơ khí — Khóa cứng trống!'
-      : pct >= 6 ? `Đang phanh tang trống (${pct}%)` : 'Nhả phanh tang trống · Khe hở 1,2 mm')
+      : pct >= 6 ? `Đang phanh tang trống (${pct}%)` : 'Nhả phanh tang trống · Má cách trống khoảng 0,3–0,5 mm')
     : (leakA ? (p1TouchesP2 ? 'Rò Khoang A: Chuôi P1 đụng cơ khí P2 nén Khoang B cứu phanh!' : 'Rò Khoang A: Bàn đạp hẫng — P1 đang tiến chạm P2!')
       : portClosed ? `Đang phanh 2 dòng chéo (${pct}%) · Đã bịt lỗ bù` : 'Nhả phanh · Lỗ bù thông bình dầu 2 ngăn');
   return {pct, leakA, parkOn, portClosed, p1TouchesP2, pedalDeg, x1Mm, x2Mm, pABar, pBBar, clampKN, rotorTempC, status};
@@ -166,7 +167,7 @@ export function computeElecSafetyState(S) {
   const weakBatt = battNom < 10.6;
   const bendixEngaged = ign === 'START', altCharging = ign === 'ON';
   const battV = bendixEngaged ? +(battNom - (weakBatt ? 2.2 : 1.8)).toFixed(1)
-    : altCharging ? +(Math.min(14.4, 13.5 + ((engRpm - 800) / 2800) * 0.9)).toFixed(1) : +battNom.toFixed(1);
+    : altCharging ? +(Math.min(14.2, 13.6 + ((engRpm - 800) / 800) * 0.6)).toFixed(1) : +battNom.toFixed(1);
   const ampA = bendixEngaged ? (weakBatt ? -82 : -145) : altCharging ? Math.round(14 + ((engRpm - 800) / 2800) * 26) : 0;
   const rpmNow = bendixEngaged ? (weakBatt ? 130 : 260) : altCharging ? engRpm : 0;
   const beam = S.lightBeam || (S.lightsOn === false ? 'off' : 'low');
@@ -187,12 +188,12 @@ export function computeElecSafetyState(S) {
   const speedKmh = clamp(+(S.speedKmh ?? 60), 30, 110), reactSec = clamp(+(S.reactSec ?? 1.0), 0.5, 1.5);
   const wet = !!S.wetRoad, vMs = speedKmh / 3.6, reactM = +(vMs * reactSec).toFixed(1);
   const brakeM = +((vMs * vMs) / (2 * (wet ? 0.42 : 0.75) * 9.81)).toFixed(1);
-  const totalStopM = +(reactM + brakeM).toFixed(1), gapRemainM = +(50 - totalStopM).toFixed(1), safe50m = totalStopM <= 48;
+  const totalStopM = +(reactM + brakeM).toFixed(1), gapRemainM = +(50 - totalStopM).toFixed(1), safe50m = totalStopM <= 50, tGapS = +(50 / (2 * vMs)).toFixed(1); // hai xe cùng lao tới nhau
   return {
     mode, autoCrank, ign, engRpm, battNom, weakBatt, battV, ampA, rpmNow, bendixEngaged, altCharging,
     beam, lightsOn, fogOn, hazardOn, brakeLightOn, nightPct, beamRangeM,
     seatbeltOn, crashTest, impactKmh, crashMs, srsTriggered, srsDeploy: +srsDeploy.toFixed(3), torsoRad,
     roadScene, lowGearOn, slopeDeg, downhillSpeedKmh, downhillBrakeC,
-    speedKmh, reactSec: +reactSec.toFixed(1), wet, reactM, brakeM, totalStopM, gapRemainM, safe50m,
+    speedKmh, reactSec: +reactSec.toFixed(1), wet, reactM, brakeM, totalStopM, gapRemainM, safe50m, tGapS,
   };
 }

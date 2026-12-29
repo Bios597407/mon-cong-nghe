@@ -12,8 +12,8 @@ export const STATION_PHASES = {
   wheel_tire: [
     ['Cắt bổ Lốp 7 lớp', {wheelMode: 'cutaway_7', rimType: 'car_alloy', tireBar: 2.3, treadMm: 7.2}],
     ['Vành thép Xe tải', {wheelMode: 'cutaway_7', rimType: 'truck_steel', tireBar: 2.3, treadMm: 7.2}],
-    ['Non hơi 25% (1.72 bar)', {wheelMode: 'cutaway_7', tireBar: 1.72, treadMm: 7.2}],
-    ['Mòn chạm TWI (1.6 mm)', {wheelMode: 'cutaway_7', tireBar: 2.3, treadMm: 1.6}],
+    ['Non hơi 25% (1,72 bar)', {wheelMode: 'cutaway_7', rimType: 'car_alloy', tireBar: 1.72, treadMm: 7.2}],
+    ['Mòn chạm TWI (1,6 mm)', {wheelMode: 'cutaway_7', rimType: 'car_alloy', tireBar: 2.3, treadMm: 1.6}],
     ['Đảo lốp chữ X (H23.8)', {wheelMode: 'x_rotate'}],
   ],
   suspension: [
@@ -77,7 +77,7 @@ export const PART_INFO = {
 };
 
 export const PREDICTIONS = {
-  wheel_tire: {q: 'BÀI 23 (KNTT tr.121): Khi bơm lốp non hơn mức tiêu chuẩn 25% (ví dụ còn 1,72 bar thay vì 2,3 bar), hậu quả kĩ thuật nào xảy ra?', opts: ['A. Xe chạy êm và tiết kiệm xăng hơn 10%', 'B. Lốp bẹp tăng lực cản lăn làm tốn nhiên liệu thêm ~5% và giảm tuổi thọ lốp ~25%', 'C. Không ảnh hưởng đến độ bền lốp'], ans: 1, setup: {wheelMode: 'cutaway_7', tireBar: 1.72}},
+  wheel_tire: {q: 'BÀI 23 (KNTT tr.121): Khi bơm lốp non hơn mức tiêu chuẩn 25% (ví dụ còn 1,72 bar thay vì 2,3 bar), hậu quả kĩ thuật nào xảy ra?', opts: ['A. Xe chạy êm và tiết kiệm xăng hơn 10%', 'B. Lốp bẹp tăng lực cản lăn làm tốn nhiên liệu thêm ~5% và giảm tuổi thọ lốp ~25%', 'C. Không ảnh hưởng đến độ bền lốp'], ans: 1, setup: {wheelMode: 'cutaway_7', rimType: 'car_alloy', tireBar: 1.72}},
   suspension: {q: 'BÀI 23 (H23.5b): Khi một bánh xe bên trái leo qua mô đất mấp mô, hệ thống treo PHỤ THUỘC (dầm cầu cứng) phản ứng thế nào?', opts: ['A. Chỉ bánh trái nâng lên, bánh phải và dầm cầu đứng nguyên', 'B. Dầm cầu cứng kéo cả hai bánh trái và phải nghiêng theo cùng góc, gây rung xóc cho thân xe', 'C. Giảm chấn tự ngắt dầu hoàn toàn'], ans: 1, setup: {suspMode: 'dep_leaf', bumpMm: 42}},
   steering: {q: 'BÀI 25 (CD H25.3): Để hai bánh dẫn hướng KHÔNG bị trượt lết ngang khi quay vòng, Hình thang lái Ackermann phải giữ quan hệ góc đánh lái thế nào?', opts: ['A. Góc bánh trong cua luôn lớn hơn góc bánh ngoài cua (δ_trong > δ_ngoài) để hai trục bánh cắt nhau trên đường tâm cầu sau', 'B. Hai bánh luôn quay bằng góc nhau tuyệt đối', 'C. Bánh ngoài cua mở góc lớn hơn bánh trong'], ans: 0, setup: {steerMode: 'pitman_11', steerDeg: -28}},
   hyd_brake: {q: 'BÀI 25 (KNTT H25.3): Tại sao xi lanh phanh chính (2) được thiết kế tới HAI pít-tông (3 và 4) ngăn ra Khoang A và Khoang B?', opts: ['A. Để tăng gấp đôi trọng lượng xi lanh', 'B. Để chia 2 dòng dầu độc lập; nếu 1 dòng bị rò rỉ mất áp thì pít-tông còn lại vẫn tạo áp suất phanh dòng kia giúp dừng xe an toàn', 'C. Để thay thế hoàn toàn bàn đạp phanh'], ans: 1, setup: {hydMode: 'disc_cut', brakePct: 90, leakCircuitA: true}},
@@ -94,4 +94,13 @@ export const CHS_QUIZ = [
   {q: 'Câu 6 (CD H26.2 · SC H30.1): Trên ô tô, khi động cơ đốt trong đã nổ máy ổn định, bộ phận nào chịu trách nhiệm cấp điện cho phụ tải và nạp lại ắc quy?', opts: ['A. Chỉ mình ắc quy cấp mãi không cần nạp', 'B. Máy phát điện (2) được động cơ kéo qua đai truyền và ổn áp bởi bộ điều chỉnh điện (3)', 'C. Máy khởi động điện (5)', 'D. Bầu phanh khí nén'], ans: 1, exp: 'Theo Cánh Diều tr.120–121: Khi động cơ chưa nổ, ắc quy cấp điện; khi động cơ đã làm việc, máy phát (2) qua bộ điều chỉnh điện (3) cấp điện và nạp lại ắc quy.'},
   {q: 'Câu 7 (KNTT H25.7 · Đổ đèo dài): Khi lái ô tô xuống đường đèo dốc dài, quanh co, người lái cần thao tác đúng kĩ thuật nào để tránh mất phanh do quá nhiệt?', opts: ['A. Tắt máy thả trôi số N cho tiết kiệm xăng', 'B. Về số truyền thấp thích hợp để tận dụng phanh động cơ hãm tốc, tránh đạp giữ phanh chính liên tục', 'C. Kéo phanh đỗ bằng tay suốt đoạn dốc', 'D. Tăng tốc thật nhanh vượt qua đèo'], ans: 1, exp: 'Theo KNTT tr.137: Không tắt động cơ; sử dụng số truyền thấp phù hợp giúp động cơ ghìm tốc độ, tránh rà phanh liên tục làm cháy má/sôi dầu phanh.'},
   {q: 'Câu 8 (CD H26.4 · B27 An toàn): Hành vi nào sau đây VI PHẠM quy tắc an toàn khi ngồi trên xe và rời xe (Cánh Diều H27.3 · KNTT tr.136)?', opts: ['A. Thắt dây an toàn đúng cách, ghế ngồi cách vừa đủ tới túi khí', 'B. Thò đầu/tay ra ngoài cửa sổ khi xe đang chạy hoặc mở bung cửa bên trái mà không quan sát phía sau', 'C. Kéo hết cỡ phanh đỗ và tắt máy trước khi rời ghế lái', 'D. Kiểm tra áp suất lốp trước khi khởi hành'], ans: 1, exp: 'Theo Cánh Diều H27.3 tr.128: Cấm thò tay/người ra khỏi cửa xe khi chạy và chỉ mở cửa khi xe dừng hẳn đồng thời quan sát kỹ (nhất là cửa trái tránh người đi xe đạp/máy).'},
+];
+
+// Trạng thái không hỏng gì: tung sự cố mới thì trả các chỗ hỏng cũ về bình thường
+export const GOC = {tireBar: 2.3, treadMm: 7.2, rimType: 'car_alloy', wornDamper: false, hpsOff: false, leakCircuitA: false, parkOn: false, hillFade: false, seatbeltOn: true, crashTest: false, lowGearOn: true, battNominalV: 12.6, inspKey: null}; // mọi thứ không hỏng
+export const FAULTS = [
+  [{step: 0, station: 'wheel_tire', wheelMode: 'cutaway_7', tireBar: 1.72, tab: 'diagram'}, '🚨 SỰ CỐ: Lốp non hơi 25% (1,72 bar) — tốn xăng +5%, giảm tuổi thọ lốp −25%!'],
+  [{step: 1, station: 'suspension', suspMode: 'damper_cut', wornDamper: true, bumpMm: 45, tab: 'diagram'}, '🚨 SỰ CỐ: Giảm chấn xì dầu thủy lực — thân xe dao động bồng bềnh mất kiểm soát!'],
+  [{step: 3, station: 'hyd_brake', hydMode: 'disc_cut', brakePct: 90, leakCircuitA: true, tab: 'diagram'}, '🚨 SỰ CỐ: Đứt ống dầu phanh Khoang A! Khoang B vẫn phanh được, nhưng bàn đạp hẫng và quãng dừng dài hơn!'],
+  [{step: 5, station: 'elec_safety', elecMode: 'safety_50m', roadScene: 'headon_50m', speedKmh: 85, wetRoad: true, tab: 'diagram'}, '🚨 SỰ CỐ: Chạy 85 km/h đường mưa trơn gặp xe tải ngược chiều cách 50 m!'],
 ];

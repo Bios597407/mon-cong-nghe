@@ -91,4 +91,4 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
   .vl-guide{grid-template-columns:minmax(0,1fr);max-height:none}
 }
 html[data-chieu] .vl-gb,html[data-chieu] .vl-dopt{font-size:15px;color:#000}html[data-chieu] .vl-gt{font-size:20px;color:#000}html[data-chieu] .vl-tab,html[data-chieu] .vl-util,html[data-chieu] .vl-chip,html[data-chieu] .vl-tg{font-size:13.2px;border-color:#475569}
-` + CALLOUT_CSS;
+` + CALLOUT_CSS + `.vl-insp{top:62px;right:54px}.vl-toast{top:106px!important}.vl-call .t{min-width:0;overflow:hidden;text-overflow:ellipsis}.vl-stage.compact-call .vl-call{max-width:171px}.vl-stage.compact-call .vl-call b,.vl-stage.compact-call .vl-call .s{max-width:157px}.vl-stage.compact-call .vl-insp{top:auto;bottom:46px;left:8px;right:52px;width:auto}`;
