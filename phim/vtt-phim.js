@@ -37,6 +37,12 @@
       [265.07, 'Khởi động bằng động cơ điện', 6], [297.6, 'Đánh lửa điện tử và bộ chia điện', 6], [329, 'Xử lí khí thải Diesel', 6], [360.8, 'Băng ghi, câu hỏi và phiếu A4', 0], [379.43, 'Nút Sự cố đố lớp', 0],
       [391.3, 'Soi máy 3D và hồ sơ chi tiết', 0], [413.8, 'Công cụ khi lên lớp', 0], [434.73, 'Màn hình giáo viên', 0], [453.57, 'Lớp học AR: bật camera', 0], [472.3, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0],
       [493.37, 'Lớp học AR: tự tay quay máy, chỉnh van', 0], [510.33, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [535.83, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
+    'he-thong-truyen-luc': {ten: 'Ô tô và hệ thống truyền lực', dai: 532.2, mb: 40, v: 1, chuong: [
+      [0, 'Mở đầu', 0], [20.73, 'Cầu sau và cầu trước chủ động', 1], [44.53, 'Động cơ đặt sau, hai cầu, xe điện, xe máy', 1], [73.9, 'Li hợp ma sát', 2], [107.43, 'Hộp số ba trục', 3],
+      [147.1, 'Hộp số hai trục của xe cầu trước', 3], [158.73, 'Trục các-đăng', 4], [186.37, 'Truyền lực chính và vi sai', 5], [214.5, 'Sa lầy và khoá vi sai', 5], [229.6, 'Thử tải leo dốc', 6],
+      [255.17, 'Hộp số tự động', 6], [268.57, 'Băng ghi, câu hỏi và phiếu A4', 0], [288.93, 'Nút Sự cố đố lớp', 0], [299.2, 'Soi máy 3D và hồ sơ chi tiết', 0], [321.1, 'Công cụ khi lên lớp', 0],
+      [342.03, 'Màn hình giáo viên', 0], [360.87, 'Lớp học AR: bật camera', 0], [379.67, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [400.3, 'Lớp học AR: tự tay đạp li hợp, kéo các-đăng', 0], [414.83, 'Lớp học AR: ra lệnh bằng giọng nói', 0],
+      [439.53, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0], [458.13, 'Gạt số bằng hai tay: mở trang', 0], [467.07, 'Gạt số bằng hai tay: đạp li hợp, vào số', 0], [494.93, 'Gạt số bằng hai tay: câu hỏi cho lớp', 0]]},
   };
   const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;
@@ -85,13 +91,13 @@ html[data-ar] #phimOpen{display:none}
 
   function dung() {
     if (box) return;
-    const nhom = (ten, loc) => { const a = C.map((c, i) => [c, i]).filter(([c]) => loc(c)); return a.length ? (ten ? `<h3>${ten}</h3>` : '') + a.map(([c, i]) => `<button type="button" data-c="${i}"><span class="so">${c[2] || ''}</span><span>${c[1].replace(/^(?:Lớp học AR|Cầm động cơ bằng tay): (.)/, (m, x) => x.toUpperCase())}</span><span class="gio">${gio(c[0])}</span></button>`).join('') : ''; };
-    const ar = (c) => c[1].startsWith('Lớp học AR'), tay = (c) => c[1].startsWith('Cầm động cơ'), dau = C.findIndex((c) => c[2]);
+    const nhom = (ten, loc) => { const a = C.map((c, i) => [c, i]).filter(([c]) => loc(c)); return a.length ? (ten ? `<h3>${ten}</h3>` : '') + a.map(([c, i]) => `<button type="button" data-c="${i}"><span class="so">${c[2] || ''}</span><span>${c[1].replace(/^(?:Lớp học AR|[^:]+ bằng (?:hai )?tay): (.)/, (m, x) => x.toUpperCase())}</span><span class="gio">${gio(c[0])}</span></button>`).join('') : ''; };
+    const ar = (c) => c[1].startsWith('Lớp học AR'), tay = (c) => /^[^:]+ bằng (hai )?tay: /.test(c[1]) && !ar(c), dau = C.findIndex((c) => c[2]);
     box = el('dialog', {id: 'phim', 'aria-label': `Phim hướng dẫn: ${P.ten}`}, `
       <header><h2>Phim hướng dẫn<i>: ${P.ten}</i></h2><button type="button" class="nut" data-x>Đóng phim</button></header>
       <div class="khung"><video controls playsinline preload="metadata" poster="${ROOT}phim/${slug}.jpg?v=${P.v}"></video><div class="loi" role="alert"><p>Chưa tải được phim. Kiểm tra mạng rồi thử lại. Phòng học không có mạng thì tải phim về máy từ trước.</p><button type="button" class="nut chinh" data-lai>Tải lại phim</button></div></div>
       <div class="chan"><div class="dang" aria-live="polite"></div><button type="button" class="nut chinh" data-thu></button><a class="nut" href="${TEP}" download="Phim-${slug}.mp4"><span>Tải phim<i> về máy</i> (${P.mb} MB)</span></a></div>
-      <nav aria-label="Mục lục phim">${nhom('', (c) => C.indexOf(c) < dau)}${nhom('Các bước của bài', (c) => c[2])}${nhom('Công cụ cho thầy cô', (c) => !c[2] && !ar(c) && !tay(c) && C.indexOf(c) > dau)}${nhom('Lớp học AR', ar)}${nhom('Cầm động cơ bằng tay', tay)}</nav>`);
+      <nav aria-label="Mục lục phim">${nhom('', (c) => C.indexOf(c) < dau)}${nhom('Các bước của bài', (c) => c[2])}${nhom('Công cụ cho thầy cô', (c) => !c[2] && !ar(c) && !tay(c) && C.indexOf(c) > dau)}${nhom('Lớp học AR', ar)}${nhom((C.find(tay) || ['', ''])[1].split(':')[0], tay)}</nav>`);
     D.body.append(box);
     vid = box.querySelector('video'); muc = [...box.querySelectorAll('[data-c]')]; dang = box.querySelector('.dang'); thu = box.querySelector('[data-thu]'); loi = box.querySelector('.loi');
     box.addEventListener('click', (e) => {

@@ -2,6 +2,21 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-29] — Hệ thống truyền lực: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-49`, nhánh thử)
+
+### Added
+- **Phim hướng dẫn bài Hệ thống truyền lực** (9 phút, 40 MB) nằm ngay trong bài: 6 bước, nút Sự cố, phiếu A4, công cụ lên lớp, Lớp học AR, gạt số bằng hai tay; thêm nút ở trang thư viện.
+- **Sơ đồ các-đăng** có đồ thị tốc độ trong một vòng quay; thanh kéo **Bán kính cua** ở bước vi sai.
+
+### Fixed
+- **Xe điện, xe hai cầu:** số liệu không còn dính sang bước hộp số, vi sai.
+- **Nút Sự cố:** mỗi sự cố chỉ một chỗ hỏng, đĩa mòn không còn làm sai lực kéo khi leo dốc.
+- **Xe cầu trước:** bánh sau chỉ lăn theo, không có mô-men. **4L:** trục và bánh quay chậm lại đúng tỉ số.
+- **Sơ đồ vi sai** cùng chiều trái phải với hình 3D; số vòng quay hai bánh cộng lại đúng bằng 2 lần vỏ.
+- **Kéo trục các-đăng** được ở mọi chỗ trên trục; kéo đi kéo về không bị tính là bấm.
+- **Bấm nhãn thì chi tiết sáng lên thật** ở 6 bài (Vật liệu, Dây chuyền, Hệ thống động cơ, Truyền lực, Khung gầm, Chuyên đề).
+- **Màn hình giáo viên** có đáp án; nhãn 3D không che máy, có cả trên điện thoại.
+
 ## [2026-12-29] — Hệ thống động cơ: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-48`, nhánh thử)
 
 ### Added
