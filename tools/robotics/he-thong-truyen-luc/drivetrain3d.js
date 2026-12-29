@@ -1,5 +1,6 @@
 // Điều phối Sân khấu Studio 3D Chặng 5: 6 Trạm CAD cắt dọc, Camera preset, X-quang (applyXray), Chiếu 3D->2D & Raycast.
 import * as THREE from 'three';
+import {taoSang} from '../kit/sang.js';
 import {createStage, MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
 import {applyXray} from '../kit/cad_cut.js';
@@ -35,13 +36,7 @@ export function buildDrivetrainWorld() {
   const st6 = buildDynoStation();
   root.add(st1.group, st2.group, st3.group, st4.group, st5.group, st6.group);
 
-  root.traverse((x) => {
-    if (x.isMesh && !x.userData.dynMat && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.5) {
-      x.material = x.material.clone(); x.userData.baseEmissive = x.material.emissive.getHex(); x.userData.canHi = true;
-    }
-  });
-
-  let prevInsp = null;
+  const sang = taoSang(root); // làm sáng chi tiết đang mở hồ sơ
   function update(S, T = 0, dt = 0.016) {
     st1.group.visible = S.station === 'overview';
     st2.group.visible = S.station === 'clutch';
@@ -57,15 +52,7 @@ export function buildDrivetrainWorld() {
     if (st5.group.visible) st5.update(S, T, dt);
     if (st6.group.visible) st6.update(S, T, dt);
 
-    if (S.inspKey || prevInsp) {
-      const pulse = 0.36 + 0.22 * Math.sin(T * 6);
-      root.traverse((x) => {
-        if (!x.isMesh || !x.userData.canHi) return;
-        if (S.inspKey && x.userData.part === S.inspKey) { x.material.emissive.setHex(0x0ea5e9); x.material.emissiveIntensity = pulse; }
-        else if (prevInsp && x.userData.part === prevInsp) { x.material.emissive.setHex(x.userData.baseEmissive); x.material.emissiveIntensity = 0; }
-      });
-      prevInsp = S.inspKey || null;
-    }
+    sang(S.inspKey, T);
   }
 
   function partAnchor(partKey) {

@@ -1,5 +1,6 @@
 // Điều phối Sân khấu Studio 3D Phòng Lab số 9: 7 Không gian Cơ khí Độc lập Chuẩn Kỹ thuật (1A/1B · 2A/2B · 3A/3B/3C).
 import * as THREE from 'three';
+import {taoSang} from '../kit/sang.js';
 import {createStage, MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
 import {applyXray} from '../kit/cad_cut.js';
@@ -38,13 +39,7 @@ export function buildChuyenDeWorld() {
   const m3a = buildFdmPrinter3A(), m3b = buildSlaPrinter3B(), m3c = buildSlsPrinter3C();
   root.add(m1a.group, m1b.group, m2a.group, m2b.group, m3a.group, m3b.group, m3c.group);
 
-  root.traverse((x) => {
-    if (x.isMesh && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.45) {
-      x.material = x.material.clone(); x.userData.baseEmissive = x.material.emissive.getHex(); x.userData.canHi = true;
-    }
-  });
-
-  let prevInsp = null;
+  const sang = taoSang(root); // làm sáng chi tiết đang mở hồ sơ
   function update(S, T = 0) {
     const isS1 = S.station === 'cd1_project', isS2 = S.station === 'cd2_cnc', isS3 = S.station === 'cd3_print3d';
     const pm = S.projMode || 'hyd_arm', cm = S.cncMode || 'mill_3axis', prm = S.printMode || 'fdm';
@@ -64,15 +59,7 @@ export function buildChuyenDeWorld() {
     if (m3b.group.visible) m3b.update(computePrint3dState(S), T);
     if (m3c.group.visible) m3c.update(computePrint3dState(S), T);
 
-    if (S.inspKey || prevInsp) {
-      const pulse = 0.36 + 0.22 * Math.sin(T * 6);
-      root.traverse((x) => {
-        if (!x.isMesh || !x.userData.canHi) return;
-        if (S.inspKey && x.userData.part === S.inspKey) { x.material.emissive.setHex(0x0ea5e9); x.material.emissiveIntensity = pulse; }
-        else if (prevInsp && x.userData.part === prevInsp) { x.material.emissive.setHex(x.userData.baseEmissive); x.material.emissiveIntensity = 0; }
-      });
-      prevInsp = S.inspKey || null;
-    }
+    sang(S.inspKey, T);
   }
 
   function partAnchor(partKey) {

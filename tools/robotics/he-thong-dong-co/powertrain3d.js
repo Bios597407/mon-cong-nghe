@@ -1,5 +1,6 @@
 // Sân khấu Studio 3D Tổng thể Chặng 4: Điều phối 7 mô-đun CAD cắt dọc chuyên sâu, góc máy từng trạm, X-quang & chiếu 3D->2D.
 import * as THREE from 'three';
+import {taoSang} from '../kit/sang.js';
 import {createStage, MAT, xray} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
 import {buildPowertrainStation} from './st1_powertrain3d.js';
@@ -48,13 +49,7 @@ export function buildEngineSystemsWorld() {
   const ign = buildStarterIgnStation();
   root.add(pwr.group, cyc.group, vlv.group, lub.group, clg.group, ful.group, ign.group);
 
-  root.traverse((x) => {
-    if (x.isMesh && !x.userData.dynMat && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.5) {
-      x.material = x.material.clone(); x.userData.baseEmissive = x.material.emissive.getHex(); x.userData.canHi = true;
-    }
-  });
-
-  let prevInsp = null;
+  const sang = taoSang(root); // làm sáng chi tiết đang mở hồ sơ
   function update(S, T = 0) {
     pwr.group.visible = S.station === 'power_sys';
     cyc.group.visible = S.station === 'two_diesel' && S.subCyc !== 'valves';
@@ -72,15 +67,7 @@ export function buildEngineSystemsWorld() {
     if (ful.group.visible) ful.update(S, T);
     if (ign.group.visible) ign.update(S, T);
 
-    if (S.inspKey || prevInsp) {
-      const pulse = 0.36 + 0.22 * Math.sin(T * 6);
-      root.traverse((x) => {
-        if (!x.isMesh || !x.userData.canHi) return;
-        if (S.inspKey && x.userData.part === S.inspKey) { x.material.emissive.setHex(0x0ea5e9); x.material.emissiveIntensity = pulse; }
-        else if (prevInsp && x.userData.part === prevInsp) { x.material.emissive.setHex(x.userData.baseEmissive); x.material.emissiveIntensity = 0; }
-      });
-      prevInsp = S.inspKey || null;
-    }
+    sang(S.inspKey, T);
   }
 
   function partAnchor(partKey) {

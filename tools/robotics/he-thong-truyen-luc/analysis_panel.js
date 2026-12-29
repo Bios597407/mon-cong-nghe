@@ -8,6 +8,8 @@ import {vn, vnHtml} from '../kit/vn.js';
 
 const SHORT_TAB = ['Bố trí Ô tô', 'Ly hợp', 'Hộp số', 'Các-đăng', 'Vi sai', 'Thử tải & BD'];
 
+// Làm tròn cùng một cách với nhãn trên máy để hai chỗ luôn ra một số, và tổng hai bánh đúng bằng 2 lần vỏ
+const haiBanh = (df) => { const v = Math.round(df.caseRpm), l = Math.round(df.leftRpm); return `L=${l} | R=${2 * v - (df.tractionLost ? 0 : l)} v/p`; };
 export function renderTopBarHtml(S, STEPS) {
   const lay = [['3d', '3D'], ['both', '3D + Sơ đồ'], ['a4', 'Hồ sơ']].map(([k, l]) => `<button class="${S.layout === k ? 'on' : ''}" data-lay="${k}">${l}</button>`).join('');
   return STEPS.map((st, i) => `<button class="vl-tab ${S.step === i ? 'on' : ''} ${S.visited.has(i) && S.step !== i ? 'done' : ''}" data-step="${i}" title="${st.title}"><b>${S.visited.has(i) && S.step !== i ? '✓' : i + 1}</b><span>${SHORT_TAB[i]}</span></button>`).join('')
@@ -102,7 +104,7 @@ function bangPhanTich(S) {
     </svg>${renderStationControlsHtml(S)}`
       + `<div class="vl-metrics"><div class="hi"><small>LY HỢP (${cl.pct}%)</small><b id="lvClutch" class="mono">${Math.round(cl.engageK * 100)}% · ${cl.discTempC}°C</b></div>`
       + `<div><small>HỘP SỐ &amp; CÁC-ĐĂNG</small><b id="lvGear" class="mono">${gb.gear} (i = ${gb.ratio}) · β = ${cd.betaDeg}°</b></div>`
-      + `<div><small>VI SAI (nL + nR = 2·n_vỏ)</small><b id="lvDiff" class="mono">L=${Math.round(df.leftRpm)} | R=${Math.round(df.rightRpm)} v/p</b></div>`
+      + `<div><small>VI SAI (nL + nR = 2·n_vỏ)</small><b id="lvDiff" class="mono">${haiBanh(df)}</b></div>`
       + `<div><small>TOÀN TUYẾN &amp; CÔNG SUẤT</small><b id="lvVeh" class="mono">${vm.wheelTorqueNm} N·m · ${vm.speedKmh} km/h</b></div></div>`;
   }
   const diffVid = S.station === 'differential' ? renderDiffMediaCard(S) : '';
@@ -129,7 +131,7 @@ export function updateLiveDom(S) {
     const cl = computeClutchState(S), gb = computeGearboxState(S), cd = computeCardanState(S), df = computeDiffState(S), vm = computeVehicleMetrics(S);
     cEl.textContent = `${Math.round(cl.engageK * 100)}% · ${cl.discTempC}°C`;
     document.getElementById('lvGear').textContent = vn(`${gb.gear} (i = ${gb.ratio}) · β = ${cd.betaDeg}°`);
-    document.getElementById('lvDiff').textContent = `L=${Math.round(df.leftRpm)} | R=${Math.round(df.rightRpm)} v/p`;
+    document.getElementById('lvDiff').textContent = `${haiBanh(df)}`;
     document.getElementById('lvVeh').textContent = vn(`${vm.wheelTorqueNm} N·m · ${vm.speedKmh} km/h`);
   }
 }

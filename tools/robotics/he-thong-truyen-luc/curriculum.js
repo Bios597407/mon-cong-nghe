@@ -60,7 +60,7 @@ export function openPrintDrivetrainSheet(S) {
   <table><tr><th>Cụm Truyền lực</th><th>Thông số đo trực tiếp trên Phòng Lab 3D</th><th>Trạng thái Kĩ thuật</th></tr>
   <tr><td>Ly hợp ma sát (H22.3)</td><td>Bàn đạp: <b>${cl.pct}%</b> · Truyền mô-men: ${Math.round(cl.engageK * 100)}%</td><td>Nhiệt đĩa: ${cl.discTempC}°C (Đĩa ép lùi ${cl.gapMm} mm)</td></tr>
   <tr><td>Hộp số &amp; Các-đăng</td><td>Tay số: <b>${gb.spec.label} (i = ${gb.ratio})</b> · Góc β: ${cd.betaDeg}°</td><td>Khớp trượt: +${cd.splineSlideMm} mm (${cd.badPhase ? 'Lệch pha!' : 'Đồng tốc'})</td></tr>
-  <tr><td>Vi sai &amp; Băng thử</td><td>n_vỏ = <b>${Math.round(df.caseRpm)}</b> · nL = ${Math.round(df.leftRpm)} · nR = ${Math.round(df.rightRpm)} v/p</td><td>iΣ = ${vm.totalRatio} · M_bx = ${vm.wheelTorqueNm} N·m · N_ĐC ≥ ${vm.nReqKw} kW</td></tr></table>
+  <tr><td>Vi sai &amp; Băng thử</td><td>n_vỏ = <b>${Math.round(df.caseRpm)}</b> · nL = ${Math.round(df.leftRpm)} · nR = ${2 * Math.round(df.caseRpm) - (df.tractionLost ? 0 : Math.round(df.leftRpm))} v/p</td><td>iΣ = ${vm.totalRatio} · M_bx = ${vm.wheelTorqueNm} N·m · N_ĐC ≥ ${vm.nReqKw} kW</td></tr></table>
   <h3>Câu hỏi vận dụng</h3>
   ${CAU_IN.map((x, i) => `<div class="q"><b>Câu ${i + 1}. ${x}</b><p>Trả lời:</p><p></p></div>`).join('')}
   </body></html>`));

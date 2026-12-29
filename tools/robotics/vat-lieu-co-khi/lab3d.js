@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {createStage, MAT} from '../kit/stage.js';
 import {rbox, roundCyl, alongY} from '../kit/shapes.js';
+import {taoSang} from '../kit/sang.js';
 import {MATERIALS} from './materials_db.js';
 import {createRigUnit} from './twin_rig3d.js';
 import {attachMatCutaways} from './cutaway_mat3d.js';
@@ -53,16 +54,7 @@ export function buildLab() {
   rigA.root.position.z = -0.032; rigB.root.position.z = -0.032;
   root.add(rigA.root, rigB.root);
 
-  // Cấp bản sao Material cho các chi tiết máy tĩnh để Highlight 3D khi mở Thẻ Kỹ thuật (.vl-insp)
-  root.traverse((x) => {
-    if (x.isMesh && x.userData.part && x.userData.part !== 'ban_may' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.35) {
-      x.material = x.material.clone();
-      x.userData.baseEmissive = x.material.emissive.getHex();
-      x.userData.canHi = true;
-    }
-  });
-
-  let prevInsp = null;
+  const sang = taoSang(root); // làm sáng chi tiết đang mở hồ sơ
   function update(S, T = 0) {
     const twin = !!S.twin && !S.mystery;
     twinLine.visible = twin;
@@ -76,15 +68,7 @@ export function buildLab() {
       ringsA[m.id].visible = !S.mystery && m.id === S.matId;
       ringsB[m.id].visible = twin && m.id === (S.compareId || 'thep_c45');
     }
-    if (S.inspKey || prevInsp) {
-      const pulse = 0.38 + 0.22 * Math.sin(T * 6);
-      root.traverse((x) => {
-        if (!x.isMesh || !x.userData.canHi) return;
-        if (S.inspKey && x.userData.part === S.inspKey) { x.material.emissive.setHex(0x0ea5e9); x.material.emissiveIntensity = pulse; }
-        else if (prevInsp && x.userData.part === prevInsp) { x.material.emissive.setHex(x.userData.baseEmissive); x.material.emissiveIntensity = 0; }
-      });
-      prevInsp = S.inspKey || null;
-    }
+    sang(S.inspKey, T);
   }
   function partAnchor(partKey) {
     if (!partKey) return null;

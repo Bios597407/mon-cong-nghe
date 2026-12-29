@@ -1,5 +1,6 @@
 // Sân khấu Studio 3D Xưởng Tự động hóa & Nhà máy 4.0: 5 trạm, Đối sánh Cứng vs Mềm chạm sàn 0,000 mm & Highlight Chi tiết 3D.
 import * as THREE from 'three';
+import {taoSang} from '../kit/sang.js';
 import {createStage, MAT} from '../kit/stage.js';
 import {rbox} from '../kit/shapes.js';
 import {buildCamRig} from './cam_rig3d.js';
@@ -33,16 +34,7 @@ export function buildFactory() {
   const cutSync = attachAutoCutaways(cam, rob, flow, cs);
   root.add(cam.group, rob.group, flow.group, cs.gCps, cs.gSafety);
 
-  // Clone riêng material cho từng mesh tiêu chuẩn để highlight độc lập không ảnh hưởng đèn LED / Hologram!
-  root.traverse((x) => {
-    if (x.isMesh && x.userData.part && x.userData.part !== 'be_san' && x.material && x.material.emissive && (x.material.emissiveIntensity || 0) < 0.5) {
-      x.material = x.material.clone();
-      x.userData.baseEmissive = x.material.emissive.getHex();
-      x.userData.canHi = true;
-    }
-  });
-
-  let prevInsp = null;
+  const sang = taoSang(root); // làm sáng chi tiết đang mở hồ sơ
   function update(S, T = 0) {
     const cmp = !!S.compareMode;
     cmpDivider.visible = cmp;
@@ -63,18 +55,7 @@ export function buildFactory() {
     cutSync.sync(S, T);
 
     // Hiệu ứng Highlight phát sáng nhẹ chi tiết đang mở Thẻ Kỹ thuật 3D
-    if (S.inspKey || prevInsp) {
-      const pulse = 0.38 + 0.22 * Math.sin(T * 6);
-      root.traverse((x) => {
-        if (!x.isMesh || !x.userData.canHi) return;
-        if (S.inspKey && x.userData.part === S.inspKey) {
-          x.material.emissive.setHex(0x0ea5e9); x.material.emissiveIntensity = pulse;
-        } else if (prevInsp && x.userData.part === prevInsp) {
-          x.material.emissive.setHex(x.userData.baseEmissive); x.material.emissiveIntensity = 0;
-        }
-      });
-      prevInsp = S.inspKey || null;
-    }
+    sang(S.inspKey, T);
   }
   function partAnchor(partKey) {
     if (!partKey) return null;
