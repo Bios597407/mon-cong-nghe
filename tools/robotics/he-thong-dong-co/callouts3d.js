@@ -54,11 +54,11 @@ export function getStationCallouts(S) {
   if (S.station === 'lube') {
     const lb = computeLubeMetrics(S);
     return {
-      bannerTitle: `HÌNH 20.2 · BÔI TRƠN CƯỠNG BỨC (${lb.mainGalleryBar} bar · T_dầu ${S.oilTemp}°C)`,
+      bannerTitle: `HÌNH 20.2 · BÔI TRƠN CƯỠNG BỨC (${lb.mainGalleryBar} bar · dầu ${S.oilTemp}°C)`,
       bannerDetail: lb.modeText,
       bannerTone: lb.bypassFilterOpen || lb.reliefPumpOpen ? 'bad' : lb.coolerShare > 0.5 ? 'on' : '',
       items: [
-        L([-0.31, Y0 + 0.12, 0.02], 'L', '(8) Két làm mát dầu', `T_ra còn ${lb.outTempC}°C`, 'oil_cooler'),
+        L([-0.31, Y0 + 0.12, 0.02], 'L', '(8) Két làm mát dầu', `Dầu ra còn ${lb.outTempC}°C`, 'oil_cooler'),
         L([-0.24, Y0 + 0.22, 0.02], 'L', '(7) Van khống chế', lb.coolerShare > 0.5 ? 'ĐÓNG → Ép qua két' : 'Mở đi thẳng', 'oil_cooler', lb.coolerShare > 0.5 ? 'on' : ''),
         L([-0.17, Y0 + 0.11, 0.02], 'L', '(5–6) Lọc tinh & Van (5)', lb.bypassFilterOpen ? 'TẮC → MỞ NỐI TẮT!' : 'Lõi giấy xếp nếp sạch', 'oil_filter', lb.bypassFilterOpen ? 'bad' : 'ok'),
         L([-0.06, Y0 + 0.085, 0.02], 'R', '(3–4) Bơm & Van an toàn', lb.reliefPumpOpen ? 'QUÁ ÁP · MỞ XẢ!' : `${lb.pumpBar} bar`, 'oil_pump', lb.reliefPumpOpen ? 'bad' : ''),
@@ -138,7 +138,7 @@ export function getStationCallouts(S) {
         L([-0.245, Y0 + 0.088, 0.078], 'L', '(7–8) Ắc quy & Khóa đề', st6.engaged ? `Đóng · ${st6.battV}V ${st6.startAmp}A` : `Chờ · ${st6.battV}V`, 'starter_bendix', st6.weakBatt ? 'bad' : st6.engaged ? 'on' : ''),
         L([-0.086, Y0 + 0.238, -0.018], 'L', '(9–10) Rơ-le & Đĩa K–K', st6.engaged ? 'Hút trái · Đóng K–K!' : 'Lò xo 9 đẩy mở K–K', 'starter_bendix', st6.engaged ? 'on' : ''),
         L([-0.030, Y0 + 0.176, -0.018], 'L', '(2,4,6) Động cơ đề DC', st6.engaged ? 'Cổ góp 6 cấp điện quay' : 'Ngắt dòng công suất', 'starter_bendix'),
-        L([0.082, Y0 + 0.206, -0.018], 'R', '(11) Cần gạt chốt giữa', st6.engaged ? 'Đỉnh trái → Chân phải' : 'Rút khớp 12 về trái', 'starter_bendix', st6.engaged ? 'ok' : ''),
+        L([0.106, Y0 + 0.206, -0.018], 'R', '(11) Cần gạt chốt giữa', st6.engaged ? 'Đẩy khớp (12) sang phải' : 'Kéo khớp (12) về trái', 'starter_bendix', st6.engaged ? 'ok' : ''),
         L([st6.engaged ? 0.165 : 0.112, Y0 + 0.176, -0.018], 'R', '(12) Khớp 1 chiều Bendix', st6.engaged ? 'Ăn khớp vành bánh đà!' : 'Đã tách khỏi bánh đà', 'starter_bendix', st6.engaged ? 'ok' : ''),
         L([0.168, Y0 + 0.094, -0.018], 'R', '(1,3,14) Bánh đà & Khuỷu', st6.crankRpm > 0 ? `Quay ${st6.crankRpm} v/p` : 'Chờ khởi động', 'starter_bendix'),
       ],

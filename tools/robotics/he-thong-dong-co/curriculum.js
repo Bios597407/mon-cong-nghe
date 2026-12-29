@@ -58,7 +58,7 @@ export function openPrintSystemsSheet(S) {
   <h1>PHIẾU THÍ NGHIỆM 3D: ĐỘNG CƠ 2 KÌ, DIESEL &amp; CÁC HỆ THỐNG ĐỘNG CƠ (BÀI 15–20)</h1>
   <p>Họ và tên học sinh: .......................................................... Lớp: 11...... Ngày: ....../....../202...</p>
   <table><tr><th>Hệ thống khảo sát</th><th>Thông số đo trực tiếp trên Phòng Lab 3D</th><th>Trạng thái Kĩ thuật</th></tr>
-  <tr><td>Hệ thống bôi trơn (H20.2)</td><td>Áp suất đường chính: <b>${lb.mainGalleryBar} bar</b> · T_dầu: ${S.oilTemp}°C</td><td>${sach(lb.modeText)}</td></tr>
+  <tr><td>Hệ thống bôi trơn (H20.2)</td><td>Áp suất đường chính: <b>${lb.mainGalleryBar} bar</b> · Nhiệt độ dầu: ${S.oilTemp}°C</td><td>${sach(lb.modeText)}</td></tr>
   <tr><td>Hệ thống làm mát (H20.3)</td><td>Nhiệt độ: <b>${cl.effectiveTemp}°C</b> · Qua két: ${Math.round(cl.radShare * 100)}% · Quạt: ${cl.fanRpm} v/p</td><td>${sach(cl.stateLabel)}</td></tr>
   <tr><td>Nhiên liệu &amp; Đánh lửa</td><td>Áp suất phun: <b>${fm.railBar} bar</b> · Xung ECU: ${fm.pulseMs} ms · Đánh lửa: ${fm.sparkKv} kV</td><td>${fm.cloggedInjector ? 'Lắp sai thứ tự lọc, vòi phun kẹt' : S.fuelType === 'diesel' ? 'Diesel Common Rail' : S.fuelType === 'efi' ? 'Phun xăng EFI, 3,5 bar' : 'Bộ chế hoà khí'}</td></tr></table>
   <h3>Câu hỏi tự luận &amp; Chẩn đoán kĩ thuật</h3>

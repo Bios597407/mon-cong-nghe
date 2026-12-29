@@ -55,7 +55,7 @@ html,body{margin:0;background:#eef1f5;overflow:hidden}
 .vl-zc{position:absolute;right:10px;top:52%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:6}
 .vl-zb{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(15,23,42,.15);background:rgba(255,255,255,.95);box-shadow:0 6px 16px -8px rgba(15,23,42,.45);font:700 16px/1 inherit;color:#16181d;display:grid;place-items:center}
 .vl-zb.on{background:#0f172a;color:#fff}
-.vl-toast{position:absolute;left:50%;top:62px;transform:translateX(-50%);max-width:min(520px,calc(100% - 24px));padding:8px 14px;border-radius:12px;background:#0f172a;color:#fff;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;z-index:7}
+.vl-toast{position:absolute;left:50%;top:106px;transform:translateX(-50%);max-width:min(520px,calc(100% - 24px));padding:8px 14px;border-radius:12px;background:#0f172a;color:#fff;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;z-index:7}
 .vl-toast.on{opacity:1}.vl-toast.ok{background:#15803d}.vl-toast.bad{background:#b91c1c}
 .vl-paper{grid-area:paper;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .vl-ph{display:flex;align-items:center;gap:5px;padding:8px 12px;border-bottom:1px solid #eef0f3;flex-wrap:wrap}

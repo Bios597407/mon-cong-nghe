@@ -91,8 +91,8 @@ export function renderStationSlidersHtml(S) {
     return slRow('Góc khuỷu φ', 'slProg', 0, 100, pct, `${Math.round(S.prog * 720)}°`)
       + (S.subCyc === 'valves' ? slRow('Vòng tua máy', 'slRpm', 800, 3600, S.rpm, `${S.rpm} v/p`, 100) : slRow('Tỉ số nén ε', 'slEps', 14, 22, S.dieselEps, `${S.dieselEps}:1`));
   }
-  if (S.station === 'lube') return slRow('T_dầu (H20.2)', 'slOilT', 50, 105, S.oilTemp, `${S.oilTemp}°C`) + slRow('Tua bơm dầu', 'slRpm', 800, 3600, S.rpm, `${S.rpm} v/p`, 100);
-  if (S.station === 'cool') return slRow('T_nước (H20.3)', 'slCoolT', 40, 108, S.coolTemp, `${S.coolTemp}°C`) + slRow('Tua bơm/quạt', 'slRpm', 800, 3600, S.rpm, `${S.rpm} v/p`, 100);
+  if (S.station === 'lube') return slRow('Nhiệt độ dầu', 'slOilT', 50, 105, S.oilTemp, `${S.oilTemp}°C`) + slRow('Tua bơm dầu', 'slRpm', 800, 3600, S.rpm, `${S.rpm} v/p`, 100);
+  if (S.station === 'cool') return slRow('Nhiệt độ nước', 'slCoolT', 40, 108, S.coolTemp, `${S.coolTemp}°C`) + slRow('Tua bơm/quạt', 'slRpm', 800, 3600, S.rpm, `${S.rpm} v/p`, 100);
   if (S.station === 'fuel') return slRow('Bướm ga / Tải', 'slLoad', 15, 100, S.loadPct, `${S.loadPct}%`) + slRow('Vòng tua máy', 'slRpm', 800, 3800, S.rpm, `${S.rpm} v/p`, 100);
   const st6 = computeStartIgnExhState(S);
   if (st6.mode === 'starter') return slRow('Ắc quy (7)', 'slBattV', 9.6, 12.8, st6.battNom, `${st6.battNom.toFixed(1)} V`, 0.2) + slRow('Tiến trình đề', 'slProg', 0, 100, pct, `${pct}%`);
