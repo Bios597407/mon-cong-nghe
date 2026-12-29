@@ -2,6 +2,21 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-29] — Hệ thống động cơ: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-48`, nhánh thử)
+
+### Added
+- **Phim hướng dẫn bài Hệ thống động cơ** (9 phút, 42 MB) nằm ngay trong bài: 6 bước, nút Sự cố, câu hỏi và phiếu A4, công cụ lên lớp, Lớp học AR; thêm nút ở trang thư viện.
+
+### Fixed
+- **Tổ máy phát điện:** nối thẳng động cơ với máy phát, 1500 v/p ứng với 50 Hz (trước ghi 2400 v/p và có hộp số).
+- **Động cơ 2 kì và Diesel 4 kì** quay cùng tốc độ trục khuỷu, 2 kì nổ hai lần trong một chu trình Diesel; vòi phun chỉ phun đúng lúc.
+- **Làm mát:** ống nóng đỏ, ống nguội xanh; nút chế độ khớp với nhiệt độ thật.
+- **Phun xăng điện tử** không còn hiện nhầm bầu lọc Diesel.
+- **Sơ đồ** bôi trơn, làm mát, nhiên liệu vẽ lại theo dòng chảy, đường đang chạy khác đường đang đóng.
+- **Nhãn 3D** không che máy, có cả trên điện thoại; tái sinh DPF đốt muội dần dần.
+- **Màn hình giáo viên** có đủ phương án, đáp án và lời giải thích.
+- **Đổi cỡ khung** không còn chớp trống; gọi được "đặt nhiệt độ nước 98" bằng giọng nói.
+
 ## [2026-12-29] — Động cơ xăng 4 kì: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-47`, nhánh thử)
 
 ### Added

@@ -31,6 +31,12 @@
       [221.1, 'Lắp ráp 15 cụm', 5], [255.53, 'Câu hỏi và phiếu A4', 6], [268.2, 'Xoay, nhìn xuyên và bật tắt nhãn', 0], [280.13, 'Công cụ khi lên lớp', 0], [298.77, 'Màn hình giáo viên', 0],
       [317.93, 'Lớp học AR: bật camera', 0], [336.97, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [358.13, 'Lớp học AR: quay trục khuỷu bằng tay', 0], [368.87, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [393.83, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0],
       [412.4, 'Cầm động cơ bằng tay: mở trang', 0], [421.47, 'Cầm động cơ bằng tay: thao tác tự do', 0], [467.1, 'Cầm động cơ bằng tay: dạy cả tiết 5 pha', 0]]},
+    'he-thong-dong-co': {ten: 'Hệ thống động cơ', dai: 564.7, mb: 42, v: 1, chuong: [
+      [0, 'Mở đầu', 0], [20.5, 'Hệ thống cơ khí động lực', 1], [41.5, 'Máy phát điện và bộ điều tốc', 1], [67.33, 'Động cơ xăng 2 kì', 2], [95.03, 'Động cơ Diesel 4 kì', 2],
+      [121.87, 'Xupap treo và xupap đặt', 2], [145.07, 'Bôi trơn cưỡng bức', 3], [179.73, 'Làm mát bằng nước, bằng gió', 4], [213.13, 'Bộ chế hoà khí và phun xăng điện tử', 5], [243.03, 'Diesel tích áp Common Rail', 5],
+      [265.07, 'Khởi động bằng động cơ điện', 6], [297.6, 'Đánh lửa điện tử và bộ chia điện', 6], [329, 'Xử lí khí thải Diesel', 6], [360.8, 'Băng ghi, câu hỏi và phiếu A4', 0], [379.43, 'Nút Sự cố đố lớp', 0],
+      [391.3, 'Soi máy 3D và hồ sơ chi tiết', 0], [413.8, 'Công cụ khi lên lớp', 0], [434.73, 'Màn hình giáo viên', 0], [453.57, 'Lớp học AR: bật camera', 0], [472.3, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0],
+      [493.37, 'Lớp học AR: tự tay quay máy, chỉnh van', 0], [510.33, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [535.83, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
   };
   const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;
