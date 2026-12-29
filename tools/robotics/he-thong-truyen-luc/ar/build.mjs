@@ -12,7 +12,7 @@ const html = `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c141b">
 <title>Gạt số bằng hai tay · Hệ thống truyền lực</title><meta name="description" content="Đứng trước camera, tay trái đạp li hợp, tay phải gạt cần số để xem hộp số ô tô làm việc.">
 <link rel="icon" href="../../../favicon.ico?v=vtt2026"><style>${font}
-${css}</style></head><body>
+${css}</style><script src="../../../bao-ve/vtt-bao-ve.js?v=1"></script></head><body>
 <!-- Nguồn: tools/robotics/he-thong-truyen-luc/ar. Nhận bàn tay: MediaPipe Hands (Apache-2.0), three.js (MIT). -->
 <video id="cam" class="guong" playsinline muted aria-hidden="true"></video>
 <canvas id="cv" aria-label="Hộp số ô tô 3 trục cắt dọc"></canvas><canvas id="lop" aria-hidden="true"></canvas>

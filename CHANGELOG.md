@@ -2,6 +2,14 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-30] — Chế độ chỉ xem, chống sao chép (`v2026-51`, nhánh thử)
+
+### Added
+- **Chỉ xem trên mọi trang:** không bôi đen, sao chép, bấm chuột phải, kéo ảnh, lưu trang hay in cả trang được. Ô nhập, thanh trượt và nút In phiếu A4 vẫn dùng bình thường.
+
+### Changed
+- **Phim hướng dẫn chỉ xem trên trang:** bỏ nút Tải phim về máy và lệnh tải trong khung phim.
+
 ## [2026-12-29] — Khung gầm và an toàn: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-50`, nhánh thử)
 
 ### Added

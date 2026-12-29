@@ -101,8 +101,8 @@ html[data-ar] #phimOpen{display:none}
     const ar = (c) => c[1].startsWith('Lớp học AR'), tay = (c) => /^[^:]+ bằng (hai )?tay: /.test(c[1]) && !ar(c), dau = C.findIndex((c) => c[2]);
     box = el('dialog', {id: 'phim', 'aria-label': `Phim hướng dẫn: ${P.ten}`}, `
       <header><h2>Phim hướng dẫn<i>: ${P.ten}</i></h2><button type="button" class="nut" data-x>Đóng phim</button></header>
-      <div class="khung"><video controls playsinline preload="metadata" poster="${ROOT}phim/${slug}.jpg?v=${P.v}"></video><div class="loi" role="alert"><p>Chưa tải được phim. Kiểm tra mạng rồi thử lại. Phòng học không có mạng thì tải phim về máy từ trước.</p><button type="button" class="nut chinh" data-lai>Tải lại phim</button></div></div>
-      <div class="chan"><div class="dang" aria-live="polite"></div><button type="button" class="nut chinh" data-thu></button><a class="nut" href="${TEP}" download="Phim-${slug}.mp4"><span>Tải phim<i> về máy</i> (${P.mb} MB)</span></a></div>
+      <div class="khung"><video controls controlslist="nodownload" playsinline preload="metadata" poster="${ROOT}phim/${slug}.jpg?v=${P.v}"></video><div class="loi" role="alert"><p>Chưa tải được phim. Kiểm tra mạng rồi thử lại.</p><button type="button" class="nut chinh" data-lai>Tải lại phim</button></div></div>
+      <div class="chan"><div class="dang" aria-live="polite"></div><button type="button" class="nut chinh" data-thu></button></div>
       <nav aria-label="Mục lục phim">${nhom('', (c) => C.indexOf(c) < dau)}${nhom('Các bước của bài', (c) => c[2])}${nhom('Công cụ cho thầy cô', (c) => !c[2] && !ar(c) && !tay(c) && C.indexOf(c) > dau)}${nhom('Lớp học AR', ar)}${nhom((C.find(tay) || ['', ''])[1].split(':')[0], tay)}</nav>`);
     D.body.append(box);
     vid = box.querySelector('video'); muc = [...box.querySelectorAll('[data-c]')]; dang = box.querySelector('.dang'); thu = box.querySelector('[data-thu]'); loi = box.querySelector('.loi');

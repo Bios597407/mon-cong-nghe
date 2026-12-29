@@ -12,7 +12,7 @@ const html = `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c141b">
 <title>Cầm động cơ bằng tay · Động cơ xăng 4 kì</title><meta name="description" content="Đứng trước camera, dùng tay không để xoay, quay trục khuỷu, bung ráp động cơ xăng 4 kì và rút bugi.">
 <link rel="icon" href="../../../favicon.ico?v=vtt2026"><style>${font}
-${css}</style></head><body>
+${css}</style><script src="../../../bao-ve/vtt-bao-ve.js?v=1"></script></head><body>
 <!-- Nguồn: tools/robotics/dong-co/ar. Nhận bàn tay: MediaPipe Hands (Apache-2.0), three.js (MIT). -->
 <video id="cam" class="guong" playsinline muted aria-hidden="true"></video>
 <canvas id="cv" aria-label="Động cơ xăng 4 kì 3D"></canvas><canvas id="lop" aria-hidden="true"></canvas>
