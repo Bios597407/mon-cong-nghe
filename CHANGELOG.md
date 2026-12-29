@@ -2,6 +2,22 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-29] — Động cơ xăng 4 kì: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-47`, nhánh thử)
+
+### Added
+- **Phim hướng dẫn bài Động cơ xăng 4 kì** (9 phút, 26 MB) nằm ngay trong bài: 6 bước, 5 hệ thống, lắp ráp 15 cụm, Lớp học AR, trang cầm động cơ bằng tay; thêm nút ở trang thư viện.
+- **Tự tay quay trục khuỷu** bằng chuột, bằng ngón tay hoặc bằng tay trong Lớp học AR.
+
+### Fixed
+- **Trục khuỷu:** tách hai cổ khuỷu, trục không còn xuyên qua thanh truyền; nhìn thấy chốt khuỷu.
+- **Bước 3:** thấy rõ đĩa xích 16 răng và 32 răng (trước bị bánh đà, bánh răng đề che), thêm nhãn Bánh đà.
+- **Nhãn 3D** bám đúng chi tiết, từng hệ thống có nhãn riêng; lời giải thích kích nổ đúng thời điểm.
+- **Đĩa bốn kì:** bấm vào kì nào máy tới đúng kì đó.
+- **Bôi trơn:** dầu vung té hiện ra khi máy chạy. **Tắt bugi:** máy quay theo đà rồi dừng.
+- **Lắp ráp:** các cụm nằm trên sàn, vào máy theo đúng đường lắp.
+- **Câu hỏi và phiếu A4** không còn lộ đáp án; màn hình thấp vẫn thấy câu hỏi.
+- **Cầm động cơ bằng tay:** hiện đáp án thì chiếu lại đúng kì đang hỏi.
+
 ## [2026-12-28] — Dây chuyền tự động: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-46`, nhánh thử)
 
 ### Added

@@ -1,5 +1,5 @@
 // Service Worker Offline 100% — Học liệu Mô phỏng 3D Trường THPT Võ Trường Toản
-const CACHE = 'vtt-cong-nghe-v2026-46';
+const CACHE = 'vtt-cong-nghe-v2026-47';
 const CORE = [
   './',
   './index.html',
@@ -12,11 +12,12 @@ const CORE = [
   './design-system/mon-cong-nghe/tokens.css',
   './shell/dist/bg-shell.min.js?v=vtt2026e',
   './ar/vtt-ar.js?v=3',
-  './phim/vtt-phim.js?v=5',
+  './phim/vtt-phim.js?v=6',
   './phim/hinh-chieu-vuong-goc.jpg?v=1',
   './phim/vat-lieu-co-khi.jpg?v=1',
   './phim/gia-cong-co-khi.jpg?v=1',
   './phim/day-chuyen-tu-dong.jpg?v=1',
+  './phim/dong-co-4-ki.jpg?v=1',
   './shell/vendor/qrcode.js',
   './shell/vendor/peerjs.min.js',
   './design/fonts/be-vietnam-pro-latin-400-normal.woff2',

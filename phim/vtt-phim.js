@@ -25,6 +25,12 @@
       [139.6, 'Tự động cứng hay tự động mềm', 4], [169.77, 'Nhà máy thông minh', 5], [209.97, 'An toàn khi làm việc với robot', 6], [239.77, 'Bảng chỉnh, câu hỏi kỹ sư và phiếu A4', 6],
       [256.3, 'Nút Sự cố đố lớp', 0], [268.27, 'Soi máy 3D và hồ sơ chi tiết', 0], [287.97, 'Công cụ khi lên lớp', 0], [313.53, 'Màn hình giáo viên', 0],
       [333, 'Lớp học AR: bật camera', 0], [352.3, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [373.77, 'Lớp học AR: quay cam và chạy robot bằng tay', 0], [390.33, 'Lớp học AR: thử rèm quang an toàn', 0], [404.97, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [430.4, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
+    'dong-co-4-ki': {ten: 'Động cơ xăng 4 kì', dai: 521.1, mb: 26, v: 1, chuong: [
+      [0, 'Mở đầu', 0], [20.27, 'Cấu tạo chung', 1], [40.37, 'Điểm chết và hành trình', 2], [64.3, 'Bốn kì của động cơ', 2], [90.83, 'Đĩa bốn kì và các đồ thị', 2],
+      [115.07, 'Trục cam quay bằng nửa trục khuỷu', 3], [135.83, 'Pha phối khí thực tế', 4], [156.77, 'Kích nổ, tỉ số nén và tắt bugi', 4], [180.9, 'Hai cơ cấu', 5], [195.87, 'Năm hệ thống', 5],
+      [221.1, 'Lắp ráp 15 cụm', 5], [255.53, 'Câu hỏi và phiếu A4', 6], [268.2, 'Xoay, nhìn xuyên và bật tắt nhãn', 0], [280.13, 'Công cụ khi lên lớp', 0], [298.77, 'Màn hình giáo viên', 0],
+      [317.93, 'Lớp học AR: bật camera', 0], [336.97, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [358.13, 'Lớp học AR: quay trục khuỷu bằng tay', 0], [368.87, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [393.83, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0],
+      [412.4, 'Cầm động cơ bằng tay: mở trang', 0], [421.47, 'Cầm động cơ bằng tay: thao tác tự do', 0], [467.1, 'Cầm động cơ bằng tay: dạy cả tiết 5 pha', 0]]},
   };
   const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;
@@ -73,13 +79,13 @@ html[data-ar] #phimOpen{display:none}
 
   function dung() {
     if (box) return;
-    const nhom = (ten, loc) => { const a = C.map((c, i) => [c, i]).filter(([c]) => loc(c)); return a.length ? (ten ? `<h3>${ten}</h3>` : '') + a.map(([c, i]) => `<button type="button" data-c="${i}"><span class="so">${c[2] || ''}</span><span>${c[1].replace(/^Lớp học AR: (.)/, (m, x) => x.toUpperCase())}</span><span class="gio">${gio(c[0])}</span></button>`).join('') : ''; };
-    const ar = (c) => c[1].startsWith('Lớp học AR'), dau = C.findIndex((c) => c[2]);
+    const nhom = (ten, loc) => { const a = C.map((c, i) => [c, i]).filter(([c]) => loc(c)); return a.length ? (ten ? `<h3>${ten}</h3>` : '') + a.map(([c, i]) => `<button type="button" data-c="${i}"><span class="so">${c[2] || ''}</span><span>${c[1].replace(/^(?:Lớp học AR|Cầm động cơ bằng tay): (.)/, (m, x) => x.toUpperCase())}</span><span class="gio">${gio(c[0])}</span></button>`).join('') : ''; };
+    const ar = (c) => c[1].startsWith('Lớp học AR'), tay = (c) => c[1].startsWith('Cầm động cơ'), dau = C.findIndex((c) => c[2]);
     box = el('dialog', {id: 'phim', 'aria-label': `Phim hướng dẫn: ${P.ten}`}, `
       <header><h2>Phim hướng dẫn<i>: ${P.ten}</i></h2><button type="button" class="nut" data-x>Đóng phim</button></header>
       <div class="khung"><video controls playsinline preload="metadata" poster="${ROOT}phim/${slug}.jpg?v=${P.v}"></video><div class="loi" role="alert"><p>Chưa tải được phim. Kiểm tra mạng rồi thử lại. Phòng học không có mạng thì tải phim về máy từ trước.</p><button type="button" class="nut chinh" data-lai>Tải lại phim</button></div></div>
       <div class="chan"><div class="dang" aria-live="polite"></div><button type="button" class="nut chinh" data-thu></button><a class="nut" href="${TEP}" download="Phim-${slug}.mp4"><span>Tải phim<i> về máy</i> (${P.mb} MB)</span></a></div>
-      <nav aria-label="Mục lục phim">${nhom('', (c) => C.indexOf(c) < dau)}${nhom('Các bước của bài', (c) => c[2])}${nhom('Công cụ cho thầy cô', (c) => !c[2] && !ar(c) && C.indexOf(c) > dau)}${nhom('Lớp học AR', ar)}</nav>`);
+      <nav aria-label="Mục lục phim">${nhom('', (c) => C.indexOf(c) < dau)}${nhom('Các bước của bài', (c) => c[2])}${nhom('Công cụ cho thầy cô', (c) => !c[2] && !ar(c) && !tay(c) && C.indexOf(c) > dau)}${nhom('Lớp học AR', ar)}${nhom('Cầm động cơ bằng tay', tay)}</nav>`);
     D.body.append(box);
     vid = box.querySelector('video'); muc = [...box.querySelectorAll('[data-c]')]; dang = box.querySelector('.dang'); thu = box.querySelector('[data-thu]'); loi = box.querySelector('.loi');
     box.addEventListener('click', (e) => {
