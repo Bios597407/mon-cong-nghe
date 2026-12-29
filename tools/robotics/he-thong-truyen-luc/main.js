@@ -70,7 +70,8 @@ const FAULTS = [
   [{step: 4, station: 'differential', diffMode: 'slip', diffLock: false, tab: 'telemetry'}, '🚨 SỰ CỐ: Bánh phải quay trơn trên bùn, nhanh gấp đôi vỏ vi sai; bánh trái đứng im! Bấm [Khóa Vi sai / TCS]!'],
   [{step: 5, station: 'dyno_ops', opsMode: 'manual', gear: '4', gradePct: 22, clutchPct: 0, tab: 'diagram'}, '🚨 SỰ CỐ: Leo dốc 22% bằng Số 4 nên đuối máy! Hãy về Số 1 hoặc chuyển Tự động D!'],
 ];
-function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, p, {auto: true}); S.visited.add(S.step); scn.setView(S.station); drvAudio.alarm(); toast(msg, 'bad'); syncAll(); window.BGShell?.update?.(S.step); }
+// Mỗi sự cố chỉ có một chỗ hỏng: trả các chỗ hỏng khác về bình thường, nếu không thì đĩa mòn làm sai cả lực kéo khi leo dốc
+function triggerFault() { const [p, msg] = FAULTS[S.faultIdx++ % FAULTS.length]; Object.assign(S, {clutchPct: 0, wornDisc: false, badPhase: false, bumpOn: false, cardanDeg: 14, diffLock: false, gear: '2', inspKey: null, grindWarn: false}, p, {auto: true}); S.visited.add(S.step); scn.setView(S.station); drvAudio.alarm(); toast(msg, 'bad'); syncAll(); window.BGShell?.update?.(S.step); }
 
 $('vl').addEventListener('click', (e) => {
   const b = e.target.closest('button,[data-gear],[data-atgear]'); if (!b) return;
