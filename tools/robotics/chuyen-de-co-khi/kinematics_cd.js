@@ -86,7 +86,7 @@ export function computeCncState(S) {
     if (b.arc) {
       [xMm, yMm] = millArcPoint(u);
     }
-    const activeIdx = u > 0.10 ? idx + 1 : idx, blk = prog[activeIdx], feedRate = Math.round((+(blk.cmd.match(/F([\d.]+)/)?.[1] || 0)) * feedK);
+    const activeIdx = u > 0.004 ? idx + 1 : idx, blk = prog[activeIdx], feedRate = Math.round((+(blk.cmd.match(/F([\d.]+)/)?.[1] || 0)) * feedK);
     const toolD = 12; // T02 ở N80 chỉ gọi dao chờ trong ổ tích, trục chính vẫn kẹp dao Ø12 vì chưa có M06
     const vcMmin = (Math.PI * toolD * nRpm) / 1000;
     const cutting = zMm <= -0.5 && !blk.rapid;
@@ -113,7 +113,7 @@ export function computeCncState(S) {
   const latheXdiaMm = a.xDia + (b.xDia - a.xDia) * u;
   const latheZmm = a.z + (b.z - a.z) * u;
   const latheRmm = latheXdiaMm * 0.5;
-  const activeIdx = u0 > 0.10 ? idx + 1 : idx, blk = prog[activeIdx];
+  const activeIdx = u0 > 0.004 ? idx + 1 : idx, blk = prog[activeIdx];
   const turretSlot = blk.slot;
   const dVc = blk.pass === 2 ? 36 : blk.pass === 3 ? Math.min(36, latheXdiaMm) : fIdx < 3 ? 48 : 36; // tốc độ cắt tính theo đường kính phôi tại chỗ cắt, không theo toạ độ dao ở ngoài
   const vcMmin = (Math.PI * dVc * nRpm) / 1000;

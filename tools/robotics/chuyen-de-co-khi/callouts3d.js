@@ -43,7 +43,7 @@ export function getCdCallouts(S) {
           {pos: [-0.18, 0.26, -0.02], side: 'L', title: 'Ổ 8 dao & Tay đôi ATC (H6.7)', sub: c.atcCam ? 'Đang đổi hai dao cho nhau' : c.oDao > 0.5 ? 'T02 đã ra vị trí chờ' : c.daThay ? 'T01 đã lắp vào trục chính' : 'T01 đang chờ thay', tone: 'on', part: 'atc_u_dao'},
           {pos: [-0.04, 0.12, 0.04], side: 'L', title: 'Ê-tô, Gốc W & Vít me Encoder', sub: `X=${vn(c.xMm, 1)} · Y=${vn(c.yMm, 1)} mm`, tone: '', part: 'ban_may_vit_me'},
           {pos: [-0.04, 0.21, 0], side: 'R', title: 'Trục chính Z & Dao phay Ø12', sub: `${c.quay ? `${c.nRpm} vg/ph` : 'Đứng yên'} · Tưới nguội ${c.coolantOn ? 'BẬT' : 'TẮT'}`, tone: c.cutting ? 'on' : 'ok', part: 'truc_chinh_dao'},
-          {pos: [0.31, 0.23, 0.08], side: 'R', title: 'Bộ điều khiển MCU (DPU+CLU)', sub: c.feedRate ? `F = ${c.feedRate} mm/ph` : c.atcCam ? 'Đang thay dao' : /G00/.test(c.blk.cmd) ? 'Chạy nhanh G00' : 'Dao đứng yên', tone: 'ok', part: 'bang_dieu_khien'},
+          {pos: [0.31, 0.23, 0.08], side: 'R', title: 'Bộ điều khiển MCU (DPU+CLU)', sub: c.feedRate ? `F = ${c.feedRate} mm/ph` : c.atcCam ? 'Đang thay dao' : /G00/.test(c.blk.cmd) ? 'Chạy nhanh G00' : 'Chưa chạy dao', tone: 'ok', part: 'bang_dieu_khien'},
         ],
       };
     }
@@ -55,7 +55,7 @@ export function getCdCallouts(S) {
         {pos: [-0.155, 0.20, 0.02], side: 'L', title: '(2,3) Mâm cặp & Ụ động', sub: c.quay ? `Quay ${c.nRpm} vg/ph` : 'Đứng yên', tone: 'on', part: 'mam_cap_tien'},
         {pos: [0.02, 0.12, -0.06], side: 'L', title: '(1) Băng nghiêng 35° (H7.2)', sub: '2 sống trượt Z & vít me', tone: '', part: 'than_bang_nghieng'},
         {pos: [-0.02, 0.22, -0.04], side: 'R', title: '(4,6) Bàn X–Z & Đầu dao', sub: `Dao #${c.turretSlot} · ${c.cutting ? 'đang cắt' : 'chưa cắt'}`, tone: c.cutting ? 'on' : 'ok', part: 'dau_revolve_6'},
-        {pos: [0.25, 0.22, 0.13], side: 'R', title: '(5) Bảng điều khiển Tiện X–Z', sub: c.feedPerRev ? `Chạy dao F = ${vn(c.feedPerRev, 2)} mm/vg` : c.atcCam ? 'Đang thay dao' : /G00/.test(c.blk.cmd) ? 'Chạy nhanh G00' : 'Dao đứng yên', tone: 'ok', part: 'bang_dieu_khien'},
+        {pos: [0.25, 0.22, 0.13], side: 'R', title: '(5) Bảng điều khiển Tiện X–Z', sub: c.feedPerRev ? `Chạy dao F = ${vn(c.feedPerRev, 2)} mm/vg` : c.atcCam ? 'Đang thay dao' : /G00/.test(c.blk.cmd) ? 'Chạy nhanh G00' : 'Chưa chạy dao', tone: 'ok', part: 'bang_dieu_khien'},
       ],
     };
   }

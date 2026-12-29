@@ -83,7 +83,7 @@ $('vl').addEventListener('click', (e) => {
   const gln = e.target.closest('[data-gline]');
   if (gln) {
     const idx = +gln.dataset.gline, lst = computeCncState(S).progList, n = lst.length - 1; // chạy đúng lệnh vừa bấm rồi dừng
-    S.dungO = Math.max(0.0005, idx / n - 1e-6); S.prog = idx ? (idx - 0.89) / n : 0; S.auto = true;
+    S.dungO = Math.max(0.0005, idx / n - 1e-6); S.prog = idx ? (idx - 0.995) / n : 0; S.auto = true;
     cdAudio.cncCut(S.spindleRpm); toast(`${lst[idx].n}: ${lst[idx].desc}`, 'ok'); syncAll(); return;
   }
   const b = e.target.closest('button'); if (!b) return;

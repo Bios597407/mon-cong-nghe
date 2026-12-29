@@ -162,7 +162,7 @@ export function buildCncMill2A() {
     tableX.position.x = -st.xMm * K;
     // Mặt trên phôi ở world Y = 0.1424 m, cutterTip ở local -0.028 => khi zMm = 0, headZ.y = 0.1704 m -> vTip.y === 0.1424 m (0.00 mm!)
     headZ.position.y = 0.1704 + st.zMm * K;
-    spindleRot.rotation.y = st.quay ? -T * 20 : 0; // trục chính quay thuận kim đồng hồ khi nhìn từ trục chính xuống phôi; đứng yên trong lúc thay dao
+    if (st.quay) spindleRot.rotation.y = -T * 20; // trục chính quay thuận kim đồng hồ khi nhìn từ trục chính xuống phôi; đứng yên trong lúc thay dao
     cutter.scale.set(st.toolD / 12, 1, st.toolD / 12); daoTC.visible = !st.atcCam; cutter.material.color.set(st.daThay ? '#d4a017' : '#94a3b8');
     screwY.rotation.z = st.yMm * 0.28;
     screwX.rotation.x = st.xMm * 0.28;

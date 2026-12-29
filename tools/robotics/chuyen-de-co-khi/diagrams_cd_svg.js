@@ -89,7 +89,7 @@ export function renderCdDiagramSvg(S) {
       <text x="348" y="179" font-size="11.5" fill="#334155">(7) Giá lọ tay đôi · (8) Cần ép 160×20×3</text>
       <line x1="348" y1="196" x2="646" y2="196" stroke="#e2e8f0"/>
       <text x="348" y="220" font-size="11.5" font-weight="700" fill="#0369a1">Đạp ${vn(p.pedalDropMm, 1)} mm → Cần ép hạ ${vn(p.rodDropMm, 1)} mm · Lực chân ${vn(p.footForceN, 1)} N</text>
-      <text x="348" y="244" font-size="11.5" font-weight="700" fill="${p.sprayOn ? '#15803d' : '#b45309'}">${p.sprayOn ? '✓ ĐANG PHUN SÁT KHUẨN — Không chạm tay!' : 'Lò xo (2) giữ van đóng kín (nhấn từ ${Math.ceil(1650 * p.leverage / 36)}% để phun)'}</text>
+      <text x="348" y="244" font-size="11.5" font-weight="700" fill="${p.sprayOn ? '#15803d' : '#b45309'}">${p.sprayOn ? '✓ ĐANG PHUN SÁT KHUẨN — Không chạm tay!' : `Lò xo (2) giữ van đóng (nhấn từ ${Math.ceil(1650 * p.leverage / 36)}%)`}</text>
       <text x="348" y="270" font-size="11.5" fill="#475569">${p.leverMode ? 'Hình 4.2a: Thanh sau đẩy LÊN, lợi lực ×1,46' : 'Hình 4.2b/4.3: Bàn đạp kéo thẳng thanh dẫn xuống'}</text>
     </svg>`;
   }
@@ -100,8 +100,8 @@ export function renderCdDiagramSvg(S) {
       ? `Gốc W (G54): X=${vn(c.xMm, 1)} · Y=${vn(c.yMm, 1)} · Z=${vn(c.zMm, 1)} mm`
       : `Tọa độ Tiện X–Z: X=Ø${vn(c.latheXdiaMm, 1)} mm · Z=${vn(c.latheZmm, 1)} mm`;
     const subStr = isMill
-      ? `Vc = ${vn(c.vcMmin, 1)} m/ph · ${c.feedRate ? `F = ${c.feedRate} mm/ph` : /G00/.test(c.blk.cmd) ? 'chạy nhanh G00' : 'dao đứng yên'}`
-      : `Vc = ${vn(c.vcMmin, 1)} m/ph · ${c.feedPerRev ? `F = ${vn(c.feedPerRev, 2)} mm/vg` : /G00/.test(c.blk.cmd) ? 'chạy nhanh G00' : 'dao đứng yên'} · Dao #${c.turretSlot}`;
+      ? `Vc = ${vn(c.vcMmin, 1)} m/ph · ${c.feedRate ? `F = ${c.feedRate} mm/ph` : /G00/.test(c.blk.cmd) ? 'chạy nhanh G00' : 'chưa chạy dao'}`
+      : `Vc = ${vn(c.vcMmin, 1)} m/ph · ${c.feedPerRev ? `F = ${vn(c.feedPerRev, 2)} mm/vg` : /G00/.test(c.blk.cmd) ? 'chạy nhanh G00' : 'chưa chạy dao'} · Dao #${c.turretSlot}`;
     return `<svg class="vl-svg" viewBox="0 0 680 ${c.progList.length > 8 ? 376 : 322}" aria-label="Sơ đồ cấu trúc vòng kín máy CNC & Chương trình G-code">
       <defs><marker id="cArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#1e293b"/></marker></defs>
       <rect width="680" height="${c.progList.length > 8 ? 376 : 322}" fill="#fffdf8"/>
