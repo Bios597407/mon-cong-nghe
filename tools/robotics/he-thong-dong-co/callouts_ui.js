@@ -1,5 +1,6 @@
 // Hiển thị Nhãn gióng 3D SVG/HTML chống đè lấn tuyệt đối (đo chiều cao thật, không chạm Banner & StBar).
 import {getStationCallouts} from './callouts3d.js';
+import {vn} from './pha.js';
 
 export function mountCalloutsOverlay(stageEl, onAct) {
   const banner = document.createElement('div'); banner.className = 'vl-banner'; banner.id = 'liveBanner';
@@ -18,24 +19,18 @@ export function mountCalloutsOverlay(stageEl, onAct) {
   return {stage: stageEl, banner, svg, calls, bar};
 }
 
-function layoutColumn(arr, topY, botY) {
-  if (!arr.length) return [];
-  arr.sort((a, b) => a.py - b.py);
-  const gap = 8;
-  // Tính từ trên xuống theo chiều cao THẬT h + gap
-  let y = topY;
-  const kept = [];
-  for (const it of arr) {
-    const start = Math.max(y, it.py - it.h * 0.5);
-    if (start + it.h <= botY) {
-      it.top = start;
-      kept.push(it);
-      y = start + it.h + gap;
-    } else if (y + it.h <= botY) {
-      it.top = y;
-      kept.push(it);
-      y += it.h + gap;
-    }
+/** Xếp nhãn thành các hàng trên và dưới, chừa giữa cho mô hình. Màn hình rộng: một trên, một dưới; điện thoại: hai nhãn một hàng. */
+function layoutRows(all, W, topY, botY, insp, hep) {
+  const muc = (o) => (o.it.tone === 'bad' ? 2 : o.it.tone === 'on' ? 1 : 0), s = [...all].sort((a, b) => a.py - b.py), gap = hep ? 6 : 8, kept = [];
+  const soHang = hep ? Math.ceil(s.length / 2) : 2, tren = Math.ceil(soHang / 2), moi = hep ? 2 : Math.ceil(s.length / 2);
+  for (let k = 0; k < soHang; k++) {
+    const duoi = k >= tren, lo = hep ? 6 : 10, hi = !hep && !duoi && insp ? W - 370 : W - lo;
+    if (hep && insp && duoi) continue; // điện thoại: hồ sơ chi tiết nằm ở dưới
+    const ds = s.slice(k * moi, (k + 1) * moi).sort((a, b) => a.px - b.px);
+    while (ds.length && ds.reduce((t, o) => t + o.w + gap, -gap) > hi - lo) ds.splice(ds.indexOf([...ds].sort((a, b) => muc(a) - muc(b))[0]), 1);
+    let x = lo; ds.forEach((o) => { o.left = Math.max(x, o.px - o.w / 2); x = o.left + o.w + gap; });
+    x = hi; for (let i = ds.length - 1; i >= 0; i--) { ds[i].left = Math.min(ds[i].left, x - ds[i].w); x = ds[i].left - gap; }
+    ds.forEach((o) => { const b = o.h + 5; o.top = duoi ? botY - o.h - (soHang - 1 - k) * b : topY + k * b; o.yn = duoi ? o.top : o.top + o.h; kept.push(o); });
   }
   return kept;
 }
@@ -44,10 +39,11 @@ export function syncCalloutsOverlay(ov, S, toScreen, rect) {
   const data = getStationCallouts(S), bn = ov.banner;
   bn.className = `vl-banner ${data.bannerTone}`;
   const tEl = bn.firstElementChild, dEl = bn.lastElementChild;
-  if (tEl.textContent !== data.bannerTitle) tEl.textContent = data.bannerTitle;
-  if (dEl.textContent !== data.bannerDetail) dEl.textContent = data.bannerDetail;
+  const bT = vn(data.bannerTitle), bD = vn(data.bannerDetail);
+  if (tEl.textContent !== bT) tEl.textContent = bT;
+  if (dEl.textContent !== bD) dEl.textContent = bD;
 
-  const narrow = rect.width < 540, canLabels = rect.width >= 380 && rect.height >= 240;
+  const narrow = rect.width < 540, canLabels = rect.width >= 300 && rect.height >= 240;
   const barHtml = `<button class="vl-chip ${S.auto ? 'on' : ''}" data-op="play">${S.auto ? '⏸ Dừng' : '▶ Chạy'}</button>`
     + [0.25, 0.5, 1.0].map((v) => `<button class="vl-chip ${Math.abs((S.speed || 0.5) - v) < 0.08 ? 'on' : ''}" data-op="spd" data-val="${v}">×${v}</button>`).join('')
     + `<button class="vl-chip ${S.xrayOn ? 'on' : ''}" data-op="xray">🔪 ${narrow ? 'Xuyên' : 'Nhìn xuyên'}</button>`
@@ -61,40 +57,31 @@ export function syncCalloutsOverlay(ov, S, toScreen, rect) {
 
   const topSafe = (bn.offsetHeight || 46) + 20;
   const botSafe = rect.height - (ov.bar.offsetHeight || 28) - 22;
-  const lefts = [], rights = [], items = data.items.slice(0, ov.calls.length);
+  const ds = [], items = data.items.slice(0, ov.calls.length);
 
   items.forEach((it, idx) => {
     const [sx, sy, vis] = toScreen(it.pos), px = sx - rect.left, py = sy - rect.top;
     if (!vis || px < 14 || px > rect.width - 14 || py < topSafe - 20 || py > botSafe + 20) {
       ov.calls[idx].style.display = 'none'; return;
     }
-    if (it.side === 'R' && S.inspKey) { ov.calls[idx].style.display = 'none'; return; }
     const c = ov.calls[idx];
     c.style.display = 'block'; c.style.visibility = 'hidden'; c.dataset.part = it.part || '';
     c.className = `vl-call ${it.tone || ''} ${S.inspKey === it.part ? 'hi' : ''}`;
     const bt = c.querySelector('.t'), bs = c.querySelector('.s');
     if (bt.textContent !== it.title) bt.textContent = it.title;
-    if (bs.textContent !== it.sub) bs.textContent = it.sub;
+    const sub = vn(it.sub); if (bs.textContent !== sub) bs.textContent = sub;
     const h = c.offsetHeight || 36, w = c.offsetWidth || 164;
-    (it.side === 'L' ? lefts : rights).push({it, idx, px, py, h, w});
+    ds.push({it, idx, px, py, h, w});
   });
 
-  const kL = layoutColumn(lefts, topSafe, botSafe);
-  const kR = layoutColumn(rights, topSafe, botSafe);
-  const used = new Set(); let svgStr = '';
-  for (const grp of [kL, kR]) {
-    for (const o of grp) {
-      used.add(o.idx); const c = ov.calls[o.idx];
-      c.style.visibility = 'visible';
-      const isL = o.it.side === 'L', ly = o.top + o.h * 0.5, padL = compact ? 8 : 10, padR = compact ? 48 : 54;
-      c.style.left = isL ? `${padL}px` : ''; c.style.right = isL ? '' : `${padR}px`; c.style.top = `${Math.round(o.top)}px`;
-      const ex = isL ? o.w + padL : rect.width - padR - o.w;
-      const midX = isL ? Math.max(ex + 10, (o.px + ex) * 0.5) : Math.min(ex - 10, (o.px + ex) * 0.5);
-      const col = o.it.tone === 'bad' ? '#dc2626' : o.it.tone === 'on' ? '#ea580c' : o.it.tone === 'ok' ? '#16a34a' : '#475569';
-      svgStr += `<path d="M${o.px.toFixed(1)},${o.py.toFixed(1)} L${midX.toFixed(1)},${ly.toFixed(1)} L${ex.toFixed(1)},${ly.toFixed(1)}" stroke="${col}" stroke-width="1.25" fill="none" opacity="0.88"/><circle cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="3.2" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
-    }
+  const mau = (t) => (t === 'bad' ? '#dc2626' : t === 'on' ? '#ea580c' : t === 'ok' ? '#16a34a' : '#475569');
+  let duong = ''; const dung = new Set();
+  for (const o of layoutRows(ds, rect.width, topSafe - 10, botSafe + 8, !!S.inspKey, compact)) {
+    const c = ov.calls[o.idx], x = Math.max(o.left + 12, Math.min(o.left + o.w - 12, o.px)); dung.add(o.idx);
+    c.style.visibility = 'visible'; c.style.right = ''; c.style.left = `${Math.round(o.left)}px`; c.style.top = `${Math.round(o.top)}px`;
+    const col = mau(o.it.tone);
+    duong += `<path d="M${o.px.toFixed(1)},${o.py.toFixed(1)} L${x.toFixed(1)},${o.yn.toFixed(1)}" stroke="#fff" stroke-width="3.4" opacity=".7"/><path d="M${o.px.toFixed(1)},${o.py.toFixed(1)} L${x.toFixed(1)},${o.yn.toFixed(1)}" stroke="${col}" stroke-width="1.5"/><circle cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="4" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
   }
-  ov.calls.forEach((c, i) => { if (!used.has(i)) c.style.display = 'none'; });
-  ov.svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
-  ov.svg.innerHTML = svgStr;
+  ov.calls.forEach((c, i) => { if (!dung.has(i)) c.style.display = 'none'; });
+  ov.svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`); ov.svg.innerHTML = duong;
 }

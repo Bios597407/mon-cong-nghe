@@ -1,5 +1,6 @@
 // Tiến trình 6 Chặng Sư phạm, Phiếu In A4 & Tự Kiểm toán Toán học — Chặng 4 (SGK CN11 Chương V–VI, Bài 15–20).
 import {STATIONS, PART_INFO, SYS_QUIZ} from './systems_db.js';
+import {vnHtml} from './pha.js';
 import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics, computeStartIgnExhState} from './thermo_sim.js';
 
 export const STEPS = [
@@ -47,21 +48,22 @@ export function openPrintSystemsSheet(S) {
   const lb = computeLubeMetrics(S), cl = computeCoolingMetrics(S), fm = computeFuelAndIgnMetrics(S);
   const w = window.open('', '_blank', 'width=860,height=920');
   if (!w) return;
-  w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phiếu Thực hành Chặng 4 — Hệ thống Động cơ đốt trong</title>
+  const sach = (s) => s.replace(/^[^\p{L}\d]+/u, ''); // bỏ biểu tượng đầu câu khi in
+  w.document.write(vnHtml(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phiếu Thực hành Chặng 4 — Hệ thống Động cơ đốt trong</title>
   <style>body{font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif;color:#111;max-width:780px;margin:24px auto;padding:0 16px}
   h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #475569;padding:7px 10px;text-align:left;font-size:13px}
-  th{background:#f1f5f9}.q{margin:10px 0;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px}@media print{button{display:none}}</style></head><body>
+  th{background:#f1f5f9}.q{margin:10px 0;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;break-inside:avoid}.d{border-bottom:1px dotted #475569;height:26px;display:flex;align-items:flex-end}@page{size:A4;margin:14mm}@media print{button{display:none}}</style></head><body>
   <button onclick="window.print()" style="float:right;padding:8px 16px;font-weight:700;cursor:pointer">🖨️ In phiếu A4</button>
   <div><b>TRƯỜNG THPT VÕ TRƯỜNG TOẢN · BỘ MÔN CÔNG NGHỆ 11</b></div>
   <h1>PHIẾU THÍ NGHIỆM 3D: ĐỘNG CƠ 2 KÌ, DIESEL &amp; CÁC HỆ THỐNG ĐỘNG CƠ (BÀI 15–20)</h1>
   <p>Họ và tên học sinh: .......................................................... Lớp: 11...... Ngày: ....../....../202...</p>
   <table><tr><th>Hệ thống khảo sát</th><th>Thông số đo trực tiếp trên Phòng Lab 3D</th><th>Trạng thái Kĩ thuật</th></tr>
-  <tr><td>Hệ thống bôi trơn (H20.2)</td><td>Áp suất đường chính: <b>${lb.mainGalleryBar} bar</b> · T_dầu: ${S.oilTemp}°C</td><td>${lb.modeText}</td></tr>
-  <tr><td>Hệ thống làm mát (H20.3)</td><td>Nhiệt độ: <b>${cl.effectiveTemp}°C</b> · Qua két: ${Math.round(cl.radShare * 100)}% · Quạt: ${cl.fanRpm} v/p</td><td>${cl.stateLabel}</td></tr>
-  <tr><td>Nhiên liệu &amp; Đánh lửa</td><td>Áp suất phun: <b>${fm.railBar} bar</b> · Xung ECU: ${fm.pulseMs} ms · Đánh lửa: ${fm.sparkKv} kV</td><td>Tần số máy phát: ${fm.genHz} Hz</td></tr></table>
+  <tr><td>Hệ thống bôi trơn (H20.2)</td><td>Áp suất đường chính: <b>${lb.mainGalleryBar} bar</b> · T_dầu: ${S.oilTemp}°C</td><td>${sach(lb.modeText)}</td></tr>
+  <tr><td>Hệ thống làm mát (H20.3)</td><td>Nhiệt độ: <b>${cl.effectiveTemp}°C</b> · Qua két: ${Math.round(cl.radShare * 100)}% · Quạt: ${cl.fanRpm} v/p</td><td>${sach(cl.stateLabel)}</td></tr>
+  <tr><td>Nhiên liệu &amp; Đánh lửa</td><td>Áp suất phun: <b>${fm.railBar} bar</b> · Xung ECU: ${fm.pulseMs} ms · Đánh lửa: ${fm.sparkKv} kV</td><td>${fm.cloggedInjector ? 'Lắp sai thứ tự lọc, vòi phun kẹt' : S.fuelType === 'diesel' ? 'Diesel Common Rail' : S.fuelType === 'efi' ? 'Phun xăng EFI, 3,5 bar' : 'Bộ chế hoà khí'}</td></tr></table>
   <h3>Câu hỏi tự luận &amp; Chẩn đoán kĩ thuật</h3>
-  ${SYS_QUIZ.slice(0, 4).map((x, i) => `<div class="q"><b>${x.q}</b><br>Trả lời: ........................................................................................................................</div>`).join('')}
-  </body></html>`);
+  ${SYS_QUIZ.slice(0, 6).map((x) => `<div class="q"><b>${x.q}</b><div class="d">Trả lời:</div><div class="d"></div></div>`).join('')}
+  </body></html>`));
   w.document.close();
 }
 

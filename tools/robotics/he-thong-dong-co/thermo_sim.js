@@ -12,6 +12,7 @@ export function computeTwoStrokeState(deg360) {
   const trfOpen = d >= 128 && d <= 232;
   const inlOpen = d >= 305 || d <= 55;
   let phase = 'Cháy – giãn nở sinh công', pBar = 1.1;
+  const ngan = d < 18 ? 'Cháy' : d < 112 ? 'Cháy, giãn nở sinh công' : d < 128 ? 'Thải tự do' : d <= 232 ? 'Quét, thải khí' : d < 248 ? 'Lọt khí ra cửa thải' : d < 352 ? 'Nén, hút vào các-te' : 'Bugi đánh lửa';
   // Áp suất tính theo thể tích (không theo góc) nên liền mạch qua các mốc 0°, 18°, 112°, 128°, 248°.
   const V = (yy) => 1 + (1 - yy) * 6.5, yAt = (g) => { const q = (g * Math.PI) / 180; return 1 - (1 - Math.cos(q) + (lam / 2) * Math.sin(q) ** 2) / 2; };
   const pNen = 1.25 * Math.pow(V(yAt(248)), 1.32), p112 = 38 * Math.pow(V(yAt(112)) / V(yAt(18)), -1.28);
@@ -25,7 +26,7 @@ export function computeTwoStrokeState(deg360) {
     phase = 'Kì 2: Đóng cửa quét/thải · Nén buồng cháy & Hút hòa khí vào các-te';
     pBar = d < 248 ? 1.25 : 1.25 * Math.pow(V(yAt(248)) / V(yNorm), 1.32);
   }
-  return {deg: d, yNorm, exhOpen, trfOpen, inlOpen, phase, pBar: +pBar.toFixed(2), spark: d >= 352 || d <= 10};
+  return {deg: d, ngan, yNorm, exhOpen, trfOpen, inlOpen, phase, pBar: +pBar.toFixed(2), spark: d >= 352 || d <= 10};
 }
 
 /** Độ nâng xupap 0..1 theo góc trục khuỷu 0..720°, giống vấu cam: nhấc lên và hạ xuống êm giữa góc mở và góc đóng. */
@@ -56,7 +57,8 @@ export function computeDiesel4State(deg720, eps = 18) {
     stroke = 4; phase = 'Kì 4 (540–720°): Thải khí cháy ra ống xả';
     pBar = 1.18; tempK = 740;
   }
-  return {deg: d, stroke, yNorm, inOpen, exOpen, inject, phase, pBar: +pBar.toFixed(2), tempC: Math.round(tempK - 273)};
+  const ngan = inject ? 'Phun dầu, tự bốc cháy' : ['Nạp không khí', 'Nén không khí', 'Cháy, giãn nở sinh công', 'Thải khí cháy'][stroke - 1];
+  return {deg: d, ngan, stroke, yNorm, inOpen, exOpen, inject, phase, pBar: +pBar.toFixed(2), tempC: Math.round(tempK - 273)};
 }
 
 export function computeLubeMetrics(S) {
@@ -105,14 +107,16 @@ export function computeFuelAndIgnMetrics(S) {
   const isDiesel = S.fuelType === 'diesel';
   const swap = !!S.swapFilters;
   const railBar = isDiesel ? Math.round(350 + (load / 100) * 1450) : 3.5;
-  const pulseMs = +(2.1 + (load / 100) * 6.4).toFixed(1);
+  const pulseMs = +(isDiesel ? 0.4 + (load / 100) * 1.2 : 2.1 + (load / 100) * 6.4).toFixed(1); // Common Rail phun rất nhanh, dưới 2 ms
   const afr = isDiesel ? +(28 - (load / 100) * 10).toFixed(1) : 14.7;
   const cloggedInjector = isDiesel && swap;
   const freqHz = +((rpm / 60) * (S.engMode === '2t' ? 1 : 0.5)).toFixed(1);
   const sparkKv = S.cranking ? 21.5 : 19.2;
   const govThrottle = S.machIdx === 2 ? clamp(Math.round(28 + load * 0.68), 15, 98) : load;
   const genHz = S.machIdx === 2 ? (S.govOff ? +(54.5 - load * 0.09).toFixed(1) : 50.0) : 50.0;
-  return {railBar, pulseMs, afr, cloggedInjector, freqHz, sparkKv, govThrottle, genHz};
+  // Máy phát 4 cực nối đồng trục: n = 60·f/2 nên 50 Hz ứng với 1500 vòng/phút
+  const nMay = S.machIdx === 2 ? Math.round(genHz * 30) : rpm;
+  return {nMay, railBar, pulseMs, afr, cloggedInjector, freqHz, sparkKv, govThrottle, genHz};
 }
 
 export function computeStartIgnExhState(S) {
@@ -123,7 +127,7 @@ export function computeStartIgnExhState(S) {
   const battNom = clamp(+(S.battNomV ?? 12.6), 9.6, 12.8), weakBatt = battNom < 10.6;
   const battV = engaged ? +(battNom - (weakBatt ? 2.4 : 1.8)).toFixed(1) : +battNom.toFixed(1);
   const startAmp = engaged ? (weakBatt ? 84 : 138) : 0;
-  const crankRpm = engaged ? (weakBatt ? 125 : 260) : (autoCrank && p > 0.62 ? 1150 : 0);
+  const crankRpm = engaged ? (weakBatt ? 125 : 260) : (autoCrank && p > 0.62 && !weakBatt ? 1150 : 0);
 
   const ignType = S.ignType === 'dist_4' ? 'dist_4' : 'cdi';
   const ignRpm = clamp(+(S.rpm ?? 2400), 600, 3800), advDeg = clamp(+(S.advDeg ?? 15), 5, 32);

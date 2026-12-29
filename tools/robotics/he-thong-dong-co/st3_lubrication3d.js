@@ -15,12 +15,12 @@ export function buildLubeStation() {
   const sumpCut = makeCutHousing(0.31, 0.044, 0.15, 0.005, MAT.anod('#334155'), false);
   sumpCut.position.set(0.18, Y0 + 0.036, 0); g.add(sumpCut);
   const oilLevel = new THREE.Mesh(rbox(0.29, 0.022, 0.132, 0.003), MAT.glossy('#d97706'));
-  oilLevel.position.set(0.18, Y0 + 0.028, 0); oilLevel.userData.keepXray = true; g.add(oilLevel);
+  oilLevel.position.set(0.18, Y0 + 0.028, 0); oilLevel.userData.keepXray = true; tagPart(oilLevel, 'oil_sump'); g.add(oilLevel);
   const blkCut = makeCutHousing(0.30, 0.182, 0.13, 0.006, MAT.anod('#475569'), true);
   blkCut.position.set(0.18, Y0 + 0.150, -0.004); g.add(blkCut);
 
   const screen2 = latY([[0.018, 0], [0.026, 0.009], [0.026, 0.016], [0.008, 0.024], [0, 0.024]], 20, 0, Math.PI * 2, MAT.gold());
-  screen2.position.set(0.065, Y0 + 0.018, 0); tagPart(screen2, 'oil_pump'); g.add(screen2);
+  screen2.position.set(0.065, Y0 + 0.018, 0); tagPart(screen2, 'oil_sump'); g.add(screen2);
 
   // Cụm động học Trục khuỷu – Thanh truyền – Pít-tông (như cụm vàng-xanh trong Hình 20.2) + Trục cam đỏ 4 vấu phía phải
   const engSub = new THREE.Group(); engSub.position.set(0.125, 0, 0.004);
@@ -96,7 +96,7 @@ export function buildLubeStation() {
   const gDial = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 24), MAT.shell('#ffffff')); gDial.rotation.x = Math.PI / 2;
   const gRim = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.003, 8, 24), MAT.steel());
   const gNeedle = new THREE.Mesh(rbox(0.003, 0.016, 0.002, 0.001), MAT.plastic('#dc2626')); gNeedle.geometry.translate(0, 0.006, 0.008);
-  gauge.add(gDial, gRim, gNeedle); tagPart(gauge, 'oil_pump'); g.add(gStem, gauge);
+  gauge.add(gDial, gRim, gNeedle); tagPart(gauge, 'oil_main'); g.add(gStem, gauge);
 
   // 5. Hệ thống đường ống chuẩn thủy lực Hình 20.2 (có đủ nhánh hồi van 4 về trước bơm & nhánh nối tắt van 5)
   const pSuck = makePipe([[0.065, Y0 + 0.030, 0], [0.005, Y0 + 0.036, 0], [-0.022, Y0 + 0.082, 0]], 0.006, MAT.gold());
@@ -109,6 +109,7 @@ export function buildLubeStation() {
   const pBr11 = makePipe([[0.125, Y0 + 0.232, -0.002], [0.125, Y0 + 0.214, -0.036], [0.125, yc + 0.030, -0.036], [0.125, yc, -0.014]], 0.0046, MAT.gold(), 24); // rãnh dầu đi trong thành máy, phía sau xi lanh, tới cổ trục khuỷu
   const pBr13 = makePipe([[0.242, Y0 + 0.232, 0], [0.242, Y0 + 0.212, 0]], 0.0046, MAT.gold(), 8);
   const pRet14 = makePipe([[0.28, Y0 + 0.232, 0], [0.28, Y0 + 0.095, 0], [0.25, Y0 + 0.032, 0]], 0.005, MAT.anod('#64748b'));
+  tagPart(pMain10.mesh, 'oil_main'); tagPart(pBr11.mesh, 'oil_main'); tagPart(pBr13.mesh, 'oil_main');
   for (const p of [pSuck, pPumpToFlt, pRelief4, pBypass5, pDirect7, pCooler8, pMain10, pBr11, pBr13, pRet14]) g.add(p.mesh);
 
   const fSuck = makeFlowStream(pSuck.curve, 8, 0.0040, '#fde047'), fRel4 = makeFlowStream(pRelief4.curve, 9, 0.0042, '#ef4444');

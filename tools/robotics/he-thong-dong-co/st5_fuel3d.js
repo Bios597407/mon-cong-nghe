@@ -62,6 +62,7 @@ export function buildFuelStation() {
   const fLow = makeFlowStream(pLow.curve, 14, 0.0042, '#fde047');
   comGrp.add(tCut, fuelFluid, fltCoarse, pumpTrans, fltFine, ecuPost, ecuFoot, ecuBox, ecuLed, ecuWire.mesh, pLow.mesh, fLow.mesh);
   tagPart(comGrp, 'common_rail'); tagPart(ecuBox, 'efi_ecu');
+  const chung = [tCut, fuelFluid, fltCoarse, pumpTrans, pLow.mesh]; // dùng chung cho xăng và diesel, nên hồ sơ chi tiết phải đổi theo loại nhiên liệu
 
   // ---- 2A. DIESEL COMMON RAIL (Bơm cao áp -> Rail -> Van điều áp -> 4 Vòi phun & 4 Xi lanh cắt bổ) ----
   const hpPump = new THREE.Mesh(rbox(0.068, 0.078, 0.068, 0.005), MAT.anod('#475569')); hpPump.position.set(0.045, Y0 + 0.054, 0);
@@ -114,7 +115,8 @@ export function buildFuelStation() {
       const k = chayXl(deg, 0.245, cKh, cRod, cPis, cValve, Y0 + 0.1355, cSpr, Y0 + 0.157), kk = Math.sqrt(k); g.userData.deg = deg; g.userData.nap = k; // chỉ kì nạp, xupap nạp mở, mới có dòng khí qua họng và hút xăng
       fAirV.update(ph * 1.3, k > 0.02, '#7dd3fc', (0.8 + ld * 0.35) * kk); fJetV.update(ph * 1.3, k > 0.02, '#fde047', (0.8 + ld * 0.35) * kk); return;
     }
-    const fm = computeFuelAndIgnMetrics(S); crSub.visible = isD; efiSub.visible = !isD;
+    const fm = computeFuelAndIgnMetrics(S); crSub.visible = isD; efiSub.visible = !isD; fltFine.visible = isD;
+    chung.forEach((m) => m.traverse((x) => { x.userData.part = isD ? 'common_rail' : 'efi_ecu'; }));
     fltCoarse.position.x = S.swapFilters ? -0.035 : -0.175; fltFine.position.x = S.swapFilters ? -0.175 : -0.035;
     ecuLed.material.color.set(fm.cloggedInjector ? '#ef4444' : '#22c55e'); ecuLed.material.emissive.set(fm.cloggedInjector ? '#ef4444' : '#22c55e');
     fLow.update(ph, true, fm.cloggedInjector ? '#ef4444' : '#fde047', 1);

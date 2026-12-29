@@ -1,7 +1,8 @@
 // Bảng Hồ sơ Kĩ thuật, Đồ thị Sóng Nhiệt – Áp suất, Bảng Đối sánh 5 Sách & Chẩn đoán Kỹ sư (Zero-DOM-Thrashing).
-import {STATION_PHASES, MACHINES_DB, ENGINE_CMP, PART_INFO, PREDICTIONS, SYS_QUIZ} from './systems_db.js';
+import {MACHINES_DB, ENGINE_CMP, PART_INFO, PREDICTIONS, SYS_QUIZ} from './systems_db.js';
 import {computeTwoStrokeState, computeDiesel4State, computeLubeMetrics, computeCoolingMetrics, computeFuelAndIgnMetrics, computeStartIgnExhState} from './thermo_sim.js';
 import {renderSystemDiagramSvg} from './diagrams_svg.js';
+import {phaList, phaKey, vn, vnHtml} from './pha.js';
 import {getContextDoNow} from './curriculum.js';
 
 const SHORT_TAB = ['Hệ ĐL (B15)', '2 Kì & Diesel', 'Bôi trơn', 'Làm mát', 'EFI & Diesel', 'Đề · Lửa · EGR'];
@@ -24,7 +25,7 @@ export function renderInspectorHtml(key) {
 export function renderStationControlsHtml(S, compact = false) {
   if (S.station === 'power_sys') {
     return `<div style="display:flex;gap:5px;flex-wrap:wrap">${MACHINES_DB.map((m, i) => `<button class="vl-mini ${S.machIdx === i ? 'on' : ''}" data-mach="${i}">${m.name}</button>`).join('')}`
-      + `<button class="vl-mini ${S.govOff ? 'bad' : ''}" data-a="toggle_gov">${S.govOff ? '⚠️ Đã tắt Bộ điều tốc' : '🛡️ Bộ điều tốc: BẬT (50 Hz)'}</button></div>`;
+      + `<button class="vl-mini ${S.govOff ? 'bad' : ''}" data-a="toggle_gov">${S.govOff ? '⚠️ Đã tắt Bộ điều tốc' : '🛡️ Bộ điều tốc: BẬT'}</button></div>`;
   }
   if (S.station === 'two_diesel') {
     const modeBtns = `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:${compact ? 0 : 4}px">`
@@ -81,27 +82,28 @@ export function renderStationControlsHtml(S, compact = false) {
 }
 
 const slRow = (lbl, id, min, max, val, txt, step = 1) =>
-  `<div class="vl-slrow"><span>${lbl}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b class="mono">${txt}</b></div>`;
+  `<div class="vl-slrow"><span>${lbl}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b class="mono">${vn(txt)}</b></div>`;
 
 export function renderStationSlidersHtml(S) {
   const pct = Math.round(S.prog * 100);
-  if (S.station === 'power_sys') return slRow('Phụ tải máy', 'slLoad', 15, 100, S.loadPct, `${S.loadPct}%`) + slRow('Tua nguồn ĐL', 'slRpm', 1000, 3600, S.rpm, `${S.rpm} v/p`, 100);
+  if (S.station === 'power_sys') return slRow('Phụ tải máy', 'slLoad', 15, 100, S.loadPct, `${S.loadPct}%`) + (S.machIdx === 2 ? `<div class="vl-slrow"><span>Tốc độ máy</span><small style="flex:1;font-size:11.5px;color:#475569">${S.govOff ? 'trôi theo phụ tải' : 'bộ điều tốc giữ'}</small><b class="mono" id="lvNmay">${computeFuelAndIgnMetrics(S).nMay} v/p</b></div>` : slRow('Tua nguồn ĐL', 'slRpm', 1000, 3600, S.rpm, `${S.rpm} v/p`, 100));
   if (S.station === 'two_diesel') {
-    return slRow('Chu kì φ', 'slProg', 0, 100, pct, `${pct}%`)
+    return slRow('Góc khuỷu φ', 'slProg', 0, 100, pct, `${Math.round(S.prog * 720)}°`)
       + (S.subCyc === 'valves' ? slRow('Vòng tua máy', 'slRpm', 800, 3600, S.rpm, `${S.rpm} v/p`, 100) : slRow('Tỉ số nén ε', 'slEps', 14, 22, S.dieselEps, `${S.dieselEps}:1`));
   }
   if (S.station === 'lube') return slRow('T_dầu (H20.2)', 'slOilT', 50, 105, S.oilTemp, `${S.oilTemp}°C`) + slRow('Tua bơm dầu', 'slRpm', 800, 3600, S.rpm, `${S.rpm} v/p`, 100);
   if (S.station === 'cool') return slRow('T_nước (H20.3)', 'slCoolT', 40, 108, S.coolTemp, `${S.coolTemp}°C`) + slRow('Tua bơm/quạt', 'slRpm', 800, 3600, S.rpm, `${S.rpm} v/p`, 100);
   if (S.station === 'fuel') return slRow('Bướm ga / Tải', 'slLoad', 15, 100, S.loadPct, `${S.loadPct}%`) + slRow('Vòng tua máy', 'slRpm', 800, 3800, S.rpm, `${S.rpm} v/p`, 100);
   const st6 = computeStartIgnExhState(S);
-  if (st6.mode === 'starter') return slRow('Ắc quy (7)', 'slBattV', 9.6, 12.8, st6.battNom, `${st6.battNom.toFixed(1)}V`, 0.2) + slRow('Tiến trình đề', 'slProg', 0, 100, pct, `${pct}%`);
+  if (st6.mode === 'starter') return slRow('Ắc quy (7)', 'slBattV', 9.6, 12.8, st6.battNom, `${st6.battNom.toFixed(1)} V`, 0.2) + slRow('Tiến trình đề', 'slProg', 0, 100, pct, `${pct}%`);
   if (st6.mode === 'ignition') return slRow('Tua đánh lửa', 'slRpm', 600, 3800, S.rpm, `${S.rpm} v/p`, 100) + slRow('Góc chia lửa', 'slProg', 0, 100, pct, `${pct}%`);
   return slRow('Mở van EGR', 'slEgr', 0, 45, st6.egrPct, `${st6.egrPct}%`) + slRow('Muội lọc DPF', 'slSoot', 0, 100, st6.sootPct, `${st6.sootPct}%`, 2);
 }
 
-export function renderSysPanelHtml(S) {
+export const renderSysPanelHtml = (S) => vnHtml(veHoSo(S));
+function veHoSo(S) {
   const lb = computeLubeMetrics(S), cl = computeCoolingMetrics(S), fm = computeFuelAndIgnMetrics(S);
-  const t2 = computeTwoStrokeState(S.prog * 360), d4 = computeDiesel4State(S.prog * 720, S.dieselEps);
+  const t2 = computeTwoStrokeState(S.prog * 720), d4 = computeDiesel4State(S.prog * 720, S.dieselEps);
   if (S.tab === 'quiz_a4') {
     const q = SYS_QUIZ[S.qIdx];
     return `<div style="display:flex;justify-content:space-between;align-items:center"><b>Chẩn đoán Kỹ sư Động lực (${S.qIdx + 1}/${SYS_QUIZ.length})</b>`
@@ -116,13 +118,13 @@ export function renderSysPanelHtml(S) {
     const ptsT = S.hist.map((h, i) => `${24 + i * 13.5},${132 - Math.min(105, (h.t - 30) * 1.1)}`).join(' ');
     return `<svg class="vl-svg" viewBox="0 0 600 152" aria-label="Đồ thị băng ghi áp suất dầu và nhiệt độ nước theo thời gian thực">
       <text x="16" y="18" font-size="12" font-weight="700" fill="#0f172a">Băng ghi Áp suất dầu chính (bar · cam) &amp; Nhiệt độ nước áo máy (°C · xanh)</text>
-      <line x1="24" y1="132" x2="584" y2="132" stroke="#cbd5e1"/><line x1="24" y1="44" x2="584" y2="44" stroke="#fecaca" stroke-dasharray="4 3"/>
+      <line x1="24" y1="132" x2="584" y2="132" stroke="#cbd5e1"/><line x1="24" y1="44" x2="584" y2="44" stroke="#fecaca" stroke-dasharray="4 3"/><text x="584" y="39" text-anchor="end" font-size="11.5" fill="#b91c1c">vạch đỏ: 5,5 bar và 110°C</text>
       <polyline id="polyPress" fill="none" stroke="#ea580c" stroke-width="2.6" points="${ptsP}"/>
       <polyline id="polyTemp" fill="none" stroke="#0284c7" stroke-width="2.6" points="${ptsT}"/>
     </svg>${renderStationControlsHtml(S)}`
       + `<div class="vl-metrics"><div class="hi"><small>ÁP SUẤT ĐƯỜNG DẦU CHÍNH (10)</small><b id="lvOilP" class="mono">${lb.mainGalleryBar} bar (${lb.coolerShare > 0.5 ? 'Qua két 8' : 'Thẳng'})</b></div>`
       + `<div><small>NHIỆT ĐỘ NƯỚC &amp; VAN HẰNG NHIỆT (4)</small><b id="lvCoolT" class="mono">${cl.effectiveTemp}°C · Két ${Math.round(cl.radShare * 100)}%</b></div>`
-      + `<div><small>PHUN NHIÊN LIỆU &amp; TẦN SỐ</small><b id="lvFuel" class="mono">${fm.railBar} bar · Xung ${fm.pulseMs} ms · ${fm.genHz} Hz</b></div>`
+      + `<div><small>PHUN NHIÊN LIỆU</small><b id="lvFuel" class="mono">${fm.railBar} bar · Xung ${fm.pulseMs} ms</b></div>`
       + `<div><small>CHU TRÌNH 2 KÌ vs DIESEL</small><b id="lvCyc" class="mono">2K: ${t2.pBar} bar | Diesel: ${d4.pBar} bar</b></div></div>`;
   }
   return `<div id="svgSlot">${renderSystemDiagramSvg(S)}</div>${renderStationControlsHtml(S)}`;
@@ -131,7 +133,7 @@ export function renderSysPanelHtml(S) {
 export function updateLiveDom(S) {
   if (S.tab === 'diagram' && (S.station === 'two_diesel' || S.station === 'ign_start')) {
     const slot = document.getElementById('svgSlot');
-    if (slot) slot.innerHTML = renderSystemDiagramSvg(S);
+    if (slot) slot.innerHTML = vnHtml(renderSystemDiagramSvg(S));
   }
   const pEl = document.getElementById('polyPress'), tEl = document.getElementById('polyTemp');
   if (pEl && tEl) {
@@ -141,19 +143,19 @@ export function updateLiveDom(S) {
   const o1 = document.getElementById('lvOilP');
   if (o1) {
     const lb = computeLubeMetrics(S), cl = computeCoolingMetrics(S), fm = computeFuelAndIgnMetrics(S);
-    const t2 = computeTwoStrokeState(S.prog * 360), d4 = computeDiesel4State(S.prog * 720, S.dieselEps);
-    o1.textContent = `${lb.mainGalleryBar} bar (${lb.coolerShare > 0.5 ? 'Qua két 8' : 'Thẳng'})`;
+    const t2 = computeTwoStrokeState(S.prog * 720), d4 = computeDiesel4State(S.prog * 720, S.dieselEps);
+    o1.textContent = vn(`${lb.mainGalleryBar} bar (${lb.coolerShare > 0.5 ? 'Qua két 8' : 'Thẳng'})`);
     document.getElementById('lvCoolT').textContent = `${cl.effectiveTemp}°C · Két ${Math.round(cl.radShare * 100)}%`;
-    document.getElementById('lvFuel').textContent = `${fm.railBar} bar · Xung ${fm.pulseMs} ms · ${fm.genHz} Hz`;
-    document.getElementById('lvCyc').textContent = `2K: ${t2.pBar} bar | Diesel: ${d4.pBar} bar`;
+    document.getElementById('lvFuel').textContent = vn(`${fm.railBar} bar · Xung ${fm.pulseMs} ms`);
+    document.getElementById('lvCyc').textContent = vn(`2K: ${t2.pBar} bar | Diesel: ${d4.pBar} bar`);
   }
 }
 
-export const predKeyOf = (S) => (S.station !== 'ign_start' ? S.station : S.st6Mode === 'ignition' ? 'ign_6b' : S.st6Mode === 'exhaust_egr' ? 'ign_6c' : 'ign_start');
+export const predKeyOf = (S) => (phaKey(S) === 'valves' ? 'valves' : S.station !== 'ign_start' ? S.station : S.st6Mode === 'ignition' ? 'ign_6b' : S.st6Mode === 'exhaust_egr' ? 'ign_6c' : 'ign_start');
 
 export function renderGuideHtml(S, STEPS) {
   const st = STEPS[S.step], pk = predKeyOf(S), pr = PREDICTIONS[pk], picked = S.diagPick[pk];
-  const phs = (STATION_PHASES[pk] || []).map(([p, lb]) => `<button class="vl-phbtn" data-ph="${p}">${lb}</button>`).join('');
+  const phs = phaList(S).map(([, lb], i) => `<button class="vl-phbtn" data-ph="${i}">${lb}</button>`).join('');
   const subBar = S.layout === '3d'
     ? `<div style="margin-top:6px">${renderStationControlsHtml(S, true)}</div>`
     : `<div class="vl-phases" style="margin-top:5px">${phs}</div>`;

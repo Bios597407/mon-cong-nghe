@@ -101,7 +101,7 @@ export function buildCyclesStation() {
 
   g.userData = {pist2, crank2, pist4, crank4, vIn4, vEx4, vau4, cam4, Y0, yc, yCam4, yDuoi4, rLan4, STEM: 0.046, CUA: {thai: [0.1572, 0.0085], quet: [0.1553, 0.0055], nap: [0.1397, 0.0064]}};
   function update(S) {
-    const s2 = computeTwoStrokeState(S.prog * 360), a2 = (s2.deg * Math.PI) / 180;
+    const s2 = computeTwoStrokeState(S.prog * 720), a2 = (s2.deg * Math.PI) / 180;
     poseSliderCrank(a2, R, L, yc, 0, crank2, rod2, pist2);
     const yCrown2 = pist2.position.y + 0.030, gh2 = Math.max(0.008, Y0 + 0.214 - yCrown2);
     gas2.scale.y = gh2; gas2.position.set(0, yCrown2 + gh2 / 2, 0);
@@ -109,7 +109,7 @@ export function buildCyclesStation() {
     gas2Mat.opacity = s2.deg < 70 ? 0.72 : 0.44;
     ccGasMat.opacity = 0.22 + (1 - s2.yNorm) * 0.35;
     spark2.material.opacity = s2.spark ? 0.95 : 0;
-    const f2 = (S.prog * 4) % 1;
+    const f2 = (S.prog * 8) % 1; // hai máy quay cùng tốc độ: 2 kì xong hai chu trình thì Diesel xong một
     sTrf2.update(f2, s2.trfOpen, '#38bdf8', 1); sExh2.update(f2, s2.exhOpen, s2.trfOpen ? '#cbd5e1' : '#f97316', 1); sInl2.update(f2, s2.inlOpen, '#86efac', 1);
 
     const s4 = computeDiesel4State(S.prog * 720, S.dieselEps || 18), a4 = (s4.deg * Math.PI) / 180;
@@ -123,7 +123,7 @@ export function buildCyclesStation() {
     vIn4.position.set(-0.018, Y0 + 0.212 - inLift, 0); spIn4.scale.y = 1 - inLift * 28;
     vEx4.position.set(0.018, Y0 + 0.212 - exLift, 0); spEx4.scale.y = 1 - exLift * 28;
     cam4.rotation.x = -a4 * 0.5; vau4.forEach(({v, giua}) => { v.rotation.x = -(((s4.deg - giua) / 2) * Math.PI) / 180 - Math.PI / 2; });
-    spray4.visible = s4.inject || (s4.stroke === 3 && s4.deg < 415);
+    spray4.visible = s4.inject;
     const f4 = (S.prog * 6) % 1;
     sIn4.update(f4, s4.inOpen, '#38bdf8', 1); sEx4.update(f4, s4.exOpen, '#94a3b8', 1);
   }

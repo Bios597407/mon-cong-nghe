@@ -9,14 +9,14 @@ export function getStationCallouts(S) {
   if (S.station === 'power_sys') {
     const m = MACHINES_DB[S.machIdx || 0], fm = computeFuelAndIgnMetrics(S);
     return {
-      bannerTitle: `BÀI 15–17 · ${m.name.toUpperCase()} (${S.rpm} v/p · ${fm.genHz} Hz)`,
-      bannerDetail: S.machIdx === 2 && S.govOff ? 'CẢNH BÁO: Bộ điều tốc TẮT → Tần số sụt & 3 đèn nhấp nháy!' : `${m.src} → ${m.trans} → ${m.work}`,
+      bannerTitle: `BÀI 15–17 · ${m.name.toUpperCase()} (${fm.nMay} v/p${S.machIdx === 2 ? ` · ${fm.genHz} Hz` : ''})`,
+      bannerDetail: S.machIdx === 2 && S.govOff ? `Bộ điều tốc TẮT: tải ${S.loadPct}% làm máy quay ${fm.nMay} v/p, tần số ${fm.genHz === 50 ? 'chỉ tình cờ đúng 50 Hz' : fm.genHz < 50 ? 'tụt, đèn tối đi' : 'tăng, đèn chói lên'}!` : `${m.src} → ${m.trans} → ${m.work}`,
       bannerTone: S.machIdx === 2 && S.govOff ? 'bad' : '',
       items: [
-        L([-0.26, Y0 + 0.13, 0.02], 'L', '(1) Nguồn động lực (4 XL)', `${S.rpm} v/p · Nổ 1-3-4-2`, 'pwr_source', 'on'),
-        L([-0.21, Y0 + 0.21, 0.01], 'L', 'Bộ điều tốc ly tâm', S.govOff ? 'ĐANG TẮT!' : 'Ổn định 50 Hz', 'pwr_source', S.govOff ? 'bad' : 'ok'),
-        L([-0.04, Y0 + 0.11, 0.02], 'L', '(2) Hộp số cắt bổ', '3 cặp bánh răng quay thật', 'pwr_trans'),
-        L([0.09, Y0 + 0.075, 0.01], 'R', 'Trục truyền lực', S.machIdx === 0 ? 'Các-đăng chữ thập' : S.machIdx === 1 ? 'Trục chân vịt' : 'Khớp đàn hồi i=1', 'pwr_trans'),
+        L([-0.26, Y0 + 0.13, 0.02], 'L', '(1) Nguồn động lực (4 XL)', `${fm.nMay} v/p · Nổ 1-3-4-2`, 'pwr_source', 'on'),
+        L([-0.21, Y0 + 0.21, 0.01], 'L', 'Bộ điều tốc ly tâm', S.govOff ? 'ĐANG TẮT!' : S.machIdx === 2 ? 'Giữ 1500 v/p → 50 Hz' : 'Giữ tốc độ khi tải đổi', 'pwr_source', S.govOff ? 'bad' : 'ok'),
+        S.machIdx === 2 ? L([-0.049, Y0 + 0.10, 0.02], 'L', '(2) Khớp nối đàn hồi', 'Nối thẳng, i = 1', 'pwr_trans') : L([-0.04, Y0 + 0.11, 0.02], 'L', '(2) Hộp số', 'Đổi mô-men và tốc độ', 'pwr_trans'),
+        L([0.09, Y0 + 0.075, 0.01], 'R', 'Trục truyền lực', S.machIdx === 0 ? 'Các-đăng chữ thập' : S.machIdx === 1 ? 'Trục chân vịt' : 'Quay cùng tốc độ máy', 'pwr_trans'),
         L([0.23, Y0 + 0.13, 0.03], 'R', `(3) ${m.name}`, S.machIdx === 2 ? `${fm.genHz} Hz · 3 đèn tải` : S.machIdx === 1 ? 'Chân vịt 4 cánh đồng' : 'Bánh xe truyền lực', 'pwr_work', 'on'),
       ],
     };
@@ -36,18 +36,18 @@ export function getStationCallouts(S) {
     };
   }
   if (S.station === 'two_diesel') {
-    const s2 = computeTwoStrokeState(S.prog * 360), s4 = computeDiesel4State(S.prog * 720, S.dieselEps || 18);
+    const s2 = computeTwoStrokeState(S.prog * 720), s4 = computeDiesel4State(S.prog * 720, S.dieselEps || 18);
     return {
       bannerTitle: `BÀI 18 · XĂNG 2 KÌ (${Math.round(s2.deg)}°/360°) vs DIESEL 4 KÌ (${Math.round(s4.deg)}°/720°)`,
-      bannerDetail: `2 kì: ${s2.phase} | Diesel: ${s4.phase} (${s4.pBar} bar · ${s4.tempC}°C)`,
+      bannerDetail: `2 kì: ${s2.ngan} | Diesel, kì ${s4.stroke}: ${s4.ngan}`,
       bannerTone: s2.spark || s4.inject ? 'on' : '',
       items: [
         L([-0.195, Y0 + 0.24, 0], 'L', 'Bugi (2 kì)', s2.spark ? 'ĐANG ĐÁNH LỬA!' : 'Chờ cuối nén', 'cdi_coil', s2.spark ? 'on' : ''),
         L([-0.25, Y0 + 0.16, 0], 'L', 'Cửa quét & Đường quét', s2.trfOpen ? 'ĐANG MỞ · Quét vòng' : 'Đang đóng', 'port_transfer', s2.trfOpen ? 'ok' : ''),
         L([-0.12, Y0 + 0.172, 0], 'L', 'Cửa thải (Cao hơn)', s2.exhOpen ? 'MỞ SỚM XẢ KHÍ!' : 'Đóng kín', 'port_exhaust', s2.exhOpen ? 'on' : ''),
-        L([0.195, Y0 + 0.25, 0], 'R', 'Vòi phun Diesel', s4.inject ? 'PHUN TỰ BỐC CHÁY!' : 'Áp suất cao', 'diesel_inj', s4.inject ? 'on' : ''),
-        L([0.175, Y0 + 0.215, 0], 'R', 'Xupap Nạp / Thải', `${s4.inOpen ? 'Nạp MỞ' : s4.exOpen ? 'Thải MỞ' : 'Cả 2 ĐÓNG'}`, 'diesel_inj', s4.inOpen ? 'ok' : ''),
-        L([0.195, Y0 + 0.135, 0.02], 'R', 'Pít-tông xoáy lốc', `${s4.pBar} bar · ${s4.tempC}°C`, 'diesel_inj'),
+        L([0.195, Y0 + 0.25, 0], 'R', 'Vòi phun Diesel', s4.inject ? 'ĐANG PHUN DẦU!' : 'Chờ cuối kì nén', 'diesel_inj', s4.inject ? 'on' : ''),
+        L([0.175, Y0 + 0.215, 0], 'R', 'Xupap Nạp / Thải', s4.inOpen && s4.exOpen ? 'Cùng hé (trùng điệp)' : s4.inOpen ? 'Nạp MỞ' : s4.exOpen ? 'Thải MỞ' : 'Cả 2 ĐÓNG', 'diesel_inj', s4.inOpen ? 'ok' : ''),
+        L([0.195, Y0 + 0.135, 0.02], 'R', 'Pít-tông & Khí trong xi lanh', `${s4.pBar} bar · ${s4.tempC}°C`, 'diesel_inj'),
       ],
     };
   }
@@ -62,8 +62,8 @@ export function getStationCallouts(S) {
         L([-0.24, Y0 + 0.22, 0.02], 'L', '(7) Van khống chế', lb.coolerShare > 0.5 ? 'ĐÓNG → Ép qua két' : 'Mở đi thẳng', 'oil_cooler', lb.coolerShare > 0.5 ? 'on' : ''),
         L([-0.17, Y0 + 0.11, 0.02], 'L', '(5–6) Lọc tinh & Van (5)', lb.bypassFilterOpen ? 'TẮC → MỞ NỐI TẮT!' : 'Lõi giấy xếp nếp sạch', 'oil_filter', lb.bypassFilterOpen ? 'bad' : 'ok'),
         L([-0.06, Y0 + 0.085, 0.02], 'R', '(3–4) Bơm & Van an toàn', lb.reliefPumpOpen ? 'QUÁ ÁP · MỞ XẢ!' : `${lb.pumpBar} bar`, 'oil_pump', lb.reliefPumpOpen ? 'bad' : ''),
-        L([-0.06, Y0 + 0.25, 0.02], 'R', '(9–10) Đồng hồ & Đường dầu', `${lb.mainGalleryBar} bar`, 'oil_pump', 'on'),
-        L([0.15, Y0 + 0.09, 0.03], 'R', '(1,2,11) Các-te & Khuỷu', 'Pít-tông, thanh truyền, cam', 'oil_pump'),
+        L([-0.06, Y0 + 0.25, 0.02], 'R', '(9–10) Đồng hồ & Đường dầu', `${lb.mainGalleryBar} bar`, 'oil_main', 'on'),
+        L([0.15, Y0 + 0.09, 0.03], 'R', '(1,2,11) Các-te & Khuỷu', 'Dầu, trục khuỷu, trục cam', 'oil_sump'),
       ],
     };
   }
@@ -87,7 +87,7 @@ export function getStationCallouts(S) {
       bannerDetail: cl.stateLabel,
       bannerTone: cl.boiling || S.stuckThermostat ? 'bad' : cl.radShare > 0.5 ? 'on' : '',
       items: [
-        L([-0.26, Y0 + 0.14, 0.04], 'L', '(5–6) Két & Giàn tản nhiệt', cl.radShare > 0.1 ? 'Hạ nhiệt đỏ → xanh' : 'Đóng (<80°C)', 'radiator_fan', cl.radShare > 0.5 ? 'ok' : ''),
+        L([-0.26, Y0 + 0.14, 0.04], 'L', '(5–6) Két & Giàn tản nhiệt', cl.radShare > 0.1 ? 'Nước nóng vào, nguội ra' : 'Đóng (<80°C)', 'radiator_fan', cl.radShare > 0.5 ? 'ok' : ''),
         L([-0.19, Y0 + 0.135, 0.02], 'L', '(7) Quạt gió hút qua két', `${cl.fanRpm} v/p`, 'radiator_fan'),
         L([-0.04, Y0 + 0.130, 0.02], 'L', '(10–11) Bơm ly tâm & Ống (11)', 'Bơm nước mát vào máy', 'radiator_fan'),
         L([-0.04, Y0 + 0.214, 0.02], 'R', '(4) Van hằng nhiệt KÉP', S.stuckThermostat ? 'KẸT ĐÓNG KÉT!' : `Mở két ${Math.round(cl.radShare * 100)}%`, 'thermostat', S.stuckThermostat ? 'bad' : 'on'),
@@ -114,15 +114,15 @@ export function getStationCallouts(S) {
     const isD = S.fuelType === 'diesel';
     return {
       bannerTitle: isD ? `H20.7 & H21.4 · DIESEL COMMON RAIL (${fm.railBar} bar)` : `H20.6 · PHUN XĂNG EFI (${fm.pulseMs} ms)`,
-      bannerDetail: fm.cloggedInjector ? 'CẢNH BÁO: Hoán đổi Lọc thô ⇄ Lọc tinh làm kẹt Vòi phun!' : isD ? 'Lọc thô → Bơm chuyển (2) → Lọc tinh (3) → Bơm cao áp (4) → Common Rail (5) → 4 Vòi phun (7).' : 'Bơm xăng → Lọc → Ổn áp 3,5 bar → Vòi phun phun sương trước xupap nạp theo ECU.',
+      bannerDetail: fm.cloggedInjector ? 'CẢNH BÁO: Hoán đổi Lọc thô ⇄ Lọc tinh làm kẹt Vòi phun!' : isD ? 'Lọc thô → Bơm chuyển (2) → Lọc tinh (3) → Bơm cao áp (4) → Common Rail (5) → 4 Vòi phun (7).' : 'Thùng → Lọc → Bơm → Ổn áp 3,5 bar → Vòi phun phun xăng trước xupap nạp theo lệnh ECU.',
       bannerTone: fm.cloggedInjector ? 'bad' : 'ok',
       items: [
-        L([-0.26, Y0 + 0.09, 0], 'L', '(1) Thùng & Lọc thô', S.swapFilters ? 'ĐANG LẮP NHẦM!' : 'Chứa & lọc cặn lớn', 'common_rail', S.swapFilters ? 'bad' : ''),
-        L([-0.10, Y0 + 0.07, 0.02], 'L', '(2–3) Bơm & Lọc tinh', S.swapFilters ? 'SAI THỨ TỰ LỌC!' : 'Chặn cặn mịn µm', 'common_rail', S.swapFilters ? 'bad' : 'ok'),
-        L([-0.08, Y0 + 0.19, -0.02], 'L', '(8–9) ECU & Cảm biến', fm.cloggedInjector ? 'BÁO LỖI PHUN!' : `Xung ${fm.pulseMs} ms`, 'efi_ecu', fm.cloggedInjector ? 'bad' : 'ok'),
+        isD ? L([-0.175, Y0 + 0.09, 0], 'L', '(1) Thùng & Lọc thô', fm.cloggedInjector ? 'ĐANG LẮP NHẦM!' : 'Chứa & lọc cặn lớn', 'common_rail', fm.cloggedInjector ? 'bad' : '') : L([-0.26, Y0 + 0.09, 0], 'L', 'Thùng xăng & Bầu lọc', 'Chứa và lọc xăng', 'efi_ecu'),
+        isD ? L([-0.035, Y0 + 0.07, 0.02], 'L', '(2–3) Bơm & Lọc tinh', fm.cloggedInjector ? 'SAI THỨ TỰ LỌC!' : 'Chặn cặn mịn µm', 'common_rail', fm.cloggedInjector ? 'bad' : 'ok') : L([-0.10, Y0 + 0.07, 0.02], 'L', 'Bơm xăng điện', 'Đẩy xăng tới bộ ổn áp', 'efi_ecu', 'ok'),
+        L([-0.08, Y0 + 0.19, -0.02], 'L', isD ? '(8–9) ECU & Cảm biến' : 'ECU & Cảm biến', fm.cloggedInjector ? 'BÁO LỖI PHUN!' : `Mở vòi ${fm.pulseMs} ms`, 'efi_ecu', fm.cloggedInjector ? 'bad' : 'ok'),
         ...(isD
           ? [L([0.045, Y0 + 0.08, 0.02], 'R', '(4) Bơm cao áp Diesel', `Nén ${fm.railBar} bar`, 'common_rail'), L([0.20, Y0 + 0.205, 0.02], 'R', '(5–6) Ống Rail & Hồi (10)', `${fm.railBar} bar ổn định`, 'common_rail', 'on'), L([0.22, Y0 + 0.135, 0.02], 'R', '(7) 4 Vòi phun điện tử', fm.cloggedInjector ? 'BỊ KẸT XƯỚC!' : 'Phun 1-3-4-2', 'common_rail', fm.cloggedInjector ? 'bad' : 'on')]
-          : [L([0.11, Y0 + 0.12, 0.02], 'R', 'Ổn áp (3,5 bar) & Lọc khí', 'Hồi xăng dư về thùng', 'efi_ecu'), L([0.16, Y0 + 0.165, 0.02], 'R', 'Vòi phun EFI & Xi lanh', 'Phun trước xupap nạp', 'efi_ecu', 'on')]),
+          : [L([0.11, Y0 + 0.12, 0.02], 'R', 'Bộ ổn áp 3,5 bar', 'Hồi xăng dư về thùng', 'efi_ecu'), L([0.16, Y0 + 0.165, 0.02], 'R', 'Vòi phun EFI & Xi lanh', 'Phun trước xupap nạp', 'efi_ecu', 'on')]),
       ],
     };
   }

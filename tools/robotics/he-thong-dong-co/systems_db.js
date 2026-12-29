@@ -9,14 +9,18 @@ export const STATIONS = {
 };
 
 export const STATION_PHASES = {
-  power_sys: [[0.0, '1·Nguồn động lực'], [0.34, '2·Truyền lực'], [0.68, '3·Máy công tác']],
+  power_sys: [[0.0, '1·Nguồn động lực', 'pwr_source'], [0.34, '2·Truyền lực', 'pwr_trans'], [0.68, '3·Máy công tác', 'pwr_work']],
   two_diesel: [[0.0, '0°·ĐCT Cháy giãn nở'], [0.315, '112°·Mở cửa thải'], [0.36, '128°·Mở cửa quét'], [0.695, '248°·Đóng cửa thải, nén']],
-  lube: [[0.0, '1·Hút qua lưới lọc'], [0.25, '2·Bơm & Van an toàn'], [0.52, '3·Bầu lọc & Két mát'], [0.78, '4·Đường dầu chính']],
+  valves: [[0.0, '1·Vấu cam bắt đầu đẩy'], [0.15, '2·Xupap mở hết'], [0.30, '3·Lò xo đóng xupap'], [0.5, '4·Khuỷu vòng 2, xupap đóng']],
+  lube: [[0.0, '1·Các-te & Lưới lọc', 'oil_sump'], [0.25, '2·Bơm & Van an toàn', 'oil_pump'], [0.5, '3·Bầu lọc & Van (5)', 'oil_filter'], [0.75, '4·Van (7) & Két mát', 'oil_cooler']],
   cool: [[0.0, '<80°C·Ống tắt (8)'], [0.35, '80–95°C·Mở 2 đường'], [0.70, '>95°C·100% Két nước (5)']],
-  fuel: [[0.0, '1·Hút & Lọc thô/tinh'], [0.32, '2·Ổn áp / Bơm cao áp'], [0.66, '3·ECU / Vòi phun tơi']],
-  ign_start: [[0.0, '1·Đóng khóa đề (8)'], [0.22, '2·Hút trái đóng K–K'], [0.42, '3·Gài khớp quay bánh đà'], [0.72, '4·Nổ máy · Lò xo 9 tách']],
-  ign_6b: [[0.0, '1·Nạp năng lượng W1/CT'], [0.22, '2·Nổ XL1'], [0.46, '3·Nổ XL3 → XL4'], [0.92, '4·Nổ XL2 (1-3-4-2)']],
-  ign_6c: [[0.0, '1·Khí xả thô ra cổ góp'], [0.34, '2·EGR qua két mát giảm NOx'], [0.68, '3·DOC đốt CO/HC & DPF giữ PM']],
+  fuel: [[0.0, '1·Lọc thô → Bơm chuyển → Lọc tinh'], [0.34, '2·Bơm cao áp → Ống tích áp'], [0.67, '3·ECU mở vòi phun']],
+  fuel_carb: [[0.0, '1·Bơm xăng lên buồng phao'], [0.34, '2·Họng hút xăng qua gíc-lơ'], [0.67, '3·Bướm ga chỉnh lượng hoà khí']],
+  fuel_efi: [[0.0, '1·Lọc & Bơm xăng'], [0.34, '2·Ổn áp, xăng dư hồi về'], [0.67, '3·ECU mở vòi phun']],
+  ign_start: [[0.0, '1·Chờ, khóa (8) mở'], [0.16, '2·Đóng khóa, K–K đóng'], [0.36, '3·Khớp (12) quay bánh đà'], [0.63, '4·Nổ máy, lò xo (9) tách']],
+  ign_cdi: [[0.0, '1·Cuộn WN nạp tụ CT'], [0.64, '2·WĐK mở ĐĐK, tụ phóng, bugi đánh lửa'], [0.89, '3·Nạp lại']],
+  ign_6b: [[0.0, 'Tiếp điểm đóng'], [0.16, 'Nổ XL1'], [0.41, 'Nổ XL3'], [0.66, 'Nổ XL4'], [0.91, 'Nổ XL2']],
+  ign_6c: [[0.0, '1·Khí xả ra cổ góp'], [0.34, '2·EGR qua két mát giảm NOx'], [0.68, '3·DOC đốt CO/HC & DPF giữ PM']],
 };
 
 export const MACHINES_DB = [
@@ -45,6 +49,8 @@ export const PART_INFO = {
   sv_direct: {code: 'KNTT H19.7 · Xupap đặt', title: 'Cơ cấu phối khí Xupap đặt (Đặt trong thân máy)', desc: 'Cấu tạo đơn giản hơn: xupap đặt trong thân máy nên con đội trực tiếp dẫn động đuôi xupap đẩy mở lên mà không cần đũa đẩy và cần mở.'},
   air_baffle: {code: 'KNTT H20.4 · CD H20.4', title: 'Cánh tản nhiệt, Quạt gió (1) & Tấm hướng gió (3)', desc: 'Hệ thống làm mát bằng không khí: quạt gió tăng lưu lượng gió, các tấm hướng gió (3) phân phối luồng khí mát đồng đều qua các cánh tản nhiệt (2) của mọi xi lanh.'},
   carb_venturi: {code: 'KNTT H20.5 · CD H21.1', title: 'Bộ chế hòa khí: Buồng phao (4), Gíc-lơ (5), Họng khuếch tán (6) & Bướm ga (7)', desc: 'Ở kì nạp, dòng khí tốc độ cao qua chỗ thắt họng khuếch tán (6) tạo độ chân không hút xăng từ buồng phao (4) qua gíc-lơ (5) tán sương thành hòa khí; bướm ga (7) điều chỉnh lượng hòa khí theo tải.'},
+  oil_sump: {code: 'H20.2 · Số (1)&(2)', title: 'Các-te dầu (1) & Lưới lọc (2)', desc: 'Các-te chứa dầu bôi trơn dưới đáy máy. Bơm hút dầu qua lưới lọc để giữ lại cặn lớn. Dầu bôi trơn xong lại theo đường hồi (14) chảy về các-te.'},
+  oil_main: {code: 'H20.2 · Số (9)–(14)', title: 'Đồng hồ áp suất (9) & Đường dầu chính (10)', desc: 'Dầu sạch từ đường dầu chính (10) chia nhánh tới ổ trục khuỷu (11), thanh truyền (12) và ổ trục cam (13), rồi chảy về các-te theo đường hồi (14). Đồng hồ (9) báo áp suất dầu đang có trong hệ thống.'},
   oil_pump: {code: 'H20.2 · Số (3)&(4)', title: 'Bơm dầu & Van an toàn bơm dầu (4)', desc: 'Hút dầu từ các-te (1) qua lưới lọc (2). Nếu áp suất đường ống vượt ngưỡng cho phép, van bi (4) mở cho dầu quay về trước bơm để bảo vệ ống.'},
   oil_filter: {code: 'H20.2 · Số (5)&(6)', title: 'Bầu lọc dầu tinh (6) & Van an toàn lọc (5)', desc: 'Lọc sạch mạt kim loại trước khi vào đường dầu chính (10). Nếu bầu lọc (6) bị tắc bẩn, van nối tắt (5) tự mở cấp dầu thẳng lên trục khuỷu chống cháy biên!'},
   oil_cooler: {code: 'H20.2 · Số (7)&(8)', title: 'Van khống chế (7) & Két làm mát dầu (8)', desc: 'Khi nhiệt độ dầu vượt ~80°C, độ nhớt giảm, van khống chế (7) đóng lại ép toàn bộ dòng dầu đi qua két tản nhiệt (8) trước khi lên đường dầu chính.'},
@@ -61,6 +67,7 @@ export const PART_INFO = {
 export const PREDICTIONS = {
   power_sys: {q: 'BÀI 15: Vì sao tổ máy phát điện kéo bởi động cơ đốt trong bắt buộc phải trang bị Bộ điều tốc tự động?', opts: ['A. Để xe chạy nhanh hơn trên đường cao tốc', 'B. Giữ tốc độ quay trục khuỷu không đổi khi phụ tải điện thay đổi để tần số điện luôn ổn định 50 Hz', 'C. Thay thế hoàn toàn cho hệ thống bôi trơn'], ans: 1, setup: {machIdx: 2, loadPct: 85}},
   two_diesel: {q: 'BÀI 18: Khi pít-tông động cơ xăng 2 kì đi từ ĐCT xuống ĐCD, cửa khí nào trên thành xi lanh được mở ra TRƯỚC?', opts: ['A. Cửa nạp mở trước tiên', 'B. Cửa quét mở trước cửa thải', 'C. Cửa thải mở trước để áp suất khí cháy giảm thấp rồi cửa quét mới mở lùa khí sạch vào'], ans: 2, setup: {engMode: '2t'}},
+  valves: {q: 'BÀI 19: Trục khuỷu động cơ 4 kì quay 2 vòng thì trục cam quay mấy vòng và mỗi xupap mở mấy lần?', opts: ['A. Trục cam quay 4 vòng, mỗi xupap mở 2 lần', 'B. Trục cam quay 1 vòng, mỗi xupap mở 1 lần', 'C. Trục cam quay 2 vòng, mỗi xupap mở 2 lần'], ans: 1, setup: {subCyc: 'valves'}},
   lube: {q: 'BÀI 20 (H20.2): Chuyện gì xảy ra nếu bầu lọc dầu (6) bị tắc nghẽn hoàn toàn khi động cơ đang chạy tải nặng?', opts: ['A. Van an toàn lọc dầu (5) tự mở cho dầu chưa lọc đi vòng lên đường dầu chính (10) cứu trục khuỷu khỏi cháy kẹt', 'B. Toàn bộ động cơ mất sạch dầu ngay lập tức', 'C. Dầu chảy ngược ra ống xả'], ans: 0, setup: {filterClog: true, oilTemp: 76}},
   cool: {q: 'BÀI 20 (H20.3): Khi mới khởi động lạnh (nhiệt độ nước 45°C < 80°C), van hằng nhiệt (4) điều hướng nước làm mát thế nào?', opts: ['A. Mở 100% sang két nước (5) để làm lạnh sâu hơn', 'B. Đóng đường sang két (5), mở hoàn toàn ống tắt (8) cho nước quay thẳng về bơm (10) giúp máy nhanh đạt nhiệt độ làm việc', 'C. Ngừng hẳn bơm nước (10)'], ans: 1, setup: {coolTemp: 45, stuckThermostat: false}},
   fuel: {q: 'BÀI 20 (H20.7): Trên hệ thống nhiên liệu Diesel, có được phép hoán đổi vị trí Bầu lọc thô và Bầu lọc tinh không?', opts: ['A. Hoán đổi tùy ý vì hai bầu lọc giống hệt nhau', 'B. Không thể! Nếu đặt lọc tinh trước sẽ nhanh tắc nghẽn, còn lọc thô đặt sát bơm cao áp sẽ lọt cặn mịn làm xước kẹt cặp lấp ghép chính xác của bơm cao áp & vòi phun', 'C. Bỏ cả hai bầu lọc cho dầu chảy mạnh'], ans: 1, setup: {fuelType: 'diesel', swapFilters: true}},

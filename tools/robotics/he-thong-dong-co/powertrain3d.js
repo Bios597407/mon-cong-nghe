@@ -12,15 +12,15 @@ import {buildStarterIgnStation} from './st6_starter_ign3d.js';
 
 const D2R = Math.PI / 180;
 export const STATION_VIEWS = {
-  power_sys: {t: [0, 0.135, 0], az: 12, el: 17, d: 1.34},
-  two_diesel: {t: [0, 0.145, 0], az: 9, el: 16, d: 1.24},
-  lube: {t: [0, 0.145, 0], az: 11, el: 17, d: 1.32},
-  cool: {t: [0, 0.140, 0], az: 11, el: 17, d: 1.30},
-  fuel: {t: [0, 0.135, 0], az: 11, el: 17, d: 1.34},
-  ign_start: {t: [0, 0.145, 0], az: 10, el: 18, d: 1.26},
-  starter: {t: [-0.01, 0.148, 0], az: 10, el: 18, d: 1.26},
-  ignition: {t: [0, 0.125, 0], az: 11, el: 19, d: 1.32},
-  exhaust_egr: {t: [0.02, 0.138, 0], az: 10, el: 20, d: 1.48},
+  power_sys: {t: [0, 0.135, 0], az: 12, el: 17, d: 1.22},
+  two_diesel: {t: [0, 0.145, 0], az: 9, el: 16, d: 1.16},
+  lube: {t: [0, 0.145, 0], az: 11, el: 17, d: 1.2},
+  cool: {t: [0, 0.140, 0], az: 11, el: 17, d: 1.18},
+  fuel: {t: [0, 0.135, 0], az: 11, el: 17, d: 1.22},
+  ign_start: {t: [0, 0.145, 0], az: 10, el: 18, d: 1.2},
+  starter: {t: [-0.01, 0.148, 0], az: 10, el: 18, d: 1.2},
+  ignition: {t: [0, 0.125, 0], az: 11, el: 19, d: 1.2},
+  exhaust_egr: {t: [0.02, 0.138, 0], az: 10, el: 20, d: 1.32},
 };
 
 export function anchorOf(station) {
@@ -101,7 +101,7 @@ export function createSystemsScene(canvas) {
   const st = createStage({canvas, extent: 0.56, grid: 0.02, fade: 2.6, fov: 28});
   const world = buildEngineSystemsWorld(); st.scene.add(world.root);
   const cam = {...STATION_VIEWS.power_sys, t: [...STATION_VIEWS.power_sys.t]};
-  let goal = null, need = 3, size = {w: 0, h: 0}, lowSpec = false;
+  let goal = null, ho = 0, need = 3, size = {w: 0, h: 0}, lowSpec = false;
   const dirty = () => { need = Math.max(need, 3); };
   const setView = (k = 'power_sys') => { const v = STATION_VIEWS[k] || STATION_VIEWS.power_sys; goal = {t: [...v.t], az: v.az, el: v.el, d: v.d}; dirty(); };
   const orbit = (dx, dy) => { goal = null; cam.az -= dx * 0.3; cam.el = Math.max(-5, Math.min(84, cam.el + dy * 0.28)); dirty(); };
@@ -143,10 +143,12 @@ export function createSystemsScene(canvas) {
       need = 2;
     }
     if (!anim && need <= 0) return false;
+    const dich = S.inspKey && size.w >= 600 ? 1 : 0; ho += (dich - ho) * 0.18; if (Math.abs(dich - ho) > 0.004) need = Math.max(need, 2); else ho = dich; // mở hồ sơ chi tiết thì lùi máy sang trái, không để thẻ che mô hình
     need--; world.update(S, T);
+    const hep = size.w < 600 ? 1 : 0; // điện thoại: chừa mép phải cho cụm nút phóng
     const asp = size.h > 10 ? size.w / size.h : 1.35;
     const fitD = cam.d * (asp < 1.25 ? Math.min(1.52, 1.26 / Math.max(0.7, asp)) : 1);
-    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: fitD, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
+    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: fitD * (1 + 0.1 * hep) * (1 + 0.42 * ho * Math.min(1, 700 / size.w)), sx: (-172 * ho - 20 * hep) / st.framing.off, sy: 0}, new THREE.Vector3(0, 0.14, 0));
     return true;
   };
   return {st, cam, setView, setXray, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, partAnchor: world.partAnchor, frame, dirty};

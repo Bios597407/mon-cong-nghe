@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {MAT} from '../kit/stage.js';
 import {rbox, ringOf} from '../kit/shapes.js';
 import {rangX, rangCon, theoRang, theoTru} from '../kit/banh_rang.js';
+import {computeFuelAndIgnMetrics} from './thermo_sim.js';
 import {Y0, tagPart, latY, makeCutHousing, makeFlange, makeGear, makeConRod, makeFlowStream, makePipe} from './cad_parts.js';
 
 export function buildPowertrainStation() {
@@ -77,6 +78,10 @@ export function buildPowertrainStation() {
     const m2 = rangX(RZ[i][1], mG, 0.012, MAT.steel(), 0.005); m2.position.set(gx, yc - 0.028, 0.004);
     gTr.add(m1, m2); gTop.push(m1); gBot.push(m2);
   }
+  // Tổ máy phát: không có hộp số, trục động cơ nối thẳng qua khớp đàn hồi (i = 1)
+  const hopSo = [gbCase, inShaft, outShaft, layShaft, ...gTop, ...gBot], noiThang = new THREE.Group(); gTr.add(noiThang);
+  const trucN = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.165, 16), MAT.steel()); trucN.rotation.z = Math.PI / 2; trucN.position.set(-0.058, yc, 0.004); noiThang.add(trucN);
+  for (const [x, mt, r, d] of [[-0.062, MAT.gold(), 0.034, 0.012], [-0.049, MAT.anod('#1f2937'), 0.031, 0.013], [-0.036, MAT.gold(), 0.034, 0.012]]) { const k = makeFlange(r, d, 6, mt); k.rotation.z = Math.PI / 2; k.position.set(x, yc, 0.004); noiThang.add(k); }
   const propShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.186, 16), MAT.steel());
   propShaft.rotation.z = Math.PI / 2; propShaft.position.set(0.097, yc, 0.004); gTr.add(propShaft);
   for (const ux of [0.028, 0.165]) {
@@ -136,27 +141,28 @@ export function buildPowertrainStation() {
   const wakeFlow = makeFlowStream(wakePath.curve, 10, 0.0046, '#38bdf8');
   g.add(pwrFlow.mesh, wakeFlow.mesh);
 
-  g.userData = {gTop, gBot, propShaft, outShaft, wheels, crownG, pinG, propHub, genRotor, inShaft, goc: {}};
+  g.userData = {gTop, gBot, propShaft, outShaft, wheels, crownG, pinG, propHub, genRotor, inShaft, goc: {}, hopSo, noiThang};
+  let wTich = 0, tCu = null; // góc quay cộng dồn theo thời gian nên đổi tốc độ không bị giật
   function update(S, T) {
-    const idx = S.machIdx || 0, sp = (S.speed || 0.5) * ((S.rpm || 2400) / 1400);
-    const w = T * 5.2 * sp * (idx === 2 && S.govOff ? (0.72 + 0.28 * Math.sin(T * 4.5)) : 1.0);
+    const idx = S.machIdx || 0, fm = computeFuelAndIgnMetrics(S), sp = (S.speed || 0.5) * (fm.nMay / 1400);
+    if (tCu !== null) wTich += Math.max(0, Math.min(0.2, T - tCu)) * 5.2 * sp; tCu = T; const w = wTich;
     for (const c of cyls) {
       const a = w + c.ph, sz = Math.sin(a) * R, cy = yc + Math.cos(a) * R, py = cy + Math.sqrt(L * L - sz * sz);
       c.crankPin.rotation.x = a; c.pist.position.set(c.cx, py, 0.004);
       c.rod.position.set(c.cx, cy, 0.004 + sz); c.rod.rotation.x = Math.atan2(-sz, py - cy);
     }
     flywheel.rotation.x = w; clutch.rotation.x = w; inShaft.rotation.x = w;
-    const gL = theoTru(w, 10, 18, Math.PI); gBot.forEach((m) => { m.rotation.x = gL; }); gTop[0].rotation.x = w; gTop[1].rotation.x = theoTru(gL, 14, 14, 0); const gR = theoTru(gL, 11, 17, 0); gTop[2].rotation.x = gR; outShaft.rotation.x = propShaft.rotation.x = gR;
+    const gL = theoTru(w, 10, 18, Math.PI); gBot.forEach((m) => { m.rotation.x = gL; }); gTop[0].rotation.x = w; gTop[1].rotation.x = theoTru(gL, 14, 14, 0); const gHop = theoTru(gL, 11, 17, 0), gR = idx === 2 ? w : gHop; gTop[2].rotation.x = gHop; hopSo.forEach((m) => { m.visible = idx !== 2; }); noiThang.visible = idx === 2; noiThang.rotation.x = 0; noiThang.children.forEach((m) => { m.rotation.x = w; }); outShaft.rotation.x = propShaft.rotation.x = gR;
     const gB = theoRang(gR, 10, 1, Math.PI / 2, 41, 1, Math.PI / 2); Object.assign(g.userData.goc, {w, gL, gR, gB});
     govSpin.rotation.y = w * 1.4;
-    const spread = S.govOff ? 0.12 : 0.25 + ((S.rpm || 2400) / 5000) * 0.45;
+    const spread = S.govOff ? 0.12 : 0.25 + (fm.nMay / 5000) * 0.45;
     flyArms.forEach((f) => { f.a.rotation.z = f.s * spread; });
     govLink.position.y = 0.012 + (S.govOff ? -0.004 : Math.sin(T * 2) * 0.002);
     gCar.visible = idx === 0; gShip.visible = idx === 1; gGen.visible = idx === 2;
     wheels.forEach((wh) => { wh.rotation.z = gB; }); crownG.rotation.z = gB; pinG.rotation.x = gR; // động cơ đặt trước, đầu xe ở −X nên bánh lăn tiến là quay +Z
     propHub.rotation.x = gR; wakeFlow.update(T * 0.9 * sp, idx === 1, '#38bdf8', 1);
     genRotor.rotation.x = gR;
-    const flick = S.govOff ? 0.35 + 0.65 * Math.abs(Math.sin(T * 7.5)) : 1.85;
+    const flick = Math.max(0.12, 1.85 * Math.pow(fm.genHz / 50, 9)); // tốc độ thấp thì điện áp thấp, đèn tối; tốc độ cao thì đèn chói
     lamps.forEach((lm) => { lm.material.emissiveIntensity = flick; });
     pwrFlow.update(T * 0.55 * sp, true, '#f97316', 1);
   }

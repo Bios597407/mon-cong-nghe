@@ -82,16 +82,19 @@ export function buildCoolingStation() {
 
   // Đường ống kèm Bích bu-lông & 5 Luồng hạt bám đường cong
   const pHot3 = makePipe([[0.19, Y0 + 0.198, 0], [0.06, Y0 + 0.214, 0], [-0.02, Y0 + 0.214, 0]], 0.0085, MAT.anod('#b91c1c'));
-  const pRadFlow = makePipe([[-0.04, Y0 + 0.236, 0], [-0.26, Y0 + 0.228, 0], [-0.26, Y0 + 0.044, 0], [-0.12, Y0 + 0.040, 0.030], [-0.062, Y0 + 0.100, 0.018], [-0.050, YB, 0]], 0.008, MAT.anod('#0369a1'));
+  // Nước nóng từ van (4) sang két đi ống đỏ; qua giàn ống (6) nguội rồi mới về bơm bằng ống xanh
+  const pRadNong = makePipe([[-0.04, Y0 + 0.236, 0], [-0.15, Y0 + 0.234, 0], [-0.26, Y0 + 0.228, 0]], 0.008, MAT.anod('#b91c1c'));
+  const pRadGian = makePipe([[-0.26, Y0 + 0.215, 0], [-0.26, Y0 + 0.055, 0]], 0.004, MAT.anod('#0369a1'), 12);
+  const pRadFlow = makePipe([[-0.26, Y0 + 0.044, 0], [-0.12, Y0 + 0.040, 0.030], [-0.062, Y0 + 0.100, 0.018], [-0.050, YB, 0]], 0.008, MAT.anod('#0369a1'));
   const pByp8 = makePipe([[-0.046, Y0 + 0.190, 0], [-0.050, YB + 0.008, 0]], 0.0075, MAT.gold());
   const pDist11 = makePipe([[-0.036, YB - 0.018, -0.024], [0.010, Y0 + 0.100, -0.046], [0.080, Y0 + 0.096, -0.040], [0.27, Y0 + 0.096, -0.040]], 0.0075, MAT.anod('#0369a1'));
   const pWind = makePipe([[-0.32, Y0 + 0.132, 0], [-0.14, Y0 + 0.132, 0]], 0.004, MAT.glass('#e0f2fe'));
   for (const fx of [0.065, -0.21]) { const fl = makeFlange(0.014, 0.005, 4, MAT.steel()); fl.rotation.z = Math.PI / 2; fl.position.set(fx, Y0 + 0.222, 0); waterGrp.add(fl); }
-  for (const p of [pHot3, pRadFlow, pByp8, pDist11]) waterGrp.add(p.mesh);
-  const fHot3 = makeFlowStream(pHot3.curve, 8, 0.0046, '#fca5a5'), fRad = makeFlowStream(pRadFlow.curve, 16, 0.0046, '#7dd3fc');
+  for (const p of [pHot3, pRadNong, pRadFlow, pByp8, pDist11]) waterGrp.add(p.mesh);
+  const fHot3 = makeFlowStream(pHot3.curve, 8, 0.0046, '#fca5a5'), fRad = makeFlowStream(pRadFlow.curve, 9, 0.0046, '#7dd3fc'), fNong = makeFlowStream(pRadNong.curve, 7, 0.0046, '#fca5a5'), fGian = makeFlowStream(pRadGian.curve, 6, 0.0046, '#fdba74');
   const fByp = makeFlowStream(pByp8.curve, 8, 0.0046, '#fdba74'), fDist = makeFlowStream(pDist11.curve, 10, 0.0044, '#38bdf8');
   const fWind = makeFlowStream(pWind.curve, 8, 0.0042, '#bae6fd');
-  waterGrp.add(fHot3.mesh, fRad.mesh, fByp.mesh, fDist.mesh, fWind.mesh);
+  waterGrp.add(fNong.mesh, fGian.mesh, fHot3.mesh, fRad.mesh, fByp.mesh, fDist.mesh, fWind.mesh);
 
   // ================= 2. LÀM MÁT KHÔNG KHÍ (Hình 20.4: Quạt + Vỏ cắt bổ + Cánh tản nhiệt + Tấm hướng gió) =================
   const aBase = new THREE.Mesh(rbox(0.56, 0.018, 0.19, 0.004), MAT.dark()); aBase.position.set(0, Y0 + 0.009, 0); airGrp.add(aBase);
@@ -127,7 +130,7 @@ export function buildCoolingStation() {
     jacketWall.material.color.set(cl.boiling ? '#ef4444' : cl.effectiveTemp > 90 ? '#f97316' : '#0ea5e9');
     bubbles.forEach((b, i) => { b.visible = cl.boiling; b.position.y = Y0 + 0.075 + ((T * 0.6 + i * 0.17) % 1) * 0.09; });
     fHot3.update(ph, true, cl.effectiveTemp > 85 ? '#fca5a5' : '#fdba74', 1);
-    fRad.update(ph, cl.radShare > 0.05, '#7dd3fc', 0.65 + cl.radShare * 0.45);
+    const luu = 0.65 + cl.radShare * 0.45, quaKet = cl.radShare > 0.05; fNong.update(ph, quaKet, '#fca5a5', luu); fGian.update(ph, quaKet, '#fdba74', luu); fRad.update(ph, quaKet, '#7dd3fc', luu);
     fByp.update(ph, cl.bypassShare > 0.05, '#fdba74', 0.65 + cl.bypassShare * 0.45);
     fDist.update(ph, true, '#38bdf8', 1); fWind.update(ph * 1.4, true, '#bae6fd', 1);
   }
