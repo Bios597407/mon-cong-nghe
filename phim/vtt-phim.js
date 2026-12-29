@@ -43,6 +43,12 @@
       [255.17, 'Hộp số tự động', 6], [268.57, 'Băng ghi, câu hỏi và phiếu A4', 0], [288.93, 'Nút Sự cố đố lớp', 0], [299.2, 'Soi máy 3D và hồ sơ chi tiết', 0], [321.1, 'Công cụ khi lên lớp', 0],
       [342.03, 'Màn hình giáo viên', 0], [360.87, 'Lớp học AR: bật camera', 0], [379.67, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [400.3, 'Lớp học AR: tự tay đạp li hợp, kéo các-đăng', 0], [414.83, 'Lớp học AR: ra lệnh bằng giọng nói', 0],
       [439.53, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0], [458.13, 'Gạt số bằng hai tay: mở trang', 0], [467.07, 'Gạt số bằng hai tay: đạp li hợp, vào số', 0], [494.93, 'Gạt số bằng hai tay: câu hỏi cho lớp', 0]]},
+    'khung-gam-an-toan': {ten: 'Khung gầm, trang bị điện và an toàn ô tô', dai: 557.5, mb: 36, v: 1, chuong: [
+      [0, 'Mở đầu', 0], [22.33, 'Lốp không săm 7 lớp', 1], [48.33, 'Vành xe tải và đảo lốp', 1], [59.9, 'Treo độc lập và treo phụ thuộc', 2], [90.1, 'Giảm chấn ống kép', 2],
+      [110.63, 'Lái trợ lực thủy lực', 3], [132.17, 'Hình thang lái, tâm quay O', 3], [152.9, 'Phanh dầu hai dòng', 4], [183.9, 'Phanh tang trống và phanh đỗ', 4], [193.47, 'Phanh khí nén xe tải', 5],
+      [217.57, 'Chống bó cứng phanh ABS', 5], [246.1, 'Mạch điện và đề máy', 6], [271.27, 'Đèn xe và bảng đèn báo', 6], [296.97, 'Dây đai và túi khí', 6], [322.07, 'Khoảng cách 50 mét và đổ đèo', 6],
+      [356.87, 'Băng ghi, câu hỏi và phiếu A4', 0], [378.47, 'Nút Sự cố đố lớp', 0], [388.8, 'Soi máy 3D và hồ sơ chi tiết', 0], [407.3, 'Công cụ khi lên lớp', 0], [428.73, 'Màn hình giáo viên', 0],
+      [447.9, 'Lớp học AR: bật camera', 0], [466.9, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [488.03, 'Lớp học AR: tự tay đạp phanh', 0], [503.23, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [528.4, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
   };
   const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;

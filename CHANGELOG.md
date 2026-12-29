@@ -2,6 +2,18 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-29] — Khung gầm và an toàn: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-50`, nhánh thử)
+
+### Added
+- **Phim hướng dẫn bài Khung gầm, trang bị điện và an toàn** (9 phút, 36 MB) nằm ngay trong bài: 6 bước, nút Sự cố, phiếu A4, công cụ lên lớp, Lớp học AR; thêm nút ở trang thư viện.
+
+### Fixed
+- **Khoảng cách 50 m:** cọc mốc, quãng đường xe chạy và thanh quãng dừng cùng một tỉ lệ; nhãn bám theo xe.
+- **Lốp xe tải** áp suất chuẩn 8 bar; **vành lái** quay đúng tỉ số 16:1; bán kính quay vòng và điện áp nạp 14,2 V tính lại.
+- **Thanh trượt** của bài Khung gầm và bài Chuyên đề kéo liền tay, không còn đứng sau một nấc.
+- **Nút Sự cố:** mỗi sự cố chỉ một chỗ hỏng. **Nút ON** của khoá điện không còn khuất.
+- **Màn hình giáo viên** có đáp án và lời giải thích; nhãn, đơn vị ghi rõ tiếng Việt.
+
 ## [2026-12-29] — Hệ thống truyền lực: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-49`, nhánh thử)
 
 ### Added
