@@ -2,6 +2,19 @@
 
 Mọi thay đổi quan trọng của kho học liệu `MÔN CÔNG NGHỆ` được ghi nhận tại đây.
 
+## [2026-12-30] — Chuyên đề cơ khí: sửa nguyên lý kỹ thuật, thêm phim hướng dẫn (`v2026-52`, nhánh thử)
+
+### Added
+- **Phim hướng dẫn bài Chuyên đề: thủy lực, CNC và in 3D** (7 phút, 26 MB) nằm ngay trong bài; thêm nút ở trang thư viện. Đủ 9 bài đều có phim.
+- **Thanh Chiều dày lớp** khi in 3D; bấm một dòng G-code thì máy chạy đúng lệnh đó rồi dừng.
+
+### Fixed
+- **In 3D:** thời gian, khối lượng và số lớp tính lại theo kích thước vật; trục rải bột đi và về đúng.
+- **Thủy lực:** sơ đồ Pascal vẽ đúng quãng đường hai pít-tông.
+- **CNC:** tốc độ cắt khi tiện tính theo đường kính phôi; S và F đi theo chương trình; tô sáng đúng dòng lệnh đang chạy; trục chính dừng khi hết chương trình.
+- **Sát khuẩn đạp chân:** dòng chữ trong sơ đồ không còn hiện mã lệnh.
+- Khung chữ báo dời xuống dưới, không che máy.
+
 ## [2026-12-30] — Chế độ chỉ xem, chống sao chép (`v2026-51`, nhánh thử)
 
 ### Added

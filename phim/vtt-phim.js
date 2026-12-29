@@ -49,6 +49,11 @@
       [217.57, 'Chống bó cứng phanh ABS', 5], [246.1, 'Mạch điện và đề máy', 6], [271.27, 'Đèn xe và bảng đèn báo', 6], [296.97, 'Dây đai và túi khí', 6], [322.07, 'Khoảng cách 50 mét và đổ đèo', 6],
       [356.87, 'Băng ghi, câu hỏi và phiếu A4', 0], [378.47, 'Nút Sự cố đố lớp', 0], [388.8, 'Soi máy 3D và hồ sơ chi tiết', 0], [407.3, 'Công cụ khi lên lớp', 0], [428.73, 'Màn hình giáo viên', 0],
       [447.9, 'Lớp học AR: bật camera', 0], [466.9, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [488.03, 'Lớp học AR: tự tay đạp phanh', 0], [503.23, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [528.4, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
+    'chuyen-de-co-khi': {ten: 'Chuyên đề: thủy lực, CNC và in 3D', dai: 440.5, mb: 26, v: 1, chuong: [
+      [0, 'Mở đầu', 0], [23.37, 'Tay gắp thủy lực', 1], [47.13, 'Lợi lực, thiệt đường đi', 1], [66.33, 'Sát khuẩn đạp chân', 2], [91.1, 'Phay CNC, thay dao tự động', 3],
+      [108.4, 'Phay rãnh và điều khiển kín', 3], [134.6, 'Tiện CNC', 4], [165.77, 'In 3D đùn sợi FDM', 5], [200, 'In 3D bằng nhựa lỏng SLA', 5], [216.5, 'In 3D bằng bột SLS', 6],
+      [236.83, 'Băng ghi, câu hỏi và phiếu A4', 0], [259.33, 'Nút Tình huống đố lớp', 0], [270.7, 'Soi máy 3D và hồ sơ chi tiết', 0], [289.77, 'Công cụ khi lên lớp', 0], [310.67, 'Màn hình giáo viên', 0],
+      [329.73, 'Lớp học AR: bật camera', 0], [348.57, 'Lớp học AR: bấm, xoay, phóng bằng tay', 0], [369.17, 'Lớp học AR: tự tay điều khiển máy', 0], [386.6, 'Lớp học AR: ra lệnh bằng giọng nói', 0], [411.27, 'Lớp học AR: đố lớp, cài đặt, đổi phòng', 0]]},
   };
   const D = document, slug = (location.pathname.match(/\/cong-nghe\/([^/]+)/) || [])[1] || '', P = PHIM[slug];
   if (!P) return;
