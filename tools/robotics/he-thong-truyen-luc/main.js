@@ -145,17 +145,19 @@ $('closeVid').onclick = closeVid;
 $('vidModal').addEventListener('click', (e) => { if (e.target === $('vidModal')) closeVid(); else { const dm = e.target.closest('[data-dmedia]')?.dataset.dmedia; if (dm) { S.diffMedia = dm; syncDiffModalDom(S, dm === 'mp4'); $('pBody').innerHTML = renderDrvPanelHtml(S); } } });
 
 const gl = $('gl'); let drag = null;
-gl.addEventListener('pointerdown', (e) => { gl.setPointerCapture(e.pointerId); const h = scn.pick(e.clientX, e.clientY); drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: S.pan3d || e.button === 2 || e.shiftKey, role: h?.dragRole || null, part: h?.part || '', con0: S.clutchPct, goc0: S.cardanDeg}; gl.classList.add('drag'); });
+// Chỗ nắm kéo: trúng chi tiết kéo được, hoặc lệch tối đa 16 px (ngón tay và bàn tay AR không chính xác như chuột)
+const timVai = (x, y, h) => { if (h?.dragRole) return h.dragRole; for (let i = 0; i < 8; i++) { const r = scn.pick(x + 16 * Math.cos(i * Math.PI / 4), y + 16 * Math.sin(i * Math.PI / 4))?.dragRole; if (r) return r; } return null; };
+gl.addEventListener('pointerdown', (e) => { gl.setPointerCapture(e.pointerId); const h = scn.pick(e.clientX, e.clientY); drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: S.pan3d || e.button === 2 || e.shiftKey, role: timVai(e.clientX, e.clientY, h), part: h?.part || '', con0: S.clutchPct, goc0: S.cardanDeg}; gl.classList.add('drag'); });
 gl.addEventListener('pointermove', (e) => {
   if (!drag) { const h = scn.pick(e.clientX, e.clientY); gl.classList.toggle('grip', !!(h && h.dragRole)); return; }
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) >= 5) drag.di = true; // đã kéo đi thì thả ra không tính là bấm
   if (drag.role === 'clutch') { S.clutchPct = Math.max(0, Math.min(100, Math.round(drag.con0 + (e.clientX - drag.x0) * 0.6))); syncAll(); }
   else if (drag.role === 'cardan') { S.cardanDeg = Math.max(0, Math.min(24, Math.round(drag.goc0 + (e.clientY - drag.y0) * 0.25))); // tính từ lúc bấm, kéo chậm vẫn ăn
     syncAll(); }
   else if (drag.pan) scn.pan(dx, dy); else scn.orbit(dx, dy);
   drag.x = e.clientX; drag.y = e.clientY;
 });
-gl.addEventListener('pointerup', (e) => { if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5 && drag.part && PART_INFO[drag.part]) { S.inspKey = drag.part; drvAudio.stepDone(); renderInspector(); } gl.classList.remove('drag'); drag = null; });
+gl.addEventListener('pointerup', (e) => { if (drag && !drag.di && drag.part && PART_INFO[drag.part]) { S.inspKey = drag.part; drvAudio.stepDone(); renderInspector(); } gl.classList.remove('drag'); drag = null; });
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => { e.preventDefault(); scn.zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
 new ResizeObserver(syncSize).observe($('vlStage'));

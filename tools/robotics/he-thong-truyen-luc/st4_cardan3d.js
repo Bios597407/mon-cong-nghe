@@ -37,7 +37,7 @@ export function buildCardanStation() {
   // Khi cùng pha (badPhase=false): nạng u2In CÙNG MẶT PHẲNG với u1Out (phase=π/2); khi lệch pha: xoay u2In +90° trên trục nối!
   const u2In = makeUJointFork(0.018, Math.PI / 2, false, MAT.anod('#475569')); u2In.position.x = DX;
   shaftSpin.add(u1Out, outerSleeve, sleeveCollar, splineCore, innerTube, u2In);
-  tagCut(splineCore, 'slip_spline_7', 'cardan', true); tagCut(outerSleeve, 'slip_spline_7'); tagCut(u1Out, 'cardan_cross_2'); tagCut(u2In, 'cardan_cross_2');
+  tagCut(splineCore, 'slip_spline_7', 'cardan', true); for (const o of [outerSleeve, sleeveCollar, innerTube]) tagCut(o, 'slip_spline_7', 'cardan'); // nắm chỗ nào trên trục cũng kéo được tagCut(u1Out, 'cardan_cross_2'); tagCut(u2In, 'cardan_cross_2');
 
   // 3. Cụm Cầu sau & Hệ thống treo ĐÚNG KHOA HỌC: Bệ đường đẩy đáy 2 lốp bên dưới + Khung xe cố định & 2 Lò xo treo PHÍA TRÊN ống cầu!
   const benchR = new THREE.Mesh(rbox(0.24, 0.016, 0.30, 0.004), MAT.dark()); benchR.position.set(0.245, Y0 + 0.008, 0);
