@@ -42,7 +42,7 @@ export function computeProjectState(S) {
   const s2GripMm = rackShiftM * 1000, s1GripMm = s2GripMm * gain;
   const s2RotMm = (sliderX - viTriTruot(-0.46)[2]) * 1000, s1RotMm = s2RotMm * gain;
   const jawOpenMm = 2 * (21 - 7 * Math.cos(jawAngle) + 40 * Math.sin(jawAngle)); // khoảng hở giữa hai má cao su, đo tại chỗ kẹp lon
-  const phaseName = p < 0.20 ? '1. Hạ cánh tay đón vật' : p < 0.36 ? '2. Thanh răng – bánh răng khép ngàm (H4.2)' : p < 0.54 ? '3. Xi-lanh (5) nâng vật lên cao' : p < 0.76 ? '4. Tay quay – con trượt (6,8) xoay cột (1)' : p < 0.89 ? '5. Hạ & Mở ngàm đặt vật đích' : '6. Nâng tay, xoay về vị trí đầu';
+  const phaseName = p < 0.20 ? '1. Hạ cánh tay đón vật' : p < 0.36 ? '2. Thanh răng đẩy hai ngàm khép' : p < 0.54 ? '3. Xi-lanh (5) nâng vật lên cao' : p < 0.76 ? '4. Tay quay – con trượt (6,8) xoay cột (1)' : p < 0.89 ? '5. Hạ & Mở ngàm đặt vật đích' : '6. Nâng tay, xoay về vị trí đầu';
 
   // Chế độ 1B: Dụng cụ sát khuẩn đạp chân — thống nhất 1 nguồn dữ liệu duy nhất từ pedalPct (khi auto, main.js cập nhật pedalPct đồng bộ 1:1!)
   const leverMode = S.pedalLink === 'lever';
@@ -76,16 +76,17 @@ export function millArcPoint(u) {
 export function computeCncState(S) {
   const mode = S.cncMode || 'mill_3axis', p = clamp(S.prog ?? 0.45, 0, 1);
   const nRpm = clamp(S.spindleRpm ?? 2400, 600, 6000);
-  const feedRate = clamp(S.feedMmMin ?? 360, 80, 900);
+  const feedK = clamp(S.feedPct ?? 100, 50, 150) / 100; // núm chỉnh tiến dao trên bảng máy: nhân với F trong chương trình
+  const theoS = (L) => L.map((g) => ({...g, cmd: g.cmd.replace(/\bS\d+/, `S${nRpm}`)})); // chỉnh n là sửa số S trong chương trình
 
   if (mode !== 'lathe_revolve') {
-    const segs = GCODE_MILL.length - 1, fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u = fIdx - idx;
+    const prog = theoS(GCODE_MILL), segs = prog.length - 1, fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u = fIdx - idx;
     const a = GCODE_MILL[idx], b = GCODE_MILL[idx + 1];
     let xMm = a.x + (b.x - a.x) * u, yMm = a.y + (b.y - a.y) * u, zMm = a.z + (b.z - a.z) * u;
     if (b.arc) {
       [xMm, yMm] = millArcPoint(u);
     }
-    const activeIdx = u > 0.10 ? idx + 1 : idx, blk = GCODE_MILL[activeIdx];
+    const activeIdx = u > 0.10 ? idx + 1 : idx, blk = prog[activeIdx], feedRate = Math.round((+(blk.cmd.match(/F([\d.]+)/)?.[1] || 0)) * feedK);
     const toolD = 12; // T02 ở N80 chỉ gọi dao chờ trong ổ tích, trục chính vẫn kẹp dao Ø12 vì chưa có M06
     const vcMmin = (Math.PI * toolD * nRpm) / 1000;
     const cutting = zMm <= -0.5 && !blk.rapid;
@@ -98,26 +99,27 @@ export function computeCncState(S) {
     const atcSwing = 0.5 * sstep(0, 0.18, v) + sstep(0.34, 0.62, v) + 0.5 * sstep(0.82, 1, v), atcHa = sstep(0.20, 0.34, v) - sstep(0.62, 0.78, v), atcCam = v >= 0.19 && v < 0.79, daThay = v >= 0.79;
     const oDao = sstep(6.1, 6.8, fIdx); // ổ tích xoay đưa dao T02 tới vị trí chờ khi gọi T02 ở N80
     return {
-      mode, progList: GCODE_MILL, nRpm, feedRate, toolD, vcMmin, activeIdx, blk,
+      mode, progList: prog, quay: daThay && p < 0.995, nRpm, feedRate, toolD, vcMmin, activeIdx, blk,
       xMm, yMm, zMm, cutting, coolantOn, cutFrac, mrrCm3Min, atcSwing, atcHa, atcCam, daThay, oDao,
       latheZmm: 0, latheXdiaMm: 48, latheRmm: 24, turretSlot: 1, feedPerRev: 0.2, sliceRadiiMm: [],
     };
   }
 
   // CHẾ ĐỘ 2B: MÁY TIỆN CNC 2 TRỤC X–Z (0% trục Y!)
-  const segs = GCODE_LATHE.length - 1, fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u0 = fIdx - idx;
+  const prog = theoS(GCODE_LATHE), segs = prog.length - 1, fIdx = p * segs, idx = Math.min(segs - 1, Math.floor(fIdx)), u0 = fIdx - idx;
   const a = GCODE_LATHE[idx], b = GCODE_LATHE[idx + 1];
   // Khối lệnh có đổi dao: đầu rơ-vôn-ve quay xong ở điểm an toàn rồi bàn dao mới chạy
   const doiDao = a.slot !== b.slot, u = doiDao ? clamp((u0 - 0.36) / 0.64, 0, 1) : u0, turretPos = a.slot + (b.slot - a.slot) * (doiDao ? sstep(0.02, 0.34, u0) : 0);
   const latheXdiaMm = a.xDia + (b.xDia - a.xDia) * u;
   const latheZmm = a.z + (b.z - a.z) * u;
   const latheRmm = latheXdiaMm * 0.5;
-  const activeIdx = u0 > 0.10 ? idx + 1 : idx, blk = GCODE_LATHE[activeIdx];
+  const activeIdx = u0 > 0.10 ? idx + 1 : idx, blk = prog[activeIdx];
   const turretSlot = blk.slot;
-  const vcMmin = (Math.PI * Math.max(16, latheXdiaMm) * nRpm) / 1000;
+  const dVc = blk.pass === 2 ? 36 : blk.pass === 3 ? Math.min(36, latheXdiaMm) : fIdx < 3 ? 48 : 36; // tốc độ cắt tính theo đường kính phôi tại chỗ cắt, không theo toạ độ dao ở ngoài
+  const vcMmin = (Math.PI * dVc * nRpm) / 1000;
   const cutting = !blk.rapid && latheZmm <= 0.5 && latheXdiaMm < (blk.pass === 3 ? 24.5 : 47.5);
   const coolantOn = S.coolantOn !== false && activeIdx >= 1 && activeIdx <= 10;
-  const feedPerRev = S.latheFeedRev ?? (blk.fRev || +(feedRate / nRpm).toFixed(2));
+  const feedPerRev = +((blk.fRev || 0) * feedK).toFixed(3), feedRate = Math.round(feedPerRev * nRpm);
   // Tính bán kính thực tế (mm) của 40 lát phôi tròn xoay dọc Z ∈ [-72..0 mm] sau các lượt dao tiện đi qua!
   const zPass1 = fIdx <= 2 ? 2 : fIdx < 3 ? 2 + (-68 - 2) * (fIdx - 2) : -68;
   const zPass2 = fIdx <= 5 ? 2 : fIdx < 6 ? 1 + (-34 - 1) * (fIdx - 5) : -34;
@@ -130,19 +132,21 @@ export function computeCncState(S) {
     if (zSlice > -34 && zSlice < -30 && fIdx > 8) r = Math.min(r, grooveR); // T0505 chích rãnh Ø20 mm
     return r;
   });
-  const mrrCm3Min = cutting ? (Math.PI * latheXdiaMm * 2.5 * feedPerRev * nRpm) / 10000 : 0;
+  const mrrCm3Min = cutting ? (Math.PI * (dVc - 6) * 6 * feedPerRev * nRpm) / 1000 : 0; // π·D trung bình·chiều sâu 6 mm·f·n
   return {
-    mode, progList: GCODE_LATHE, nRpm, feedRate, toolD: +latheXdiaMm.toFixed(1), vcMmin, activeIdx, blk,
+    mode, progList: prog, quay: activeIdx >= 1 && p < 0.995, nRpm, feedRate, toolD: +latheXdiaMm.toFixed(1), vcMmin, activeIdx, blk,
     xMm: latheXdiaMm, yMm: null, zMm: latheZmm, cutting, coolantOn, cutFrac: clamp(fIdx / segs, 0, 1), mrrCm3Min, atcSwing: 0,
     latheZmm, latheXdiaMm, latheRmm, turretSlot, turretPos, feedPerRev, sliceRadiiMm,
   };
 }
 
+export const LAYER_RANGE = {fdm: [0.10, 0.30, 0.20], sla: [0.03, 0.10, 0.05], sls: [0.08, 0.15, 0.10]}; // chiều dày lớp thường dùng của từng công nghệ, mm
+export const gioPhut = (m) => (m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ ${m % 60} phút`);
 // 3. Chuyên đề 3: Cắt lớp Slicer In 3D (Brim + Wall + Infill %) cho FDM (H10.3), SLA (H10.1 dao gạt + Galvo) & SLS (H10.5 trục rải + Galvo).
 export function computePrint3dState(S) {
   const mode = S.printMode || 'fdm', p = clamp(S.prog ?? 0.6, 0, 1);
-  const layerHmm = clamp(S.layerHmm ?? 0.20, 0.05, 0.40);
-  const infillPct = clamp(S.infillPct ?? 40, 20, 100);
+  const [hMin, hMax, hChuan] = LAYER_RANGE[mode], layerHmm = clamp(S.layerHmm ?? hChuan, hMin, hMax);
+  const infillPct = mode === 'fdm' ? clamp(S.infillPct ?? 40, 20, 100) : 100; // SLA, SLS quét đặc cả tiết diện, không có lưới điền đầy
   const totalLayers = 16;
   const exact = clamp(p * totalLayers, 0.15, totalLayers);
   const curLayer = Math.min(totalLayers, Math.max(1, Math.ceil(exact)));
@@ -151,10 +155,12 @@ export function computePrint3dState(S) {
 
   const nozzleTempC = mode === 'fdm' ? clamp(S.nozzleTempC ?? 210, 180, 250) : mode === 'sls' ? 175 : 28;
   const bedTempC = mode === 'fdm' ? 55 : mode === 'sls' ? 165 : 28;
-  const speedMmS = clamp(S.printSpeed ?? 55, 20, 120);
-  const infillFactor = 0.55 + (infillPct / 100) * 0.65;
-  const estMin = Math.round(((4200 * infillFactor / layerHmm) / speedMmS) / 60 * (mode === 'sla' ? 0.82 : mode === 'sls' ? 1.15 : 1));
-  const massG = +(18.5 * infillFactor * (exact / totalLayers) * (mode === 'sls' ? 2.4 : 1)).toFixed(1);
+  // Vật in thật cao 48 mm, thể tích đặc 86,5 cm³. Hình 3D gộp còn 16 lớp cho dễ nhìn, số lớp thật = 48 / Δh.
+  const speedMmS = clamp(S.printSpeed ?? 55, 20, 120), realLayers = Math.round(48 / layerHmm), V = 86.5;
+  const vol = mode === 'fdm' ? V * (0.25 + 0.75 * infillPct / 100) : V, dienTich = (V * 1000) / 48; // vỏ ngoài chiếm khoảng 25% thể tích
+  const quetMs = mode === 'sla' ? speedMmS * 25 : mode === 'sls' ? speedMmS * 40 : speedMmS; // laser quét nhanh hơn đầu đùn hàng chục lần
+  const giay = mode === 'fdm' ? (vol * 1000 / (0.45 * layerHmm * speedMmS)) * 1.1 : realLayers * (dienTich / ((mode === 'sla' ? 0.10 : 0.25) * quetMs) + (mode === 'sla' ? 9 : 12));
+  const estMin = Math.round(giay / 60), massG = Math.round(vol * (mode === 'fdm' ? 1.24 : mode === 'sla' ? 1.15 : 0.95));
 
   // Cả SLA (dao gạt số 4) và SLS (trục rải bột số 6) đều có Pha 1 (24% đầu mỗi lớp) phủ vật liệu mới, khi đó Laser NGẮT!
   const recoating = (mode === 'sla' || mode === 'sls') && layerU < 0.24 && exact < totalLayers;
@@ -176,7 +182,7 @@ export function computePrint3dState(S) {
 
   return {
     mode, layerHmm, infillPct, totalLayers, curLayer, layerU, depU, exact, builtHmm,
-    nozzleTempC, bedTempC, speedMmS, estMin, massG, headX, headZ, rPart, scanningWall,
+    nozzleTempC, bedTempC, speedMmS, quetMs, realLayers, estMin, massG, headX, headZ, rPart, scanningWall,
     recoating, recoaterU, laserOn: !recoating && depU > 0.01, needSupport: mode !== 'sls',
   };
 }

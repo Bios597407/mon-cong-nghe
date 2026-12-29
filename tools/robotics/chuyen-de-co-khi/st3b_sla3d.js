@@ -53,8 +53,8 @@ export function buildSlaPrinter3B() {
   const slaPart = makeSlicedPart('#0284c7', '#38bdf8', 'be_nhua_sla');
   const slaSup = new THREE.Group();
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.3, sp = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 11 * PRINT_STEP, 8), MAT.plastic('#7dd3fc'));
-    sp.position.set(Math.cos(a) * 0.032, 5.5 * PRINT_STEP, Math.sin(a) * 0.032); slaSup.add(sp);
+    const a = (i / 6) * Math.PI * 2 + 0.3, sp = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 7 * PRINT_STEP, 8), MAT.plastic('#7dd3fc'));
+    sp.position.set(Math.cos(a) * 0.032, 3.5 * PRINT_STEP, Math.sin(a) * 0.032); slaSup.add(sp);
   }
   slaPlat.add(sPlate, hangerGrp, slaPart.grp, slaSup);
   tagCut(sPlate, 'be_nhua_sla', 'prog'); tagCut(hangerGrp, 'be_nhua_sla', 'prog'); tagCut(slaSup, 'be_nhua_sla', null, true);
@@ -69,8 +69,8 @@ export function buildSlaPrinter3B() {
     slaPlat.position.y = RESIN_Y - st.curLayer * PRINT_STEP;
     slaScr.rotation.y = st.exact * 1.8;
     slaPart.syncSlices(st.curLayer, st.depU, st.infillPct);
-    slaSup.visible = st.curLayer >= 2;
-    slaSup.scale.y = Math.min(1, st.curLayer / 11);
+    slaSup.visible = st.curLayer > 4; slaSup.position.y = 4 * PRINT_STEP;
+    slaSup.scale.y = Math.min(7, Math.max(1, st.curLayer - 4)) / 7;
 
     // Pha 1 (st.recoating): Dao gạt (4) quét ngang phủ nhựa mới, Laser UV tắt! Pha 2: Dao gạt dừng ở biên trái, Gương Galvo quét tia UV!
     wiper4.position.x = st.recoating ? (VAT_X - 0.086) + Math.sin(st.recoaterU * Math.PI) * 0.172 : VAT_X - 0.086;

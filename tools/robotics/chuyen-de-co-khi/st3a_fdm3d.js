@@ -98,8 +98,8 @@ export function buildFdmPrinter3A() {
   const fdmPart = makeSlicedPart('#ea580c', '#fb923c', 'dau_dun_fdm', {brim: true});
   const supGrp = new THREE.Group();
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.3, sp = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 11 * PRINT_STEP, 8), MAT.plastic('#fde047'));
-    sp.position.set(Math.cos(a) * 0.032, 5.5 * PRINT_STEP, Math.sin(a) * 0.032); supGrp.add(sp);
+    const a = (i / 6) * Math.PI * 2 + 0.3, sp = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 7 * PRINT_STEP, 8), MAT.plastic('#fde047'));
+    sp.position.set(Math.cos(a) * 0.032, 3.5 * PRINT_STEP, Math.sin(a) * 0.032); supGrp.add(sp);
   }
   tagCut(supGrp, 'dau_dun_fdm', null, true); tagCut(bedPlate, 'dau_dun_fdm', 'prog'); tagCut(bedEars, 'dau_dun_fdm');
   fdmBed.add(bedPlate, bedEars, fdmPart.grp, supGrp);
@@ -107,9 +107,7 @@ export function buildFdmPrinter3A() {
   const pSpool = new THREE.Vector3(0.100, 0.398, -0.105), c1 = new THREE.Vector3(), c2 = new THREE.Vector3(), pIn = new THREE.Vector3();
 
   function update(st, T = 0) {
-    spool.rotation.z = -T * 1.5;
-    rL.rotation.z = T * 5.5;
-    rR.rotation.z = -T * 5.5;
+    const cuon = st.exact * 5; spool.rotation.z = -cuon; rL.rotation.z = cuon * 3.6; rR.rotation.z = -cuon * 3.6; // cuộn sợi chỉ quay khi đang đùn, dừng in là đứng
     // Cầu X trượt dọc 2 thanh ray Y (z = st.headZ), đầu đùn trượt dọc cầu X (x = st.headX) => 0.00 mm tách ray!
     xBridge.position.z = st.headZ;
     hotHead.position.x = st.headX;
@@ -118,9 +116,8 @@ export function buildFdmPrinter3A() {
     for (const zs of zScrews) zs.rotation.y = st.exact * 1.8;
 
     fdmPart.syncSlices(st.curLayer, st.depU, st.infillPct);
-    const supScale = Math.min(1, st.curLayer / 11);
-    supGrp.visible = st.curLayer >= 2;
-    supGrp.scale.y = supScale;
+    supGrp.visible = st.curLayer > 4; supGrp.position.y = 4 * PRINT_STEP; // cột đỡ mọc từ mặt đế chi tiết lên tới phần nhô ở lớp 12
+    supGrp.scale.y = Math.min(7, Math.max(1, st.curLayer - 4)) / 7;
 
     // Cập nhật sợi nhựa PLA uốn động nối khít từ cuộn sợi vào chính tâm cặp con lăn kéo sợi đang di chuyển!
     pIn.set(st.headX, NOZ_Y + 0.058, st.headZ);

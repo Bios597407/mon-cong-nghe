@@ -5,17 +5,20 @@ export const STATIONS = {
   cd3_print3d: {id: 'cd3_print3d', badge: 'CĐ3', short: 'Công nghệ In 3D', title: 'Chuyên đề 3: Công nghệ In 3D bồi đắp từng lớp FDM – SLA – SLS'},
 };
 
+// Trạng thái gốc: mỗi tình huống bắt đầu từ đây nên không dính tình huống trước
+export const GOC = {cylRatio: 1.4, handForceN: 18, pedalPct: 75, pedalLink: 'direct', spindleRpm: 2800, feedPct: 100, coolantOn: true, layerHmm: 0.20, infillPct: 40, printSpeed: 55, inspKey: null, tab: 'diagram'};
+export const CASES = [
+  [{step: 0, station: 'cd1_project', projMode: 'hyd_arm', cylRatio: 1.8, handForceN: 25, prog: 0.38}, '🧪 TÌNH HUỐNG 1: D₂ to gấp 1,8 lần D₁. Lực nâng tăng 3,24 lần (F₂ = 81 N), còn tay bơm phải đẩy dài gấp 3,24 lần!'],
+  [{step: 1, station: 'cd1_project', projMode: 'sanitizer_pedal', pedalLink: 'lever', pedalPct: 90, auto: false}, '🧪 TÌNH HUỐNG 2: Đổi sang hai đòn bẩy. Chân đạp nhẹ hơn 1,46 lần, nhưng cần ép cũng hạ ít hơn 1,46 lần!'],
+  [{step: 3, station: 'cd2_cnc', cncMode: 'lathe_revolve', coolantOn: false, spindleRpm: 3200, prog: 0.47}, '🚨 TÌNH HUỐNG 3: Tiện bậc Ø24 ở 3200 vòng/phút mà quên bật tưới nguội. Bật ngay nút M08!'],
+  [{step: 4, station: 'cd3_print3d', printMode: 'fdm', infillPct: 80, layerHmm: 0.10, prog: 0.56}, '🧪 TÌNH HUỐNG 4: Điền đầy 80%, lớp mỏng 0,10 mm. Xem thời gian in tăng lên bao nhiêu!'],
+];
+
 export const STATION_PHASES = {
-  cd1_project: [
-    ['Hạ & Mở ngàm', {projMode: 'hyd_arm', prog: 0.12}],
-    ['Khép bánh răng gắp', {projMode: 'hyd_arm', prog: 0.42}],
-    ['Tay quay xoay 54°', {projMode: 'hyd_arm', prog: 0.80}],
-    ['Sát khuẩn H4.2a/b', {projMode: 'sanitizer_pedal', pedalPct: 88}],
-  ],
   hyd_arm: [
     ['Hạ & Mở ngàm', {projMode: 'hyd_arm', prog: 0.12}],
-    ['Khép bánh răng gắp', {projMode: 'hyd_arm', prog: 0.42}],
-    ['Tay quay xoay 54°', {projMode: 'hyd_arm', prog: 0.80}],
+    ['Khép ngàm gắp', {projMode: 'hyd_arm', prog: 0.31}],
+    ['Tay quay xoay 54°', {projMode: 'hyd_arm', prog: 0.66}],
     ['Chuyển sang 1B', {projMode: 'sanitizer_pedal', pedalPct: 88}],
   ],
   sanitizer_pedal: [
@@ -24,20 +27,14 @@ export const STATION_PHASES = {
     ['Phun sát khuẩn', {projMode: 'sanitizer_pedal', pedalPct: 90}],
     ['Đòn bẩy đôi H4.2a', {projMode: 'sanitizer_pedal', pedalLink: 'lever', pedalPct: 88}],
   ],
-  cd2_cnc: [
-    ['N10–20 Thay dao ATC', {cncMode: 'mill_3axis', prog: 0.14}],
-    ['N40–60 Phay bậc rãnh', {cncMode: 'mill_3axis', prog: 0.52}],
-    ['N70 Phay cung G03', {cncMode: 'mill_3axis', prog: 0.80}],
-    ['Tiện trục bậc X–Z', {cncMode: 'lathe_revolve', prog: 0.52}],
-  ],
   mill_3axis: [
-    ['N10–20 Thay dao ATC', {cncMode: 'mill_3axis', prog: 0.14}],
+    ['N20 Thay dao ATC', {cncMode: 'mill_3axis', prog: 0.085}],
     ['N40–50 Phay rãnh X', {cncMode: 'mill_3axis', prog: 0.52}],
     ['N60–70 Phay cung G03', {cncMode: 'mill_3axis', prog: 0.80}],
     ['N80 Rút dao M30', {cncMode: 'mill_3axis', prog: 0.98}],
   ],
   lathe_revolve: [
-    ['N10–20 Gốc W & G95', {cncMode: 'lathe_revolve', prog: 0.08}],
+    ['N10–20 Gọi dao, G95', {cncMode: 'lathe_revolve', prog: 0.08}],
     ['N30–40 Tiện trụ Ø36', {cncMode: 'lathe_revolve', prog: 0.24}],
     ['N60–70 Tiện bậc Ø24', {cncMode: 'lathe_revolve', prog: 0.52}],
     ['N90–100 Cắt rãnh Ø20', {cncMode: 'lathe_revolve', prog: 0.81}],
@@ -53,7 +50,7 @@ export const STATION_PHASES = {
 // Chương trình PHAY CNC 3 TRỤC X–Y–Z (KNTT Bài 5–7: Gốc phôi W G54, Thay dao đôi ATC M06, Phay rãnh biên dạng Thanh liên kết).
 export const GCODE_MILL = [
   {n: 'N10', cmd: 'G21 G90 G54', desc: 'Hệ mét (mm), tọa độ tuyệt đối, gọi gốc phôi W (G54)', x: -62, y: 0, z: 34, rapid: true, tool: 1},
-  {n: 'N20', cmd: 'T01 M06 S2800 M03', desc: 'Tay gắp đôi ATC nạp dao phay ngón Ø12, quay trục chính (thay dao ở vị trí cao, xa phôi)', x: -62, y: 0, z: 34, rapid: true, tool: 1, atc: true},
+  {n: 'N20', cmd: 'T01 M06 S2800 M03', desc: 'Viết gộp cho gọn, nhiều máy chỉ nhận một lệnh M mỗi dòng. Tay gắp đôi ATC nạp dao phay ngón Ø12, quay trục chính (thay dao ở vị trí cao, xa phôi)', x: -62, y: 0, z: 34, rapid: true, tool: 1, atc: true},
   {n: 'N30', cmd: 'G00 X-30 Y-18 Z3 M08', desc: 'Chạy nhanh tới điểm vào phôi trên Ê-tô, bật tưới nguội', x: -30, y: -18, z: 3, rapid: true, tool: 1},
   {n: 'N40', cmd: 'G01 Z-6 F180', desc: 'Ăn dao thẳng đứng xuống chiều sâu t = 6 mm (dao phay ngón có lưỡi cắt tới tâm)', x: -30, y: -18, z: -6, rapid: false, tool: 1},
   {n: 'N50', cmd: 'G01 X30 Y-18 F360', desc: 'Phay rãnh bậc thẳng dọc trục X (bóc lớp kim loại 6 mm)', x: 30, y: -18, z: -6, rapid: false, tool: 1},
@@ -65,7 +62,7 @@ export const GCODE_MILL = [
 // Chương trình TIỆN CNC 2 TRỤC X–Z RIÊNG BIỆT (Cánh Diều Bài 5 H5.3 & Bài 7–8: TUYỆT ĐỐI KHÔNG CÓ TRỤC Y, X là đường kính Ø mm, Z dọc trục, G95 mm/vòng).
 export const GCODE_LATHE = [
   {n: 'N10', cmd: 'G21 G90 G54 G95', desc: 'Hệ mét, gốc phôi W tại tâm mặt đầu phải (Z=0), chạy dao mm/vòng', xDia: 80, z: 30, rapid: true, slot: 1, fRev: 0},
-  {n: 'N20', cmd: 'T0101 S2200 M03 M08', desc: 'Ở điểm an toàn, đầu Revolve gọi Dao tiện ngoài #1 (bù dao 01), bật tưới nguội', xDia: 80, z: 30, rapid: true, slot: 1, fRev: 0},
+  {n: 'N20', cmd: 'T0101 S1800 M03 M08', desc: 'Ở điểm an toàn, đầu Revolve gọi Dao tiện ngoài #1 (bù dao 01), bật tưới nguội', xDia: 80, z: 30, rapid: true, slot: 1, fRev: 0},
   {n: 'N30', cmd: 'G00 X36 Z2', desc: 'Chạy nhanh tới trước mặt đầu, đường kính bậc 1 (Ø36 mm)', xDia: 36, z: 2, rapid: true, slot: 1, fRev: 0},
   {n: 'N40', cmd: 'G01 X36 Z-68 F0.24', desc: 'Tiện trụ Ø48 → Ø36 dài 68 mm (mô phỏng gộp nhiều lát, thực tế mỗi lát sâu khoảng 2 mm)', xDia: 36, z: -68, rapid: false, slot: 1, fRev: 0.24, pass: 1},
   {n: 'N50', cmd: 'G00 X80 Z30', desc: 'Lùi dao ra điểm an toàn, xa phôi và mâm cặp, rồi mới được đổi dao', xDia: 80, z: 30, rapid: true, slot: 1, fRev: 0},
@@ -86,15 +83,15 @@ export const PART_INFO = {
   ban_dap_lo_xo: {ref: 'Cánh Diều Bài 4 · H4.2–4.3 (1,2,3)', title: 'Chân đế 400×400 (1), Lò xo hồi vị (2) & Bàn đạp (3)', desc: 'H4.2b đạp trực tiếp kéo thanh dẫn đi xuống; H4.2a đạp mũi đòn bẩy quanh gối bản lề đẩy thanh truyền sau trụ đi lên. Nhả chân lò xo (2) tự hồi vị.'},
   tru_thanh_dan: {ref: 'Cánh Diều Bài 4 · H4.3 (4, 5, 6)', title: 'Trụ 40×60×850 (5), Đai giữ (4) & Thanh dẫn cứng 800 (6)', desc: 'Thanh dẫn thép 10×10×800 mm (6) giữ nguyên chiều dài vật rắn, trượt thẳng đứng trong lòng 3 đai giữ (4), tách biệt hoàn toàn với hai tay giá đỡ lọ.'},
   can_ep_lo_8: {ref: 'Cánh Diều Bài 4 · H4.1–4.3 (7, 8)', title: 'Giá giữ lọ tay đôi (7) & Cần ép bắt vít 160×20×3 (8)', desc: 'Cần ép (8) bắt bu-lông cứng vào đầu trên thanh dẫn (hoặc làm đòn bẩy đỉnh trụ ở H4.2a), ép thẳng đầu vòi bơm ở cao độ 900 mm không cần chạm tay.'},
-  ban_may_vit_me: {ref: 'KNTT H6.2, H6.5b, H7.4–7.5', title: 'Bàn máy X–Y, Ê-tô kẹp phôi, Gốc W (G54) & Vít me Encoder', desc: 'Động cơ Servo quay vít me bi X–Y trên ray trượt tuyến tính, đầu trục gắn Encoder gửi phản hồi vị trí/tốc độ về MCU; phôi kẹp chặt trên Ê-tô tại gốc W.'},
-  truc_chinh_dao: {ref: 'KNTT Bài 5–6 · H5.4, H5.7 & H6.8b', title: 'Trục chính Z, Dao phay ngón Ø12 & Bóc rãnh phôi thật', desc: 'Đầu trục chính trượt trên sống trượt đứng Z, dao phay quay tốc độ cao bóc lớp kim loại sâu 6 mm tạo rãnh biên dạng thật kèm tia tưới nguội M08.'},
+  ban_may_vit_me: {ref: 'KNTT H6.2, H6.5b, H7.4–7.5', title: 'Bàn máy X–Y, Ê-tô kẹp phôi, Gốc W (G54) & Vít me Encoder', desc: 'Động cơ Servo quay vít me bi X–Y trên ray trượt tuyến tính, đầu trục gắn Encoder gửi phản hồi vị trí/tốc độ về MCU; phôi kẹp chặt trên Ê-tô tại gốc W. Encoder ở đầu vít me suy ra vị trí bàn từ góc quay; máy chính xác cao gắn thêm thước quang đo thẳng bàn máy.'},
+  truc_chinh_dao: {ref: 'KNTT Bài 5–6 · H5.4, H5.7 & H6.8b', title: 'Trục chính Z, Dao phay ngón Ø12 & Rãnh phay trên phôi', desc: 'Đầu trục chính trượt trên sống trượt đứng Z, dao phay quay tốc độ cao bóc lớp kim loại sâu 6 mm tạo rãnh theo biên dạng, có tia tưới nguội (M08).'},
   atc_u_dao: {ref: 'KNTT Bài 6 · H6.6b & H6.7', title: 'Ổ tích 8 dao & Tay gắp đôi thay dao tự động (ATC)', desc: 'Khi thực thi lệnh T01 M06, tay gắp chữ S hai đầu kẹp đồng thời rút dao cũ và lắp dao mới vào côn trục chính chỉ trong vài giây.'},
   bang_dieu_khien: {ref: 'KNTT H6.3–6.4 · CD H6.3–6.5, H7.5', title: 'Bộ điều khiển máy CNC (MCU: Khối DPU + CLU)', desc: 'Đọc chương trình G-code từ USB/RS232/LAN, nội suy tuyến tính G01 – cung tròn G02/G03 và khép vòng phản hồi kín với cảm biến Encoder các trục.'},
   mam_cap_tien: {ref: 'Cánh Diều Bài 6–7 · H6.6, H7.3–7.4', title: 'Ụ trước (2), Mâm cặp 3 chấu (3) & Ụ động chống tâm', desc: 'Động cơ truyền đai quay trục chính mang mâm cặp 3 chấu kẹp phôi tròn xoay (có cảm biến tốc độ đuôi trục); ụ động bên phải định tâm mặt đầu gốc W.'},
   than_bang_nghieng: {ref: 'Cánh Diều Bài 7 · H7.1 & H7.2 (1)', title: 'Thân máy băng nghiêng 35° & Sống trượt dẫn hướng', desc: 'Mặt băng máy nghiêng 35° gắn 2 cặp sống trượt thép tôi cứng và vít me bi trục Z giúp chịu lực cắt lớn và thoát phoi rơi thẳng xuống máng.'},
   dau_revolve_6: {ref: 'Cánh Diều Bài 7–8 · H7.6 & H8.8', title: 'Bàn trượt X–Z (4) & Đầu tích dao xoay Revolve 8 dao (6)', desc: 'Đài dao Revolve lắp đủ dao tiện ngoài #1, tiện tinh #3, cắt rãnh #5 đã đo bù chiều dài; xoay 360° đưa mũi hợp kim bóc phôi Ø48 → Ø36 → Ø24 mm.'},
   cuon_soi_fdm: {ref: 'KNTT H9.6a · CD H10.3 (5, 6, 9, 10)', title: 'Cuộn sợi PLA Ø1,75 (10), Ống dẫn động & Con lăn kéo (5)', desc: 'Cặp con lăn khía răng (5) quay ngược chiều kéo sợi nhựa PLA mềm mại theo chuyển động thực của đầu in trên hệ cổng trục X–Y.'},
-  dau_dun_fdm: {ref: 'KNTT H8.9, H8.13, H11.8 · CD Bảng 12.1', title: 'Hệ cổng trục X–Y, Đầu đùn 210°C & Lưới điền đầy Infill', desc: 'Thanh ngang X trượt trên 2 ray Y, đầu đùn trượt trên thanh X (0,00 mm rời ray), đùn Vành Brim + Viền ngoài Wall + Lõi lưới Infill % + Đỡ Support >45°.'},
+  dau_dun_fdm: {ref: 'KNTT H8.9, H8.13, H11.8 · CD Bảng 12.1', title: 'Hệ cổng trục X–Y, Đầu đùn 210°C & Lưới điền đầy Infill', desc: 'Thanh ngang X trượt trên 2 ray Y, đầu đùn trượt trên thanh X , đùn Vành Brim + Viền ngoài Wall + Lõi lưới Infill % + Đỡ Support >45°.'},
   be_nhua_sla: {ref: 'KNTT H9.3a · CD H10.1 (3, 4, 5, 9, 10)', title: 'Bể nhựa lỏng (3,5), Dao gạt phủ lớp (4) & Cần chữ L (10)', desc: 'Xong mỗi lớp, tay đỡ chữ L vòng qua miệng bể hạ bàn đục lỗ (10) xuống Δh (không chạm vách bể), rồi dao gạt (4) lướt ngang phủ lớp nhựa lỏng phẳng mới.'},
   laser_uv_sla: {ref: 'KNTT H9.3a · CD H10.1 (7, 8)', title: 'Ống phóng Laser UV ngang & Gương quét phản xạ Galvo 45°', desc: 'Nguồn Laser UV bắn tia ngang vào gương điện kế Galvo nghiêng 45° xoay vi sai 2 trục để lái chùm tia tím đông cứng chính xác từng nét trên mặt nhựa.'},
   buong_bot_sls: {ref: 'KNTT H9.8b · CD H10.5 (2..8, 12, 13)', title: 'Hai xi-lanh buồng bột vách kín & Trục rải bột quay (6)', desc: 'Pít-tông buồng cấp (3) đẩy bột đi lên, trục rải (6) vừa lăn ngang vừa tự quay tròn cán bột sang buồng in (12) hạ xuống; bột nhựa chưa thiêu kết tự đỡ chi tiết.'},
@@ -122,7 +119,7 @@ const P_2A = {
 const P_2B = {
   prompt: 'DỰ ĐOÁN TIỆN CNC REVOLVE (2B · Cánh Diều Bài 5–8): Chương trình G-code gia công trên máy tiện CNC 2 trục sử dụng các trục tọa độ và chế độ lượng chạy dao nào?',
   options: ['Dùng cả 3 trục X, Y, Z như máy phay đứng', 'Chỉ dùng 2 trục X (ăn dao hướng kính xác định đường kính Ø) và Z (dọc tâm trục chính), thường dùng G95 (mm/vòng) với gốc W tại tâm mặt đầu phôi', 'Chỉ có 1 trục quay duy nhất'],
-  ans: 1, conclusion: 'Chính xác (CD Hình 5.3 & 6.6)! Máy tiện CNC 2 trục tuyệt đối không có trục Y: X quy định đường kính bậc tiện và Z quy định chiều dài dọc trục!',
+  ans: 1, conclusion: 'Chính xác (CD Hình 5.3 & 6.6)! Máy tiện CNC 2 trục không có trục Y: X quy định đường kính bậc tiện và Z quy định chiều dài dọc trục!',
   setup: {station: 'cd2_cnc', cncMode: 'lathe_revolve', prog: 0.52},
 };
 const P_3A = {

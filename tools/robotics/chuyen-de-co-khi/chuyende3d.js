@@ -17,14 +17,14 @@ const D2R = Math.PI / 180;
 export const STATION_VIEWS = {
   cd1_project: {t: [-0.01, 0.14, 0.01], az: 18, el: 22, d: 1.24},
   hyd_arm: {t: [-0.01, 0.14, 0.01], az: 18, el: 22, d: 1.24},
-  sanitizer_pedal: {t: [-0.01, 0.22, 0], az: 24, el: 16, d: 1.36},
-  cd2_cnc: {t: [-0.01, 0.18, 0.02], az: 16, el: 21, d: 1.22},
-  mill_3axis: {t: [-0.01, 0.18, 0.02], az: 16, el: 21, d: 1.22},
-  lathe_revolve: {t: [-0.01, 0.17, 0.01], az: 18, el: 20, d: 1.24},
-  cd3_print3d: {t: [0, 0.22, 0], az: 18, el: 18, d: 1.36},
-  fdm: {t: [0, 0.22, 0], az: 18, el: 18, d: 1.36},
-  sla: {t: [0, 0.19, 0], az: 16, el: 18, d: 1.20},
-  sls: {t: [0, 0.19, 0], az: 15, el: 19, d: 1.32},
+  sanitizer_pedal: {t: [-0.01, 0.225, 0], az: 24, el: 14, d: 1.86},
+  cd2_cnc: {t: [0.02, 0.215, 0.02], az: 16, el: 20, d: 1.62},
+  mill_3axis: {t: [0.02, 0.215, 0.02], az: 16, el: 20, d: 1.62},
+  lathe_revolve: {t: [-0.01, 0.16, 0.01], az: 18, el: 20, d: 1.36},
+  cd3_print3d: {t: [0, 0.235, 0], az: 18, el: 17, d: 1.78},
+  fdm: {t: [0, 0.235, 0], az: 18, el: 17, d: 1.78},
+  sla: {t: [0, 0.18, 0], az: 16, el: 18, d: 1.44},
+  sls: {t: [0, 0.175, 0], az: 15, el: 19, d: 1.46},
 };
 
 export function buildChuyenDeWorld() {
@@ -80,7 +80,7 @@ export function createChuyenDeScene(canvas) {
   const st = createStage({canvas, extent: 0.56, grid: 0.02, fade: 2.5, fov: 28});
   const world = buildChuyenDeWorld(); st.scene.add(world.root);
   const cam = {...STATION_VIEWS.cd1_project, t: [...STATION_VIEWS.cd1_project.t]};
-  let goal = null, need = 3, size = {w: 0, h: 0}, lowSpec = false;
+  let goal = null, ho = 0, need = 3, size = {w: 0, h: 0}, lowSpec = false;
   const dirty = () => { need = Math.max(need, 3); };
   const setView = (k = 'cd1_project') => { const v = STATION_VIEWS[k] || STATION_VIEWS.cd1_project; goal = {t: [...v.t], az: v.az, el: v.el, d: v.d}; dirty(); };
   const orbit = (dx, dy) => { goal = null; cam.az -= dx * 0.3; cam.el = Math.max(-5, Math.min(84, cam.el + dy * 0.28)); dirty(); };
@@ -92,7 +92,7 @@ export function createChuyenDeScene(canvas) {
     cam.t[1] = Math.max(0.03, Math.min(0.45, cam.t[1])); dirty();
   };
   const setXray = (on) => { applyXray(world.root, on, (o) => o.userData.part === 'be_san'); dirty(); };
-  const resize = (w, h) => { if ((w === size.w && h === size.h) || w < 10 || h < 10) return; size = {w, h}; st.resize(w, h, lowSpec ? 1 : Math.min(2, devicePixelRatio || 1)); dirty(); };
+  const resize = (w, h) => { if ((w === size.w && h === size.h) || w < 10 || h < 10) return false; size = {w, h}; st.resize(w, h, lowSpec ? 1 : Math.min(2, devicePixelRatio || 1)); dirty(); return true; };
   const setLowSpec = (on) => {
     lowSpec = !!on; st.renderer.shadowMap.enabled = !lowSpec; st.sun.castShadow = !lowSpec;
     st.setQuality(lowSpec ? {samples: 0, ao: false, shadow: 512} : {samples: 8, ao: true, shadow: 2048});
@@ -125,7 +125,9 @@ export function createChuyenDeScene(canvas) {
     need--; world.update(S, T);
     const asp = size.h > 10 ? size.w / size.h : 1.35;
     const fitD = cam.d * (asp < 1.25 ? Math.min(1.52, 1.26 / Math.max(0.7, asp)) : 1);
-    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: fitD, sx: 0, sy: 0}, new THREE.Vector3(0, 0.14, 0));
+    const dich = S.inspKey && size.w >= 600 ? 1 : 0; ho += (dich - ho) * 0.18; if (Math.abs(dich - ho) > 0.004) need = Math.max(need, 2); else ho = dich; // mở hồ sơ chi tiết thì lùi máy sang trái, không để thẻ che mô hình
+    const hep = size.w < 600 ? 1 : 0; // điện thoại: chừa mép phải cho cụm nút phóng
+    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: fitD * (1 + 0.1 * hep) * (1 + 0.42 * ho * Math.min(1, 700 / size.w)), sx: (-172 * ho - 20 * hep) / st.framing.off, sy: 0}, new THREE.Vector3(0, 0.14, 0));
     return true;
   };
   return {st, cam, setView, setXray, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, partAnchor: world.partAnchor, frame, dirty};

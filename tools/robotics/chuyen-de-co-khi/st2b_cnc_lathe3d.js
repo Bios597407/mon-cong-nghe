@@ -139,7 +139,7 @@ export function buildCncLathe2B() {
   panel5.add(pBox, pScr, eStop); tagCut(panel5, 'bang_dieu_khien', null, true); gLathe.add(panel5);
 
   function update(st, T = 0) {
-    chuckRot.rotation.x = T * 18;
+    chuckRot.rotation.x = st.quay ? T * 18 : 0;
     // Bàn dao dọc Z chạy dọc băng nghiêng theo đúng tọa độ Z G-code; bàn ngang X ăn đúng bán kính R = X/2!
     carrZ.position.x = (X_Z0 - 0.01) + st.latheZmm * KL;
     crossX.position.z = -st.latheRmm * KL;

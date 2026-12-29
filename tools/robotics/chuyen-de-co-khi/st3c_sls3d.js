@@ -36,7 +36,7 @@ export function buildSlsPrinter3C() {
   addW(0.058, 0.008, 0.196, 0.203, BED_Y - 0.004, 0);
   // Cửa kính chịu nhiệt trong suốt bịt kín mặt cắt phía trước (+Z = +0.094) của 2 xi-lanh bột + gờ mặt cắt đỏ kỹ thuật!
   const frontGlass = new THREE.Mesh(rbox(0.380, 0.124, 0.004, 0.001), new THREE.MeshPhysicalMaterial({color: '#e2e8f0', roughness: 0.08, transparent: true, opacity: 0.22}));
-  frontGlass.position.set(-0.014, 0.114, 0.094); chamberWalls.add(frontGlass);
+  frontGlass.position.set(-0.014, 0.114, 0.094); frontGlass.raycast = () => {}; chamberWalls.add(frontGlass); // kính không cản tay nắm bột và trục rải phía sau
   chamberWalls.add(makeCutStrips([[-0.197, 0.113, 0.096, 0.014, 0.126, 0.002], [-0.022, 0.113, 0.096, 0.024, 0.126, 0.002], [0.169, 0.113, 0.096, 0.014, 0.126, 0.002]]));
   tagCut(chamberWalls, 'buong_bot_sls');
 
@@ -52,7 +52,7 @@ export function buildSlsPrinter3C() {
   const fScr2 = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 1, 14), MAT.steel());
   tagCut(fScr2, 'buong_bot_sls', null, true); gSls.add(fScr2);
   const feedPowder = new THREE.Mesh(rbox(0.155, 1, 0.182, 0.0015), MAT.plastic('#fde68a'));
-  tagCut(feedPowder, 'buong_bot_sls'); gSls.add(feedPowder);
+  tagCut(feedPowder, 'buong_bot_sls', 'prog'); gSls.add(feedPowder);
 
   // 3. Pít-tông & Trục vít me buồng in chi tiết bên phải (12, 13 — ĐI XUỐNG) + Vật in kim loại thiêu kết (KHÔNG CẦN SUPPORT!)
   const buildPist12 = new THREE.Group(); buildPist12.position.set(BUILD_X, 0.155, 0); gSls.add(buildPist12);
@@ -63,7 +63,7 @@ export function buildSlsPrinter3C() {
   const bScr13 = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 1, 14), MAT.steel());
   tagCut(bScr13, 'buong_bot_sls', null, true); gSls.add(bScr13);
   const buildPowder = new THREE.Mesh(rbox(0.171, 1, 0.182, 0.0015), new THREE.MeshPhysicalMaterial({color: '#fef08a', roughness: 0.85, transparent: true, opacity: 0.40}));
-  tagCut(buildPowder, 'buong_bot_sls'); gSls.add(buildPowder);
+  tagCut(buildPowder, 'buong_bot_sls', 'prog'); gSls.add(buildPowder);
 
   // 4. Trục rải bột (6) có giá trượt hai đầu lăn trên ray bàn & VỪA TỊNH TIẾN NGANG VỪA TỰ QUAY TRÒN CÁN BỘT!
   const rollerCarriage = new THREE.Group(); rollerCarriage.position.set(-0.202, BED_Y + 0.011, 0); gSls.add(rollerCarriage);
@@ -74,7 +74,7 @@ export function buildSlsPrinter3C() {
   const rYokeF = rYokeB.clone(); rYokeF.position.z = 0.104;
   const powWave = new THREE.Mesh(rbox(0.008, 0.005, 0.180, 0.002), MAT.plastic('#fde047')); powWave.position.set(0.012, -0.008, 0);
   rollerCarriage.add(rollerMesh, rYokeB, rYokeF, powWave);
-  tagCut(rollerCarriage, 'buong_bot_sls', null, true);
+  tagCut(rollerCarriage, 'buong_bot_sls', 'prog', true);
 
   // 5. Cụm Nguồn Laser công suất cao đặt ngang + Gương quét phản xạ Galvo 45° + Thấu kính hội tụ F-theta (9, 10 — KNTT H9.8b & CD H10.5!)
   const galvo = makeGalvoLaserUnit('#f97316', '#fef08a', 'laser_thieu_ket');
@@ -103,9 +103,10 @@ export function buildSlsPrinter3C() {
     slsPart.syncSlices(st.curLayer, st.depU, st.infillPct);
 
     // Pha 1 (st.recoating): Trục rải bột (6) vừa lăn ngang từ -0.202 sang +0.184 vừa QUAY TRÒN đẩy gợn sóng bột; Laser ngắt!
-    rollerCarriage.position.x = st.recoating ? -0.202 + st.recoaterU * 0.386 : -0.204;
-    rollerMesh.rotation.z = st.recoating ? -st.recoaterU * Math.PI * 6 : 0;
-    powWave.visible = st.recoating;
+    const r = st.recoaterU, di = r < 0.62 ? r / 0.62 : 1 - (r - 0.62) / 0.38; // lăn sang rải bột, rồi lăn về chỗ chờ
+    rollerCarriage.position.x = st.recoating ? -0.204 + di * 0.388 : -0.204;
+    rollerMesh.rotation.z = st.recoating ? -di * Math.PI * 6 : 0;
+    powWave.visible = st.recoating && r < 0.62;
 
     gSls.updateMatrixWorld(true);
     gSls.getWorldPosition(vRoot);

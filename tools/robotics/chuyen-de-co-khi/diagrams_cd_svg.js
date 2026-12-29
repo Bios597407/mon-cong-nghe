@@ -1,5 +1,5 @@
 // Hệ thống Sơ đồ Kỹ thuật 2D SVG chuẩn 2 SGK Chuyên đề CN11: Pascal bảo toàn diện tích, Đòn bẩy đôi H4.2a vs Trực tiếp H4.2b, G-code Phay X-Y-Z vs Tiện X-Z riêng biệt & Mặt cắt Slicer Infill %.
-import {computeProjectState, computeCncState, computePrint3dState} from './kinematics_cd.js';
+import {computeProjectState, computeCncState, computePrint3dState, gioPhut} from './kinematics_cd.js';
 
 const vn = (v, n = 1) => (Number.isFinite(v) ? v.toFixed(n).replace('.', ',') : '—');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -9,7 +9,7 @@ export function renderCdDiagramSvg(S) {
     const p = computeProjectState(S);
     if (p.mode !== 'sanitizer_pedal') {
       const w1 = 56, w2 = Math.round(56 * p.ratioD);
-      const dh1 = Math.round(p.liftU * 40), h1 = 84 - dh1, h2 = Math.round(42 + (dh1 * w1) / w2);
+      const dh1 = Math.round(p.liftU * 40), h1 = 84 - dh1, h2 = 42 + +(dh1 / p.gain).toFixed(1); // s₂ = s₁ / (D₂/D₁)²: thể tích dầu hai bên bằng nhau
       const x2Mid = 264 + Math.round(w2 / 2);
       return `<svg class="vl-svg" viewBox="0 0 680 315" aria-label="Sơ đồ Nguyên lí Thủy lực Pascal Hình 4.1 & Tay gắp Hình 4.2-4.4">
         <defs><marker id="pArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#0284c7"/></marker></defs>
@@ -59,13 +59,13 @@ export function renderCdDiagramSvg(S) {
          <line x1="152" y1="${54 - Math.round(dy * 0.8)}" x2="246" y2="${52 + dy}" stroke="#ea580c" stroke-width="7" stroke-linecap="round"/>
          <circle cx="181" cy="52" r="4" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
          <path d="M226 262 L221 255 L231 250 L221 245 L226 ${243 + dy}" fill="none" stroke="#0284c7" stroke-width="2.3"/>
-         <text x="136" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">↑ Đẩy</text>`
+         <text x="142" y="160" text-anchor="end" font-size="11.5" font-weight="700" fill="#15803d">↑ Đẩy</text>`
       : `<rect x="194" y="${52 + dy}" width="8" height="192" fill="#16a34a" stroke="#14532d"/>
          <rect x="190" y="${48 + dy}" width="62" height="7" rx="2" fill="#ea580c" stroke="#7c2d12"/>
          <circle cx="198" cy="${51 + dy}" r="2.6" fill="#e2e8f0" stroke="#0f172a"/>
          <rect x="190" y="${238 + dy}" width="72" height="10" rx="3" fill="#c026d3" stroke="#701a75"/>
          <path d="M228 262 L222 256 L234 251 L222 246 L228 ${248 + dy}" fill="none" stroke="#0284c7" stroke-width="2.3"/>
-         <text x="190" y="96" width="16" height="8"/><rect x="188" y="96" width="17" height="7" rx="2" fill="#7c3aed"/><rect x="188" y="196" width="17" height="7" rx="2" fill="#7c3aed"/>`;
+         <rect x="188" y="96" width="17" height="7" rx="2" fill="#7c3aed"/><rect x="188" y="196" width="17" height="7" rx="2" fill="#7c3aed"/>`;
 
     return `<svg class="vl-svg" viewBox="0 0 680 315" aria-label="Bản vẽ kỹ thuật Dụng cụ lấy dung dịch sát khuẩn Hình 4.2a/b & Hình 4.3 Cánh Diều">
       <rect width="680" height="315" fill="#fffdf8"/>
@@ -85,12 +85,12 @@ export function renderCdDiagramSvg(S) {
       <text x="348" y="91" font-size="11.5" fill="#334155">(1) Chân đế 400×400×40 · (2) Lò xo hồi vị</text>
       <text x="348" y="113" font-size="11.5" fill="#334155">(3) Bàn đạp 80×200×30 (${p.leverMode ? 'có gối bản lề dưới đế' : 'gắn cứng thanh dẫn'})</text>
       <text x="348" y="135" font-size="11.5" fill="#334155">(4) Đai giữ chữ U · (5) Trụ thép 40×60×850</text>
-      <text x="348" y="157" font-size="11.5" fill="#334155">(6) Thanh dẫn cứng 10×10×800 (không co giãn!)</text>
-      <text x="348" y="179" font-size="11.5" fill="#334155">(7) Giá lọ tay đôi 0 va chạm · (8) Cần ép 160×20×3</text>
+      <text x="348" y="157" font-size="11.5" fill="#334155">(6) Thanh dẫn cứng 10×10×800 (thép, không co giãn)</text>
+      <text x="348" y="179" font-size="11.5" fill="#334155">(7) Giá lọ tay đôi · (8) Cần ép 160×20×3</text>
       <line x1="348" y1="196" x2="646" y2="196" stroke="#e2e8f0"/>
       <text x="348" y="220" font-size="11.5" font-weight="700" fill="#0369a1">Đạp ${vn(p.pedalDropMm, 1)} mm → Cần ép hạ ${vn(p.rodDropMm, 1)} mm · Lực chân ${vn(p.footForceN, 1)} N</text>
-      <text x="348" y="244" font-size="11.5" font-weight="700" fill="${p.sprayOn ? '#15803d' : '#b45309'}">${p.sprayOn ? '✓ ĐANG PHUN SÁT KHUẨN — Không chạm tay!' : 'Lò xo (2) giữ van đóng kín (nhấn ≥ 46% để phun)'}</text>
-      <text x="348" y="270" font-size="11.5" fill="#475569">${p.leverMode ? 'Hình 4.2a: Đạp xuống → Thanh sau đẩy LÊN → Lợi lực ×1,46' : 'Hình 4.2b/4.3: Kéo thanh dẫn đi xuống trực tiếp (bền, gọn)'}</text>
+      <text x="348" y="244" font-size="11.5" font-weight="700" fill="${p.sprayOn ? '#15803d' : '#b45309'}">${p.sprayOn ? '✓ ĐANG PHUN SÁT KHUẨN — Không chạm tay!' : 'Lò xo (2) giữ van đóng kín (nhấn từ ${Math.ceil(1650 * p.leverage / 36)}% để phun)'}</text>
+      <text x="348" y="270" font-size="11.5" fill="#475569">${p.leverMode ? 'Hình 4.2a: Thanh sau đẩy LÊN, lợi lực ×1,46' : 'Hình 4.2b/4.3: Bàn đạp kéo thẳng thanh dẫn xuống'}</text>
     </svg>`;
   }
 
@@ -100,8 +100,8 @@ export function renderCdDiagramSvg(S) {
       ? `Gốc W (G54): X=${vn(c.xMm, 1)} · Y=${vn(c.yMm, 1)} · Z=${vn(c.zMm, 1)} mm`
       : `Tọa độ Tiện X–Z: X=Ø${vn(c.latheXdiaMm, 1)} mm · Z=${vn(c.latheZmm, 1)} mm`;
     const subStr = isMill
-      ? `Vc = ${vn(c.vcMmin, 1)} m/ph · Tiến dao F = ${c.feedRate} mm/ph`
-      : `Vc = ${vn(c.vcMmin, 1)} m/ph · G95 F = ${vn(c.feedPerRev, 2)} mm/vg · Dao #${c.turretSlot}`;
+      ? `Vc = ${vn(c.vcMmin, 1)} m/ph · ${c.feedRate ? `F = ${c.feedRate} mm/ph` : /G00/.test(c.blk.cmd) ? 'chạy nhanh G00' : 'dao đứng yên'}`
+      : `Vc = ${vn(c.vcMmin, 1)} m/ph · ${c.feedPerRev ? `F = ${vn(c.feedPerRev, 2)} mm/vg` : /G00/.test(c.blk.cmd) ? 'chạy nhanh G00' : 'dao đứng yên'} · Dao #${c.turretSlot}`;
     return `<svg class="vl-svg" viewBox="0 0 680 ${c.progList.length > 8 ? 376 : 322}" aria-label="Sơ đồ cấu trúc vòng kín máy CNC & Chương trình G-code">
       <defs><marker id="cArr" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#1e293b"/></marker></defs>
       <rect width="680" height="${c.progList.length > 8 ? 376 : 322}" fill="#fffdf8"/>
@@ -124,7 +124,7 @@ export function renderCdDiagramSvg(S) {
       <text x="199" y="216" text-anchor="middle" font-size="11.5" font-weight="700">Máy công cụ</text>
       <line x1="250" y1="212" x2="276" y2="212" stroke="#1e293b" stroke-width="1.6" marker-end="url(#cArr)"/>
       <rect x="278" y="190" width="98" height="44" rx="6" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.6"/>
-      <text x="327" y="210" text-anchor="middle" font-size="11.5" font-weight="700">Encoder kín</text>
+      <text x="327" y="210" text-anchor="middle" font-size="11.5" font-weight="700">Encoder</text>
       <text x="327" y="226" text-anchor="middle" font-size="11.5" fill="#581c87">Vị trí &amp; Tốc độ</text>
       <path d="M327 190 V132 H252" fill="none" stroke="#7e22ce" stroke-width="1.8" marker-end="url(#cArr)"/>
       <text x="196" y="264" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">${coordStr}</text>
@@ -144,7 +144,7 @@ export function renderCdDiagramSvg(S) {
       : ['3C · THIÊU KẾT BỘT SLS (CD H10.5)', '2 xi-lanh kín + Trục rải (6) quay → Laser Galvo 45°', '#b45309'];
   const nGrid = Math.max(2, Math.round((pr.infillPct / 100) * 7));
   const gridStep = Math.round(72 / nGrid);
-  const gridLines = Array.from({length: nGrid - 1}, (_, i) => {
+  const gridLines = pr.mode !== 'fdm' ? '' : Array.from({length: nGrid - 1}, (_, i) => {
     const o = (i + 1) * gridStep;
     return `<line x1="${556 + o}" y1="158" x2="${556 + o}" y2="230" stroke="${tag[2]}" stroke-width="1.6" opacity="0.78"/><line x1="556" y1="${158 + o}" x2="628" y2="${158 + o}" stroke="${tag[2]}" stroke-width="1.6" opacity="0.78"/>`;
   }).join('');
@@ -165,12 +165,12 @@ export function renderCdDiagramSvg(S) {
     <text x="36" y="136" font-size="11.5" font-weight="700" fill="${tag[2]}">${tag[0]}: ${tag[1]}</text>
     <text x="36" y="160" font-size="11.5" fill="#334155">• Quy trình số (CD H9.9): CAD 3D → Tệp lưới .STL (H8.12) → Cắt lớp Slicer (.gcode)</text>
     <text x="36" y="184" font-size="11.5" fill="#334155">• Kết cấu đỡ (KNTT H8.13): ${pr.needSupport ? 'CẦN cột đỡ cho phần nhô > 45°' : 'KHÔNG cần cột đỡ (bột nhựa tự đỡ)'}</text>
-    <text x="36" y="208" font-size="11.5" fill="#334155">• Pha lớp ${pr.curLayer}: ${pr.recoating ? 'Đang gạt/cán phủ lớp vật liệu phẳng mới (Laser ngắt)' : pr.scanningWall ? 'Đang quét Đường viền ngoài (Wall)' : 'Đang quét Lưới điền đầy (Infill)'}</text>
+    <text x="36" y="208" font-size="11.5" fill="#334155">• Pha lớp ${pr.curLayer}: ${pr.recoating ? 'Đang gạt/cán phủ lớp vật liệu phẳng mới (Laser ngắt)' : pr.scanningWall ? 'Đang chạy đường viền ngoài (Wall)' : pr.mode === 'fdm' ? 'Đang chạy lưới điền đầy (Infill)' : 'Laser đang quét đặc bên trong'}</text>
     ${Array.from({length: 16}, (_, i) => `<rect x="${36 + i * 21}" y="232" width="17" height="20" rx="3" fill="${i < pr.curLayer ? tag[2] : '#e2e8f0'}"/>`).join('')}
     <text x="382" y="247" font-size="11.5" font-weight="700" fill="#0f172a">Lớp ${pr.curLayer}/16 (${vn(pr.builtHmm, 1)} mm)</text>
-    <text x="36" y="282" font-size="11.5" font-weight="700" fill="#15803d">Δh = ${vn(pr.layerHmm, 2)} mm · Điền đầy Infill = ${pr.infillPct}% · ~${pr.estMin} phút (${pr.massG} g)</text>
-    <rect x="548" y="150" width="88" height="88" rx="8" fill="#fff" stroke="${tag[2]}" stroke-width="4"/>
+    <text x="36" y="282" font-size="11.5" font-weight="700" fill="#15803d">Δh = ${vn(pr.layerHmm, 2)} mm → ${pr.realLayers} lớp thật (hình gộp còn 16) · Cả vật: khoảng ${gioPhut(pr.estMin)}, ${pr.massG} g</text>
+    <rect x="548" y="150" width="88" height="88" rx="8" fill="${pr.mode === 'fdm' ? '#fff' : tag[2] + '55'}" stroke="${tag[2]}" stroke-width="4"/>
     ${gridLines}
-    <text x="592" y="256" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Wall + Infill ${pr.infillPct}%</text>
+    <text x="592" y="256" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">${pr.mode === 'fdm' ? `Vỏ + lưới ${pr.infillPct}%` : 'Quét đặc 100%'}</text>
   </svg>`;
 }
