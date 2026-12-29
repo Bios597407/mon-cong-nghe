@@ -115,7 +115,7 @@ export function getStationCallouts(S) {
         L([-0.21, Y0 + 0.22, 0.035], 'L', '(1–3) Máy nén, Chia & 2 Bình', `Hai bình riêng · ${ab.tankBar} bar`, 'air_comp_tank_13', 'ok'),
         L([-0.09, Y0 + 0.15, 0.02], 'L', '(4–5) Bàn đạp & Van cắt bổ', ab.pct <= 8 ? 'Nhả 36° · Xả khí cửa đáy!' : `Đạp ${ab.pct}% · Cấp ${ab.chamberBar}b`, 'air_comp_tank_13', 'on'),
         L([0.07, Y0 + 0.24, -0.04], 'R', '(7) Bầu màng & Tay đòn', `Cánh tay đòn xoay ${ab.sCamDeg}°`, 'brake_chamber_scam_78', 'on'),
-        L([0.17, Y0 + 0.14, 0.01], 'R', '(8–12) Cam S tì 2 Con lăn', ab.pct > 85 ? 'Má ép khít trống 360°!' : 'Lăn sát cam S + 2 chốt', 'brake_chamber_scam_78', ab.pct > 50 ? 'on' : 'ok'),
+        L([0.17, Y0 + 0.14, 0.01], 'R', '(8–12) Cam S tì 2 Con lăn', ab.pct > 85 ? 'Má ép khít trống 360°!' : ab.pct > 8 ? 'Cam đẩy guốc ra trống' : 'Lăn sát cam S + 2 chốt', 'brake_chamber_scam_78', ab.pct > 50 ? 'on' : 'ok'),
       ],
     };
   }
@@ -177,7 +177,7 @@ export function getStationCallouts(S) {
       items: [
         L([viTri50.con[0], Y0 + 0.09, viTri50.con[1]], 'L', `Xe con làn phải (${es.speedKmh} km/h →)`, `Phản xạ ${es.reactM} m + phanh ${es.brakeM} m`, 'srs_airbag_belt_256', es.safe50m ? 'ok' : 'bad'),
         L([-0.04, Y0 + 0.05, 0.14], 'L', 'Thước đo 0–50 m', `Tổng dừng ${es.totalStopM} m / 50 m`, 'srs_airbag_belt_256', 'on'),
-        L([0.16, Y0 + 0.12, -0.06], 'R', 'Xe tải ngược chiều (← 50 m)', es.safe50m ? 'Giữ đúng làn phải an toàn' : 'VƯỢT MỐC AN TOÀN 50 M!', 'srs_airbag_belt_256', es.safe50m ? 'ok' : 'bad'),
+        L([viTri50.tai, Y0 + 0.12, -0.068], 'R', 'Xe tải ngược chiều (← 50 m)', es.safe50m ? 'Giữ đúng làn phải an toàn' : 'VƯỢT MỐC AN TOÀN 50 M!', 'srs_airbag_belt_256', es.safe50m ? 'ok' : 'bad'),
       ],
     };
   }

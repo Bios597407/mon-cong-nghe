@@ -7,7 +7,7 @@ import {Y0, cylZ, makeRoadbed, makeChassisWheel} from './cad_chs.js';
 
 const D2R = Math.PI / 180;
 
-export const viTri50 = {con: [-0.31, 0.05], deo: [0, 0.1]}; // chỗ xe đang đứng, cho nhãn bám theo
+export const viTri50 = {con: [-0.31, 0.05], deo: [0, 0.1], tai: 0.322}; // chỗ xe đang đứng, cho nhãn bám theo
 export function buildSafety50m3D() {
   const g = new THREE.Group();
   const hRoad = 0.030, yTop = Y0 + hRoad;
@@ -127,7 +127,7 @@ export function buildSafety50m3D() {
       const trkTravel = Math.min(0.20, 0.16 * sF);
       const laneZ = es.safe50m ? (0.048 + 0.028 * Math.min(1, tM * 1.4)) : (0.042 - 0.016 * tM);
       sedan.position.set(-0.31 + sedTravel, yTop, laneZ); viTri50.con = [-0.31 + sedTravel, laneZ];
-      truck.position.set(0.322 - trkTravel, yTop, -0.068);
+      truck.position.set(0.322 - trkTravel, yTop, -0.068); viTri50.tai = 0.322 - trkTravel;
       // Bánh lăn không trượt: góc quay = quãng đường / bán kính
       for (const w of sedWhs) w.userData.spin.rotation.z = -sedTravel / 0.017;
       for (const w of trkWhs) w.userData.spin.rotation.z = trkTravel / 0.020;
