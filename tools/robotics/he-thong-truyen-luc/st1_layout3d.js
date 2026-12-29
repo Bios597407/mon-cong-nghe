@@ -104,14 +104,14 @@ export function buildLayoutStation() {
   const flowEV = makePipe([[-0.12, yc + 0.022, 0.026], [0.14, yc + 0.038, 0.026], [axR, yc + 0.016, 0.026]], 0.003, MAT.glass('#22c55e'), 18);
   const streamEV = makeFlowStream(flowEV.curve, 12, 0.0046, '#22c55e');
   g.add(carGrp, moto.group, streamR.mesh, streamF.mesh, streamFF.mesh, streamRR.mesh, streamEV.mesh);
-  const q = {}, G = {eng: 0, vao: 0, ra: 0, bx: 0};
+  const q = {}, G = {eng: 0, vao: 0, ra: 0, cd: 0, bx: 0}; // cd: các-đăng, sau hộp số phụ
   g.userData = {streamR, streamF, streamFF, streamRR, streamEV, G, eng, clDisc, gbShaft, gbGears, ffG1, ffG2, propGrp, propFront, tcG1, tcG2, drCrown, drPin, fWh, rWh, moto};
   function update(S, T, dt = 0.016) {
     const lm = S.layoutMode || 'fr', isM = lm === 'moto', isEv = lm === 'ev'; // góc các trục tính bằng rad
     const cl = computeClutchState(S), gb = computeGearboxState(S), sp = S.speed || 0.5, kdt = S.auto ? dt : 0;
     // Trục vào, trục ra theo cùng một phép tính với hộp số: đạp li hợp thì bánh xe vẫn lăn theo đà
     const doi = (1 / 160) * sp * kdt, i0 = isEv ? 1 : 4.1, tay = isM && gb.gear === 'R' ? 0 : gb.ratio;
-    buocTruc(q, {rpm: S.rpm || 2200, k: isEv ? 1 : cl.engageK, i: isM && tay ? 1 / moto.TI : tay}, kdt); G.eng += (S.rpm || 2200) * doi; G.vao += q.vao * doi; G.ra += q.ra * doi;
+    buocTruc(q, {rpm: S.rpm || 2200, k: isEv ? 1 : cl.engageK, i: isM && tay ? 1 / moto.TI : tay}, kdt); G.eng += (S.rpm || 2200) * doi; G.vao += q.vao * doi; G.ra += q.ra * doi; G.cd += (q.ra * doi) / (lm === 'awd' && S.lowRange ? 1.95 : 1);
     const go = cl.engageK > 0.12 && (gb.ratio !== 0 || isEv), ph = (T * 0.75 * sp) % 1;
     carGrp.visible = !isM; moto.group.visible = isM;
     if (isM) {
@@ -125,13 +125,13 @@ export function buildLayoutStation() {
     bell.visible = !isEv && lm !== 'ff'; bell.position.set(lm === 'rr' ? 0.282 : -0.125, yc + (lm === 'rr' ? 0.022 : 0), 0); clDisc.rotation.x = G.vao;
     gbBox.visible = !isEv && lm !== 'ff'; gbBox.position.set(lm === 'rr' ? 0.150 : -0.062, yc, 0); rrTruc.visible = rrRa.visible = lm === 'rr'; rrTruc.rotation.x = G.vao; rrRa.rotation.x = G.ra;
     gbShaft.rotation.x = G.ra; gbGears.forEach((m) => { m.rotation.x = G.ra; }); // ba bánh răng nằm trên trục ra nên quay cùng trục ra
-    tcBox.visible = lm === 'awd'; ffUnit.visible = lm === 'ff'; tcG1.rotation.x = tcG2.rotation.x = G.ra;
+    tcBox.visible = lm === 'awd'; ffUnit.visible = lm === 'ff'; tcG1.rotation.x = tcG2.rotation.x = G.cd;
     propGrp.visible = lm === 'fr' || lm === 'awd'; propGrp.position.x = lm === 'awd' ? 0.138 : 0.112; propGrp.scale.x = lm === 'awd' ? 0.72 : 1.0;
-    propGrp.rotation.x = G.ra; propFront.rotation.x = G.ra;
+    propGrp.rotation.x = G.cd; propFront.rotation.x = G.cd;
     propFront.visible = lm === 'awd'; diffFront.visible = lm === 'ff' || lm === 'awd'; diffRear.visible = lm !== 'ff'; drCrown.visible = drPin.visible = lm !== 'ff' && !isEv;
     // Đầu xe ở -X -> xe tiến quay bánh thuận quanh +Z!
-    const H = Math.PI / 2; G.bx = lm === 'ff' ? G.ra / 4.1 : isEv ? G.ra : theoRang(G.ra, 10, 1, H, 41, 1, H); // bánh xe chậm hơn trục ra 4,1 lần
-    drPin.rotation.x = G.ra; drCrown.rotation.z = G.bx; ffG2.rotation.z = G.bx; ffG1.rotation.z = theoTru(G.bx, 41, 10, huongZ(ffG2.position.x, ffG2.position.y, ffG1.position.x, ffG1.position.y));
+    const H = Math.PI / 2; G.bx = lm === 'ff' ? G.ra / 4.1 : isEv ? G.ra : theoRang(G.cd, 10, 1, H, 41, 1, H); // bánh xe chậm hơn trục ra 4,1 lần
+    drPin.rotation.x = G.cd; drCrown.rotation.z = G.bx; ffG2.rotation.z = G.bx; ffG1.rotation.z = theoTru(G.bx, 41, 10, huongZ(ffG2.position.x, ffG2.position.y, ffG1.position.x, ffG1.position.y));
     fWh.forEach((w) => { w.rotation.z = G.bx; }); rWh.forEach((w) => { w.rotation.z = G.bx; });
     streamR.update(ph, go && (lm === 'fr' || lm === 'awd'), '#f97316', 1);
     streamF.update(ph, go && lm === 'awd', '#38bdf8', 1);

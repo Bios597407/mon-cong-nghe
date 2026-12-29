@@ -4,6 +4,7 @@ import {computeClutchState, computeGearboxState, computeCardanState, computeDiff
 import {renderDrivetrainSvg} from './diagrams_svg.js';
 import {getContextDoNow} from './curriculum.js';
 import {renderDiffMediaCard} from './diff_media_ui.js';
+import {vn, vnHtml} from '../kit/vn.js';
 
 const SHORT_TAB = ['Bố trí Ô tô', 'Ly hợp', 'Hộp số', 'Các-đăng', 'Vi sai', 'Thử tải & BD'];
 
@@ -70,16 +71,17 @@ const slRow = (lbl, id, min, max, val, txt, step = 1) =>
   `<div class="vl-slrow"><span>${lbl}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><b class="mono">${txt}</b></div>`;
 
 export function renderStationSlidersHtml(S) {
-  if (S.station === 'overview') return slRow('Vòng tua ĐC', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Phụ tải xe', 'slLoad', 20, 100, S.loadPct, `${S.loadPct}%`);
+  if (S.station === 'overview') return slRow('Tua động cơ', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Mở ga', 'slLoad', 20, 100, S.loadPct, `${S.loadPct}%`);
   if (S.station === 'clutch') return slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`) + slRow('Tua bánh đà', 'slRpm', 800, 4000, S.rpm, `${S.rpm} v/p`, 100);
-  if (S.station === 'gearbox') return slRow('Tua trục (I)', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`);
-  if (S.station === 'cardan') return slRow('Góc lệch β', 'slAngle', 0, 24, S.cardanDeg, `${S.cardanDeg}°`) + slRow('Tua trục vào', 'slRpm', 800, 4000, S.rpm, `${S.rpm} v/p`, 100);
-  if (S.station === 'differential') return slRow('Tua trục vào', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Tải cầu sau', 'slLoad', 20, 100, S.loadPct, `${S.loadPct}%`);
+  if (S.station === 'gearbox') return slRow('Tua động cơ', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`);
+  if (S.station === 'cardan') return slRow('Góc lệch β', 'slAngle', 0, 24, S.cardanDeg, `${S.cardanDeg}°`) + slRow('Tua động cơ', 'slRpm', 800, 4000, S.rpm, `${S.rpm} v/p`, 100);
+  if (S.station === 'differential') return slRow('Tua động cơ', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) + slRow('Bán kính cua', 'slCua', 4, 30, S.banKinh ?? 5, `${S.banKinh ?? 5} m`);
   return slRow('Độ dốc đường', 'slGrade', 0, 28, S.gradePct, `${S.gradePct}%`)
-    + (S.opsMode === 'auto' ? slRow('Chân ga ĐC', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) : slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`));
+    + (S.opsMode === 'auto' ? slRow('Tua động cơ', 'slRpm', 800, 4400, S.rpm, `${S.rpm} v/p`, 100) : slRow('Bàn đạp côn', 'slClutch', 0, 100, S.clutchPct, `${S.clutchPct}%`));
 }
 
-export function renderDrvPanelHtml(S) {
+export const renderDrvPanelHtml = (S) => vnHtml(bangPhanTich(S));
+function bangPhanTich(S) {
   const cl = computeClutchState(S), gb = computeGearboxState(S), cd = computeCardanState(S), df = computeDiffState(S), vm = computeVehicleMetrics(S);
   if (S.tab === 'quiz_a4') {
     const q = DRV_QUIZ[S.qIdx];
@@ -91,16 +93,15 @@ export function renderDrvPanelHtml(S) {
       + `<div style="margin-top:auto;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#475569">Xuất phiếu báo cáo thí nghiệm in A4 cho lớp học:</span><button class="vl-btn pri" data-a="print_a4">🖨️ Xuất Phiếu A4</button></div>`;
   }
   if (S.tab === 'telemetry') {
-    const ptsL = S.hist.map((h, i) => `${24 + i * 14},${132 - Math.min(100, Math.abs(h.l) * 0.25)}`).join(' ');
-    const ptsR = S.hist.map((h, i) => `${24 + i * 14},${132 - Math.min(100, Math.abs(h.r) * 0.25)}`).join(' ');
+    const [ptsL, ptsR, thang] = duongGhi(S);
     return `<svg class="vl-svg" viewBox="0 0 600 152" aria-label="Đồ thị băng ghi tốc độ bán trục Trái và Phải">
       <text x="16" y="18" font-size="12" font-weight="700" fill="#0f172a">Băng ghi Vòng tua Bánh Trái (xanh lá) &amp; Bánh Phải (cam) theo thời gian thực</text>
-      <line x1="24" y1="132" x2="584" y2="132" stroke="#cbd5e1"/><line x1="24" y1="44" x2="584" y2="44" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+      <line x1="24" y1="132" x2="584" y2="132" stroke="#cbd5e1"/><line x1="24" y1="36" x2="584" y2="36" stroke="#e2e8f0" stroke-dasharray="4 3"/><text id="lvThang" x="584" y="32" text-anchor="end" font-size="11.5" fill="#64748b">${thang} v/p</text><text x="584" y="147" text-anchor="end" font-size="11.5" fill="#64748b">0</text>
       <polyline id="polyLeft" fill="none" stroke="#16a34a" stroke-width="2.6" points="${ptsL}"/>
       <polyline id="polyRight" fill="none" stroke="#ea580c" stroke-width="2.6" points="${ptsR}"/>
     </svg>${renderStationControlsHtml(S)}`
       + `<div class="vl-metrics"><div class="hi"><small>LY HỢP (${cl.pct}%)</small><b id="lvClutch" class="mono">${Math.round(cl.engageK * 100)}% · ${cl.discTempC}°C</b></div>`
-      + `<div><small>HỘP SỐ &amp; CÁC-ĐĂNG</small><b id="lvGear" class="mono">${gb.gear} (i=${gb.ratio}) · β=${cd.betaDeg}°</b></div>`
+      + `<div><small>HỘP SỐ &amp; CÁC-ĐĂNG</small><b id="lvGear" class="mono">${gb.gear} (i = ${gb.ratio}) · β = ${cd.betaDeg}°</b></div>`
       + `<div><small>VI SAI (nL + nR = 2·n_vỏ)</small><b id="lvDiff" class="mono">L=${Math.round(df.leftRpm)} | R=${Math.round(df.rightRpm)} v/p</b></div>`
       + `<div><small>TOÀN TUYẾN &amp; CÔNG SUẤT</small><b id="lvVeh" class="mono">${vm.wheelTorqueNm} N·m · ${vm.speedKmh} km/h</b></div></div>`;
   }
@@ -108,23 +109,28 @@ export function renderDrvPanelHtml(S) {
   return `<div id="svgSlot">${renderDrivetrainSvg(S)}</div>${renderStationControlsHtml(S)}${diffVid}`;
 }
 
+/** Hai đường băng ghi và mức cao nhất của thang đo (tự chọn 200, 500, 1000… để đường không bị cắt ngọn). */
+function duongGhi(S) {
+  const max = Math.max(100, ...S.hist.flatMap((h) => [Math.abs(h.l), Math.abs(h.r)])), t = [100, 200, 300, 500, 750, 1000, 1500, 2500].find((v) => v >= max) || 5000;
+  const d = (k) => S.hist.map((h, i) => `${24 + i * 14},${(132 - (Math.abs(h[k]) / t) * 96).toFixed(1)}`).join(' '); return [d('l'), d('r'), t];
+}
+
 export function updateLiveDom(S) {
   if (S.tab === 'diagram' && S.station === 'cardan' && S.bumpOn) {
     const slot = document.getElementById('svgSlot');
-    if (slot) slot.innerHTML = renderDrivetrainSvg(S);
+    if (slot) slot.innerHTML = vnHtml(renderDrivetrainSvg(S));
   }
   const pL = document.getElementById('polyLeft'), pR = document.getElementById('polyRight');
   if (pL && pR) {
-    pL.setAttribute('points', S.hist.map((h, i) => `${24 + i * 14},${132 - Math.min(100, Math.abs(h.l) * 0.25)}`).join(' '));
-    pR.setAttribute('points', S.hist.map((h, i) => `${24 + i * 14},${132 - Math.min(100, Math.abs(h.r) * 0.25)}`).join(' '));
+    const [a, b, t] = duongGhi(S); pL.setAttribute('points', a); pR.setAttribute('points', b); document.getElementById('lvThang').textContent = `${t} v/p`;
   }
   const cEl = document.getElementById('lvClutch');
   if (cEl) {
     const cl = computeClutchState(S), gb = computeGearboxState(S), cd = computeCardanState(S), df = computeDiffState(S), vm = computeVehicleMetrics(S);
     cEl.textContent = `${Math.round(cl.engageK * 100)}% · ${cl.discTempC}°C`;
-    document.getElementById('lvGear').textContent = `${gb.gear} (i=${gb.ratio}) · β=${cd.betaDeg}°`;
+    document.getElementById('lvGear').textContent = vn(`${gb.gear} (i = ${gb.ratio}) · β = ${cd.betaDeg}°`);
     document.getElementById('lvDiff').textContent = `L=${Math.round(df.leftRpm)} | R=${Math.round(df.rightRpm)} v/p`;
-    document.getElementById('lvVeh').textContent = `${vm.wheelTorqueNm} N·m · ${vm.speedKmh} km/h`;
+    document.getElementById('lvVeh').textContent = vn(`${vm.wheelTorqueNm} N·m · ${vm.speedKmh} km/h`);
   }
 }
 

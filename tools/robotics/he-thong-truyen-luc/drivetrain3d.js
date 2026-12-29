@@ -86,7 +86,7 @@ export function createDrivetrainScene(canvas) {
   const st = createStage({canvas, extent: 0.58, grid: 0.02, fade: 2.6, fov: 28});
   const world = buildDrivetrainWorld(), hs = world.stations.st3.group; hs.userData.muot = true; st.scene.add(world.root); // cần số đi theo khe, không nhảy cóc
   const cam = {...STATION_VIEWS.overview, t: [...STATION_VIEWS.overview.t]};
-  let goal = null, need = 3, size = {w: 0, h: 0}, lowSpec = false;
+  let goal = null, ho = 0, need = 3, size = {w: 0, h: 0}, lowSpec = false;
   const dirty = () => { need = Math.max(need, 3); };
   const setView = (k = 'overview') => { const v = STATION_VIEWS[k] || STATION_VIEWS.overview; goal = {t: [...v.t], az: v.az, el: v.el, d: v.d}; dirty(); };
   const orbit = (dx, dy) => { goal = null; cam.az -= dx * 0.3; cam.el = Math.max(-5, Math.min(84, cam.el + dy * 0.28)); dirty(); };
@@ -98,7 +98,7 @@ export function createDrivetrainScene(canvas) {
     cam.t[1] = Math.max(0.03, Math.min(0.4, cam.t[1])); dirty();
   };
   const setXray = (on) => { applyXray(world.root, on, (o) => o.userData.part === 'be_san'); dirty(); };
-  const resize = (w, h) => { if ((w === size.w && h === size.h) || w < 10 || h < 10) return; size = {w, h}; st.resize(w, h, lowSpec ? 1 : Math.min(2, devicePixelRatio || 1)); dirty(); };
+  const resize = (w, h) => { if ((w === size.w && h === size.h) || w < 10 || h < 10) return; size = {w, h}; st.resize(w, h, lowSpec ? 1 : Math.min(2, devicePixelRatio || 1)); dirty(); return true; };
   const setLowSpec = (on) => {
     lowSpec = !!on; st.renderer.shadowMap.enabled = !lowSpec; st.sun.castShadow = !lowSpec;
     st.setQuality(lowSpec ? {samples: 0, ao: false, shadow: 512} : {samples: 8, ao: true, shadow: 2048});
@@ -128,10 +128,12 @@ export function createDrivetrainScene(canvas) {
       need = 2;
     }
     if (!anim && need <= 0) return false;
+    const dich = S.inspKey && size.w >= 600 ? 1 : 0; ho += (dich - ho) * 0.18; if (Math.abs(dich - ho) > 0.004) need = Math.max(need, 2); else ho = dich; // mở hồ sơ chi tiết thì lùi máy sang trái, không để thẻ che mô hình
     need--; world.update(S, T, dt); if (hs.visible && hs.userData.dangGat) need = 2;
+    const hep = size.w < 600 ? 1 : 0; // điện thoại: chừa mép phải cho cụm nút phóng
     const asp = size.h > 10 ? size.w / size.h : 1.35;
     const fitD = cam.d * (asp < 1.25 ? Math.min(1.52, 1.26 / Math.max(0.7, asp)) : 1);
-    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: fitD, sx: 0, sy: 0}, new THREE.Vector3(0, 0.13, 0));
+    st.frame({tx: cam.t[0], ty: cam.t[1], tz: cam.t[2], az: cam.az * D2R, el: cam.el * D2R, d: fitD * (1 + 0.1 * hep) * (1 + 0.42 * ho * Math.min(1, 700 / size.w)), sx: (-172 * ho - 20 * hep) / st.framing.off, sy: 0}, new THREE.Vector3(0, 0.13, 0));
     return true;
   };
   return {st, cam, setView, setXray, orbit, zoom, pan, resize, setLowSpec, pick, toScreen, partAnchor: world.partAnchor, frame, dirty};

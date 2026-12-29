@@ -22,7 +22,7 @@ export const LAYOUT_MODES = [
   {id: 'ff', name: 'FF · Đặt trước – Cầu trước', desc: 'KNTT H22.5: Động cơ ngang, Hộp số 2 trục ghép liền Truyền lực chính & Vi sai, bỏ trục các-đăng dọc.'},
   {id: 'rr', name: 'RR · Đặt đuôi – Cầu sau', desc: 'Sách cũ H33.2b: Động cơ đặt sau buồng hành khách, truyền lực gọn nhưng làm mát và dẫn động điều khiển khó hơn.'},
   {id: 'awd', name: '4WD · 2 Cầu + Hộp số phụ (8)', desc: 'Cánh Diều H O7.1 tr.130: Hộp số phụ (8) chia mô-men qua 2 trục các-đăng tới cả cầu trước (các-đăng đồng tốc) & cầu sau.'},
-  {id: 'ev', name: 'Ô tô điện EV · Hộp số 1 cấp', desc: 'KNTT tr.118 & Cánh Diều tr.114: Mô-tơ điện sinh mô-men tức thời trên toàn dải tốc độ nên không cần ly hợp, chỉ dùng hộp số 1 cấp.'},
+  {id: 'ev', name: 'Ô tô điện EV · Hộp số 1 cấp', desc: 'KNTT tr.118 & Cánh Diều tr.114: Mô-tơ có mô-men lớn ngay từ lúc khởi hành nên bỏ ly hợp, chỉ cần giảm tốc 1 cấp.'},
   {id: 'moto', name: 'Xe máy · Vỏ chung & Xích', desc: 'Sách cũ Bài 34 H34.4 & Vận dụng KNTT tr.120: Động cơ–li hợp–hộp số (3–4 cấp, không R) đúc chung vỏ, truyền xích, không cần vi sai.'},
 ];
 
@@ -51,7 +51,7 @@ export const PART_INFO = {
   cardan_cross_2: {code: 'CD H24.9 (2, 5) · SC H33.5', title: 'Mặt bích & Khớp Các-đăng chữ thập (2, 5)', desc: 'Cho phép truyền mô-men khi đường tâm trục hộp số và cầu sau lệch góc β liên tục. Hai nạng khớp phải lắp cùng pha để triệt tiêu dao động vận tốc góc (nếu lệch 90° sẽ rung giật mạnh).'},
   slip_spline_7: {code: 'CD H24.9 (3, 4, 7) · SC H33.5 (3)', title: 'Khớp trượt then hoa (7) & Hai nửa trục', desc: 'Hai nửa trục (3–4) lồng vào nhau qua rãnh then hoa (yêu cầu dung sai lắp ghép chặt chẽ theo CĐ CD tr.9), tự do co giãn bù sai lệch khoảng cách AB khi cầu sau nhún trên đường gồ ghề.'},
   final_pinion_1: {code: 'KNTT H22.6 (1) · CD H24.10 (1)', title: 'Bánh răng côn chủ động (1)', desc: 'Nhận mô-men từ trục các-đăng theo phương dọc xe và truyền vuông góc 90° sang vành chậu bị động (2), quyết định tỉ số truyền lực chính i₀ = Z₂/Z₁.'},
-  crown_wheel_2: {code: 'KNTT H22.6 (2) · CD H24.10 (2)', title: 'Bánh răng côn bị động vành chậu (2) & Vỏ vi sai (7)', desc: 'Có đường kính và số răng lớn hơn hẳn bánh chủ động (1) nên vừa đổi phương truyền 90° vừa giảm tốc độ và khuếch đại mô-men xoắn lên gấp i₀ ≈ 4,1 lần. Mô hình 3D vẽ 36/12 răng cho dễ nhìn, số vòng quay hiển thị tính theo i₀ = 4,10.'},
+  crown_wheel_2: {code: 'KNTT H22.6 (2) · CD H24.10 (2)', title: 'Bánh răng côn bị động vành chậu (2) & Vỏ vi sai (7)', desc: 'Có đường kính và số răng lớn hơn hẳn bánh chủ động (1) nên vừa đổi phương truyền 90° vừa giảm tốc độ và khuếch đại mô-men xoắn lên gấp i₀ ≈ 4,1 lần. Mô hình 3D có đúng 41 và 10 răng nên i₀ = 41/10 = 4,10.'},
   planet_spider_3: {code: 'KNTT H22.6 (4) · CD H24.10 (3, 6)', title: 'Trục chữ thập (6) & Bánh răng hành tinh (3)', desc: 'Khi đi thẳng, hành tinh đứng im theo vỏ vi sai thành khối cứng. Khi rẽ vòng hoặc trượt 1 bánh, bánh răng hành tinh tự quay quanh trục (6) để chia tốc độ lệch giữa 2 bán trục (nL + nR = 2·n_vỏ).'},
   half_shafts_58: {code: 'CD H24.10 (4, 5, 8) · KNTT tr.119', title: 'Bánh răng bán trục (4) & Hai bán trục (5, 8)', desc: 'Truyền mô-men cuối tới từng bánh chủ động. Trên bùn trơn, vi sai mở khiến bánh bám đứng im còn bánh trơn trượt quay gấp đôi; cần Khóa vi sai hoặc hệ thống kiểm soát lực kéo TCS (KNTT tr.114).'},
   dyno_rollers: {code: 'KNTT tr.119–120 · SC tr.136', title: 'Băng thử lực kéo & Công thức Công suất', desc: 'Đo lực kéo Fk, tốc độ v, công suất hữu ích và kiểm định quy tắc chọn động cơ Sách cũ N_ĐC = (N_CT + N_TT)·K (K = 1,05÷1,5).'},

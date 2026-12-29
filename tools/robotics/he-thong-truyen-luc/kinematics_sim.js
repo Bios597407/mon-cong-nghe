@@ -2,6 +2,12 @@
 import {GEAR_SPECS} from './drivetrain_db.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/** Kiểu bố trí (xe điện, hai cầu, xe máy…) chỉ có tác dụng ở bước 1. Các bước sau luôn là ô tô cầu sau, số liệu không bị dính theo. */
+export const kieuXe = (S) => (!S.station || S.station === 'overview' ? S.layoutMode || 'fr' : 'fr');
+/** Xe máy số: cặp sơ cấp 16–40, cặp số 21–35, đĩa xích 14–28 (đúng số răng trong mô hình); bánh sau bán kính 0,28 m. */
+export const XE_MAY = {i: (40 / 16) * (35 / 21), xich: 28 / 14, r: 0.28};
+/** Nửa bề rộng vệt bánh xe (m): bánh trong, bánh ngoài lệch tốc độ so với vỏ đúng bằng nửa vệt chia bán kính quay vòng. */
+export const NUA_VET = 0.75;
 
 export function computeClutchState(S) {
   const pct = clamp(S.clutchPct ?? 0, 0, 100);
@@ -32,15 +38,15 @@ export function computeGearboxState(S) {
     else if (atPos === 'R') gear = 'R';
     else gear = (S.gradePct ?? 12) >= 16 ? '1' : (S.gradePct ?? 12) >= 9 ? '2' : '3';
   }
-  const mode2 = (!S.station || S.station === 'gearbox') ? S.gbMode === '2shaft' : (S.station === 'overview' && S.layoutMode === 'ff');
+  const mode2 = (!S.station || S.station === 'gearbox') ? S.gbMode === '2shaft' : kieuXe(S) === 'ff';
   const spec = GEAR_SPECS[gear] || GEAR_SPECS['2'];
   const cl = computeClutchState(S);
   const baseRatio = mode2 ? spec.ratio2 : spec.ratio;
-  const ratio = S.layoutMode === 'ev' ? 8.2 : baseRatio;
+  const kx = kieuXe(S), ratio = kx === 'ev' ? 8.2 : kx === 'moto' ? +XE_MAY.i.toFixed(2) : baseRatio;
   const inRpm = isAt ? (S.brakeHold ? 0 : (S.rpm || 2200)) : cl.outRpm;
   const layRpm = Math.round(-inRpm * (14 / 24));
   const outRpm = ratio === 0 ? 0 : Math.round(inRpm / ratio);
-  const isDirect = gear === '4' && !mode2 && S.layoutMode !== 'ev';
+  const isDirect = gear === '4' && !mode2 && kx !== 'ev' && kx !== 'moto';
   const isReverse = gear === 'R';
   const pathText = mode2 ? (spec.path2 || spec.path) : spec.path;
   return {gear, isAt, atPos, mode2, spec, ratio, inRpm, layRpm, outRpm, isDirect, isReverse, pathText};
@@ -79,6 +85,7 @@ export function computeCardanState(S, thetaRad = 0) {
   const cB = Math.cos(b), sB = Math.sin(b), sT = Math.sin(thetaRad);
   const rSingle = +(cB / Math.max(0.25, 1 - sB * sB * sT * sT)).toFixed(3);
   const rOut = badPhase ? +((cB * cB) / Math.pow(Math.max(0.25, 1 - sB * sB * sT * sT), 2)).toFixed(3) : 1.0;
+  // Chênh lệch giữa lúc nhanh nhất và lúc chậm nhất trong một vòng quay, so với tốc độ trục vào
   const fluctPct = badPhase ? +(((1 / Math.max(0.3, cB * cB)) - cB * cB) * 100).toFixed(1) : 0.0;
   const singleFluctPct = +(((1 / Math.max(0.3, cB)) - cB) * 100).toFixed(1);
   // Độ co giãn khớp trượt then hoa (7) bù sai lệch khoảng cách AB (Hình 24.9 & H33.5)
@@ -88,8 +95,8 @@ export function computeCardanState(S, thetaRad = 0) {
 }
 
 export function computeDiffState(S) {
-  const i0 = 4.10;
-  const cl = computeClutchState(S);
+  const kx = kieuXe(S), i0 = kx === 'ev' ? 1 : kx === 'moto' ? XE_MAY.xich : 4.10; // xe điện: 8,2 đã gồm cả truyền lực chính
+  const banKinh = clamp(S.banKinh ?? 5, 4, 30), kCua = NUA_VET / banKinh, cl = computeClutchState(S);
   const gb = computeGearboxState(S);
   const useFallback = (S.station === 'cardan' || S.station === 'differential') && gb.outRpm === 0 && cl.pct < 78;
   const propRpm = useFallback ? ((S.rpm || 2200) * cl.engageK) / 2.37 : gb.outRpm;
@@ -103,12 +110,12 @@ export function computeDiffState(S) {
     rightRpm = caseRpm;
     planetSpinRpm = 0;
   } else if (mode === 'left') {
-    const k = 0.28;
+    const k = kCua;
     leftRpm = caseRpm * (1 - k);
     rightRpm = caseRpm * (1 + k);
     planetSpinRpm = caseRpm * k * 1.4; // bán trục 14 răng, hành tinh 10 răng
   } else if (mode === 'right') {
-    const k = 0.28;
+    const k = kCua;
     leftRpm = caseRpm * (1 + k);
     rightRpm = caseRpm * (1 - k);
     planetSpinRpm = -caseRpm * k * 1.4;
@@ -118,22 +125,22 @@ export function computeDiffState(S) {
     planetSpinRpm = caseRpm * 1.4;
     tractionLost = Math.abs(caseRpm) > 0.5;
   }
-  return {i0, propRpm, caseRpm, leftRpm, rightRpm, planetSpinRpm, mode, lock, tractionLost};
+  return {i0, banKinh, propRpm, caseRpm, leftRpm, rightRpm, planetSpinRpm, mode, lock, tractionLost};
 }
 
 export function computeVehicleMetrics(S) {
   const cl = computeClutchState(S);
   const gb = computeGearboxState(S);
-  const i0 = S.layoutMode === 'ev' ? 1.0 : 4.10;
-  const iTransfer = S.layoutMode === 'awd' && S.lowRange ? 1.95 : 1.0;
+  const kx = kieuXe(S), i0 = kx === 'ev' ? 1.0 : kx === 'moto' ? XE_MAY.xich : 4.10;
+  const iTransfer = kx === 'awd' && S.lowRange ? 1.95 : 1.0;
   const totalRatio = +(Math.abs(gb.ratio) * i0 * iTransfer).toFixed(2);
   const eta = +clamp(0.92 * (1 - cl.slipPct * 0.0055) * (S.badPhase ? 0.94 : 1), 0.15, 0.96).toFixed(2);
   const rpm = S.rpm || 2200;
   const load = S.loadPct ?? 60;
-  const engTorqueNm = Math.round((115 + 36 * Math.sin(clamp(rpm / 3800, 0.1, 1) * Math.PI * 0.72)) * (0.38 + 0.62 * (load / 100)));
+  const engTorqueNm = Math.round((kx === 'moto' ? 0.07 : 1) * (115 + 36 * Math.sin(clamp(rpm / 3800, 0.1, 1) * Math.PI * 0.72)) * (0.38 + 0.62 * (load / 100)));
   const clK = gb.isAt ? (S.brakeHold || gb.ratio === 0 ? 0 : 1) : cl.engageK;
   const wheelTorqueNm = gb.ratio === 0 ? 0 : Math.round(engTorqueNm * clK * totalRatio * eta);
-  const rWheel = 0.31;
+  const rWheel = kx === 'moto' ? XE_MAY.r : 0.31;
   const wheelRpm = iTransfer * i0 > 0 ? gb.outRpm / (i0 * iTransfer) : 0;
   const speedKmh = +(Math.abs(wheelRpm) * 2 * Math.PI * rWheel / 60 * 3.6).toFixed(1);
   const tractiveN = Math.round(wheelTorqueNm / rWheel);
