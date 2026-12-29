@@ -7,7 +7,7 @@ import {getStationCallouts} from './callouts3d.js';
 import {mountCalloutsOverlay, syncCalloutsOverlay} from '../kit/callouts_ui.js';
 import {renderTopBarHtml, renderInspectorHtml, renderChsPanelHtml, updateLiveDom, renderGuideHtml} from './analysis_panel.js';
 import {STUDIO_CSS} from './studio_css.js';
-import {vn} from '../kit/vn.js';
+import {vn} from '../kit/vn.js'; import {capNhatThanh} from '../kit/thanh.js';
 import {STEPS, openPrintChassisSheet, runSelfCheck} from './curriculum.js';
 
 const stTag = document.createElement('style'); stTag.textContent = STUDIO_CSS; document.head.appendChild(stTag);
@@ -129,7 +129,7 @@ $('vl').addEventListener('input', (e) => {
   else if (id === 'slProg') { S.prog = v / 100; S.auto = false; }
   else if (id === 'slBrake') { S.brakePct = v; S.auto = false; }
   else if (id === 'slCrashMs') { S.crashMs = v; S.crashTest = true; S.auto = false; }
-  syncAll();
+  renderTopAndOverlays(); $('pBody').innerHTML = renderChsPanelHtml(S); capNhatThanh($('guide'), renderGuideHtml(S, STEPS)); scn.dirty();
 });
 $('closeHelp').onclick = () => $('helpModal').classList.remove('on');
 const gl = $('gl'); let drag = null;
